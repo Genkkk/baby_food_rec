@@ -1,5 +1,6 @@
 from app.models.account import Baby, User
 from app.models.food import Ingredient, Recipe, RecipeIngredient
+from app.models.plan import DailyPlan, MealFeedback
 from app.models.profile import (
     BabyAllergen,
     BabyPreference,
@@ -15,4 +16,6 @@ __all__ = [
     "BabyAllergen",
     "BabyPreference",
     "BabyTriedIngredient",
+    "DailyPlan",
+    "MealFeedback",
 ]
