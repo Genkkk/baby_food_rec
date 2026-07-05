@@ -2,9 +2,11 @@ from fastapi import FastAPI
 
 from app.config import settings
 from app.routers import auth as auth_router
+from app.routers import baby as baby_router
 
 app = FastAPI(title=settings.app_name)
 app.include_router(auth_router.router)
+app.include_router(baby_router.router)
 
 
 @app.get("/health")
