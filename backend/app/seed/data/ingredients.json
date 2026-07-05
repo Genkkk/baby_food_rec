@@ -1,0 +1,182 @@
+[
+  {
+    "name": "米粉",
+    "category": "谷类",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 370, "carb_g": 80, "protein_g": 7, "iron_mg": 0.9},
+    "safety_notes": "首选强化铁米粉;冲调至稀糊状,由稀到稠过渡"
+  },
+  {
+    "name": "大米",
+    "category": "谷类",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 130, "carb_g": 28, "protein_g": 2.7, "iron_mg": 0.2},
+    "safety_notes": "煮至软烂;辅食初期磨成米糊"
+  },
+  {
+    "name": "小麦粉",
+    "category": "谷类",
+    "min_age_months": 6,
+    "allergen_group": "小麦",
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 350, "carb_g": 73, "protein_g": 11, "iron_mg": 1.5},
+    "safety_notes": "含麸质,首次少量尝试并观察3天"
+  },
+  {
+    "name": "西兰花",
+    "category": "蔬菜",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 34, "carb_g": 7, "protein_g": 2.8, "vit_c_mg": 90, "fiber_g": 2.6},
+    "safety_notes": "焯水后再制泥,减轻胀气"
+  },
+  {
+    "name": "胡萝卜",
+    "category": "蔬菜",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 32, "carb_g": 8, "vit_a_ug": 835, "vit_c_mg": 6, "fiber_g": 2.8},
+    "safety_notes": "用少量油脂烹制帮助β-胡萝卜素吸收"
+  },
+  {
+    "name": "南瓜",
+    "category": "蔬菜",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 26, "carb_g": 7, "vit_a_ug": 250, "vit_c_mg": 9, "fiber_g": 0.5},
+    "safety_notes": "天然甜味,适合初期辅食"
+  },
+  {
+    "name": "苹果",
+    "category": "水果",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 52, "carb_g": 14, "vit_c_mg": 5, "fiber_g": 2.4},
+    "safety_notes": "去皮去核,蒸软后制泥防氧化褐变"
+  },
+  {
+    "name": "梨",
+    "category": "水果",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 57, "carb_g": 15, "vit_c_mg": 4, "fiber_g": 3.1},
+    "safety_notes": "去皮去核,蒸软更易消化"
+  },
+  {
+    "name": "牛肉",
+    "category": "肉类",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 250, "protein_g": 20, "iron_mg": 2.5, "zinc_mg": 6},
+    "safety_notes": "富铁优质蛋白;充分炖烂去筋膜后制泥"
+  },
+  {
+    "name": "鸡肉",
+    "category": "肉类",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 165, "protein_g": 19, "iron_mg": 0.9, "fat_g": 7},
+    "safety_notes": "选用鸡胸肉,去筋膜去骨,煮透后制泥"
+  },
+  {
+    "name": "猪肉",
+    "category": "肉类",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 242, "protein_g": 17, "fat_g": 14, "thiamin_mg": 0.9},
+    "safety_notes": "选瘦肉,煮透去筋;勿喂肥肉"
+  },
+  {
+    "name": "蛋黄",
+    "category": "蛋类",
+    "min_age_months": 6,
+    "allergen_group": "蛋",
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 322, "protein_g": 16, "iron_mg": 2.7, "vit_a_ug": 381},
+    "safety_notes": "高致敏食物,首次1/4个煮熟压泥;观察3天无反应再加量"
+  },
+  {
+    "name": "鳕鱼",
+    "category": "鱼虾",
+    "min_age_months": 6,
+    "allergen_group": "鱼",
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 82, "protein_g": 18, "fat_g": 0.7, "iodine_ug": 110},
+    "safety_notes": "高致敏;仔细去除骨刺;首次少量观察3天"
+  },
+  {
+    "name": "三文鱼",
+    "category": "鱼虾",
+    "min_age_months": 6,
+    "allergen_group": "鱼",
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 208, "protein_g": 20, "fat_g": 13, "omega3_g": 2.3, "vit_d_ug": 11},
+    "safety_notes": "富DHA;去刺去鳞蒸熟制泥"
+  },
+  {
+    "name": "豆腐",
+    "category": "豆类",
+    "min_age_months": 8,
+    "allergen_group": "大豆",
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 76, "protein_g": 8, "calcium_mg": 130, "iron_mg": 1.5},
+    "safety_notes": "北豆腐更补钙;焯水后压碎"
+  },
+  {
+    "name": "花生酱",
+    "category": "坚果",
+    "min_age_months": 6,
+    "allergen_group": "花生",
+    "choking_hazard_level": "needs_processing",
+    "nutrition": {"kcal": 588, "protein_g": 25, "fat_g": 50, "iron_mg": 1.9},
+    "safety_notes": "高致敏;必须用100%纯花生酱(无糖无盐);薄薄涂抹混入米糊,禁直接勺喂(黏稠噎呛)"
+  },
+  {
+    "name": "核桃粉",
+    "category": "坚果",
+    "min_age_months": 8,
+    "allergen_group": "坚果",
+    "choking_hazard_level": "needs_processing",
+    "nutrition": {"kcal": 654, "protein_g": 15, "fat_g": 65, "omega3_g": 9, "iron_mg": 2.9},
+    "safety_notes": "高致敏;必须磨成细粉,混入果泥/米糊;勿整粒喂(噎呛)"
+  },
+  {
+    "name": "酸奶",
+    "category": "奶类",
+    "min_age_months": 8,
+    "allergen_group": "牛奶",
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 72, "protein_g": 2.5, "calcium_mg": 100, "fat_g": 1.5},
+    "safety_notes": "选无糖全脂原味酸奶;勿用蜂蜜调味(<12月)"
+  },
+  {
+    "name": "强化铁米粉",
+    "category": "谷类",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 380, "carb_g": 78, "protein_g": 6, "iron_mg": 8},
+    "safety_notes": "辅食首选,补铁重要来源;按包装比例冲调"
+  },
+  {
+    "name": "菠菜",
+    "category": "蔬菜",
+    "min_age_months": 6,
+    "allergen_group": null,
+    "choking_hazard_level": "none",
+    "nutrition": {"kcal": 23, "carb_g": 3.6, "vit_a_ug": 469, "vit_c_mg": 28, "iron_mg": 2.7, "folate_ug": 194},
+    "safety_notes": "先焯水去除大部分草酸,再蒸软制泥"
+  }
+]

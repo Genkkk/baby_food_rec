@@ -1,0 +1,356 @@
+[
+  {
+    "name": "米粉糊",
+    "min_age": 6,
+    "max_age": 9,
+    "texture": "puree",
+    "meal_type": "breakfast",
+    "steps": [
+      "取米粉2勺放入消毒碗中",
+      "加入70℃温水约30ml,边加边顺时针搅拌",
+      "搅拌至无颗粒、稀糊状(早期偏稀)",
+      "晾至室温(约37℃)即可喂食"
+    ],
+    "portions_by_age": {"6": "30g米粉+150ml水", "7": "40g米粉+200ml水", "8": "50g米粉+250ml水"},
+    "nutrition": {"kcal": 110, "carb_g": 24, "protein_g": 2, "iron_mg": 0.3},
+    "prep_min": 2,
+    "cook_min": 3,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南",
+    "tags": ["初期辅食", "易消化", "低敏", "补碳水"],
+    "ingredients": [
+      {"name": "米粉", "amount": "30", "unit": "g"}
+    ]
+  },
+  {
+    "name": "苹果泥",
+    "min_age": 6,
+    "max_age": 9,
+    "texture": "puree",
+    "meal_type": "snack",
+    "steps": [
+      "苹果洗净去皮去核,切小块",
+      "上锅蒸8-10分钟至软烂",
+      "取出放入研磨碗压成细腻果泥",
+      "兑少量温水调至适宜稀稠度,晾至室温"
+    ],
+    "portions_by_age": {"6": "30g", "7": "50g", "8": "80g"},
+    "nutrition": {"kcal": 52, "carb_g": 14, "vit_c_mg": 5, "fiber_g": 2.4},
+    "prep_min": 5,
+    "cook_min": 10,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南",
+    "tags": ["初期辅食", "易消化", "水果", "低敏"],
+    "ingredients": [
+      {"name": "苹果", "amount": "100", "unit": "g"}
+    ]
+  },
+  {
+    "name": "西兰花牛肉泥",
+    "min_age": 6,
+    "max_age": 9,
+    "texture": "puree",
+    "meal_type": "lunch",
+    "steps": [
+      "牛肉去筋膜切小丁,冷水下锅焯去血沫",
+      "换清水炖煮40分钟至软烂",
+      "西兰花掰小朵,焯水3分钟后捞出",
+      "将牛肉、西兰花加少量肉汤放入料理机打成细腻泥",
+      "过筛后晾至室温喂食"
+    ],
+    "portions_by_age": {"6": "牛肉20g+西兰花20g", "7": "牛肉30g+西兰花30g", "8": "牛肉40g+西兰花40g"},
+    "nutrition": {"kcal": 90, "protein_g": 12, "iron_mg": 1.8, "vit_c_mg": 30, "zinc_mg": 2},
+    "prep_min": 10,
+    "cook_min": 45,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南;富铁搭配维C促吸收",
+    "tags": ["补铁", "高蛋白", "蔬菜肉搭配", "维C助铁吸收"],
+    "ingredients": [
+      {"name": "牛肉", "amount": "30", "unit": "g"},
+      {"name": "西兰花", "amount": "30", "unit": "g"}
+    ]
+  },
+  {
+    "name": "胡萝卜南瓜泥",
+    "min_age": 6,
+    "max_age": 9,
+    "texture": "puree",
+    "meal_type": "dinner",
+    "steps": [
+      "胡萝卜、南瓜去皮去瓤,切薄片",
+      "上锅蒸15分钟至能用筷子轻松戳透",
+      "滴入2滴植物油(如核桃油)",
+      "压成细腻泥,过筛更顺滑",
+      "晾至室温喂食"
+    ],
+    "portions_by_age": {"6": "各20g", "7": "各30g", "8": "各40g"},
+    "nutrition": {"kcal": 32, "carb_g": 7, "vit_a_ug": 500, "vit_c_mg": 8, "fiber_g": 1.5},
+    "prep_min": 8,
+    "cook_min": 15,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南;β-胡萝卜素需油脂助吸收",
+    "tags": ["维A", "护眼", "易消化", "蔬菜"],
+    "ingredients": [
+      {"name": "胡萝卜", "amount": "30", "unit": "g"},
+      {"name": "南瓜", "amount": "30", "unit": "g"}
+    ]
+  },
+  {
+    "name": "蛋黄强化铁米粉",
+    "min_age": 6,
+    "max_age": 9,
+    "texture": "puree",
+    "meal_type": "breakfast",
+    "steps": [
+      "鸡蛋冷水下锅,水开后煮10分钟至全熟",
+      "取出过凉水,剥壳取蛋黄",
+      "取1/4-1/2个蛋黄压碎,加少量温水调成蛋黄泥",
+      "强化铁米粉按比例冲调成稀糊",
+      "将蛋黄泥拌入米粉糊中搅拌均匀"
+    ],
+    "portions_by_age": {"6": "蛋黄1/4个+米粉20g", "7": "蛋黄1/2个+米粉30g", "8": "蛋黄1个+米粉40g"},
+    "nutrition": {"kcal": 130, "protein_g": 7, "iron_mg": 3, "vit_a_ug": 100, "carb_g": 18},
+    "prep_min": 5,
+    "cook_min": 12,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南;双重补铁组合",
+    "tags": ["补铁", "高蛋白", "初期辅食", "高致敏-首次少量"],
+    "ingredients": [
+      {"name": "蛋黄", "amount": "1个", "unit": "个"},
+      {"name": "强化铁米粉", "amount": "30", "unit": "g"}
+    ]
+  },
+  {
+    "name": "梨泥",
+    "min_age": 6,
+    "max_age": 9,
+    "texture": "puree",
+    "meal_type": "snack",
+    "steps": [
+      "梨洗净去皮去核,切小块",
+      "上锅蒸8分钟至微软",
+      "压成细腻果泥,可过筛",
+      "兑少量温水调稀,晾至室温"
+    ],
+    "portions_by_age": {"6": "30g", "7": "50g", "8": "80g"},
+    "nutrition": {"kcal": 57, "carb_g": 15, "vit_c_mg": 4, "fiber_g": 3.1},
+    "prep_min": 5,
+    "cook_min": 8,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南",
+    "tags": ["初期辅食", "水果", "润肠", "低敏"],
+    "ingredients": [
+      {"name": "梨", "amount": "100", "unit": "g"}
+    ]
+  },
+  {
+    "name": "鳕鱼胡萝卜泥",
+    "min_age": 6,
+    "max_age": 9,
+    "texture": "puree",
+    "meal_type": "dinner",
+    "steps": [
+      "鳕鱼解冻,仔细检查去骨去皮,切小块",
+      "柠檬片腌5分钟去腥(用后弃)",
+      "胡萝卜去皮切薄片,先蒸10分钟",
+      "鳕鱼放胡萝卜上同蒸5-8分钟至熟透",
+      "一起压成细腻泥,确认无刺后喂食"
+    ],
+    "portions_by_age": {"6": "鳕鱼20g+胡萝卜20g", "7": "鳕鱼30g+胡萝卜30g", "8": "鳕鱼40g+胡萝卜30g"},
+    "nutrition": {"kcal": 60, "protein_g": 9, "fat_g": 0.5, "vit_a_ug": 400, "iodine_ug": 50},
+    "prep_min": 12,
+    "cook_min": 18,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南;首次尝试鱼类少量观察3天",
+    "tags": ["高蛋白", "低脂", "补碘", "高致敏-首次少量"],
+    "ingredients": [
+      {"name": "鳕鱼", "amount": "30", "unit": "g"},
+      {"name": "胡萝卜", "amount": "30", "unit": "g"}
+    ]
+  },
+  {
+    "name": "鸡肉西兰花糊",
+    "min_age": 9,
+    "max_age": 12,
+    "texture": "mash",
+    "meal_type": "lunch",
+    "steps": [
+      "鸡胸肉去筋膜,切小丁,冷水下锅焯去血沫",
+      "换水煮20分钟至熟透",
+      "西兰花掰小朵,焯水2分钟",
+      "将鸡肉、西兰花用研磨碗压成粗颗粒糊(保留颗粒感)",
+      "拌入少量米汤调稠度,晾至室温"
+    ],
+    "portions_by_age": {"9": "鸡肉40g+西兰花30g", "10": "鸡肉50g+西兰花40g", "11": "鸡肉60g+西兰花50g"},
+    "nutrition": {"kcal": 85, "protein_g": 13, "fat_g": 2, "vit_c_mg": 25, "iron_mg": 0.7},
+    "prep_min": 10,
+    "cook_min": 25,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南;9月龄起过渡颗粒感",
+    "tags": ["高蛋白", "蔬菜肉搭配", "过渡质地"],
+    "ingredients": [
+      {"name": "鸡肉", "amount": "50", "unit": "g"},
+      {"name": "西兰花", "amount": "40", "unit": "g"}
+    ]
+  },
+  {
+    "name": "三文鱼大米泥",
+    "min_age": 9,
+    "max_age": 12,
+    "texture": "mash",
+    "meal_type": "dinner",
+    "steps": [
+      "大米淘洗后加5倍水煮成软粥",
+      "三文鱼去刺去皮,切小块",
+      "三文鱼上锅蒸6-8分钟至熟透",
+      "将软粥和三文鱼用勺压成带颗粒的糊",
+      "可加少许蒸鱼出的汤汁调稀"
+    ],
+    "portions_by_age": {"9": "三文鱼30g+大米20g", "10": "三文鱼40g+大米30g", "11": "三文鱼50g+大米40g"},
+    "nutrition": {"kcal": 150, "protein_g": 12, "fat_g": 8, "omega3_g": 1.5, "vit_d_ug": 6, "carb_g": 10},
+    "prep_min": 8,
+    "cook_min": 30,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南;DHA促进神经发育",
+    "tags": ["DHA", "高蛋白", "过渡质地", "脑发育"],
+    "ingredients": [
+      {"name": "三文鱼", "amount": "40", "unit": "g"},
+      {"name": "大米", "amount": "30", "unit": "g"}
+    ]
+  },
+  {
+    "name": "豆腐蔬菜粗颗粒",
+    "min_age": 9,
+    "max_age": 12,
+    "texture": "coarse",
+    "meal_type": "lunch",
+    "steps": [
+      "北豆腐切小丁,焯水2分钟去豆腥",
+      "西兰花掰小朵焯水,切成豌豆大碎粒",
+      "锅中加少量水煮开,下豆腐丁煮3分钟",
+      "加入西兰花碎同煮2分钟至食材软烂",
+      "用勺背轻压保留颗粒感,晾至室温"
+    ],
+    "portions_by_age": {"9": "豆腐50g+西兰花30g", "10": "豆腐60g+西兰花40g", "11": "豆腐80g+西兰花50g"},
+    "nutrition": {"kcal": 60, "protein_g": 7, "calcium_mg": 90, "vit_c_mg": 20, "iron_mg": 1},
+    "prep_min": 8,
+    "cook_min": 10,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南;植物蛋白+补钙",
+    "tags": ["植物蛋白", "补钙", "高致敏-首次少量", "粗颗粒过渡"],
+    "ingredients": [
+      {"name": "豆腐", "amount": "60", "unit": "g"},
+      {"name": "西兰花", "amount": "40", "unit": "g"}
+    ]
+  },
+  {
+    "name": "花生酱米糊",
+    "min_age": 6,
+    "max_age": 9,
+    "texture": "puree",
+    "meal_type": "breakfast",
+    "steps": [
+      "米粉按比例用温水冲调成稀糊",
+      "取100%纯花生酱1小勺(约5g)",
+      "将花生酱彻底搅散入米糊,确保无黏团",
+      "搅拌至顺滑均匀,晾至室温",
+      "首次只喂1-2勺,观察3天无过敏再加量"
+    ],
+    "portions_by_age": {"6": "花生酱5g+米粉20g", "7": "花生酱8g+米粉30g", "8": "花生酱10g+米粉40g"},
+    "nutrition": {"kcal": 180, "protein_g": 6, "fat_g": 8, "carb_g": 22, "iron_mg": 1},
+    "prep_min": 3,
+    "cook_min": 3,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南;早期引入花生可降低过敏风险",
+    "tags": ["高致敏-首次少量", "早期引入降敏", "优质脂肪", "高蛋白"],
+    "ingredients": [
+      {"name": "花生酱", "amount": "8", "unit": "g"},
+      {"name": "米粉", "amount": "30", "unit": "g"}
+    ]
+  },
+  {
+    "name": "核桃粉苹果泥",
+    "min_age": 9,
+    "max_age": 12,
+    "texture": "mash",
+    "meal_type": "snack",
+    "steps": [
+      "苹果洗净去皮去核,切小块上锅蒸8分钟",
+      "压成带细微颗粒的果泥",
+      "核桃仁干锅小火焙香,完全冷却后用料理机打成细粉",
+      "取核桃粉1小勺(约3g)拌入苹果泥",
+      "搅拌均匀,首次少量观察3天"
+    ],
+    "portions_by_age": {"9": "苹果80g+核桃粉3g", "10": "苹果100g+核桃粉5g", "11": "苹果120g+核桃粉8g"},
+    "nutrition": {"kcal": 100, "carb_g": 14, "fat_g": 4, "omega3_g": 0.6, "protein_g": 1.5, "fiber_g": 2.5},
+    "prep_min": 8,
+    "cook_min": 10,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南;核桃富含α-亚麻酸",
+    "tags": ["omega3", "脑发育", "高致敏-首次少量", "水果加餐"],
+    "ingredients": [
+      {"name": "核桃粉", "amount": "5", "unit": "g"},
+      {"name": "苹果", "amount": "100", "unit": "g"}
+    ]
+  },
+  {
+    "name": "鸡肉胡萝卜小块",
+    "min_age": 12,
+    "max_age": 18,
+    "texture": "chunk",
+    "meal_type": "lunch",
+    "steps": [
+      "鸡腿肉去骨去皮,切成1cm小丁",
+      "胡萝卜去皮切成1cm小丁",
+      "锅中加少量水,下胡萝卜煮8分钟至半软",
+      "加入鸡丁同煮6-8分钟至肉熟蔬软",
+      "捞出沥汤,用手或勺背轻压确认软烂即可"
+    ],
+    "portions_by_age": {"12": "鸡肉50g+胡萝卜40g", "14": "鸡肉60g+胡萝卜50g", "16": "鸡肉70g+胡萝卜60g"},
+    "nutrition": {"kcal": 110, "protein_g": 13, "fat_g": 3, "vit_a_ug": 600, "iron_mg": 0.9},
+    "prep_min": 10,
+    "cook_min": 18,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》幼儿喂养指南;1岁后锻炼咀嚼",
+    "tags": ["咀嚼练习", "高蛋白", "块状过渡", "维A"],
+    "ingredients": [
+      {"name": "鸡肉", "amount": "60", "unit": "g"},
+      {"name": "胡萝卜", "amount": "50", "unit": "g"}
+    ]
+  },
+  {
+    "name": "猪肉面条",
+    "min_age": 18,
+    "max_age": 24,
+    "texture": "chunk",
+    "meal_type": "dinner",
+    "steps": [
+      "小麦粉加水和成软面团,醒15分钟后擀薄切细短面条",
+      "猪肉去筋切小丁,冷水下锅焯去血沫",
+      "换水煮肉15分钟至软",
+      "下短面条同煮8-10分钟至软烂",
+      "用筷子夹断确认无硬芯,可少量切碎后再喂"
+    ],
+    "portions_by_age": {"18": "猪肉40g+面条50g", "20": "猪肉50g+面条60g", "22": "猪肉60g+面条70g"},
+    "nutrition": {"kcal": 250, "protein_g": 15, "carb_g": 35, "fat_g": 5, "iron_mg": 1.5, "thiamin_mg": 0.5},
+    "prep_min": 20,
+    "cook_min": 25,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》幼儿喂养指南;含麸质,适合已适应小麦的幼儿",
+    "tags": ["咀嚼练习", "主食", "高蛋白", "块状", "含麸质"],
+    "ingredients": [
+      {"name": "猪肉", "amount": "50", "unit": "g"},
+      {"name": "小麦粉", "amount": "60", "unit": "g"}
+    ]
+  },
+  {
+    "name": "酸奶水果碗",
+    "min_age": 12,
+    "max_age": 24,
+    "texture": "coarse",
+    "meal_type": "snack",
+    "steps": [
+      "苹果洗净去皮去核,切极小丁(约5mm)",
+      "取无糖全脂原味酸奶100g入碗",
+      "将苹果丁拌入酸奶",
+      "可轻压部分苹果丁出汁增加甜味",
+      "即拌即食,室温放置不超过30分钟"
+    ],
+    "portions_by_age": {"12": "酸奶80g+苹果30g", "15": "酸奶100g+苹果50g", "18": "酸奶120g+苹果60g", "24": "酸奶150g+苹果80g"},
+    "nutrition": {"kcal": 90, "protein_g": 3.5, "calcium_mg": 100, "vit_c_mg": 3, "carb_g": 12},
+    "prep_min": 5,
+    "cook_min": 0,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》幼儿喂养指南;补钙+益生菌,无需烹调",
+    "tags": ["补钙", "益生菌", "免烹", "水果加餐"],
+    "ingredients": [
+      {"name": "酸奶", "amount": "100", "unit": "g"},
+      {"name": "苹果", "amount": "50", "unit": "g"}
+    ]
+  }
+]
