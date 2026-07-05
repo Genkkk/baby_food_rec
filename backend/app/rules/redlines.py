@@ -45,3 +45,29 @@ def recipe_age_range_rule(rr: ResolvedRecipe, ctx: BabyContext):
         return [Violation("recipe_age_out_of_range", "block",
                           f"{r.name}适用{r.min_age}-{r.max_age}月,宝宝{ctx.age_months}月")]
     return []
+
+
+def honey_rule(ing, ctx: BabyContext):
+    if ing.name == HONEY and ctx.age_months < HONEY_MIN_AGE:
+        return [Violation("honey_under_12m", "block", "蜂蜜<12月禁(肉毒杆菌风险)")]
+    return []
+
+
+def salt_sugar_rule(ing, ctx: BabyContext):
+    if ing.name == SALT and ctx.age_months < SALT_MIN_AGE:
+        return [Violation("salt_under_12m", "block", "盐<12月不添加")]
+    if ing.name == SUGAR and ctx.age_months < SUGAR_MIN_AGE:
+        return [Violation("sugar_under_24m", "block", "糖<24月禁")]
+    return []
+
+
+def caffeine_rule(ing, ctx: BabyContext):
+    if ing.name in CAFFEINE_INGREDIENTS:
+        return [Violation("caffeine_banned", "block", f"{ing.name}含咖啡因,6-24月全禁")]
+    return []
+
+
+def forbidden_ingredients_rule(ing, ctx: BabyContext):
+    if ing.name in FORBIDDEN_INGREDIENTS:
+        return [Violation("forbidden_ingredient", "block", f"{ing.name}在禁用食材名单")]
+    return []
