@@ -82,3 +82,10 @@ def choking_rule(rr: ResolvedRecipe, ctx: BabyContext):
             out.append(Violation("choking_needs_processing", "block",
                                  f"{ing.name}需磨碎,仅可用于泥/糊质地食谱"))
     return out
+
+
+def new_high_allergen_rule(ing, ctx: BabyContext):
+    if ing.allergen_group in HIGH_ALLERGEN_GROUPS and ing.id not in ctx.tried_ingredient_ids:
+        return [Violation("new_high_allergen", "warn",
+                          f"{ing.name}属高致敏组且未尝试过,首次少量·观察3天")]
+    return []
