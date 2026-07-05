@@ -1,4 +1,4 @@
-from app.models.enums import Texture
+from app.models.enums import ChokingHazardLevel, Texture
 from app.rules.context import BabyContext, ResolvedRecipe, Violation
 
 # 显式红线阈值(代码兜底,数据填错也拦得住)
@@ -71,3 +71,14 @@ def forbidden_ingredients_rule(ing, ctx: BabyContext):
     if ing.name in FORBIDDEN_INGREDIENTS:
         return [Violation("forbidden_ingredient", "block", f"{ing.name}在禁用食材名单")]
     return []
+
+
+def choking_rule(rr: ResolvedRecipe, ctx: BabyContext):
+    out = []
+    for ing in rr.ingredients:
+        if ing.choking_hazard_level == ChokingHazardLevel.forbidden:
+            out.append(Violation("choking_forbidden", "block", f"{ing.name}为噎呛禁用食材"))
+        elif ing.choking_hazard_level == ChokingHazardLevel.needs_processing and rr.recipe.texture not in SAFE_TEXTURES_FOR_PROCESSING:
+            out.append(Violation("choking_needs_processing", "block",
+                                 f"{ing.name}需磨碎,仅可用于泥/糊质地食谱"))
+    return out
