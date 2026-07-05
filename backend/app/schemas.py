@@ -1,0 +1,33 @@
+from datetime import date
+from pydantic import BaseModel
+
+
+class SendCodeRequest(BaseModel):
+    phone: str
+
+
+class LoginRequest(BaseModel):
+    phone: str
+    code: str
+
+
+class BabyCreate(BaseModel):
+    name: str
+    birth_date: date
+    gender: str | None = None
+
+
+class BabyUpdate(BaseModel):
+    name: str | None = None
+    birth_date: date | None = None
+    gender: str | None = None
+
+
+class AllergenUpdate(BaseModel):
+    confirmed: list[str]
+    avoidance: list[str]
+
+
+class PreferenceUpdate(BaseModel):
+    liked: list[str]
+    disliked: list[str]
