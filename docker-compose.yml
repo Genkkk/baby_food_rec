@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: babyfood
+      POSTGRES_PASSWORD: babyfood
+      POSTGRES_DB: babyfood
+    ports:
+      - "5432:5432"
+    volumes:
+      - babyfood_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U babyfood"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  babyfood_pgdata:
