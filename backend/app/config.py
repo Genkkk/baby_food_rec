@@ -8,6 +8,9 @@ class Settings(BaseSettings):
         "postgresql+psycopg://babyfood:babyfood@localhost:5432/babyfood"
     )
     app_name: str = "Baby Food Rec"
+    llm_base_url: str = "https://api.deepseek.com"
+    llm_api_key: str = ""
+    llm_model: str = "deepseek-chat"
 
 
 settings = Settings()
