@@ -200,3 +200,33 @@ def test_by_ingredients_llm_fail_degrades_to_least_missing(seed_data, db_session
     plan, missing = recommend_by_ingredients_ai(db_session, baby.id, date(2026, 7, 5), "lunch", ["牛肉", "西兰花"], mock)
     assert plan.meals["lunch"]["recipe_id"] == target_id
     assert missing == []
+
+
+def test_swap_persists_after_expire_reload(seed_data, db_session):
+    from app.recommend.ai_pipeline import recommend_swap_ai
+    baby = make_baby(db_session, birth_date=date(2025, 11, 5))
+    bf_id = _rid(db_session, "米粉糊")
+    plan = DailyPlan(baby_id=baby.id, date=date(2026, 7, 5),
+                     meals={"breakfast": {"recipe_id": bf_id}}, llm_explanation="x")
+    db_session.add(plan); db_session.flush()
+    new_id = _rid(db_session, "花生酱米糊")
+    mock = MockLLMService([json.dumps({"choices": {"breakfast": {"recipe_id": new_id, "reason": "r"}},
+                                        "summary": "s"})])
+    recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", mock, exclude_recipe_id=bf_id)
+    # expire + reload to prove persistence
+    db_session.expire_all()
+    reloaded = db_session.get(DailyPlan, plan.id)
+    assert reloaded.meals["breakfast"]["recipe_id"] == new_id
+
+
+def test_by_ingredients_persists_after_expire_reload(seed_data, db_session):
+    from app.recommend.ai_pipeline import recommend_by_ingredients_ai
+    baby = make_baby(db_session, birth_date=date(2025, 11, 5))
+    target_id = _rid(db_session, "西兰花牛肉泥")
+    mock = MockLLMService([json.dumps({"choices": {"lunch": {"recipe_id": target_id, "reason": "r"}},
+                                       "summary": "s"})])
+    plan, _ = recommend_by_ingredients_ai(db_session, baby.id, date(2026, 7, 5), "lunch", ["牛肉"], mock)
+    # expire + reload
+    db_session.expire_all()
+    reloaded = db_session.get(DailyPlan, plan.id)
+    assert reloaded.meals["lunch"]["recipe_id"] == target_id

@@ -100,7 +100,9 @@ def recommend_swap_ai(session: Session, baby_id: int, today: date, meal: str,
     resolved = guardrail(picks["choices"] if picks else {}, {meal: candidates}, ctx, profile)
     res = resolved[meal]
     if res["recipe_id"] is not None:
-        plan.meals[meal] = {"recipe_id": res["recipe_id"]}
+        # Reassign full dict (spread) so SQLAlchemy marks the JSON column dirty.
+        # In-place `plan.meals[meal] = ...` is NOT detected by the default JSON type.
+        plan.meals = {**plan.meals, meal: {"recipe_id": res["recipe_id"]}}
     session.flush()
     return plan
 
@@ -144,9 +146,10 @@ def recommend_by_ingredients_ai(session: Session, baby_id: int, today: date, mea
     resolved = guardrail(picks["choices"] if picks else {}, {meal: candidate_rrs}, ctx, profile)
     res = resolved[meal]
     if res["recipe_id"] is not None:
-        plan.meals[meal] = {"recipe_id": res["recipe_id"]}
-        chosen_rr = next(rr for rr in candidate_rrs if rr.recipe.id == res["recipe_id"])
-        missing = missing_of(chosen_rr)
+        # Reassign full dict (spread) so SQLAlchemy marks the JSON column dirty.
+        # In-place `plan.meals[meal] = ...` is NOT detected by the default JSON type.
+        plan.meals = {**plan.meals, meal: {"recipe_id": res["recipe_id"]}}
+        missing = next(m for rr, m in candidates if rr.recipe.id == res["recipe_id"])
     else:
         missing = []
     session.flush()
