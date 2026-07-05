@@ -104,3 +104,61 @@ def test_cache_upgrades_rule_only_row(seed_data, db_session):
     plan = recommend_today_ai(db_session, baby.id, date(2026, 7, 5), mock)
     assert plan.llm_explanation == "upgraded"
     assert db_session.query(DailyPlan).filter_by(baby_id=baby.id).count() == 1
+
+
+def test_swap_writes_a_different_recipe(seed_data, db_session):
+    from app.recommend.ai_pipeline import recommend_swap_ai
+    baby = make_baby(db_session, birth_date=date(2025, 11, 5))
+    bf_id = _rid(db_session, "米粉糊")
+    # pre-seed today's plan with breakfast = 米粉糊
+    plan = DailyPlan(baby_id=baby.id, date=date(2026, 7, 5),
+                     meals={"breakfast": {"recipe_id": bf_id}}, llm_explanation="x")
+    db_session.add(plan); db_session.flush()
+    # mock returns a different breakfast candidate
+    new_id = _rid(db_session, "蛋黄强化铁米粉")
+    mock = MockLLMService([json.dumps({"choices": {"breakfast": {"recipe_id": new_id, "reason": "换口味"}},
+                                        "summary": "换"})])
+    out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", mock, exclude_recipe_id=bf_id)
+    assert out.meals["breakfast"]["recipe_id"] == new_id
+    assert out.meals["breakfast"]["recipe_id"] != bf_id
+
+
+def test_swap_no_change_when_pool_empty_after_exclude(seed_data, db_session):
+    from app.recommend.ai_pipeline import recommend_swap_ai
+    # For an 8mo baby, lunch has exactly ONE rule-allowed candidate (西兰花牛肉泥; the 9-12
+    # lunch recipes are age-filtered). Excluding it -> empty pool -> plan unchanged.
+    baby = make_baby(db_session, birth_date=date(2025, 11, 5))
+    lunch_id = _rid(db_session, "西兰花牛肉泥")
+    plan = DailyPlan(baby_id=baby.id, date=date(2026, 7, 5),
+                     meals={"lunch": {"recipe_id": lunch_id}}, llm_explanation="x")
+    db_session.add(plan); db_session.flush()
+    mock = MockLLMService(["unused"])
+    out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "lunch", mock, exclude_recipe_id=lunch_id)
+    assert out.meals["lunch"]["recipe_id"] == lunch_id   # unchanged
+    assert len(mock.calls) == 0                           # LLM not called (early return)
+
+
+def test_swap_generates_plan_if_missing(seed_data, db_session):
+    from app.recommend.ai_pipeline import recommend_swap_ai
+    baby = make_baby(db_session, birth_date=date(2025, 11, 5))
+    # no pre-existing plan -> swap first calls recommend_today_ai, then swaps
+    ch = _choices(db_session)
+    gen = json.dumps({"choices": ch, "summary": "init"})
+    swap_id = _rid(db_session, "蛋黄强化铁米粉")
+    sw = json.dumps({"choices": {"breakfast": {"recipe_id": swap_id, "reason": "r"}}, "summary": "s"})
+    mock = MockLLMService([gen, sw])
+    out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", mock, exclude_recipe_id=ch["breakfast"]["recipe_id"])
+    assert out.meals["breakfast"]["recipe_id"] == swap_id
+
+
+def test_swap_llm_fail_degrades_to_top1(seed_data, db_session):
+    from app.recommend.ai_pipeline import recommend_swap_ai
+    baby = make_baby(db_session, birth_date=date(2025, 11, 5))
+    bf_id = _rid(db_session, "米粉糊")
+    plan = DailyPlan(baby_id=baby.id, date=date(2026, 7, 5),
+                     meals={"breakfast": {"recipe_id": bf_id}}, llm_explanation="x")
+    db_session.add(plan); db_session.flush()
+    mock = MockLLMService([LLMError("x"), LLMError("y")])
+    out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", mock, exclude_recipe_id=bf_id)
+    assert out.meals["breakfast"]["recipe_id"] != bf_id    # degraded to a different candidate
+    assert len(mock.calls) == 2

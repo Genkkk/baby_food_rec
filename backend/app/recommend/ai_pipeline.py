@@ -5,8 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.llm.service import LLMError, LLMService
+from app.models.enums import MealType
 from app.models.plan import DailyPlan
-from app.recommend.ai_prompt import build_prompt, parse_response
+from app.recommend.ai_prompt import build_prompt, build_swap_prompt, parse_response
 from app.recommend.context import build_profile
 from app.recommend.guardrail import guardrail
 from app.recommend.pipeline import _MEAL_ORDER, _recipes_of_meal
@@ -14,6 +15,20 @@ from app.recommend.scoring import sort_key
 from app.recommend.rules_observation import one_new_allergen_rule
 from app.rules.context import ResolvedRecipe
 from app.rules.engine import filter_recipes
+
+
+def _call_with_retry(llm: LLMService, messages: list[dict]) -> dict | None:
+    """One call + one retry on LLMError or parse-None. Returns parsed dict or None."""
+    picks: Optional[dict] = None
+    for _attempt in (1, 2):
+        try:
+            raw = llm.call(messages)
+            picks = parse_response(raw)
+            if picks is not None:
+                break
+        except LLMError:
+            continue
+    return picks
 
 
 def recommend_today_ai(session: Session, baby_id: int, today: date, llm: LLMService) -> DailyPlan:
@@ -34,15 +49,7 @@ def recommend_today_ai(session: Session, baby_id: int, today: date, llm: LLMServ
         allowed.sort(key=lambda rr: sort_key(rr, profile))
         candidates_per_meal[meal_type.value] = allowed
 
-    picks: Optional[dict] = None
-    for _attempt in (1, 2):
-        try:
-            raw = llm.call(build_prompt(profile, candidates_per_meal))
-            picks = parse_response(raw)
-            if picks is not None:
-                break
-        except LLMError:
-            continue
+    picks = _call_with_retry(llm, build_prompt(profile, candidates_per_meal))
 
     per_meal_picks = picks["choices"] if picks else {}
     summary = picks["summary"] if picks else None
@@ -59,5 +66,35 @@ def recommend_today_ai(session: Session, baby_id: int, today: date, llm: LLMServ
     else:
         plan = DailyPlan(baby_id=baby_id, date=today, meals=meals, llm_explanation=summary)
         session.add(plan)
+    session.flush()
+    return plan
+
+
+def recommend_swap_ai(session: Session, baby_id: int, today: date, meal: str,
+                      llm: LLMService, exclude_recipe_id: int) -> DailyPlan:
+    plan = session.execute(
+        select(DailyPlan).where(DailyPlan.baby_id == baby_id, DailyPlan.date == today)
+    ).scalar_one_or_none()
+    if plan is None:
+        plan = recommend_today_ai(session, baby_id, today, llm)
+
+    profile = build_profile(session, baby_id, today)
+    ctx = profile.to_baby_context()
+
+    meal_type = MealType(meal)
+    rrs = [ResolvedRecipe(r, ings) for (r, ings) in _recipes_of_meal(session, meal_type)]
+    allowed = filter_recipes(rrs, ctx)
+    allowed = [rr for rr in allowed if not one_new_allergen_rule(rr, profile)]
+    allowed.sort(key=lambda rr: sort_key(rr, profile))
+    candidates = [rr for rr in allowed if rr.recipe.id != exclude_recipe_id]
+
+    if not candidates:
+        return plan
+
+    picks = _call_with_retry(llm, build_swap_prompt(profile, meal, candidates))
+    resolved = guardrail(picks or {}, {meal: candidates}, ctx, profile)
+    res = resolved[meal]
+    if res["recipe_id"] is not None:
+        plan.meals[meal] = {"recipe_id": res["recipe_id"]}
     session.flush()
     return plan
