@@ -79,6 +79,28 @@ def test_put_allergens(client, db_session):
     assert resp2.json()["confirmed"] == ["蛋"]
 
 
+def test_put_allergens_dedupes_intra_list_dupes(client, db_session):
+    """Regression: intra-list dupes used to hit IntegrityError on the composite
+    PK (baby_id, ingredient_or_group) and return 500."""
+    from app.models.account import User, Baby
+
+    db_session.add(User(phone="13800000000", id=1))
+    db_session.add(Baby(user_id=1, name="宝", birth_date=date(2025, 11, 5)))
+    db_session.flush()
+    h = _auth()
+    resp = client.put(
+        "/api/baby/allergens",
+        json={"confirmed": ["蛋", "蛋"], "avoidance": []},
+        headers=h,
+    )
+    assert resp.status_code == 200
+    # dedupe preserves order, single instance
+    assert resp.json() == {"confirmed": ["蛋"], "avoidance": []}
+    # verify GET sees a single row
+    resp2 = client.get("/api/baby/allergens", headers=h)
+    assert resp2.json() == {"confirmed": ["蛋"], "avoidance": []}
+
+
 def test_put_preferences(client, db_session):
     from app.models.account import User, Baby
 
@@ -93,6 +115,24 @@ def test_put_preferences(client, db_session):
     )
     assert resp.status_code == 200
     assert resp.json()["liked"] == ["牛肉"]
+
+
+def test_put_preferences_dedupes_intra_list_dupes(client, db_session):
+    """Regression: same intra-list-dupe class as allergens, guarded on the
+    composite PK (baby_id, target)."""
+    from app.models.account import User, Baby
+
+    db_session.add(User(phone="13800000000", id=1))
+    db_session.add(Baby(user_id=1, name="宝", birth_date=date(2025, 11, 5)))
+    db_session.flush()
+    h = _auth()
+    resp = client.put(
+        "/api/baby/preferences",
+        json={"liked": ["牛肉", "牛肉", "鱼"], "disliked": ["胡萝卜"]},
+        headers=h,
+    )
+    assert resp.status_code == 200
+    assert resp.json() == {"liked": ["牛肉", "鱼"], "disliked": ["胡萝卜"]}
 
 
 def test_update_baby(client, db_session):

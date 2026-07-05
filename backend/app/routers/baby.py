@@ -99,9 +99,14 @@ def put_allergens(
         raise HTTPException(
             status_code=400, detail="confirmed and avoidance must be disjoint"
         )
+    # Dedupe within each list (preserving order) to avoid IntegrityError on the
+    # composite PK (baby_id, ingredient_or_group) when the same string appears
+    # twice in the same list.
+    confirmed = list(dict.fromkeys(req.confirmed))
+    avoidance = list(dict.fromkeys(req.avoidance))
     baby = _get_or_404_baby(session, user_id)
     session.execute(delete(BabyAllergen).where(BabyAllergen.baby_id == baby.id))
-    for group in req.confirmed:
+    for group in confirmed:
         session.add(
             BabyAllergen(
                 baby_id=baby.id,
@@ -109,7 +114,7 @@ def put_allergens(
                 type=AllergenType.confirmed,
             )
         )
-    for group in req.avoidance:
+    for group in avoidance:
         session.add(
             BabyAllergen(
                 baby_id=baby.id,
@@ -118,7 +123,7 @@ def put_allergens(
             )
         )
     session.flush()
-    return {"confirmed": req.confirmed, "avoidance": req.avoidance}
+    return {"confirmed": confirmed, "avoidance": avoidance}
 
 
 @router.get("/preferences")
@@ -147,9 +152,13 @@ def put_preferences(
         raise HTTPException(
             status_code=400, detail="liked and disliked must be disjoint"
         )
+    # Dedupe within each list (preserving order) — same rationale as
+    # put_allergens, guarding the composite PK (baby_id, target).
+    liked = list(dict.fromkeys(req.liked))
+    disliked = list(dict.fromkeys(req.disliked))
     baby = _get_or_404_baby(session, user_id)
     session.execute(delete(BabyPreference).where(BabyPreference.baby_id == baby.id))
-    for t in req.liked:
+    for t in liked:
         session.add(
             BabyPreference(
                 baby_id=baby.id,
@@ -158,7 +167,7 @@ def put_preferences(
                 sentiment=PreferenceSentiment.like,
             )
         )
-    for t in req.disliked:
+    for t in disliked:
         session.add(
             BabyPreference(
                 baby_id=baby.id,
@@ -168,7 +177,7 @@ def put_preferences(
             )
         )
     session.flush()
-    return {"liked": req.liked, "disliked": req.disliked}
+    return {"liked": liked, "disliked": disliked}
 
 
 @router.get("/tried-ingredients")
