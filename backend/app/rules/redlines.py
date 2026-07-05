@@ -1,4 +1,5 @@
 from app.models.enums import Texture
+from app.rules.context import BabyContext, ResolvedRecipe, Violation
 
 # 显式红线阈值(代码兜底,数据填错也拦得住)
 HONEY = "蜂蜜"
@@ -22,9 +23,6 @@ HIGH_ALLERGEN_GROUPS = frozenset({"蛋", "花生", "鱼", "甲壳", "小麦", "�
 
 # needs_processing 食材仅可用于泥/糊质地(已磨碎形态)
 SAFE_TEXTURES_FOR_PROCESSING = frozenset({Texture.puree, Texture.mash})
-
-
-from app.rules.context import BabyContext, ResolvedRecipe, Violation
 
 
 def age_rule(ing, ctx: BabyContext):

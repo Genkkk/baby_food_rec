@@ -1,4 +1,3 @@
-import pytest
 from app.rules.redlines import age_rule
 
 

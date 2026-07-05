@@ -305,18 +305,18 @@ from app.rules.redlines import recipe_age_range_rule
 
 
 def test_in_range_ok():
-    rr = ResolvedRecipe(recipe=make_recipe(min_age=6, max_age=12), ingredients=[])
+    rr = ResolvedRecipe(recipe=recipe(min_age=6, max_age=12), ingredients=[])
     assert recipe_age_range_rule(rr, ctx(age_months=8)) == []
 
 
 def test_below_range_blocked():
-    rr = ResolvedRecipe(recipe=make_recipe(min_age=9, max_age=12), ingredients=[])
+    rr = ResolvedRecipe(recipe=recipe(min_age=9, max_age=12), ingredients=[])
     v = recipe_age_range_rule(rr, ctx(age_months=6))
     assert len(v) == 1 and v[0].severity == "block" and v[0].rule == "recipe_age_out_of_range"
 
 
 def test_above_range_blocked():
-    rr = ResolvedRecipe(recipe=make_recipe(min_age=6, max_age=9), ingredients=[])
+    rr = ResolvedRecipe(recipe=recipe(min_age=6, max_age=9), ingredients=[])
     v = recipe_age_range_rule(rr, ctx(age_months=12))
     assert len(v) == 1 and v[0].severity == "block"
 ```
@@ -526,33 +526,33 @@ from app.rules.redlines import choking_rule
 
 def test_forbidden_level_blocked():
     nut = ingredient(name="整粒花生", choking_hazard_level=ChokingHazardLevel.forbidden)
-    rr = ResolvedRecipe(recipe=make_recipe(texture=Texture.puree), ingredients=[nut])
+    rr = ResolvedRecipe(recipe=recipe(texture=Texture.puree), ingredients=[nut])
     v = choking_rule(rr, ctx(age_months=12))
     assert len(v) == 1 and v[0].rule == "choking_forbidden" and v[0].severity == "block"
 
 
 def test_needs_processing_ok_in_puree():
     pb = ingredient(name="花生酱", choking_hazard_level=ChokingHazardLevel.needs_processing)
-    rr = ResolvedRecipe(recipe=make_recipe(texture=Texture.puree), ingredients=[pb])
+    rr = ResolvedRecipe(recipe=recipe(texture=Texture.puree), ingredients=[pb])
     assert choking_rule(rr, ctx(age_months=8)) == []
 
 
 def test_needs_processing_ok_in_mash():
     pb = ingredient(name="花生酱", choking_hazard_level=ChokingHazardLevel.needs_processing)
-    rr = ResolvedRecipe(recipe=make_recipe(texture=Texture.mash), ingredients=[pb])
+    rr = ResolvedRecipe(recipe=recipe(texture=Texture.mash), ingredients=[pb])
     assert choking_rule(rr, ctx(age_months=9)) == []
 
 
 def test_needs_processing_blocked_in_chunk():
     pb = ingredient(name="花生酱", choking_hazard_level=ChokingHazardLevel.needs_processing)
-    rr = ResolvedRecipe(recipe=make_recipe(texture=Texture.chunk), ingredients=[pb])
+    rr = ResolvedRecipe(recipe=recipe(texture=Texture.chunk), ingredients=[pb])
     v = choking_rule(rr, ctx(age_months=18))
     assert len(v) == 1 and v[0].rule == "choking_needs_processing"
 
 
 def test_none_level_ok_in_any_texture():
     rice = ingredient(name="米粉", choking_hazard_level=ChokingHazardLevel.none)
-    rr = ResolvedRecipe(recipe=make_recipe(texture=Texture.chunk), ingredients=[rice])
+    rr = ResolvedRecipe(recipe=recipe(texture=Texture.chunk), ingredients=[rice])
     assert choking_rule(rr, ctx(age_months=18)) == []
 ```
 
@@ -691,7 +691,7 @@ def test_ingredient_violations_collects_blocks():
 
 def test_recipe_violations_includes_recipe_and_ingredient_rules():
     nut = ingredient(name="整粒花生", choking_hazard_level=ChokingHazardLevel.forbidden)
-    rr = ResolvedRecipe(recipe=make_recipe(min_age=6, max_age=9, texture=Texture.puree), ingredients=[nut])
+    rr = ResolvedRecipe(recipe=recipe(min_age=6, max_age=9, texture=Texture.puree), ingredients=[nut])
     v = recipe_violations(rr, ctx(age_months=8))
     rules = {x.rule for x in v}
     assert "choking_forbidden" in rules
@@ -699,19 +699,19 @@ def test_recipe_violations_includes_recipe_and_ingredient_rules():
 
 def test_is_recipe_allowed_true_when_no_block():
     rice = ingredient(name="米粉", min_age_months=6)
-    rr = ResolvedRecipe(recipe=make_recipe(min_age=6, max_age=9), ingredients=[rice])
+    rr = ResolvedRecipe(recipe=recipe(min_age=6, max_age=9), ingredients=[rice])
     assert is_recipe_allowed(rr, ctx(age_months=8)) is True
 
 
 def test_is_recipe_allowed_false_when_block():
     nut = ingredient(name="整粒花生", choking_hazard_level=ChokingHazardLevel.forbidden)
-    rr = ResolvedRecipe(recipe=make_recipe(min_age=6, max_age=9, texture=Texture.puree), ingredients=[nut])
+    rr = ResolvedRecipe(recipe=recipe(min_age=6, max_age=9, texture=Texture.puree), ingredients=[nut])
     assert is_recipe_allowed(rr, ctx(age_months=8)) is False
 
 
 def test_warn_does_not_block():
     egg = ingredient(name="蛋黄", allergen_group="蛋", _id=7)
-    rr = ResolvedRecipe(recipe=make_recipe(min_age=6, max_age=9), ingredients=[egg])
+    rr = ResolvedRecipe(recipe=recipe(min_age=6, max_age=9), ingredients=[egg])
     # only a warn present -> still allowed
     assert is_recipe_allowed(rr, ctx(age_months=8)) is True
     rules = {x.severity for x in recipe_violations(rr, ctx(age_months=8))}
@@ -721,8 +721,8 @@ def test_warn_does_not_block():
 def test_filter_recipes_keeps_only_allowed():
     rice = ingredient(name="米粉", min_age_months=6)
     nut = ingredient(name="整粒花生", choking_hazard_level=ChokingHazardLevel.forbidden)
-    ok = ResolvedRecipe(recipe=make_recipe(name="ok", min_age=6, max_age=9), ingredients=[rice])
-    bad = ResolvedRecipe(recipe=make_recipe(name="bad", min_age=6, max_age=9, texture=Texture.puree), ingredients=[nut])
+    ok = ResolvedRecipe(recipe=recipe(name="ok", min_age=6, max_age=9), ingredients=[rice])
+    bad = ResolvedRecipe(recipe=recipe(name="bad", min_age=6, max_age=9, texture=Texture.puree), ingredients=[nut])
     kept = filter_recipes([ok, bad], ctx(age_months=8))
     assert [rr.recipe.name for rr in kept] == ["ok"]
 ```

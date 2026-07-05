@@ -52,8 +52,3 @@ def ingredient():
 @pytest.fixture
 def recipe():
     return make_recipe
-
-
-@pytest.fixture
-def make_recipe_fixture():
-    return make_recipe
