@@ -2,10 +2,8 @@ from datetime import date
 
 from app.auth import create_access_token
 
-TOKEN_HEADERS = {"Authorization": f"Bearer {create_access_token(1, '13800000000')}"}
 
-
-def _auth(client):
+def _auth():
     """Return auth headers for the seeded user (id=1, phone=13800000000).
 
     The caller is responsible for seeding a User row with id=1 into ``db_session``
@@ -22,7 +20,7 @@ def test_create_baby(client, db_session):
 
     db_session.add(User(phone="13800000000", id=1))
     db_session.flush()
-    h = _auth(client)
+    h = _auth()
     resp = client.post(
         "/api/baby", json={"name": "小宝", "birth_date": "2025-11-05"}, headers=h
     )
@@ -38,7 +36,7 @@ def test_get_baby(client, db_session):
     db_session.add(User(phone="13800000000", id=1))
     db_session.add(Baby(user_id=1, name="宝", birth_date=date(2025, 11, 5)))
     db_session.flush()
-    h = _auth(client)
+    h = _auth()
     resp = client.get("/api/baby", headers=h)
     assert resp.status_code == 200
     assert resp.json()["name"] == "宝"
@@ -49,7 +47,7 @@ def test_get_baby_not_found(client, db_session):
 
     db_session.add(User(phone="13800000000", id=1))
     db_session.flush()
-    h = _auth(client)
+    h = _auth()
     resp = client.get("/api/baby", headers=h)
     assert resp.status_code == 404
 
@@ -68,7 +66,7 @@ def test_put_allergens(client, db_session):
     db_session.add(User(phone="13800000000", id=1))
     db_session.add(Baby(user_id=1, name="宝", birth_date=date(2025, 11, 5)))
     db_session.flush()
-    h = _auth(client)
+    h = _auth()
     resp = client.put(
         "/api/baby/allergens",
         json={"confirmed": ["蛋"], "avoidance": ["鱼"]},
@@ -87,7 +85,7 @@ def test_put_preferences(client, db_session):
     db_session.add(User(phone="13800000000", id=1))
     db_session.add(Baby(user_id=1, name="宝", birth_date=date(2025, 11, 5)))
     db_session.flush()
-    h = _auth(client)
+    h = _auth()
     resp = client.put(
         "/api/baby/preferences",
         json={"liked": ["牛肉"], "disliked": ["胡萝卜"]},
@@ -95,3 +93,50 @@ def test_put_preferences(client, db_session):
     )
     assert resp.status_code == 200
     assert resp.json()["liked"] == ["牛肉"]
+
+
+def test_update_baby(client, db_session):
+    from app.models.account import User, Baby
+
+    db_session.add(User(phone="13800000000", id=1))
+    db_session.add(Baby(user_id=1, name="宝", birth_date=date(2025, 11, 5)))
+    db_session.flush()
+    h = _auth()
+    resp = client.put(
+        "/api/baby", json={"name": "小宝"}, headers=h
+    )
+    assert resp.status_code == 200
+    assert resp.json()["name"] == "小宝"
+
+
+def test_get_tried_ingredients(client, db_session):
+    from app.models.account import User, Baby
+    from app.models.enums import TriedStatus
+    from app.models.food import Ingredient
+    from app.models.profile import BabyTriedIngredient
+
+    db_session.add(User(phone="13800000000", id=1))
+    baby = Baby(user_id=1, name="宝", birth_date=date(2025, 11, 5))
+    db_session.add(baby)
+    db_session.add(
+        Ingredient(
+            id=1, name="胡萝卜", category="vegetable", min_age_months=6
+        )
+    )
+    db_session.flush()
+    db_session.add(
+        BabyTriedIngredient(
+            baby_id=baby.id,
+            ingredient_id=1,
+            first_tried_date=date(2025, 12, 1),
+            status=TriedStatus.observing_3d,
+        )
+    )
+    db_session.flush()
+    h = _auth()
+    resp = client.get("/api/baby/tried-ingredients", headers=h)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data) == 1
+    assert data[0]["ingredient_id"] == 1
+    assert data[0]["status"] == "observing_3d"

@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/baby", tags=["baby"])
 def _get_or_404_baby(session: Session, user_id: int) -> Baby:
     baby = session.execute(
         select(Baby).where(Baby.user_id == user_id)
-    ).scalar_one_or_none()
+    ).scalars().first()
     if baby is None:
         raise HTTPException(status_code=404, detail="No baby found")
     return baby
@@ -95,6 +95,10 @@ def put_allergens(
     user_id: int = Depends(get_current_user_id),
     session: Session = Depends(get_session),
 ):
+    if set(req.confirmed) & set(req.avoidance):
+        raise HTTPException(
+            status_code=400, detail="confirmed and avoidance must be disjoint"
+        )
     baby = _get_or_404_baby(session, user_id)
     session.execute(delete(BabyAllergen).where(BabyAllergen.baby_id == baby.id))
     for group in req.confirmed:
@@ -139,6 +143,10 @@ def put_preferences(
     user_id: int = Depends(get_current_user_id),
     session: Session = Depends(get_session),
 ):
+    if set(req.liked) & set(req.disliked):
+        raise HTTPException(
+            status_code=400, detail="liked and disliked must be disjoint"
+        )
     baby = _get_or_404_baby(session, user_id)
     session.execute(delete(BabyPreference).where(BabyPreference.baby_id == baby.id))
     for t in req.liked:
