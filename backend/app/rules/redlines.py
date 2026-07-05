@@ -19,7 +19,7 @@ FORBIDDEN_INGREDIENTS = frozenset({
 })
 
 # 高致敏组(渐进引入 + 首次少量观察)
-HIGH_ALLERGEN_GROUPS = frozenset({"蛋", "花生", "鱼", "甲壳", "小麦", "大豆", "坚果"})
+HIGH_ALLERGEN_GROUPS = frozenset({"蛋", "花生", "鱼", "甲壳", "小麦", "大豆", "坚果", "牛奶"})
 
 # needs_processing 食材仅可用于泥/糊质地(已磨碎形态)
 SAFE_TEXTURES_FOR_PROCESSING = frozenset({Texture.puree, Texture.mash})
