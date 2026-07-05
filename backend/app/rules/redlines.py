@@ -22,3 +22,28 @@ HIGH_ALLERGEN_GROUPS = frozenset({"蛋", "花生", "鱼", "甲壳", "小麦", "�
 
 # needs_processing 食材仅可用于泥/糊质地(已磨碎形态)
 SAFE_TEXTURES_FOR_PROCESSING = frozenset({Texture.puree, Texture.mash})
+
+
+from app.rules.context import BabyContext, ResolvedRecipe, Violation
+
+
+def age_rule(ing, ctx: BabyContext):
+    if ctx.age_months < ing.min_age_months:
+        return [Violation("age_under_min", "block",
+                          f"{ing.name}需≥{ing.min_age_months}月,宝宝{ctx.age_months}月")]
+    return []
+
+
+def allergen_rule(ing, ctx: BabyContext):
+    if ing.allergen_group and ing.allergen_group in (ctx.confirmed_allergens | ctx.avoidance):
+        return [Violation("allergen_match", "block",
+                          f"{ing.name}属{ing.allergen_group},在宝宝过敏/忌口名单")]
+    return []
+
+
+def recipe_age_range_rule(rr: ResolvedRecipe, ctx: BabyContext):
+    r = rr.recipe
+    if not (r.min_age <= ctx.age_months <= r.max_age):
+        return [Violation("recipe_age_out_of_range", "block",
+                          f"{r.name}适用{r.min_age}-{r.max_age}月,宝宝{ctx.age_months}月")]
+    return []
