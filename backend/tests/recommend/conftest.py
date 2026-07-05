@@ -39,6 +39,13 @@ def profile():
 
 
 @pytest.fixture
+def ingredient():
+    """Import from rules conftest to make it available here."""
+    from tests.rules.conftest import make_ingredient
+    return make_ingredient
+
+
+@pytest.fixture
 def seed_data(db_session):
     """Load P2 seed ingredients+recipes into the SQLite test session."""
     loader.load_ingredients(db_session)
