@@ -36,3 +36,30 @@ def test_parse_bad_recipe_id_type_returns_none():
 
 def test_parse_no_json_returns_none():
     assert parse_response("no json here") is None
+
+
+def test_build_swap_prompt_offers_candidate_and_meal():
+    from tests.rules.conftest import make_ingredient, make_recipe
+    from app.rules.context import ResolvedRecipe
+    from tests.recommend.conftest import make_profile
+    from app.recommend.ai_prompt import build_swap_prompt
+    rr = ResolvedRecipe(make_recipe(name="鸡肉糊", _id=7), [make_ingredient(name="鸡肉")])
+    msgs = build_swap_prompt(make_profile(age_months=8), "lunch", [rr])
+    assert msgs[0]["role"] == "system"
+    assert "lunch" in msgs[1]["content"]
+    assert "鸡肉糊" in msgs[1]["content"]
+
+
+def test_build_by_ingredients_prompt_includes_missing():
+    from tests.rules.conftest import make_ingredient, make_recipe
+    from app.rules.context import ResolvedRecipe
+    from tests.recommend.conftest import make_profile
+    from app.recommend.ai_prompt import build_by_ingredients_prompt
+    rr = ResolvedRecipe(
+        make_recipe(name="牛肉西兰花泥", _id=5),
+        [make_ingredient(name="牛肉"), make_ingredient(name="西兰花")],
+    )
+    msgs = build_by_ingredients_prompt(make_profile(age_months=8), "lunch", [rr], {"牛肉"})
+    user = msgs[1]["content"]
+    assert "牛肉西兰花泥" in user
+    assert "西兰花" in user and "missing" in user   # 西兰花 is missing
