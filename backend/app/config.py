@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.deepseek.com"
     llm_api_key: str = ""
     llm_model: str = "deepseek-chat"
+    jwt_secret: str = "dev-secret-change-in-prod"
+    jwt_expiry_days: int = 7
 
 
 settings = Settings()
