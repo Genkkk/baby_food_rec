@@ -1,5 +1,9 @@
-from app.recommend.context import BabyProfile
+from typing import TYPE_CHECKING
+
 from app.rules.context import ResolvedRecipe
+
+if TYPE_CHECKING:
+    from app.recommend.context import BabyProfile
 
 
 def _targets(rr: ResolvedRecipe) -> set[str]:
@@ -7,7 +11,7 @@ def _targets(rr: ResolvedRecipe) -> set[str]:
     return names | set(rr.recipe.tags or [])
 
 
-def sort_key(rr: ResolvedRecipe, profile: BabyProfile) -> tuple:
+def sort_key(rr: ResolvedRecipe, profile: "BabyProfile") -> tuple:
     targets = _targets(rr)
     disliked_hit = 1 if targets & profile.disliked_targets else 0
     in_recent = 1 if rr.recipe.id in profile.recent_recipe_ids else 0

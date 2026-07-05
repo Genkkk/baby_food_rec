@@ -60,7 +60,7 @@ def build_profile(session: Session, baby_id: int, today: date) -> BabyProfile:
     if observing_candidates:
         observing_id = max(observing_candidates, key=lambda t: t.first_tried_date).ingredient_id
 
-    seven_days_ago = today - timedelta(days=7)
+    seven_days_ago = today - timedelta(days=6)
     recent = frozenset(
         f.recipe_id for f in session.execute(
             select(MealFeedback).where(
