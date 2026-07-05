@@ -7,7 +7,12 @@ from sqlalchemy.orm import Session
 from app.llm.service import LLMError, LLMService
 from app.models.enums import MealType
 from app.models.plan import DailyPlan
-from app.recommend.ai_prompt import build_prompt, build_swap_prompt, parse_response
+from app.recommend.ai_prompt import (
+    build_by_ingredients_prompt,
+    build_prompt,
+    build_swap_prompt,
+    parse_response,
+)
 from app.recommend.context import build_profile
 from app.recommend.guardrail import guardrail
 from app.recommend.pipeline import _MEAL_ORDER, _recipes_of_meal
@@ -98,3 +103,51 @@ def recommend_swap_ai(session: Session, baby_id: int, today: date, meal: str,
         plan.meals[meal] = {"recipe_id": res["recipe_id"]}
     session.flush()
     return plan
+
+
+MAX_MISSING = 3   # by-ingredients soft cap: drop recipes needing > 3 additional ingredients
+
+
+def recommend_by_ingredients_ai(session: Session, baby_id: int, today: date, meal: str,
+                                user_ingredient_names: list[str], llm: LLMService
+                                ) -> tuple[DailyPlan, list[str]]:
+    user_set = set(user_ingredient_names)
+    plan = session.execute(
+        select(DailyPlan).where(DailyPlan.baby_id == baby_id, DailyPlan.date == today)
+    ).scalar_one_or_none()
+    if plan is None:
+        plan = recommend_today_ai(session, baby_id, today, llm)
+
+    profile = build_profile(session, baby_id, today)
+    ctx = profile.to_baby_context()
+
+    meal_type = MealType(meal)
+    rrs = [ResolvedRecipe(r, ings) for (r, ings) in _recipes_of_meal(session, meal_type)]
+    allowed = filter_recipes(rrs, ctx)
+    allowed = [rr for rr in allowed if not one_new_allergen_rule(rr, profile)]
+
+    # ingredient matching: rank by missing-count (minimize shopping), soft-cap > MAX_MISSING
+    def missing_of(rr: ResolvedRecipe) -> list[str]:
+        return [i.name for i in rr.ingredients if i.name not in user_set]
+
+    candidates = [(rr, missing_of(rr)) for rr in allowed if len(missing_of(rr)) <= MAX_MISSING]
+    candidates.sort(key=lambda pair: (len(pair[1]), sort_key(pair[0], profile)))
+    candidate_rrs = [pair[0] for pair in candidates]
+
+    if not candidate_rrs:
+        return plan, []
+
+    picks = _call_with_retry(
+        llm, build_by_ingredients_prompt(profile, meal, candidate_rrs, user_set)
+    )
+    # IMPORTANT: pass per-meal choices dict (not the full {"choices":..., "summary":...}).
+    resolved = guardrail(picks["choices"] if picks else {}, {meal: candidate_rrs}, ctx, profile)
+    res = resolved[meal]
+    if res["recipe_id"] is not None:
+        plan.meals[meal] = {"recipe_id": res["recipe_id"]}
+        chosen_rr = next(rr for rr in candidate_rrs if rr.recipe.id == res["recipe_id"])
+        missing = missing_of(chosen_rr)
+    else:
+        missing = []
+    session.flush()
+    return plan, missing

@@ -161,3 +161,42 @@ def test_swap_llm_fail_degrades_to_top1(seed_data, db_session):
     out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", mock, exclude_recipe_id=bf_id)
     assert out.meals["breakfast"]["recipe_id"] != bf_id    # degraded to a different candidate
     assert len(mock.calls) == 2
+
+
+def test_by_ingredients_writes_best_match_with_missing(seed_data, db_session):
+    from app.recommend.ai_pipeline import recommend_by_ingredients_ai
+    baby = make_baby(db_session, birth_date=date(2025, 11, 5))
+    # user has 牛肉 but not 西兰花 -> 西兰花牛肉泥 matches, missing 西兰花
+    target_id = _rid(db_session, "西兰花牛肉泥")
+    mock = MockLLMService([json.dumps({"choices": {"lunch": {"recipe_id": target_id, "reason": "补铁"}},
+                                      "summary": "s"})])
+    plan, missing = recommend_by_ingredients_ai(db_session, baby.id, date(2026, 7, 5), "lunch", ["牛肉"], mock)
+    assert plan.meals["lunch"]["recipe_id"] == target_id
+    assert "西兰花" in missing
+
+
+def test_by_ingredients_safety_allergen_never_recommended(seed_data, db_session):
+    from app.models.enums import AllergenType
+    from app.models.profile import BabyAllergen
+    from app.recommend.ai_pipeline import recommend_by_ingredients_ai
+    baby = make_baby(db_session, birth_date=date(2025, 11, 5))
+    db_session.add(BabyAllergen(baby_id=baby.id, ingredient_or_group="蛋", type=AllergenType.confirmed))
+    db_session.flush()
+    # user has 蛋黄 -> 蛋黄强化铁米粉 matches ingredient BUT is rule-blocked (蛋 allergen)
+    egg_recipe_id = _rid(db_session, "蛋黄强化铁米粉")
+    mock = MockLLMService([json.dumps({"choices": {"breakfast": {"recipe_id": egg_recipe_id, "reason": "x"}},
+                                      "summary": "s"})])
+    plan, _ = recommend_by_ingredients_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", ["蛋黄"], mock)
+    # guardrail degrades the egg pick -> breakfast is NOT the egg recipe
+    assert plan.meals["breakfast"]["recipe_id"] != egg_recipe_id
+
+
+def test_by_ingredients_llm_fail_degrades_to_least_missing(seed_data, db_session):
+    from app.recommend.ai_pipeline import recommend_by_ingredients_ai
+    baby = make_baby(db_session, birth_date=date(2025, 11, 5))
+    mock = MockLLMService([LLMError("x"), LLMError("y")])
+    # user has both 牛肉+西兰花 -> 西兰花牛肉泥 has 0 missing -> should be the degrade top-1
+    target_id = _rid(db_session, "西兰花牛肉泥")
+    plan, missing = recommend_by_ingredients_ai(db_session, baby.id, date(2026, 7, 5), "lunch", ["牛肉", "西兰花"], mock)
+    assert plan.meals["lunch"]["recipe_id"] == target_id
+    assert missing == []
