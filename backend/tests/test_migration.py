@@ -21,12 +21,21 @@ EXPECTED_TABLES = {
 def test_all_tables_present_after_migration():
     engine = create_engine(settings.database_url)
     try:
-        inspector = inspect(engine)
-    except OperationalError:
-        pytest.skip(
-            "Postgres unavailable; run `docker compose up -d db` "
-            "and `alembic upgrade head`"
-        )
-    tables = set(inspector.get_table_names())
-    missing = EXPECTED_TABLES - tables
-    assert not missing, f"missing tables after migration: {sorted(missing)}"
+        try:
+            inspector = inspect(engine)
+        except OperationalError:
+            engine.dispose()
+            pytest.skip(
+                "Postgres unavailable; run `docker compose up -d db` "
+                "and `alembic upgrade head`"
+            )
+        tables = set(inspector.get_table_names())
+        missing = EXPECTED_TABLES - tables
+        assert not missing, f"missing tables after migration: {sorted(missing)}"
+
+        uqs = inspector.get_unique_constraints("daily_plans")
+        assert any(
+            sorted(c["column_names"]) == ["baby_id", "date"] for c in uqs
+        ), "daily_plans missing UNIQUE(baby_id, date)"
+    finally:
+        engine.dispose()

@@ -8,6 +8,7 @@ from sqlalchemy import (
     JSON,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -18,6 +19,9 @@ from app.models.enums import FeedbackRating, FeedbackStatus
 
 class DailyPlan(Base):
     __tablename__ = "daily_plans"
+    __table_args__ = (
+        UniqueConstraint("baby_id", "date", name="uq_daily_plans_baby_date"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     baby_id: Mapped[int] = mapped_column(

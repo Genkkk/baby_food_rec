@@ -127,6 +127,9 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_daily_plans_baby_id'), 'daily_plans', ['baby_id'], unique=False)
     op.create_index(op.f('ix_daily_plans_date'), 'daily_plans', ['date'], unique=False)
+    op.create_unique_constraint(
+        "uq_daily_plans_baby_date", "daily_plans", ["baby_id", "date"]
+    )
     op.create_table('meal_feedback',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('baby_id', sa.Integer(), nullable=False),
@@ -157,6 +160,7 @@ def downgrade() -> None:
     op.drop_table('meal_feedback')
     op.drop_index(op.f('ix_daily_plans_date'), table_name='daily_plans')
     op.drop_index(op.f('ix_daily_plans_baby_id'), table_name='daily_plans')
+    op.drop_constraint("uq_daily_plans_baby_date", "daily_plans", type_="unique")
     op.drop_table('daily_plans')
     op.drop_index(op.f('ix_baby_tried_ingredients_status'), table_name='baby_tried_ingredients')
     op.drop_table('baby_tried_ingredients')
