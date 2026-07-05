@@ -110,17 +110,16 @@ def test_swap_writes_a_different_recipe(seed_data, db_session):
     from app.recommend.ai_pipeline import recommend_swap_ai
     baby = make_baby(db_session, birth_date=date(2025, 11, 5))
     bf_id = _rid(db_session, "米粉糊")
-    # pre-seed today's plan with breakfast = 米粉糊
     plan = DailyPlan(baby_id=baby.id, date=date(2026, 7, 5),
                      meals={"breakfast": {"recipe_id": bf_id}}, llm_explanation="x")
     db_session.add(plan); db_session.flush()
-    # mock returns a different breakfast candidate
-    new_id = _rid(db_session, "蛋黄强化铁米粉")
+    # mock returns 花生酱米糊 (id=11) — which is sort position 2, NOT top-1 (蛋黄强化铁米粉, id=5).
+    # If the bug (degrade to top-1) existed, result would be id=5; correct behavior = id=11.
+    new_id = _rid(db_session, "花生酱米糊")
     mock = MockLLMService([json.dumps({"choices": {"breakfast": {"recipe_id": new_id, "reason": "换口味"}},
                                         "summary": "换"})])
     out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", mock, exclude_recipe_id=bf_id)
-    assert out.meals["breakfast"]["recipe_id"] == new_id
-    assert out.meals["breakfast"]["recipe_id"] != bf_id
+    assert out.meals["breakfast"]["recipe_id"] == new_id   # LLM pick honored, not degraded
 
 
 def test_swap_no_change_when_pool_empty_after_exclude(seed_data, db_session):

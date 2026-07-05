@@ -92,7 +92,7 @@ def recommend_swap_ai(session: Session, baby_id: int, today: date, meal: str,
         return plan
 
     picks = _call_with_retry(llm, build_swap_prompt(profile, meal, candidates))
-    resolved = guardrail(picks or {}, {meal: candidates}, ctx, profile)
+    resolved = guardrail(picks["choices"] if picks else {}, {meal: candidates}, ctx, profile)
     res = resolved[meal]
     if res["recipe_id"] is not None:
         plan.meals[meal] = {"recipe_id": res["recipe_id"]}
