@@ -63,3 +63,27 @@ def test_build_by_ingredients_prompt_includes_missing():
     user = msgs[1]["content"]
     assert "牛肉西兰花泥" in user
     assert "西兰花" in user and "missing" in user   # 西兰花 is missing
+
+
+def test_build_prompt_includes_observation_hint_when_observing():
+    from tests.rules.conftest import make_ingredient, make_recipe
+    from app.rules.context import ResolvedRecipe
+    from tests.recommend.conftest import make_profile
+    from app.recommend.ai_prompt import build_prompt
+    rr = ResolvedRecipe(make_recipe(name="蛋黄糊", _id=5), [make_ingredient(name="蛋黄")])
+    p = make_profile(age_months=8, observing_ingredient_id=5)
+    msgs = build_prompt(p, {"breakfast": [rr]})
+    system_text = msgs[0]["content"]
+    assert "观察" in system_text or "observing" in system_text.lower()
+
+
+def test_build_prompt_no_observation_hint_when_none():
+    from tests.rules.conftest import make_ingredient, make_recipe
+    from app.rules.context import ResolvedRecipe
+    from tests.recommend.conftest import make_profile
+    from app.recommend.ai_prompt import build_prompt
+    rr = ResolvedRecipe(make_recipe(name="米糊", _id=5), [make_ingredient(name="米粉")])
+    p = make_profile(age_months=8, observing_ingredient_id=None)
+    msgs = build_prompt(p, {"breakfast": [rr]})
+    system_text = msgs[0]["content"]
+    assert "观察" not in system_text

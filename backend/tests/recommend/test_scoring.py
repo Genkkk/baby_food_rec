@@ -44,3 +44,26 @@ def test_tags_count_as_targets(profile):
     b = _rr("米糊", ["米粉"], recipe_id=2)
     items = sorted([a, b], key=lambda rr: sort_key(rr, p))
     assert items[0].recipe.name == "补铁牛肉"
+
+
+def test_observing_ingredient_boosted_above_non_observing(profile, ingredient, recipe):
+    from app.models.enums import ChokingHazardLevel
+    from app.rules.context import ResolvedRecipe
+    egg = ingredient(name="蛋黄", allergen_group="蛋", _id=7)
+    rice = ingredient(name="米粉", _id=1)
+    p = profile(age_months=8, observing_ingredient_id=7)
+    rr_egg = ResolvedRecipe(recipe=recipe(name="蛋糊"), ingredients=[egg])
+    rr_rice = ResolvedRecipe(recipe=recipe(name="米糊"), ingredients=[rice])
+    items = sorted([rr_egg, rr_rice], key=lambda rr: sort_key(rr, p))
+    assert items[0].recipe.name == "蛋糊"  # observing ingredient boosted
+
+
+def test_no_boost_when_observing_is_none(profile, ingredient, recipe):
+    from app.rules.context import ResolvedRecipe
+    rice = ingredient(name="米粉", _id=1)
+    meat = ingredient(name="牛肉", _id=2)
+    p = profile(age_months=8, observing_ingredient_id=None)
+    rr1 = ResolvedRecipe(recipe=recipe(name="a"), ingredients=[rice])
+    rr2 = ResolvedRecipe(recipe=recipe(name="b"), ingredients=[meat])
+    # both have same sort_key (no disliked/recent/liked/observing) → stable sort
+    assert sort_key(rr1, p) == sort_key(rr2, p)

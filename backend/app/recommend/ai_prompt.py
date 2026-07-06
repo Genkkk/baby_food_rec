@@ -13,6 +13,10 @@ _SYSTEM = (
     "某餐候选池为空时,该餐 choices 留空(null)。"
 )
 
+_OBSERVING_HINT = (
+    "如果宝宝画像里有'观察中高致敏食材id',优先选含该食材的候选食谱,帮助完成3天观察期。"
+)
+
 _SWAP_SYSTEM = (
     "你是资深婴幼儿辅食营养师。已排除宝宝刚被换掉的那道,请从候选池里为指定餐次重新选一道,"
     "考虑宝宝偏好与近期不重复。严格输出 JSON:"
@@ -63,7 +67,10 @@ def build_prompt(profile: BabyProfile, candidates_per_meal: dict) -> list[dict]:
         {"宝宝": _baby_entry(profile), "各餐候选池": pools},
         ensure_ascii=False,
     )
-    return [{"role": "system", "content": _SYSTEM}, {"role": "user", "content": user}]
+    system = _SYSTEM
+    if profile.observing_ingredient_id is not None:
+        system = system + _OBSERVING_HINT
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def build_swap_prompt(profile: BabyProfile, meal: str, candidates: list) -> list[dict]:
