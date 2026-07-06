@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_SC } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "@/lib/auth";
 
 /*
  * Inter carries the Latin glyphs; Noto Sans SC carries Simplified Chinese.
@@ -46,7 +47,9 @@ export default function RootLayout({
       lang="zh-CN"
       className={`${inter.variable} ${notoSansSC.variable} h-full antialiased`}
     >
-      <body className="font-sans min-h-full flex flex-col">{children}</body>
+      <body className="font-sans min-h-full flex flex-col">
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }

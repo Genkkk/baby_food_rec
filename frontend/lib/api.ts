@@ -12,8 +12,10 @@ export const API_BASE =
 
 /**
  * Error thrown when the backend returns a non-OK response.
- * `status` is the HTTP status code; `message` is a human-readable summary
- * (the raw response body text, or a fallback).
+ * `status` is the HTTP status code; `message` is a human-readable summary —
+ * for FastAPI's `{"detail": "..."}` envelope the parsed detail string, for
+ * validation errors the first `msg`, otherwise the raw body text (or
+ * `statusText` as a last resort).
  */
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -60,11 +62,56 @@ export async function apiFetch<T>(
     }
     throw new ApiError(
       res.status,
-      detail || res.statusText || `Request failed: ${res.status}`,
+      resolveErrorMessage(detail) ||
+        res.statusText ||
+        `Request failed: ${res.status}`,
     );
   }
 
   return (await res.json()) as T;
+}
+
+/**
+ * Extracts a human-readable message from a response body for `ApiError`.
+ *
+ * FastAPI envelopes errors as `{"detail": "..."}` (the value may itself be a
+ * list of validation error objects with a `msg` field). We parse the envelope
+ * and return the clean message so callers can show it directly; for any other
+ * shape we return the raw body verbatim, and for an empty body we return an
+ * empty string so the caller can fall back to `statusText`.
+ */
+function resolveErrorMessage(body: string): string {
+  const trimmed = body.trim();
+  if (!trimmed) return "";
+
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+
+    // FastAPI HTTPException / Starlette error: {"detail": "..."}
+    if (
+      parsed !== null &&
+      typeof parsed === "object" &&
+      "detail" in parsed
+    ) {
+      const detail = (parsed as { detail: unknown }).detail;
+
+      // Validation errors come back as a list of {msg, ...} objects.
+      if (Array.isArray(detail) && detail.length > 0) {
+        const first = detail[0];
+        if (first && typeof first === "object" && "msg" in first) {
+          return String((first as { msg: unknown }).msg);
+        }
+      }
+
+      if (typeof detail === "string" && detail.length > 0) return detail;
+    }
+
+    // Non-envelope JSON: surface it readably rather than as "[object Object]".
+    return trimmed;
+  } catch {
+    // Not JSON — return the raw text verbatim.
+    return trimmed;
+  }
 }
 
 export const api = {

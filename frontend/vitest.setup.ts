@@ -47,3 +47,7 @@ if (typeof window !== "undefined") {
     value: makeStorage(),
   });
 }
+
+// jest-dom adds DOM-specific matchers (toBeInTheDocument, toHaveValue, ...) used
+// by the AuthProvider component tests. Imported after the storage polyfill above.
+import "@testing-library/jest-dom/vitest";

@@ -138,3 +138,48 @@
     @apply font-sans;
   }
 }
+
+/*
+ * Login entrance — one orchestrated, staggered rise on first paint. CSS-only so
+ * it ships zero JS; disabled under prefers-reduced-motion. Applied on the login
+ * page via inline animation-delay for the stagger.
+ */
+@keyframes login-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-login-rise {
+  animation: login-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes login-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-login-pop {
+  animation: login-pop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-login-rise,
+  .animate-login-pop {
+    animation: none;
+  }
+}

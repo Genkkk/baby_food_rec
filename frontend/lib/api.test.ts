@@ -86,9 +86,12 @@ describe("apiFetch", () => {
     expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE}/api/recommend/today`);
   });
 
-  it("throws ApiError with the HTTP status on a non-OK response", async () => {
+  it("throws ApiError with the parsed FastAPI detail as the message", async () => {
+    // FastAPI envelopes errors as {"detail": "..."}. apiFetch should parse
+    // that and surface the clean message — not the raw JSON string — so UI
+    // callers can show it directly.
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ detail: "Invalid code" }), {
+      new Response(JSON.stringify({ detail: "验证码错误" }), {
         status: 401,
         headers: { "Content-Type": "application/json" },
       }),
@@ -103,7 +106,44 @@ describe("apiFetch", () => {
 
     expect(caught).toBeInstanceOf(ApiError);
     expect((caught as ApiError).status).toBe(401);
-    expect((caught as ApiError).message).toContain("Invalid code");
+    expect((caught as ApiError).message).toBe("验证码错误");
+  });
+
+  it("falls back to the raw body text when detail envelope is absent", async () => {
+    // Non-FastAPI bodies (e.g. a plain text gateway error) should still land
+    // in the message verbatim instead of "[object Object]" or statusText.
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("Bad Gateway", {
+        status: 502,
+        headers: { "Content-Type": "text/plain" },
+      }),
+    );
+
+    let caught: unknown;
+    try {
+      await apiFetch("/auth/sms/login");
+    } catch (e) {
+      caught = e;
+    }
+
+    expect(caught).toBeInstanceOf(ApiError);
+    expect((caught as ApiError).status).toBe(502);
+    expect((caught as ApiError).message).toBe("Bad Gateway");
+  });
+
+  it("uses statusText when the body is empty", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("", { status: 500, statusText: "Internal Server Error" }),
+    );
+
+    let caught: unknown;
+    try {
+      await apiFetch("/auth/sms/login");
+    } catch (e) {
+      caught = e;
+    }
+
+    expect((caught as ApiError).message).toBe("Internal Server Error");
   });
 
   it("parses and returns the JSON body on a 2xx response", async () => {
