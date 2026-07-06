@@ -39,3 +39,13 @@ class FeedbackRequest(BaseModel):
     rating: str | None = None
     note: str | None = None
     daily_plan_id: int | None = None
+
+
+class SwapRequest(BaseModel):
+    meal: str
+    exclude_recipe_id: int
+
+
+class ByIngredientsRequest(BaseModel):
+    meal: str
+    ingredients: list[str]
