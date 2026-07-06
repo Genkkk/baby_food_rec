@@ -179,7 +179,44 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-login-rise,
-  .animate-login-pop {
+  .animate-login-pop,
+  .animate-app-bloom,
+  .animate-app-breathe {
     animation: none;
   }
+}
+
+/*
+ * App-shell loading state — a soft breathing bloom behind the bowl mark.
+ * CSS-only (zero JS), staggered for warmth, disabled under reduced-motion.
+ * Used by the auth-guard spinner to avoid a logged-out flicker on refresh.
+ */
+@keyframes app-bloom {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.animate-app-bloom {
+  animation: app-bloom 2.4s ease-in-out infinite;
+}
+
+@keyframes app-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.animate-app-breathe {
+  animation: app-breathe 2.4s ease-in-out infinite;
 }
