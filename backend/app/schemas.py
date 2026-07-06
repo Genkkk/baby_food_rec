@@ -31,3 +31,11 @@ class AllergenUpdate(BaseModel):
 class PreferenceUpdate(BaseModel):
     liked: list[str]
     disliked: list[str]
+
+
+class FeedbackRequest(BaseModel):
+    recipe_id: int
+    status: str
+    rating: str | None = None
+    note: str | None = None
+    daily_plan_id: int | None = None
