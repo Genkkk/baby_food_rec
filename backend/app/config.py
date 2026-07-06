@@ -13,6 +13,13 @@ class Settings(BaseSettings):
     llm_model: str = "deepseek-chat"
     jwt_secret: str = "dev-secret-change-in-prod"
     jwt_expiry_days: int = 7
+    # Comma-separated allowed frontend origins for CORS (dev: Next.js dev server on :3000)
+    cors_origins: str = "http://localhost:3000"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """Parsed CORS origins (comma-separated env value → list)."""
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
 
 settings = Settings()
