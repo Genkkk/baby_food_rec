@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - **Use `frontend-design` skill** for all UI component creation (buttons, cards, inputs, layouts). The user explicitly requires high-quality UI, not generic AI aesthetics.
-- **Mobile-first**: every page optimized for phone screens (375px+). Desktop is a bonus, not the target.
+- **Responsive / multi-device (desktop + mobile BOTH first-class)**: every page adapts to phone (`<md`, 375px+) AND desktop (`md+`, 768px+). Mobile: bottom nav + single-column. Desktop: top header nav + centered max-width content (`max-w-3xl` forms/details, `max-w-5xl` card lists) + responsive grids (e.g. today page 早/午/晚/加餐 → 2×2). *(Updated per user 2026-07-07: this is a web product — both ends must work well; supersedes the earlier "desktop is a bonus" posture.)*
 - Frontend code lives in `frontend/` (sibling to `backend/`).
 - Node.js v25.8.0 + npm 11.11.0 available. No ALL_PROXY issue for npm (different from pip).
 - Backend API at `http://localhost:8000` (dev). `NEXT_PUBLIC_API_URL` env var for prod.
@@ -186,7 +186,10 @@ export default function AppLayout({ children }) {
 }
 ```
 
-**BottomNav (mobile-first):** Fixed bottom, 3 tabs: 今日推荐(home icon) / 宝宝档案(user icon) / 按食材(search icon). P5a: only "今日推荐" active; others are placeholders.
+**Navigation (responsive — desktop + mobile, see spec §4.4):**
+- Mobile (`<md`): fixed bottom nav, 3 tabs — 今日推荐(home) / 宝宝档案(user) / 按食材(search). P5a: only 今日推荐 active; others placeholders ("即将推出"/disabled, no 404 dead-ends).
+- Desktop (`md+`): top header — logo + horizontal nav links (same 3 destinations, same active/placeholder rules). Content area below is centered max-width.
+- Implementation: one nav with responsive variants (e.g. `BottomNav` shown `md:hidden` + `TopHeader` shown `hidden md:flex`), destinations shared. Keep DRY.
 
 **(app)/page.tsx (today placeholder):**
 ```tsx
@@ -198,8 +201,9 @@ export default function TodayPage() {
 **Verify:**
 1. `npm run build` succeeds
 2. Visit `localhost:3000` → redirected to `/login`
-3. Login (phone + code from mock) → redirected to `/` → see "今日推荐" placeholder + bottom nav
+3. Login (phone + code from mock) → redirected to `/` → see "今日推荐" placeholder + nav (bottom on mobile, top header on desktop)
 4. Refresh → still logged in (localStorage JWT)
+5. Resize mobile↔desktop → nav swaps bottom↔top header, content reflows responsively
 
 **Commit:** `feat: add app shell + auth guard + today placeholder`
 
@@ -212,7 +216,7 @@ export default function TodayPage() {
 - Auth guard: no token → redirect login; refresh → stays logged in
 - Design system: warm orange/green, large radius, CJK font — applied to all components
 - `npm run build` succeeds
-- Bottom navigation visible (3 tabs, today active)
+- Navigation visible on BOTH breakpoints: bottom nav on mobile (`<md`) + top header on desktop (`md+`); 3 tabs, 今日推荐 active
 - Foundation ready for P5b (today page content + feedback) and P5c (profile + by-ingredients)
 
 ## Next Session Handoff
