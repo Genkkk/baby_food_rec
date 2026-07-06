@@ -1,0 +1,143 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError, apiFetch, API_BASE } from "./api";
+
+/**
+ * Focused unit tests for the apiFetch wrapper. The `api` object is just a
+ * thin pass-through to apiFetch, so these tests cover the real behavior:
+ * JWT injection, SSR safety, error mapping, and JSON parsing. The backend
+ * itself is never hit — `fetch` is mocked.
+ *
+ * Note on the SSR test: jsdom defines `window`, so we simulate SSR by directly
+ * removing `globalThis.window` for that single test and restoring it in a
+ * `finally` block.
+ */
+
+const GOOD_BODY = { ok: true, value: 42 };
+
+function okResponse(body: unknown, init?: ResponseInit): Response {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+    ...init,
+  });
+}
+
+function headersOf(call: unknown): Headers {
+  // The second positional arg of fetch() is the RequestInit; its `headers`
+  // is always a Headers instance after apiFetch constructs it.
+  return new Headers((call as [string, RequestInit] | undefined)?.[1]?.headers);
+}
+
+describe("apiFetch", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+  });
+
+  it("injects Authorization: Bearer <token> when a token is in localStorage", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(okResponse(GOOD_BODY));
+    window.localStorage.setItem("token", "abc.def.ghi");
+
+    const result = await apiFetch<typeof GOOD_BODY>("/api/baby");
+
+    expect(result).toEqual(GOOD_BODY);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`${API_BASE}/api/baby`);
+    expect(new Headers(init?.headers).get("Authorization")).toBe(
+      "Bearer abc.def.ghi",
+    );
+  });
+
+  it("omits Authorization header entirely when no token is stored", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(okResponse(GOOD_BODY));
+
+    await apiFetch("/api/baby");
+
+    expect(headersOf(fetchMock.mock.calls[0]).get("Authorization")).toBeNull();
+  });
+
+  it("sets Content-Type: application/json on requests with a body", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(okResponse(GOOD_BODY));
+
+    await apiFetch("/auth/sms/login", {
+      method: "POST",
+      body: JSON.stringify({ phone: "+1", code: "0000" }),
+    });
+
+    expect(
+      headersOf(fetchMock.mock.calls[0]).get("Content-Type"),
+    ).toBe("application/json");
+  });
+
+  it("prefixes the configured API_BASE to every request path", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(okResponse(GOOD_BODY));
+
+    await apiFetch("/api/recommend/today");
+
+    expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE}/api/recommend/today`);
+  });
+
+  it("throws ApiError with the HTTP status on a non-OK response", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ detail: "Invalid code" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    let caught: unknown;
+    try {
+      await apiFetch("/auth/sms/login");
+    } catch (e) {
+      caught = e;
+    }
+
+    expect(caught).toBeInstanceOf(ApiError);
+    expect((caught as ApiError).status).toBe(401);
+    expect((caught as ApiError).message).toContain("Invalid code");
+  });
+
+  it("parses and returns the JSON body on a 2xx response", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      okResponse({ id: 1, name: "Mia", birth_date: "2025-01-01" }),
+    );
+
+    const baby = await apiFetch<{
+      id: number;
+      name: string;
+      birth_date: string;
+    }>("/api/baby");
+
+    expect(baby).toEqual({ id: 1, name: "Mia", birth_date: "2025-01-01" });
+  });
+
+  it("does not crash and omits Authorization when window is undefined (SSR)", async () => {
+    // Simulate SSR by temporarily removing the global `window`.
+    const originalWindow = globalThis.window;
+    // @ts-expect-error — intentionally undefined to simulate SSR
+    delete globalThis.window;
+
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(okResponse(GOOD_BODY));
+
+    try {
+      const result = await apiFetch("/api/baby");
+      expect(result).toEqual(GOOD_BODY);
+      expect(
+        headersOf(fetchMock.mock.calls[0]).get("Authorization"),
+      ).toBeNull();
+    } finally {
+      globalThis.window = originalWindow;
+    }
+  });
+});
