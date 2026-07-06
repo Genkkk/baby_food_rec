@@ -77,7 +77,9 @@ function DesktopLink({
 
   if (!enabled) {
     return (
-      <span
+      <button
+        type="button"
+        disabled
         aria-disabled="true"
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium",
@@ -88,7 +90,7 @@ function DesktopLink({
         <span className="rounded-full bg-muted px-1.5 py-0.5 text-[0.6rem] font-medium leading-none text-muted-foreground ring-1 ring-border/60">
           即将推出
         </span>
-      </span>
+      </button>
     );
   }
 

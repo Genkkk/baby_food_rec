@@ -38,7 +38,7 @@ export default function AppLayout({
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <TopHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-12 md:pt-10">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-10">
         {children}
       </main>
       <BottomNav />

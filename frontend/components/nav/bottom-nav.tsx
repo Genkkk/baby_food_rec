@@ -63,11 +63,13 @@ function TabButton({
 
   if (!enabled) {
     return (
-      <div
+      <button
+        type="button"
+        disabled
         aria-disabled="true"
         className={cn(
           "flex min-h-[3.75rem] w-full flex-col items-center justify-center gap-1 rounded-xl px-2 py-2",
-          "text-muted-foreground/60",
+          "cursor-not-allowed text-muted-foreground/60",
         )}
       >
         <span className="relative">
@@ -82,7 +84,7 @@ function TabButton({
         <span className="text-[0.7rem] font-medium leading-none">
           {shortLabel}
         </span>
-      </div>
+      </button>
     );
   }
 
