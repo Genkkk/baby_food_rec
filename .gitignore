@@ -1,0 +1,7 @@
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Playwright MCP local tooling output (browser-test snapshots/screenshots)
+.playwright-mcp/
