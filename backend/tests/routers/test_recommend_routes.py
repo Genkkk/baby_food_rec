@@ -24,33 +24,52 @@ def _rid(db_session, name):
     return db_session.query(Recipe).filter_by(name=name).one().id
 
 
-def test_get_today_returns_meals(client, db_session, seed_data):
-    mock_llm = ScriptedLLM([])  # empty → always LLMError → degrade to sort_key top-1
-    _seed(client, db_session, mock_llm)
+def test_get_today_returns_meals(client, db_session, seed_data, replay_llm):
+    # Replay of recorded real DeepSeek response. LLM picks real recipes;
+    # summary fields (name etc.) are attached by the router.
+    _seed(client, db_session, replay_llm)
     resp = client.get("/api/recommend/today", headers=_auth())
     assert resp.status_code == 200
-    meals = resp.json()["meals"]
+    body = resp.json()
+    meals = body["meals"]
     assert set(meals.keys()) == {"breakfast", "lunch", "dinner", "snack"}
+    # llm_explanation non-empty => the LLM actually answered (not rule degrade).
+    # If the replay fixture is missing, RecorderLLMService raises LLMError,
+    # the pipeline degrades (explanation None), and this assertion fails —
+    # surfacing "fixture missing" instead of silently passing via degrade.
+    assert isinstance(body["llm_explanation"], str) and body["llm_explanation"]
+    # At least one populated meal from real DeepSeek; each carries summary fields.
+    populated = [v for v in meals.values() if v]
+    assert populated, "expected at least one populated meal"
+    for meal in populated:
+        assert isinstance(meal["name"], str) and meal["name"]
+        assert "recipe_id" in meal
+        assert "texture" in meal
+        assert "prep_min" in meal
+        assert "cook_min" in meal
+        assert "tags" in meal
 
 
-def test_swap_changes_meal(client, db_session, seed_data):
-    # first get today's plan
-    mock_llm = ScriptedLLM([])
-    _seed(client, db_session, mock_llm)
+def test_swap_changes_meal(client, db_session, seed_data, replay_llm):
+    # first get today's plan (replay); swap uses a second recorded response.
+    _seed(client, db_session, replay_llm)
     resp = client.get("/api/recommend/today", headers=_auth())
+    assert resp.json()["llm_explanation"]  # LLM answered, not degraded
     bf_id = resp.json()["meals"]["breakfast"]["recipe_id"]
     # swap breakfast
     resp2 = client.post("/api/recommend/swap", json={
         "meal": "breakfast", "exclude_recipe_id": bf_id
     }, headers=_auth())
     assert resp2.status_code == 200
+    assert resp2.json()["llm_explanation"]  # swap LLM call also answered
     new_bf = resp2.json()["meals"]["breakfast"]["recipe_id"]
     assert new_bf != bf_id
+    # swap response also carries the summary
+    assert resp2.json()["meals"]["breakfast"]["name"]
 
 
-def test_by_ingredients_returns_missing(client, db_session, seed_data):
-    mock_llm = ScriptedLLM([])
-    _seed(client, db_session, mock_llm)
+def test_by_ingredients_returns_missing(client, db_session, seed_data, replay_llm):
+    _seed(client, db_session, replay_llm)
     resp = client.post("/api/recommend/by-ingredients", json={
         "meal": "lunch", "ingredients": ["牛肉"]
     }, headers=_auth())
@@ -59,6 +78,7 @@ def test_by_ingredients_returns_missing(client, db_session, seed_data):
     assert "meals" in data
     assert "missing" in data
     assert isinstance(data["missing"], list)
+    assert data["llm_explanation"]  # LLM answered, not degraded
 
 
 def test_no_token_rejected(client):
@@ -76,6 +96,8 @@ def _today_choices(db_session):
 
 
 def test_today_records_credit_on_llm_success(client, db_session, seed_data):
+    # Stays on ScriptedLLM with exact-token usage so the credit-math assertion
+    # (50*1 + 20*3 == 110) is deterministic; replay usage would be non-fixed.
     ch = _today_choices(db_session)
     body = json.dumps({"choices": ch, "summary": "今天补铁"})
     mock_llm = ScriptedLLM([{
@@ -98,7 +120,9 @@ def test_today_records_credit_on_llm_success(client, db_session, seed_data):
 
 
 def test_today_degrade_writes_no_credit(client, db_session, seed_data):
-    # ScriptedLLM([]) -> LLMError on every call -> rule degrade, usage None
+    # ScriptedLLM([]) -> LLMError on every call -> rule degrade, usage None.
+    # Retained on ScriptedLLM to exercise the rule-based fallback path that
+    # replay (real LLM) does not cover.
     mock_llm = ScriptedLLM([])
     _seed(client, db_session, mock_llm)
     resp = client.get("/api/recommend/today", headers=_auth())

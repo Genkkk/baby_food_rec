@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "691fcb8194fedb7d",
+  "content": "{\n  \"choices\": {\n    \"breakfast\": {\n      \"recipe_id\": 1,\n      \"reason\": \"米粉无过敏风险，易消化，适合初添辅食的8月龄宝宝。\"\n    },\n    \"lunch\": {\n      \"recipe_id\": 3,\n      \"reason\": \"牛肉补铁且搭配西兰花维C，无高致敏食材，适合中午补充营养。\"\n    },\n    \"dinner\": {\n      \"recipe_id\": 4,\n      \"reason\": \"胡萝卜南瓜泥温和易消化，无致敏风险，适合晚餐。\"\n    },\n    \"snack\": {\n      \"recipe_id\": 2,\n      \"reason\": \"苹果泥低敏且酸甜爽口，午后零食好选择。\"\n    }\n  },\n  \"summary\": \"以低敏易消化为原则，逐步添加新食材，保证铁与维生素摄入。\"\n}",
+  "usage": {
+    "prompt_tokens": 633,
+    "completion_tokens": 190,
+    "total_tokens": 823
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "3fe8ce33b7263fde",
+  "content": "{\"choices\":{\"breakfast\":{\"recipe_id\":5,\"reason\":\"宝宝8月龄，蛋黄米粉补铁且符合初期辅食特点。\"}},\"summary\":\"建议早餐选择蛋黄强化铁米粉，营养均衡且适合8月龄宝宝。\"}",
+  "usage": {
+    "prompt_tokens": 259,
+    "completion_tokens": 50,
+    "total_tokens": 309
+  }
+}

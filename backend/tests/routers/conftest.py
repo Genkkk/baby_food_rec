@@ -1,14 +1,48 @@
+import datetime
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.config import settings
 from app.db.base import Base
 from app.main import app
 from app.db.session import get_session
+from app.llm.openai_adapter import OpenAICompatAdapter
+from app.llm.recorder import RecorderLLMService
 from app.seed import loader
 from app.sms import MockVerificationService
+
+# Pinned "today" for route-hitting tests. The recommend router keys DailyPlan
+# on date.today(); pinning it keeps the LLM prompt byte-identical between a
+# `LLM_RECORD=1` recording run and a normal replay run, so the recorder's
+# prompt-hash fixture lookup matches. Keep this in sync with the baby's
+# birth_date in tests/routers/test_recommend_routes.py (8mo at FROZEN_TODAY).
+FROZEN_TODAY = datetime.date(2026, 7, 5)
+
+
+class _FrozenDate(datetime.date):
+    """Subclass so isinstance(x, datetime.date) still holds; only today() is pinned."""
+
+    @classmethod
+    def today(cls):
+        return FROZEN_TODAY
+
+
+@pytest.fixture(autouse=True)
+def freeze_today(monkeypatch):
+    """Pin recommend router's date.today() so prompts are deterministic.
+
+    RecorderLLMService keys fixtures by a hash of the exact `messages`; record
+    and replay must produce byte-identical prompts. The route passes
+    date.today() into recommend_today_ai -> build_profile -> prompt, so this
+    pin is the difference between a stable fixture set and one that drifts
+    every real-world day.
+    """
+    monkeypatch.setattr("app.routers.recommend.date", _FrozenDate)
 
 
 @pytest.fixture
@@ -58,3 +92,25 @@ def seed_data(db_session):
     loader.load_ingredients(db_session)
     loader.load_recipes(db_session)
     return db_session
+
+
+@pytest.fixture
+def replay_llm():
+    """A RecorderLLMService driven by LLM_RECORD env var.
+
+    - `LLM_RECORD=1` (recording run, needs network + key in backend/.env):
+      wraps a real OpenAICompatAdapter; writes one fixture per unique prompt
+      to tests/fixtures/llm/.
+    - default (CI / replay): no real LLM; reads fixtures back by prompt hash.
+
+    Both modes build the SAME prompt (same baby + seed_data + FROZEN_TODAY),
+    so record and replay produce identical hashes. Commit the recorded
+    fixture files; CI then runs fully offline.
+    """
+    fixture_dir = "tests/fixtures/llm"
+    if os.environ.get("LLM_RECORD") == "1":
+        real = OpenAICompatAdapter(
+            settings.llm_base_url, settings.llm_api_key, settings.llm_model
+        )
+        return RecorderLLMService(real, mode="record", fixture_dir=fixture_dir)
+    return RecorderLLMService(None, mode="replay", fixture_dir=fixture_dir)

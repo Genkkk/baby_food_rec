@@ -17,6 +17,7 @@ from app.models.account import Baby
 from app.recommend.ai_pipeline import (
     recommend_by_ingredients_ai, recommend_swap_ai, recommend_today_ai,
 )
+from app.recommend.recipe_summary import recipe_summaries
 from app.schemas import ByIngredientsRequest, SwapRequest
 
 logger = logging.getLogger(__name__)
@@ -70,6 +71,24 @@ def _record_usage(
         logger.exception("credit deduction failed for user %s scenario %s", user_id, scenario)
 
 
+def _meals_with_summary(session: Session, plan) -> dict:
+    """Attach per-meal recipe summary (name/texture/prep_min/cook_min/tags).
+
+    Works for both fresh and cached (`DailyPlan` cache-hit) plans. Meals with
+    no recipe_id stay as-is (None). Unknown recipe ids (shouldn't happen in
+    practice) fall back to the raw pick dict.
+    """
+    ids = [m["recipe_id"] for m in plan.meals.values() if m]
+    summaries = recipe_summaries(session, ids)
+    out = {}
+    for meal, pick in plan.meals.items():
+        if pick and pick.get("recipe_id") in summaries:
+            out[meal] = summaries[pick["recipe_id"]]
+        else:
+            out[meal] = pick
+    return out
+
+
 @router.get("/today")
 def get_today(
     user_id: int = Depends(get_current_user_id),
@@ -80,7 +99,10 @@ def get_today(
     metered = MeteredLLM(llm)
     plan = recommend_today_ai(session, baby.id, date.today(), metered)
     _record_usage(session, metered, user_id=user_id, baby_id=baby.id, scenario="today")
-    return {"meals": plan.meals, "llm_explanation": plan.llm_explanation}
+    return {
+        "meals": _meals_with_summary(session, plan),
+        "llm_explanation": plan.llm_explanation,
+    }
 
 
 @router.post("/swap")
@@ -96,7 +118,10 @@ def swap(
         session, baby.id, date.today(), req.meal, metered, req.exclude_recipe_id
     )
     _record_usage(session, metered, user_id=user_id, baby_id=baby.id, scenario="swap")
-    return {"meals": plan.meals, "llm_explanation": plan.llm_explanation}
+    return {
+        "meals": _meals_with_summary(session, plan),
+        "llm_explanation": plan.llm_explanation,
+    }
 
 
 @router.post("/by-ingredients")
@@ -114,4 +139,8 @@ def by_ingredients(
     _record_usage(
         session, metered, user_id=user_id, baby_id=baby.id, scenario="by_ingredients"
     )
-    return {"meals": plan.meals, "llm_explanation": plan.llm_explanation, "missing": missing}
+    return {
+        "meals": _meals_with_summary(session, plan),
+        "llm_explanation": plan.llm_explanation,
+        "missing": missing,
+    }
