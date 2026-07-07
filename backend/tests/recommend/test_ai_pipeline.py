@@ -3,7 +3,7 @@ from datetime import date
 
 from app.models.food import Recipe
 from app.models.plan import DailyPlan
-from app.llm.mock import MockLLMService
+from app.llm.scripted import ScriptedLLM
 from app.llm.service import LLMError
 from app.recommend.ai_pipeline import recommend_today_ai
 from tests.recommend.conftest import make_baby
@@ -25,7 +25,7 @@ def _choices(db_session):
 def test_normal_uses_ai_picks_and_summary(seed_data, db_session):
     baby = make_baby(db_session, birth_date=date(2025, 11, 5))   # 8m
     ch = _choices(db_session)
-    mock = MockLLMService([json.dumps({"choices": ch, "summary": "今天补铁为主"})])
+    mock = ScriptedLLM([json.dumps({"choices": ch, "summary": "今天补铁为主"})])
     plan = recommend_today_ai(db_session, baby.id, date(2026, 7, 5), mock)
     assert plan.meals["breakfast"]["recipe_id"] == ch["breakfast"]["recipe_id"]
     assert plan.meals["lunch"]["recipe_id"] == ch["lunch"]["recipe_id"]
@@ -34,7 +34,7 @@ def test_normal_uses_ai_picks_and_summary(seed_data, db_session):
 
 def test_llm_fail_twice_degrades(seed_data, db_session):
     baby = make_baby(db_session, birth_date=date(2025, 11, 5))
-    mock = MockLLMService([LLMError("boom"), LLMError("boom2")])
+    mock = ScriptedLLM([LLMError("boom"), LLMError("boom2")])
     plan = recommend_today_ai(db_session, baby.id, date(2026, 7, 5), mock)
     # degraded: each meal = a valid recipe (sort top-1), explanation None
     for meal, v in plan.meals.items():
@@ -45,7 +45,7 @@ def test_llm_fail_twice_degrades(seed_data, db_session):
 def test_retry_then_succeed(seed_data, db_session):
     baby = make_baby(db_session, birth_date=date(2025, 11, 5))
     ch = _choices(db_session)
-    mock = MockLLMService([
+    mock = ScriptedLLM([
         LLMError("transient"),
         json.dumps({"choices": ch, "summary": "ok"}),
     ])
@@ -58,7 +58,7 @@ def test_retry_then_succeed(seed_data, db_session):
 def test_parse_fail_then_succeed(seed_data, db_session):
     baby = make_baby(db_session, birth_date=date(2025, 11, 5))
     ch = _choices(db_session)
-    mock = MockLLMService([
+    mock = ScriptedLLM([
         "not json at all",
         json.dumps({"choices": ch, "summary": "ok"}),
     ])
@@ -77,7 +77,7 @@ def test_guardrail_degrades_out_of_pool_pick(seed_data, db_session):
         "dinner": {"recipe_id": _rid(db_session, "胡萝卜南瓜泥"), "reason": "z"},
         "snack": {"recipe_id": _rid(db_session, "苹果泥"), "reason": "w"},
     }
-    mock = MockLLMService([json.dumps({"choices": choices, "summary": "s"})])
+    mock = ScriptedLLM([json.dumps({"choices": choices, "summary": "s"})])
     plan = recommend_today_ai(db_session, baby.id, date(2026, 7, 5), mock)
     # breakfast degraded: not the bad dinner id; must be a breakfast seed recipe
     bf = plan.meals["breakfast"]["recipe_id"]
@@ -89,7 +89,7 @@ def test_cache_hit_returns_existing_no_llm_call(seed_data, db_session):
     baby = make_baby(db_session, birth_date=date(2025, 11, 5))
     db_session.add(DailyPlan(baby_id=baby.id, date=date(2026, 7, 5), meals={}, llm_explanation="cached"))
     db_session.flush()
-    mock = MockLLMService(["should-not-be-used"])
+    mock = ScriptedLLM(["should-not-be-used"])
     plan = recommend_today_ai(db_session, baby.id, date(2026, 7, 5), mock)
     assert plan.llm_explanation == "cached"
     assert len(mock.calls) == 0
@@ -100,7 +100,7 @@ def test_cache_upgrades_rule_only_row(seed_data, db_session):
     db_session.add(DailyPlan(baby_id=baby.id, date=date(2026, 7, 5), meals={}, llm_explanation=None))
     db_session.flush()
     ch = _choices(db_session)
-    mock = MockLLMService([json.dumps({"choices": ch, "summary": "upgraded"})])
+    mock = ScriptedLLM([json.dumps({"choices": ch, "summary": "upgraded"})])
     plan = recommend_today_ai(db_session, baby.id, date(2026, 7, 5), mock)
     assert plan.llm_explanation == "upgraded"
     assert db_session.query(DailyPlan).filter_by(baby_id=baby.id).count() == 1
@@ -116,7 +116,7 @@ def test_swap_writes_a_different_recipe(seed_data, db_session):
     # mock returns 花生酱米糊 (id=11) — which is sort position 2, NOT top-1 (蛋黄强化铁米粉, id=5).
     # If the bug (degrade to top-1) existed, result would be id=5; correct behavior = id=11.
     new_id = _rid(db_session, "花生酱米糊")
-    mock = MockLLMService([json.dumps({"choices": {"breakfast": {"recipe_id": new_id, "reason": "换口味"}},
+    mock = ScriptedLLM([json.dumps({"choices": {"breakfast": {"recipe_id": new_id, "reason": "换口味"}},
                                         "summary": "换"})])
     out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", mock, exclude_recipe_id=bf_id)
     assert out.meals["breakfast"]["recipe_id"] == new_id   # LLM pick honored, not degraded
@@ -131,7 +131,7 @@ def test_swap_no_change_when_pool_empty_after_exclude(seed_data, db_session):
     plan = DailyPlan(baby_id=baby.id, date=date(2026, 7, 5),
                      meals={"lunch": {"recipe_id": lunch_id}}, llm_explanation="x")
     db_session.add(plan); db_session.flush()
-    mock = MockLLMService(["unused"])
+    mock = ScriptedLLM(["unused"])
     out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "lunch", mock, exclude_recipe_id=lunch_id)
     assert out.meals["lunch"]["recipe_id"] == lunch_id   # unchanged
     assert len(mock.calls) == 0                           # LLM not called (early return)
@@ -145,7 +145,7 @@ def test_swap_generates_plan_if_missing(seed_data, db_session):
     gen = json.dumps({"choices": ch, "summary": "init"})
     swap_id = _rid(db_session, "蛋黄强化铁米粉")
     sw = json.dumps({"choices": {"breakfast": {"recipe_id": swap_id, "reason": "r"}}, "summary": "s"})
-    mock = MockLLMService([gen, sw])
+    mock = ScriptedLLM([gen, sw])
     out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", mock, exclude_recipe_id=ch["breakfast"]["recipe_id"])
     assert out.meals["breakfast"]["recipe_id"] == swap_id
 
@@ -157,7 +157,7 @@ def test_swap_llm_fail_degrades_to_top1(seed_data, db_session):
     plan = DailyPlan(baby_id=baby.id, date=date(2026, 7, 5),
                      meals={"breakfast": {"recipe_id": bf_id}}, llm_explanation="x")
     db_session.add(plan); db_session.flush()
-    mock = MockLLMService([LLMError("x"), LLMError("y")])
+    mock = ScriptedLLM([LLMError("x"), LLMError("y")])
     out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", mock, exclude_recipe_id=bf_id)
     assert out.meals["breakfast"]["recipe_id"] != bf_id    # degraded to a different candidate
     assert len(mock.calls) == 2
@@ -168,7 +168,7 @@ def test_by_ingredients_writes_best_match_with_missing(seed_data, db_session):
     baby = make_baby(db_session, birth_date=date(2025, 11, 5))
     # user has 牛肉 but not 西兰花 -> 西兰花牛肉泥 matches, missing 西兰花
     target_id = _rid(db_session, "西兰花牛肉泥")
-    mock = MockLLMService([json.dumps({"choices": {"lunch": {"recipe_id": target_id, "reason": "补铁"}},
+    mock = ScriptedLLM([json.dumps({"choices": {"lunch": {"recipe_id": target_id, "reason": "补铁"}},
                                       "summary": "s"})])
     plan, missing = recommend_by_ingredients_ai(db_session, baby.id, date(2026, 7, 5), "lunch", ["牛肉"], mock)
     assert plan.meals["lunch"]["recipe_id"] == target_id
@@ -184,7 +184,7 @@ def test_by_ingredients_safety_allergen_never_recommended(seed_data, db_session)
     db_session.flush()
     # user has 蛋黄 -> 蛋黄强化铁米粉 matches ingredient BUT is rule-blocked (蛋 allergen)
     egg_recipe_id = _rid(db_session, "蛋黄强化铁米粉")
-    mock = MockLLMService([json.dumps({"choices": {"breakfast": {"recipe_id": egg_recipe_id, "reason": "x"}},
+    mock = ScriptedLLM([json.dumps({"choices": {"breakfast": {"recipe_id": egg_recipe_id, "reason": "x"}},
                                       "summary": "s"})])
     plan, _ = recommend_by_ingredients_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", ["蛋黄"], mock)
     # guardrail degrades the egg pick -> breakfast is NOT the egg recipe
@@ -194,7 +194,7 @@ def test_by_ingredients_safety_allergen_never_recommended(seed_data, db_session)
 def test_by_ingredients_llm_fail_degrades_to_least_missing(seed_data, db_session):
     from app.recommend.ai_pipeline import recommend_by_ingredients_ai
     baby = make_baby(db_session, birth_date=date(2025, 11, 5))
-    mock = MockLLMService([LLMError("x"), LLMError("y")])
+    mock = ScriptedLLM([LLMError("x"), LLMError("y")])
     # user has both 牛肉+西兰花 -> 西兰花牛肉泥 has 0 missing -> should be the degrade top-1
     target_id = _rid(db_session, "西兰花牛肉泥")
     plan, missing = recommend_by_ingredients_ai(db_session, baby.id, date(2026, 7, 5), "lunch", ["牛肉", "西兰花"], mock)
@@ -210,7 +210,7 @@ def test_swap_persists_after_expire_reload(seed_data, db_session):
                      meals={"breakfast": {"recipe_id": bf_id}}, llm_explanation="x")
     db_session.add(plan); db_session.flush()
     new_id = _rid(db_session, "花生酱米糊")
-    mock = MockLLMService([json.dumps({"choices": {"breakfast": {"recipe_id": new_id, "reason": "r"}},
+    mock = ScriptedLLM([json.dumps({"choices": {"breakfast": {"recipe_id": new_id, "reason": "r"}},
                                         "summary": "s"})])
     recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "breakfast", mock, exclude_recipe_id=bf_id)
     # expire + reload to prove persistence
@@ -223,7 +223,7 @@ def test_by_ingredients_persists_after_expire_reload(seed_data, db_session):
     from app.recommend.ai_pipeline import recommend_by_ingredients_ai
     baby = make_baby(db_session, birth_date=date(2025, 11, 5))
     target_id = _rid(db_session, "西兰花牛肉泥")
-    mock = MockLLMService([json.dumps({"choices": {"lunch": {"recipe_id": target_id, "reason": "r"}},
+    mock = ScriptedLLM([json.dumps({"choices": {"lunch": {"recipe_id": target_id, "reason": "r"}},
                                        "summary": "s"})])
     plan, _ = recommend_by_ingredients_ai(db_session, baby.id, date(2026, 7, 5), "lunch", ["牛肉"], mock)
     # expire + reload

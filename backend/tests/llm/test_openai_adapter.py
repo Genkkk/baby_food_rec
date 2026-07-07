@@ -17,8 +17,23 @@ def test_success_returns_content():
         assert req.url.path == "/chat/completions"
         assert req.headers["authorization"] == "Bearer k"
         return httpx.Response(200, json={"choices": [{"message": {"content": "hello"}}]})
-    ad = _adapter(handler)
-    assert ad.call([{"role": "user", "content": "hi"}]) == "hello"
+    result = _adapter(handler).call([{"role": "user", "content": "hi"}])
+    assert result.content == "hello"
+    assert result.usage is None   # no usage in body -> None
+
+
+def test_success_parses_usage():
+    def handler(req):
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": "hello"}}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+        })
+    result = _adapter(handler).call([{"role": "user", "content": "hi"}])
+    assert result.content == "hello"
+    assert result.usage is not None
+    assert result.usage.prompt_tokens == 10
+    assert result.usage.completion_tokens == 5
+    assert result.usage.total_tokens == 15
 
 
 def test_non_200_raises_llm_error():

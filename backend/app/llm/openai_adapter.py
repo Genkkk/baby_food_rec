@@ -1,6 +1,6 @@
 import httpx
 
-from app.llm.service import LLMError
+from app.llm.service import LLMError, LLMResult, LLMUsage
 
 
 class OpenAICompatAdapter:
@@ -13,7 +13,7 @@ class OpenAICompatAdapter:
         self.timeout = timeout
         self._transport = transport
 
-    def call(self, messages):
+    def call(self, messages) -> LLMResult:
         url = f"{self.base_url}/chat/completions"
         headers = {"Authorization": f"Bearer {self.api_key}"}
         payload = {"model": self.model, "messages": messages}
@@ -25,6 +25,19 @@ class OpenAICompatAdapter:
         if resp.status_code != 200:
             raise LLMError(f"API status {resp.status_code}: {resp.text[:200]}")
         try:
-            return resp.json()["choices"][0]["message"]["content"]
+            body = resp.json()
+            content = body["choices"][0]["message"]["content"]
         except (KeyError, IndexError, ValueError) as e:
             raise LLMError(f"bad response shape: {e}") from e
+        usage = None
+        u = body.get("usage")
+        if isinstance(u, dict):
+            try:
+                usage = LLMUsage(
+                    prompt_tokens=int(u.get("prompt_tokens", 0)),
+                    completion_tokens=int(u.get("completion_tokens", 0)),
+                    total_tokens=int(u.get("total_tokens", 0)),
+                )
+            except (TypeError, ValueError):
+                usage = None
+        return LLMResult(content=content, usage=usage)

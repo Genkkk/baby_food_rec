@@ -1,8 +1,9 @@
 import hashlib
 import json
+from dataclasses import asdict
 from pathlib import Path
 
-from app.llm.service import LLMError
+from app.llm.service import LLMError, LLMResult, LLMUsage
 
 
 class RecorderLLMService:
@@ -19,19 +20,22 @@ class RecorderLLMService:
     def _path(self, key):
         return self.fixture_dir / f"{key}.json"
 
-    def call(self, messages):
+    def call(self, messages) -> LLMResult:
         key = self._key(messages)
         path = self._path(key)
         if self.mode == "replay":
             if not path.exists():
                 raise LLMError(f"no replay fixture for {key}; record first")
-            return json.loads(path.read_text(encoding="utf-8"))["response"]
+            data = json.loads(path.read_text(encoding="utf-8"))
+            usage = LLMUsage(**data["usage"]) if data.get("usage") else None
+            return LLMResult(content=data["content"], usage=usage)
+        result = self.real.call(messages)
         if self.mode == "record":
-            resp = self.real.call(messages)
             self.fixture_dir.mkdir(parents=True, exist_ok=True)
-            path.write_text(
-                json.dumps({"prompt_hash": key, "response": resp}, ensure_ascii=False, indent=2),
-                encoding="utf-8",
-            )
-            return resp
-        return self.real.call(messages)
+            payload = {
+                "prompt_hash": key,
+                "content": result.content,
+                "usage": asdict(result.usage) if result.usage is not None else None,
+            }
+            path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        return result

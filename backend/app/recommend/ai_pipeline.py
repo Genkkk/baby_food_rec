@@ -27,8 +27,8 @@ def _call_with_retry(llm: LLMService, messages: list[dict]) -> dict | None:
     picks: Optional[dict] = None
     for _attempt in (1, 2):
         try:
-            raw = llm.call(messages)
-            picks = parse_response(raw)
+            result = llm.call(messages)
+            picks = parse_response(result.content)
             if picks is not None:
                 break
         except LLMError:

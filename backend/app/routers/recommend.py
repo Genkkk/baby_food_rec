@@ -5,8 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user_id
+from app.config import settings
 from app.db.session import get_session
-from app.llm.mock import MockLLMService
+from app.llm.openai_adapter import OpenAICompatAdapter
+from app.llm.scripted import ScriptedLLM
 from app.llm.service import LLMService
 from app.models.account import Baby
 from app.recommend.ai_pipeline import (
@@ -16,12 +18,16 @@ from app.schemas import ByIngredientsRequest, SwapRequest
 
 router = APIRouter(prefix="/api/recommend", tags=["recommend"])
 
-# dev singleton: always-fail mock → degrades to rule-based (sort_key top-1)
-_mock_llm = MockLLMService([])
+# no-key dev fallback: always fails -> rule degrade (sort_key top-1)
+_fallback_llm = ScriptedLLM([])
 
 
 def get_llm_service() -> LLMService:
-    return _mock_llm
+    if settings.llm_api_key:
+        return OpenAICompatAdapter(
+            settings.llm_base_url, settings.llm_api_key, settings.llm_model
+        )
+    return _fallback_llm
 
 
 def _get_baby_or_404(session: Session, user_id: int) -> Baby:

@@ -1,7 +1,7 @@
 import json
 from datetime import date
 from app.auth import create_access_token
-from app.llm.mock import MockLLMService
+from app.llm.scripted import ScriptedLLM
 from app.models.account import User, Baby
 from app.models.food import Recipe
 
@@ -24,7 +24,7 @@ def _rid(db_session, name):
 
 
 def test_get_today_returns_meals(client, db_session, seed_data):
-    mock_llm = MockLLMService([])  # empty → always LLMError → degrade to sort_key top-1
+    mock_llm = ScriptedLLM([])  # empty → always LLMError → degrade to sort_key top-1
     _seed(client, db_session, mock_llm)
     resp = client.get("/api/recommend/today", headers=_auth())
     assert resp.status_code == 200
@@ -34,7 +34,7 @@ def test_get_today_returns_meals(client, db_session, seed_data):
 
 def test_swap_changes_meal(client, db_session, seed_data):
     # first get today's plan
-    mock_llm = MockLLMService([])
+    mock_llm = ScriptedLLM([])
     _seed(client, db_session, mock_llm)
     resp = client.get("/api/recommend/today", headers=_auth())
     bf_id = resp.json()["meals"]["breakfast"]["recipe_id"]
@@ -48,7 +48,7 @@ def test_swap_changes_meal(client, db_session, seed_data):
 
 
 def test_by_ingredients_returns_missing(client, db_session, seed_data):
-    mock_llm = MockLLMService([])
+    mock_llm = ScriptedLLM([])
     _seed(client, db_session, mock_llm)
     resp = client.post("/api/recommend/by-ingredients", json={
         "meal": "lunch", "ingredients": ["牛肉"]
