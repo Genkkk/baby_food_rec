@@ -3,6 +3,7 @@ from datetime import date
 from app.auth import create_access_token
 from app.llm.scripted import ScriptedLLM
 from app.models.account import User, Baby
+from app.models.credit import CreditLedger
 from app.models.food import Recipe
 
 
@@ -63,3 +64,43 @@ def test_by_ingredients_returns_missing(client, db_session, seed_data):
 def test_no_token_rejected(client):
     resp = client.get("/api/recommend/today")
     assert resp.status_code == 401
+
+
+def _today_choices(db_session):
+    return {
+        "breakfast": {"recipe_id": _rid(db_session, "米粉糊"), "reason": "补铁"},
+        "lunch": {"recipe_id": _rid(db_session, "西兰花牛肉泥"), "reason": "蔬菜蛋白"},
+        "dinner": {"recipe_id": _rid(db_session, "胡萝卜南瓜泥"), "reason": "维A"},
+        "snack": {"recipe_id": _rid(db_session, "苹果泥"), "reason": "水果"},
+    }
+
+
+def test_today_records_credit_on_llm_success(client, db_session, seed_data):
+    ch = _today_choices(db_session)
+    body = json.dumps({"choices": ch, "summary": "今天补铁"})
+    mock_llm = ScriptedLLM([{
+        "content": body,
+        "usage": {"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+    }])
+    _seed(client, db_session, mock_llm)
+    resp = client.get("/api/recommend/today", headers=_auth())
+    assert resp.status_code == 200
+    rows = db_session.query(CreditLedger).all()
+    assert len(rows) == 1
+    row = rows[0]
+    assert row.scenario == "today"
+    assert row.prompt_tokens == 50
+    assert row.completion_tokens == 20
+    assert row.total_tokens == 70
+    # credits = 50*1 + 20*3 = 110 (input weight 1, output weight 3)
+    assert row.credits == 110
+    assert row.user_id == 1
+
+
+def test_today_degrade_writes_no_credit(client, db_session, seed_data):
+    # ScriptedLLM([]) -> LLMError on every call -> rule degrade, usage None
+    mock_llm = ScriptedLLM([])
+    _seed(client, db_session, mock_llm)
+    resp = client.get("/api/recommend/today", headers=_auth())
+    assert resp.status_code == 200
+    assert db_session.query(CreditLedger).count() == 0

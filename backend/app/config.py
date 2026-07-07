@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     # Comma-separated allowed frontend origins for CORS (dev: Next.js dev server on :3000)
     cors_origins: str = "http://localhost:3000"
 
+    # Credit metering rates (abstract credits per token). Output weighted higher
+    # to mirror real LLM pricing. Tunable for future billing.
+    credit_input_weight: int = 1
+    credit_output_weight: int = 3
+
     @property
     def cors_origin_list(self) -> list[str]:
         """Parsed CORS origins (comma-separated env value → list)."""

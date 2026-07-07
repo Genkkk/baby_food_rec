@@ -1,4 +1,5 @@
 from datetime import date
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
@@ -6,15 +7,19 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_user_id
 from app.config import settings
+from app.credits import record_credit_deduction
 from app.db.session import get_session
 from app.llm.openai_adapter import OpenAICompatAdapter
 from app.llm.scripted import ScriptedLLM
 from app.llm.service import LLMService
+from app.llm.usage_recorder import MeteredLLM
 from app.models.account import Baby
 from app.recommend.ai_pipeline import (
     recommend_by_ingredients_ai, recommend_swap_ai, recommend_today_ai,
 )
 from app.schemas import ByIngredientsRequest, SwapRequest
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/recommend", tags=["recommend"])
 
@@ -39,6 +44,32 @@ def _get_baby_or_404(session: Session, user_id: int) -> Baby:
     return baby
 
 
+def _record_usage(
+    session: Session,
+    metered: MeteredLLM,
+    *,
+    user_id: int,
+    baby_id: int,
+    scenario: str,
+) -> None:
+    """Best-effort: write one credit_ledger row if the LLM was used.
+
+    Degrade path (no usage) -> no row. Never raises: logging must not block
+    a successful recommendation.
+    """
+    usage = metered.total_usage()
+    if usage is None:
+        return  # degrade path (no real LLM) -> no deduction
+    try:
+        record_credit_deduction(
+            session, user_id=user_id, baby_id=baby_id, scenario=scenario,
+            model=settings.llm_model, usage=usage,
+        )
+        session.flush()
+    except Exception:  # best-effort: never block a recommendation on credit logging
+        logger.exception("credit deduction failed for user %s scenario %s", user_id, scenario)
+
+
 @router.get("/today")
 def get_today(
     user_id: int = Depends(get_current_user_id),
@@ -46,7 +77,9 @@ def get_today(
     llm: LLMService = Depends(get_llm_service),
 ):
     baby = _get_baby_or_404(session, user_id)
-    plan = recommend_today_ai(session, baby.id, date.today(), llm)
+    metered = MeteredLLM(llm)
+    plan = recommend_today_ai(session, baby.id, date.today(), metered)
+    _record_usage(session, metered, user_id=user_id, baby_id=baby.id, scenario="today")
     return {"meals": plan.meals, "llm_explanation": plan.llm_explanation}
 
 
@@ -58,7 +91,11 @@ def swap(
     llm: LLMService = Depends(get_llm_service),
 ):
     baby = _get_baby_or_404(session, user_id)
-    plan = recommend_swap_ai(session, baby.id, date.today(), req.meal, llm, req.exclude_recipe_id)
+    metered = MeteredLLM(llm)
+    plan = recommend_swap_ai(
+        session, baby.id, date.today(), req.meal, metered, req.exclude_recipe_id
+    )
+    _record_usage(session, metered, user_id=user_id, baby_id=baby.id, scenario="swap")
     return {"meals": plan.meals, "llm_explanation": plan.llm_explanation}
 
 
@@ -70,7 +107,11 @@ def by_ingredients(
     llm: LLMService = Depends(get_llm_service),
 ):
     baby = _get_baby_or_404(session, user_id)
+    metered = MeteredLLM(llm)
     plan, missing = recommend_by_ingredients_ai(
-        session, baby.id, date.today(), req.meal, req.ingredients, llm
+        session, baby.id, date.today(), req.meal, req.ingredients, metered
+    )
+    _record_usage(
+        session, metered, user_id=user_id, baby_id=baby.id, scenario="by_ingredients"
     )
     return {"meals": plan.meals, "llm_explanation": plan.llm_explanation, "missing": missing}
