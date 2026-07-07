@@ -26,9 +26,23 @@ export interface Preferences {
   disliked: string[];
 }
 
+/**
+ * A recipe pick in its summary form — the shape the recommend pipeline returns
+ * for each meal slot (recipe summary built in P5b Task 3). `texture` is null
+ * when the recipe has no texture recorded; `tags` may be empty.
+ */
+export interface MealPick {
+  recipe_id: number;
+  name: string;
+  texture: string | null;
+  prep_min: number;
+  cook_min: number;
+  tags: string[];
+}
+
 /** A single day's plan: maps each meal slot to a recipe pick (or null when empty). */
 export interface DailyMeals {
-  [meal: string]: { recipe_id: number } | null;
+  [meal: string]: MealPick | null;
 }
 
 export interface RecommendResponse {

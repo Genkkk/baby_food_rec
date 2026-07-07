@@ -1,120 +1,256 @@
-import { Sparkles } from "lucide-react";
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { CalendarDays, CircleAlert, Lightbulb, RefreshCw } from "lucide-react";
+
+import { api, ApiError } from "@/lib/api";
+import type { RecommendResponse } from "@/lib/types";
+import { LoadingSpinner } from "@/components/nav/loading-spinner";
+import { MEALS, MealCard, type MealKey } from "@/components/today/meal-card";
 
 /**
- * "今日推荐" placeholder.
+ * "今日推荐" — the app's core surface.
  *
- * The recommendation engine ships in P5b — so this page can't show meals yet,
- * but it must NOT read as a blank or a TODO scrawl (brief: "warm, non-empty
- * placeholder"). It carries the brand mark, hints at the meal slots that are
- * coming (早/午/晚/加餐 as disabled cards), and sets expectations with a clear
- * "即将上线" note. Reads well at 375px (single column) and at 1280px (centered,
- * never stretched — `max-w-5xl` comes from the layout).
+ * Fetches the day's plan from `api.getToday()` on mount and renders the four
+ * meal slots (早/午/晚/加餐) plus the plan-level AI rationale. Four states are
+ * handled explicitly so the page never reads as blank or broken:
+ *   - loading  → reused warm `LoadingSpinner`
+ *   - error    → 「加载失败」 + a 重试 button that re-fetches
+ *   - empty    (all four slots null) → friendly centered empty state
+ *   - ready    → hero (date + AI rationale inset) + the 2×2 / 1-col meal grid
+ *
+ * A single null slot is handled inside `MealCard` (a gentle 「今日暂无推荐」
+ * placeholder) so one missing meal never blocks the rest of the day.
+ *
+ * Responsive: within the app shell's `max-w-5xl`, meals flow as a single column
+ * under `md` and a 2×2 grid (`sm:grid-cols-2`) from `sm` up. Tap targets stay
+ * ≥44px and desktop cards get a soft hover lift.
  */
+
+type State =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; data: RecommendResponse };
+
 export default function TodayPage() {
+  const [state, setState] = useState<State>({ kind: "loading" });
+
+  const load = useCallback(async () => {
+    setState({ kind: "loading" });
+    try {
+      const data = await api.getToday();
+      setState({ kind: "ready", data });
+    } catch (err) {
+      setState({ kind: "error", message: toUserMessage(err) });
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (state.kind === "loading") {
+    return <LoadingSpinner label="正在搭配今日推荐…" />;
+  }
+
+  if (state.kind === "error") {
+    return <ErrorState message={state.message} onRetry={load} />;
+  }
+
+  const { meals, llm_explanation } = state.data;
+
+  // Whole day empty → friendly page-level empty state (distinct from a single
+  // null slot, which is handled per-card).
+  if (MEALS.every((m) => !meals[m.key])) {
+    return <EmptyState />;
+  }
+
   return (
-    <div className="flex flex-col gap-8">
-      {/* Hero — warm bloom + bowl mark, echoing the login page vocabulary */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/15 via-primary/5 to-background px-6 py-10 ring-1 ring-primary/5 sm:px-10 sm:py-12">
+    <TodayContent
+      meals={meals}
+      explanation={llm_explanation}
+      dateLabel={todayLabel()}
+    />
+  );
+}
+
+function TodayContent({
+  meals,
+  explanation,
+  dateLabel,
+}: {
+  meals: RecommendResponse["meals"];
+  explanation: string | null;
+  dateLabel: string;
+}) {
+  return (
+    <div className="flex flex-col gap-7 sm:gap-8">
+      {/* Hero — compact greeting + date, with the AI rationale as a translucent
+          inset card (per brief: header carries 👶 mark + 日期 + AI 搭配理由). */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/15 via-primary/5 to-background px-5 py-7 ring-1 ring-primary/5 sm:px-8 sm:py-9">
+        {/* Warm blooms — echo the login hero vocabulary. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-10 -right-10 size-44 rounded-full bg-primary/15 blur-3xl"
+          className="pointer-events-none absolute -top-12 -right-10 size-44 rounded-full bg-primary/15 blur-3xl"
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-12 -left-8 size-40 rounded-full bg-secondary/15 blur-3xl"
         />
-        <div className="relative flex flex-col items-start gap-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1 text-xs font-medium text-primary backdrop-blur-sm ring-1 ring-primary/15">
-            <Sparkles className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
-            今日推荐
-          </span>
+
+        <div className="relative flex flex-col gap-5">
           <div className="flex items-center gap-4">
-            <BowlMark className="size-14 shrink-0 drop-shadow-[0_6px_16px_rgba(249,115,22,0.22)] sm:size-16" />
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                今天给宝宝吃点什么？
+            <BowlMark className="size-12 shrink-0 drop-shadow-[0_6px_16px_rgba(249,115,22,0.22)] sm:size-14" />
+            <div className="flex flex-col gap-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+                <CalendarDays
+                  className="size-3.5"
+                  strokeWidth={2.4}
+                  aria-hidden="true"
+                />
+                {dateLabel}
+              </span>
+              <h1 className="text-xl leading-tight font-bold tracking-tight text-foreground sm:text-2xl">
+                今天给宝宝吃点什么?
               </h1>
-              <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
-                个性化推荐正在路上，先让我准备好厨房。
-              </p>
             </div>
           </div>
+
+          {/* AI rationale — omitted gracefully when null. */}
+          {explanation && (
+            <div
+              className="animate-login-rise rounded-2xl bg-card/85 p-4 ring-1 ring-primary/15 backdrop-blur-sm"
+              style={{ animationDelay: "100ms" }}
+            >
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
+                  <Lightbulb
+                    className="size-4"
+                    strokeWidth={2.4}
+                    aria-hidden="true"
+                  />
+                </span>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold tracking-wide text-primary">
+                    AI 搭配理由
+                  </span>
+                  <p className="text-sm leading-relaxed text-foreground/85">
+                    {explanation}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Meal-slot preview — hints at the 4 slot grid coming in P5b.
-          Disabled visuals + a "即将上线" pill make it clear these aren't
-          interactive yet, while still filling the page with intent. */}
+      {/* Meals grid — single column on mobile, 2×2 from sm up. */}
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold tracking-wide text-foreground">
             今日餐次
           </h2>
-          <span className="text-xs text-muted-foreground">敬请期待</span>
+          <span className="text-xs text-muted-foreground">三餐一点</span>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {MEAL_SLOTS.map((slot) => (
-            <MealSlotCard key={slot.label} {...slot} />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+          {MEALS.map((m, i) => (
+            <MealCard
+              key={m.key}
+              meal={m.key as MealKey}
+              pick={meals[m.key] ?? null}
+              index={i}
+            />
           ))}
         </div>
       </section>
-
-      {/* Signpost — explicit P5b commitment so users know this is intentional */}
-      <section className="rounded-2xl border border-dashed border-border bg-card/60 px-5 py-6 text-center">
-        <p className="text-sm font-medium text-foreground">
-          智能推荐功能将在下一个版本上线
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          根据宝宝月龄、口味偏好与过敏源，每天为你搭配三餐一点。
-        </p>
-      </section>
     </div>
   );
 }
 
-const MEAL_SLOTS = [
-  { label: "早餐", time: "07:00 – 09:00", accent: "bg-primary/12 text-primary" },
-  { label: "午餐", time: "11:00 – 13:00", accent: "bg-primary/12 text-primary" },
-  { label: "晚餐", time: "17:00 – 19:00", accent: "bg-primary/12 text-primary" },
-  { label: "加餐", time: "灵活安排", accent: "bg-secondary/12 text-secondary-foreground" },
-] as const;
-
-function MealSlotCard({
-  label,
-  time,
-  accent,
+/** Centered error state — 「加载失败」 + the parsed message + a 重试 button. */
+function ErrorState({
+  message,
+  onRetry,
 }: {
-  label: string;
-  time: string;
-  accent: string;
+  message: string;
+  onRetry: () => void;
 }) {
   return (
-    <div
-      aria-disabled="true"
-      className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card px-4 py-4 shadow-sm shadow-foreground/[0.03] ring-1 ring-foreground/[0.02]"
-    >
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-foreground">{label}</span>
+    <div className="flex flex-col items-center justify-center gap-4 px-6 py-20 text-center">
+      <div className="relative flex size-16 items-center justify-center">
         <span
-          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[0.65rem] font-medium ${accent}`}
-        >
-          即将上线
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full bg-destructive/10 blur-md"
+        />
+        <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+          <CircleAlert className="size-6" strokeWidth={2.2} aria-hidden="true" />
         </span>
       </div>
-      {/* Skeleton plate — visual placeholder for a real recipe card body */}
-      <div className="flex flex-col gap-2">
-        <div className="h-2.5 w-3/4 rounded-full bg-muted" />
-        <div className="h-2.5 w-1/2 rounded-full bg-muted/70" />
+      <div className="flex flex-col gap-1">
+        <p className="text-base font-semibold text-foreground">加载失败</p>
+        <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
       </div>
-      <p className="mt-auto text-[0.7rem] text-muted-foreground">{time}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/30 transition-colors hover:bg-primary/90 active:translate-y-px"
+      >
+        <RefreshCw className="size-4" strokeWidth={2.4} aria-hidden="true" />
+        重试
+      </button>
     </div>
   );
 }
 
-/** Compact bowl + sprouting-leaf mark — consistent with the login hero. */
+/** Friendly whole-day empty state — distinct from a single null slot. */
+function EmptyState() {
+  return (
+    <div className="flex flex-col items-center justify-center gap-4 px-6 py-20 text-center">
+      <div className="relative flex size-20 items-center justify-center">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full bg-primary/10 blur-md"
+        />
+        <BowlMark className="relative size-14 drop-shadow-[0_4px_12px_rgba(249,115,22,0.18)]" />
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-base font-semibold text-foreground">
+          暂无推荐,稍后再试
+        </p>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          今日的智能搭配还没准备好,晚点再来看看吧。
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Client-side date label, e.g. "7月7日 · 周二". Safe — only renders after load. */
+function todayLabel(): string {
+  const d = new Date();
+  const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+  return `${d.getMonth() + 1}月${d.getDate()}日 · 周${weekdays[d.getDay()]}`;
+}
+
+/** Map any thrown error to a user-facing Chinese message for the error state. */
+function toUserMessage(err: unknown): string {
+  if (err instanceof ApiError && err.message) return err.message;
+  if (err instanceof Error && err.message) return err.message;
+  return "网络异常,请稍后重试";
+}
+
+/**
+ * Compact bowl + sprouting-leaf mark — mirrors the login / nav / loading
+ * vocabulary so every surface in the app reads as one system.
+ */
 function BowlMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 120 120" role="img" aria-label="宝宝辅食" className={className}>
+    <svg
+      viewBox="0 0 120 120"
+      role="img"
+      aria-label="宝宝辅食"
+      className={className}
+    >
       <circle cx="60" cy="60" r="50" fill="var(--secondary)" opacity="0.14" />
       <g
         stroke="var(--primary)"
@@ -127,8 +263,14 @@ function BowlMark({ className }: { className?: string }) {
         <path d="M70 36 C 74 32 66 28 70 24" />
       </g>
       <g fill="var(--secondary)">
-        <path d="M60 60 C 52 54 44 54 40 58 C 44 66 54 68 60 62 Z" opacity="0.92" />
-        <path d="M60 60 C 68 52 78 52 82 57 C 78 66 66 68 60 62 Z" opacity="0.78" />
+        <path
+          d="M60 60 C 52 54 44 54 40 58 C 44 66 54 68 60 62 Z"
+          opacity="0.92"
+        />
+        <path
+          d="M60 60 C 68 52 78 52 82 57 C 78 66 66 68 60 62 Z"
+          opacity="0.78"
+        />
       </g>
       <path
         d="M60 62 L 60 72"
