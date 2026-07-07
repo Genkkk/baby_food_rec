@@ -1,6 +1,8 @@
 import {
   Apple,
+  Check,
   Clock,
+  Loader2,
   Moon,
   PencilLine,
   RefreshCw,
@@ -16,12 +18,16 @@ import { cn } from "@/lib/utils";
 /**
  * Meal-card component for the today page.
  *
- * Each card renders one meal slot (早/午/晚/加餐). The card is intentionally
- * structured into three sections — header / body / actions — so that Task 5
- * can drop 「换一个」(swap) and 「反馈」(feedback) wiring straight into the
- * actions row without restructuring layout. For now that row renders as inert
- * disabled placeholders (per brief: "may be visually absent or disabled
- * placeholders"); the layout slot is already reserved.
+ * Each card renders one meal slot (早/午/晚/加餐), structured into three
+ * sections — header / body / actions. The actions row is wired (P5b Task 5):
+ * 「🔁换一个」triggers an in-place swap via `onSwap` (with a per-meal loading
+ * state driven by `isSwapping`), and 「📝反馈」opens the feedback sheet via
+ * `onFeedback`. Once feedback is recorded for a meal (`isRecorded`), the
+ * 反馈 button becomes「✓ 已记录」(tapping it reopens the sheet to allow 修改).
+ *
+ * All action tap targets are ≥44px (h-11). The body re-animates on swap
+ * (keyed by `recipe_id`) for a smooth content transition without a full-page
+ * reload.
  *
  * Visual language carries forward the P5a brand vocabulary: warm-orange tints
  * for the three main meals, a green tint for the snack (the one "healthy"
@@ -85,11 +91,23 @@ export function MealCard({
   meal,
   pick,
   index = 0,
+  isRecorded = false,
+  isSwapping = false,
+  onSwap,
+  onFeedback,
 }: {
   meal: MealKey;
   pick: MealPick | null;
   /** Stagger index for the entrance animation (0-based). */
   index?: number;
+  /** True after a successful feedback POST for this meal's recipe (session state). */
+  isRecorded?: boolean;
+  /** True while `api.swap` for this meal is in flight (per-meal loading). */
+  isSwapping?: boolean;
+  /** Tap 「换一个」 — parent runs the swap and replaces this card's pick. */
+  onSwap?: () => void;
+  /** Tap 「反馈」 / 「修改」 — parent opens the feedback sheet for this meal. */
+  onFeedback?: () => void;
 }) {
   const cfg = MEAL_BY_KEY[meal];
   const Icon = cfg.icon;
@@ -120,13 +138,23 @@ export function MealCard({
         </span>
       </div>
 
-      {/* Body — recipe detail, or a gentle placeholder when no pick. */}
-      {pick ? <MealCardBody pick={pick} /> : <NullMealBody />}
+      {/* Body — recipe detail, or a gentle placeholder when no pick.
+          Keyed by recipe_id so a swap remounts and replays the transition. */}
+      {pick ? (
+        <MealCardBody key={pick.recipe_id} pick={pick} />
+      ) : (
+        <NullMealBody />
+      )}
 
-      {/* Actions row — reserved for Task 5 (swap + feedback).
-          Inert placeholders for now; layout slot already reserved so Task 5
-          wires handlers without restructuring. Only shown when there's a pick. */}
-      {pick && <MealCardActions />}
+      {/* Actions row — swap + feedback. Only shown when there's a pick. */}
+      {pick && (
+        <MealCardActions
+          isRecorded={isRecorded}
+          isSwapping={isSwapping}
+          onSwap={onSwap}
+          onFeedback={onFeedback}
+        />
+      )}
     </article>
   );
 }
@@ -135,7 +163,9 @@ function MealCardBody({ pick }: { pick: MealPick }) {
   const totalMin = pick.prep_min + pick.cook_min;
 
   return (
-    <div className="mt-3 flex flex-1 flex-col gap-3">
+    // `animate-card-swap` replays on every swap (the element is keyed by
+    // recipe_id in MealCard) for a smooth fade+rise of the new content.
+    <div className="animate-card-swap mt-3 flex flex-1 flex-col gap-3">
       {/* Recipe name — the focal text. */}
       <h3 className="text-lg leading-snug font-bold tracking-tight text-foreground">
         {pick.name}
@@ -193,35 +223,89 @@ function NullMealBody() {
 }
 
 /**
- * Reserved actions row for Task 5. Renders disabled 「换一个」「反馈」 buttons so
- * the layout slot is in place; Task 5 flips them to enabled + wires onClick.
- * Kept subtle so a 4-card grid stays calm, and inert (title + disabled) so a
- * tap today communicates "coming" rather than dead-ending.
+ * Wired actions row: 「🔁换一个」(in-place swap) + 「📝反馈」(feedback sheet).
+ * Buttons are ≥44px (h-11) tap targets. During a swap both actions are disabled
+ * — you can't feedback a meal that's mid-swap. After feedback is recorded the
+ * 反馈 button becomes「✓ 已记录」and tapping it reopens the sheet (to allow 修改).
  */
-function MealCardActions() {
+function MealCardActions({
+  isRecorded,
+  isSwapping,
+  onSwap,
+  onFeedback,
+}: {
+  isRecorded: boolean;
+  isSwapping: boolean;
+  onSwap?: () => void;
+  onFeedback?: () => void;
+}) {
   return (
     <div className="mt-3 flex items-center gap-2 border-t border-border/60 pt-3">
-      <ActionButton icon={RefreshCw} label="换一个" />
-      <ActionButton icon={PencilLine} label="反馈" />
+      <ActionButton
+        icon={RefreshCw}
+        label={isSwapping ? "换一个中" : "换一个"}
+        loading={isSwapping}
+        disabled={isSwapping}
+        onClick={onSwap}
+      />
+      {isRecorded ? (
+        <ActionButton
+          icon={Check}
+          label="已记录"
+          onClick={onFeedback}
+          disabled={isSwapping}
+          tone="recorded"
+          ariaLabel="修改反馈"
+        />
+      ) : (
+        <ActionButton
+          icon={PencilLine}
+          label="反馈"
+          onClick={onFeedback}
+          disabled={isSwapping}
+        />
+      )}
     </div>
   );
 }
 
-function ActionButton({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+function ActionButton({
+  icon: Icon,
+  label,
+  onClick,
+  disabled,
+  loading,
+  tone = "default",
+  ariaLabel,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+  tone?: "default" | "recorded";
+  ariaLabel?: string;
+}) {
   return (
     <button
       type="button"
-      disabled
-      aria-disabled="true"
-      title="即将上线"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={ariaLabel ?? label}
       className={cn(
-        "inline-flex h-9 flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg",
-        "text-xs font-medium text-muted-foreground/55",
-        // Subtle dashed outline reads as "reserved / coming" rather than broken.
-        "ring-1 ring-dashed ring-border/70",
+        // ≥44px tap target (h-11). flex-1 so the two actions share the row.
+        "inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl text-xs font-semibold transition-all",
+        "active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55",
+        tone === "recorded"
+          ? "bg-secondary/12 text-secondary-foreground ring-1 ring-secondary/30 hover:bg-secondary/20"
+          : "bg-muted/50 text-foreground/80 ring-1 ring-transparent hover:bg-muted hover:text-foreground",
       )}
     >
-      <Icon className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+      {loading ? (
+        <Loader2 className="size-3.5 animate-spin" strokeWidth={2.4} aria-hidden="true" />
+      ) : (
+        <Icon className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
+      )}
       {label}
     </button>
   );

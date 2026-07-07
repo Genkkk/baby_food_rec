@@ -1,24 +1,37 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import type { ReactElement } from "react";
 
+import { ToastProvider } from "@/lib/toast";
 import type { RecommendResponse } from "@/lib/types";
 
 /**
  * Behavioral tests for the today page.
  *
- * `api.getToday` is mocked per-test so we can drive each branch of the page's
- * loading | error | ready state machine, plus the two empty cases (whole-day
- * empty vs. a single null slot). The meal grid + AI rationale render through
- * the real MealCard component, so these tests also cover the card's happy path.
+ * `api.getToday` / `api.swap` / `api.feedback` are mocked per-test so we can
+ * drive each branch of the page's loading | error | ready state machine, the
+ * two empty cases (whole-day empty vs. a single null slot), and the P5b Task 5
+ * interactions (换一个 swap + 反馈 sheet → 已记录). The meal grid + AI rationale
+ * render through the real MealCard / FeedbackSheet components, so these tests
+ * also cover their happy + error paths.
  *
  * RTL's async `findBy*` queries are used throughout because the page loads on
- * mount — the spinner shows first, then the resolved/rejected state.
+ * mount — the spinner shows first, then the resolved/rejected state. The toast
+ * layer is provided by wrapping `<TodayPage />` in `<ToastProvider>` (mirrors
+ * production, where the app shell layout supplies it).
  */
 
 // `ApiError` is referenced (instanceof) by the page's error mapper, so the mock
-// must expose a compatible class. The mock `api.getToday` is hoisted so the
-// factory can close over it.
-const { getTodayMock, ApiErrorMock } = vi.hoisted(() => {
+// must expose a compatible class. The api method mocks are hoisted so the
+// factory can close over them.
+const { getTodayMock, swapMock, feedbackMock, ApiErrorMock } = vi.hoisted(() => {
   class ApiErrorMock extends Error {
     constructor(
       public status: number,
@@ -28,15 +41,29 @@ const { getTodayMock, ApiErrorMock } = vi.hoisted(() => {
       this.name = "ApiError";
     }
   }
-  return { getTodayMock: vi.fn(), ApiErrorMock };
+  return {
+    getTodayMock: vi.fn(),
+    swapMock: vi.fn(),
+    feedbackMock: vi.fn(),
+    ApiErrorMock,
+  };
 });
 
 vi.mock("@/lib/api", () => ({
-  api: { getToday: getTodayMock },
+  api: {
+    getToday: getTodayMock,
+    swap: swapMock,
+    feedback: feedbackMock,
+  },
   ApiError: ApiErrorMock,
 }));
 
 import TodayPage from "./page";
+
+/** Render the page inside the toast provider it needs in production. */
+function renderToday(node: ReactElement = <TodayPage />) {
+  return render(<ToastProvider>{node}</ToastProvider>);
+}
 
 const FIXTURE: RecommendResponse = {
   meals: {
@@ -85,6 +112,8 @@ const ALL_NULL: RecommendResponse = {
 describe("TodayPage", () => {
   beforeEach(() => {
     getTodayMock.mockReset();
+    swapMock.mockReset();
+    feedbackMock.mockReset();
   });
 
   afterEach(() => {
@@ -95,7 +124,7 @@ describe("TodayPage", () => {
   it("renders each meal name and the AI explanation when the plan resolves", async () => {
     getTodayMock.mockResolvedValue(FIXTURE);
 
-    render(<TodayPage />);
+    renderToday();
 
     // Every meal name surfaces (findBy* waits past the loading spinner).
     for (const name of [
@@ -126,7 +155,7 @@ describe("TodayPage", () => {
       .mockRejectedValueOnce(new ApiErrorMock(500, "服务器开小差了"))
       .mockResolvedValueOnce(FIXTURE);
 
-    render(<TodayPage />);
+    renderToday();
 
     // Error state surfaces with the parsed message + retry affordance.
     expect(await screen.findByText("加载失败")).toBeTruthy();
@@ -145,7 +174,7 @@ describe("TodayPage", () => {
   it("renders the whole-day empty state when every meal slot is null", async () => {
     getTodayMock.mockResolvedValue(ALL_NULL);
 
-    render(<TodayPage />);
+    renderToday();
 
     // Page-level empty copy (distinct from a single null slot's copy).
     expect(await screen.findByText("暂无推荐,稍后再试")).toBeTruthy();
@@ -163,7 +192,7 @@ describe("TodayPage", () => {
     };
     getTodayMock.mockResolvedValue(partial);
 
-    render(<TodayPage />);
+    renderToday();
 
     // The empty dinner slot shows its card-level placeholder copy.
     expect(await screen.findByText("今日暂无推荐")).toBeTruthy();
@@ -183,7 +212,7 @@ describe("TodayPage", () => {
       llm_explanation: null,
     });
 
-    render(<TodayPage />);
+    renderToday();
 
     // Meals still render.
     expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
@@ -191,5 +220,153 @@ describe("TodayPage", () => {
     await waitFor(() => {
       expect(screen.queryByText("AI 搭配理由")).toBeNull();
     });
+  });
+
+  // ── 换一个 (swap) ───────────────────────────────────────────────────────
+
+  it("swaps a meal in place when 换一个 resolves, refreshing the card + explanation", async () => {
+    getTodayMock.mockResolvedValue(FIXTURE);
+
+    // The swap response replaces the requested meal with a fresh pick and
+    // returns a refreshed plan-level explanation.
+    const SWAPPED_BREAKFAST = "新搭配·藜麦蔬菜碗";
+    swapMock.mockImplementation(async (meal: string) => ({
+      meals: {
+        ...FIXTURE.meals,
+        [meal]: {
+          recipe_id: 901,
+          name: SWAPPED_BREAKFAST,
+          texture: "细碎",
+          prep_min: 8,
+          cook_min: 18,
+          tags: ["新"],
+        },
+      },
+      llm_explanation: "已为早餐换一份新搭配,营养依旧均衡。",
+    }));
+
+    renderToday();
+
+    // Breakfast card initially shows the fixture recipe.
+    expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
+
+    // Tap that card's 换一个 (there are four; we click the first).
+    const swapButtons = screen.getAllByRole("button", { name: /换一个/ });
+    expect(swapButtons.length).toBe(4);
+    fireEvent.click(swapButtons[0]);
+
+    // The new recipe name surfaces, and the old one is gone from that card.
+    expect(await screen.findByText(SWAPPED_BREAKFAST)).toBeTruthy();
+    expect(screen.queryByText("南瓜小米粥")).toBeNull();
+
+    // The plan-level explanation refreshed.
+    expect(screen.getByText("已为早餐换一份新搭配,营养依旧均衡。")).toBeTruthy();
+
+    // api.swap was called once with the breakfast slot + the old recipe_id.
+    expect(swapMock).toHaveBeenCalledTimes(1);
+    expect(swapMock.mock.calls[0][0]).toBe("breakfast");
+    expect(swapMock.mock.calls[0][1]).toBe(1);
+
+    // The 换一个 button is interactive again (no lingering "换一个中").
+    await waitFor(() => {
+      const labels = screen
+        .getAllByRole("button", { name: /换一个/ })
+        .map((b) => b.textContent);
+      expect(labels.every((t) => t && !t.includes("中"))).toBe(true);
+    });
+  });
+
+  it("surfaces a 换一个失败 toast and leaves the card unchanged when swap rejects", async () => {
+    getTodayMock.mockResolvedValue(FIXTURE);
+    swapMock.mockRejectedValueOnce(new ApiErrorMock(500, "服务异常"));
+
+    renderToday();
+
+    expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole("button", { name: /换一个/ })[0]);
+
+    // Error toast surfaces.
+    expect(await screen.findByText("换一个失败,重试")).toBeTruthy();
+    // Card unchanged — original recipe still present.
+    expect(screen.getByText("南瓜小米粥")).toBeTruthy();
+    // No transient swap name leaked in.
+    expect(
+      screen.queryByText("新搭配·藜麦蔬菜碗"),
+    ).toBeNull();
+  });
+
+  // ── 反馈 (feedback sheet) ───────────────────────────────────────────────
+
+  it("records feedback + toasts tried_new when api.feedback resolves", async () => {
+    getTodayMock.mockResolvedValue(FIXTURE);
+    feedbackMock.mockResolvedValueOnce({
+      feedback_id: 7,
+      tried_new: ["西兰花"],
+      preferences_updated: true,
+    });
+
+    renderToday();
+
+    expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
+
+    // Open the breakfast feedback sheet.
+    fireEvent.click(screen.getAllByRole("button", { name: "反馈" })[0]);
+
+    // The sheet appears, labeled with the recipe name.
+    expect(await screen.findByRole("dialog", { name: /南瓜小米粥/ })).toBeTruthy();
+
+    // Pick a status (required) — radiogroup role on the group.
+    const statusGroup = screen.getByRole("radiogroup", { name: "吃了没" });
+    fireEvent.click(
+      within(statusGroup).getByRole("radio", { name: "吃了" }),
+    );
+
+    // Submit.
+    fireEvent.click(screen.getByRole("button", { name: "提交" }));
+
+    // tried_new toast surfaces.
+    expect(await screen.findByText(/首次尝试.*西兰花/)).toBeTruthy();
+    // The sheet closed.
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("dialog", { name: /南瓜小米粥/ }),
+      ).toBeNull();
+    });
+    // The breakfast 反馈 button flipped to ✓ 已记录.
+    expect(screen.getByRole("button", { name: "修改反馈" })).toBeTruthy();
+
+    // api.feedback was called with the breakfast recipe_id + the chosen status.
+    expect(feedbackMock).toHaveBeenCalledTimes(1);
+    expect(feedbackMock.mock.calls[0][0]).toMatchObject({
+      recipe_id: 1,
+      status: "ate",
+    });
+  });
+
+  it("keeps the sheet open + shows an error toast when api.feedback rejects", async () => {
+    getTodayMock.mockResolvedValue(FIXTURE);
+    feedbackMock.mockRejectedValueOnce(new ApiErrorMock(500, "服务异常"));
+
+    renderToday();
+
+    expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole("button", { name: "反馈" })[0]);
+    const sheet = await screen.findByRole("dialog", { name: /南瓜小米粥/ });
+
+    // Choose status + submit.
+    const statusGroup = screen.getByRole("radiogroup", { name: "吃了没" });
+    fireEvent.click(within(statusGroup).getByRole("radio", { name: "吃了" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "提交" }));
+
+    // Error toast surfaces.
+    expect(await screen.findByText("提交失败,重试")).toBeTruthy();
+    // The sheet stays open (recipe name still labeled as a dialog).
+    expect(
+      screen.getByRole("dialog", { name: /南瓜小米粥/ }),
+    ).toBeTruthy();
+    // And the breakfast button has NOT flipped to 已记录.
+    expect(screen.queryByRole("button", { name: "修改反馈" })).toBeNull();
   });
 });

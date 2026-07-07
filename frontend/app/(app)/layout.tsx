@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { useAuth } from "@/lib/auth";
+import { ToastProvider } from "@/lib/toast";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { TopHeader } from "@/components/nav/top-header";
 import { LoadingSpinner } from "@/components/nav/loading-spinner";
@@ -35,13 +36,18 @@ export default function AppLayout({
   if (isLoading) return <LoadingSpinner />;
   if (!token) redirect("/login");
 
+  // ToastProvider wraps the shell so any protected page can surface
+  // swap/feedback outcomes without per-page plumbing. Its viewport is fixed and
+  // pointer-events-none when empty (see lib/toast.tsx).
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <TopHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-10">
-        {children}
-      </main>
-      <BottomNav />
-    </div>
+    <ToastProvider>
+      <div className="flex min-h-dvh flex-col bg-background">
+        <TopHeader />
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-10">
+          {children}
+        </main>
+        <BottomNav />
+      </div>
+    </ToastProvider>
   );
 }

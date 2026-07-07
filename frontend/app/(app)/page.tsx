@@ -4,9 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, CircleAlert, Lightbulb, RefreshCw } from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
-import type { RecommendResponse } from "@/lib/types";
+import { useToast } from "@/lib/toast";
+import type { DailyMeals, MealPick, RecommendResponse } from "@/lib/types";
 import { LoadingSpinner } from "@/components/nav/loading-spinner";
 import { MEALS, MealCard, type MealKey } from "@/components/today/meal-card";
+import {
+  FeedbackSheet,
+  type FeedbackResult,
+} from "@/components/today/feedback-sheet";
 
 /**
  * "今日推荐" — the app's core surface.
@@ -21,6 +26,12 @@ import { MEALS, MealCard, type MealKey } from "@/components/today/meal-card";
  *
  * A single null slot is handled inside `MealCard` (a gentle 「今日暂无推荐」
  * placeholder) so one missing meal never blocks the rest of the day.
+ *
+ * `TodayContent` owns the interactive layer (P5b Task 5): in-place 换一个
+ * (updates one meal + the page-level explanation), the feedback sheet, and the
+ * 「已记录」 session-state set. State lives there (rather than in TodayPage) so
+ * the load/error shell stays simple — TodayContent seeds from the initial fetch
+ * and then mutates locally on each interaction.
  *
  * Responsive: within the app shell's `max-w-5xl`, meals flow as a single column
  * under `md` and a 2×2 grid (`sm:grid-cols-2`) from `sm` up. Tap targets stay
@@ -67,22 +78,113 @@ export default function TodayPage() {
 
   return (
     <TodayContent
-      meals={meals}
-      explanation={llm_explanation}
+      initialMeals={meals}
+      initialExplanation={llm_explanation}
       dateLabel={todayLabel()}
     />
   );
 }
 
 function TodayContent({
-  meals,
-  explanation,
+  initialMeals,
+  initialExplanation,
   dateLabel,
 }: {
-  meals: RecommendResponse["meals"];
-  explanation: string | null;
+  initialMeals: DailyMeals;
+  initialExplanation: string | null;
   dateLabel: string;
 }) {
+  const { toast } = useToast();
+
+  // Meals + explanation seed from the initial fetch, then mutate locally on
+  // each 换一个 (one slot's pick + the page-level explanation refresh).
+  const [meals, setMeals] = useState<DailyMeals>(initialMeals);
+  const [explanation, setExplanation] = useState<string | null>(
+    initialExplanation,
+  );
+
+  // 「已记录」 session state — in-memory set of recipe_ids that received a
+  // successful feedback POST this session. Resets on reload (spec §5.3). Keyed
+  // by recipe_id (not meal) so a swapped-in recipe correctly reads as 未记录.
+  const [recordedIds, setRecordedIds] = useState<Set<number>>(
+    () => new Set(),
+  );
+
+  // Per-meal swap loading. A Set (rather than a single key) so two meals can't
+  // trample each other's flag if a user fires a second 换一个 before the first
+  // resolves — each meal tracks its own spinner independently.
+  const [swappingMeals, setSwappingMeals] = useState<Set<MealKey>>(
+    () => new Set(),
+  );
+
+  // Which meal's feedback sheet is open. Holds the pick snapshot so the sheet
+  // stays accurate even if the underlying plan changed meanwhile.
+  const [feedbackPick, setFeedbackPick] = useState<{
+    meal: MealKey;
+    pick: MealPick;
+  } | null>(null);
+
+  const handleSwap = useCallback(
+    async (meal: MealKey) => {
+      const current = meals[meal];
+      // Guard against double-fire while a swap is already running on this meal.
+      if (!current || swappingMeals.has(meal)) return;
+
+      setSwappingMeals((prev) => {
+        const next = new Set(prev);
+        next.add(meal);
+        return next;
+      });
+      try {
+        const res = await api.swap(meal, current.recipe_id);
+        // Replace just this slot's pick (falling back to the previous pick if
+        // the backend omitted the slot) and refresh the plan-level explanation.
+        setMeals((prev) => ({
+          ...prev,
+          [meal]: res.meals[meal] ?? prev[meal] ?? null,
+        }));
+        setExplanation(res.llm_explanation);
+      } catch {
+        toast("换一个失败,重试", "error");
+        // Card unchanged — state is left as-is on error.
+      } finally {
+        setSwappingMeals((prev) => {
+          const next = new Set(prev);
+          next.delete(meal);
+          return next;
+        });
+      }
+    },
+    [meals, swappingMeals, toast],
+  );
+
+  const handleOpenFeedback = useCallback(
+    (meal: MealKey) => {
+      const pick = meals[meal];
+      if (pick) setFeedbackPick({ meal, pick });
+    },
+    [meals],
+  );
+
+  // On a successful feedback POST: mark the recipe 已记录 and toast the
+  // `tried_new` summary (or a plain confirmation when nothing was new).
+  const handleFeedbackSubmitted = useCallback(
+    (recipeId: number, result: FeedbackResult) => {
+      setRecordedIds((prev) => {
+        if (prev.has(recipeId)) return prev;
+        const next = new Set(prev);
+        next.add(recipeId);
+        return next;
+      });
+      if (result.tried_new.length > 0) {
+        toast(`🍽 首次尝试: ${result.tried_new.join("、")}`, "success");
+      } else {
+        toast("已记录本次反馈", "success");
+      }
+    },
+    [toast],
+  );
+
   return (
     <div className="flex flex-col gap-7 sm:gap-8">
       {/* Hero — compact greeting + date, with the AI rationale as a translucent
@@ -153,16 +255,36 @@ function TodayContent({
           <span className="text-xs text-muted-foreground">三餐一点</span>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-          {MEALS.map((m, i) => (
-            <MealCard
-              key={m.key}
-              meal={m.key as MealKey}
-              pick={meals[m.key] ?? null}
-              index={i}
-            />
-          ))}
+          {MEALS.map((m, i) => {
+            const meal = m.key as MealKey;
+            const pick = meals[meal] ?? null;
+            return (
+              <MealCard
+                key={m.key}
+                meal={meal}
+                pick={pick}
+                index={i}
+                isRecorded={pick ? recordedIds.has(pick.recipe_id) : false}
+                isSwapping={swappingMeals.has(meal)}
+                onSwap={() => void handleSwap(meal)}
+                onFeedback={() => handleOpenFeedback(meal)}
+              />
+            );
+          })}
         </div>
       </section>
+
+      {/* Feedback sheet — rendered once at this level so only one is open at a
+          time. Driven by `feedbackPick`; closes itself on success/cancel. */}
+      {feedbackPick && (
+        <FeedbackSheet
+          pick={feedbackPick.pick}
+          onClose={() => setFeedbackPick(null)}
+          onSubmitted={(result) =>
+            handleFeedbackSubmitted(feedbackPick.pick.recipe_id, result)
+          }
+        />
+      )}
     </div>
   );
 }

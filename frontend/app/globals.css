@@ -181,7 +181,8 @@
   .animate-login-rise,
   .animate-login-pop,
   .animate-app-bloom,
-  .animate-app-breathe {
+  .animate-app-breathe,
+  .animate-card-swap {
     animation: none;
   }
 }
@@ -219,4 +220,25 @@
 
 .animate-app-breathe {
   animation: app-breathe 2.4s ease-in-out infinite;
+}
+
+/*
+ * Per-card content transition on 换一个 (swap). The card body is keyed by
+ * recipe_id, so a swap remounts it and this plays once — a quick fade + small
+ * rise that reads as "this slot refreshed" without a full-page reload. Disabled
+ * under prefers-reduced-motion.
+ */
+@keyframes card-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-card-swap {
+  animation: card-swap 0.32s ease-out both;
 }
