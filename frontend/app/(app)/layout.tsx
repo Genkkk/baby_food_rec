@@ -1,8 +1,9 @@
 "use client";
 
-import { redirect } from "next/navigation";
+import { redirect, usePathname } from "next/navigation";
 
 import { useAuth } from "@/lib/auth";
+import { useBaby } from "@/lib/use-baby";
 import { ToastProvider } from "@/lib/toast";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { TopHeader } from "@/components/nav/top-header";
@@ -11,10 +12,22 @@ import { LoadingSpinner } from "@/components/nav/loading-spinner";
 /**
  * Protected app shell.
  *
- * Auth guard: while `AuthProvider` is resolving the cached session on first
- * paint we show the warm loading state — this avoids a logged-out flicker on
- * refresh (the brief calls this out explicitly). Once resolved, no token means
- * `redirect('/login')`, which throws `NEXT_REDIRECT` and aborts this render.
+ * Two gates run in order before any protected surface renders:
+ *
+ *   1. Auth guard: while `AuthProvider` is resolving the cached session on
+ *      first paint we show the warm loading state — this avoids a logged-out
+ *      flicker on refresh. Once resolved, no token means `redirect('/login')`.
+ *   2. No-baby guard (P5c Task 2): once auth resolves we also need a baby
+ *      profile before non-`/profile` surfaces can render — a brand-new user
+ *      without a baby would otherwise land on `/` and stare at a permanent
+ *      加载失败. While the profile is loading we show the same warm spinner;
+ *      `baby === null` (the `GET /api/baby` 404 path) on any route other than
+ *      `/profile` redirects there so the create form can render. `/profile`
+ *      is exempt so the form always has somewhere to mount.
+ *
+ * Both guards short-circuit via `redirect()`, which throws `NEXT_REDIRECT` and
+ * aborts the render — the tail of this component only runs when both resolve
+ * cleanly (a token AND a baby, OR `/profile` regardless).
  *
  * Layout: renders BOTH navigation variants on every protected page. The mobile
  * `BottomNav` is `md:hidden` and the desktop `TopHeader` is `hidden md:flex`,
@@ -32,9 +45,18 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   const { token, isLoading } = useAuth();
+  const { baby, loading: babyLoading } = useBaby();
+  const pathname = usePathname();
 
   if (isLoading) return <LoadingSpinner />;
   if (!token) redirect("/login");
+
+  // No-baby gate (P5c Task 2): once the session is resolved, also resolve the
+  // baby profile before letting any non-/profile surface render — otherwise a
+  // new user would land on `/` and stare at a permanent 加载失败. `/profile` is
+  // exempt so the create form can render (it owns its own useBaby instance).
+  if (babyLoading) return <LoadingSpinner />;
+  if (baby === null && pathname !== "/profile") redirect("/profile");
 
   // ToastProvider wraps the shell so any protected page can surface
   // swap/feedback outcomes without per-page plumbing. Its viewport is fixed and

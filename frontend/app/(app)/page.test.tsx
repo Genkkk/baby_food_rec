@@ -171,6 +171,26 @@ describe("TodayPage", () => {
     expect(getTodayMock).toHaveBeenCalledTimes(2);
   });
 
+  it("shows 还没给宝宝建档 + 去建档 link (instead of generic 加载失败) on a 404", async () => {
+    // No-baby: backend returns 404. The layout gate normally catches this first,
+    // but today must also handle it (double-safety) so a stale gate never leaves
+    // the user on a generic error state.
+    getTodayMock.mockRejectedValueOnce(
+      new ApiErrorMock(404, "No baby found"),
+    );
+
+    renderToday();
+
+    // The no-baby state surfaces with its distinct copy + a link to /profile.
+    expect(await screen.findByText("还没给宝宝建档")).toBeTruthy();
+    const cta = screen.getByRole("link", { name: "去建档" });
+    expect(cta).toHaveAttribute("href", "/profile");
+
+    // Crucially: the generic 加载失败 state is NOT shown for a 404.
+    expect(screen.queryByText("加载失败")).toBeNull();
+    expect(screen.queryByRole("button", { name: /重试/ })).toBeNull();
+  });
+
   it("renders the whole-day empty state when every meal slot is null", async () => {
     getTodayMock.mockResolvedValue(ALL_NULL);
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { CalendarDays, CircleAlert, Lightbulb, RefreshCw } from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
@@ -17,10 +18,14 @@ import {
  * "今日推荐" — the app's core surface.
  *
  * Fetches the day's plan from `api.getToday()` on mount and renders the four
- * meal slots (早/午/晚/加餐) plus the plan-level AI rationale. Four states are
+ * meal slots (早/午/晚/加餐) plus the plan-level AI rationale. Five states are
  * handled explicitly so the page never reads as blank or broken:
  *   - loading  → reused warm `LoadingSpinner`
  *   - error    → 「加载失败」 + a 重试 button that re-fetches
+ *   - no-baby  (404) → 「还没给宝宝建档」 + 去建档 button → /profile
+ *                     (double-safety: the layout gate already catches this, but
+ *                     we handle it here too so a stale gate never strands the
+ *                     user on a generic error state)
  *   - empty    (all four slots null) → friendly centered empty state
  *   - ready    → hero (date + AI rationale inset) + the 2×2 / 1-col meal grid
  *
@@ -41,6 +46,7 @@ import {
 type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
+  | { kind: "no-baby" }
   | { kind: "ready"; data: RecommendResponse };
 
 export default function TodayPage() {
@@ -52,7 +58,14 @@ export default function TodayPage() {
       const data = await api.getToday();
       setState({ kind: "ready", data });
     } catch (err) {
-      setState({ kind: "error", message: toUserMessage(err) });
+      // 404 means the user has no baby yet — the layout gate normally redirects
+      // to /profile before this can render, but we double-safety it here so a
+      // stale gate (or a race) never leaves the user on a generic error state.
+      if (err instanceof ApiError && err.status === 404) {
+        setState({ kind: "no-baby" });
+      } else {
+        setState({ kind: "error", message: toUserMessage(err) });
+      }
     }
   }, []);
 
@@ -62,6 +75,10 @@ export default function TodayPage() {
 
   if (state.kind === "loading") {
     return <LoadingSpinner label="正在搭配今日推荐…" />;
+  }
+
+  if (state.kind === "no-baby") {
+    return <NoBabyState />;
   }
 
   if (state.kind === "error") {
@@ -343,6 +360,39 @@ function EmptyState() {
           今日的智能搭配还没准备好,晚点再来看看吧。
         </p>
       </div>
+    </div>
+  );
+}
+
+/**
+ * No-baby state — `/today` returned 404. Distinct from a generic error so a
+ * brand-new user gets a clear next step (去建档) instead of "加载失败". The
+ * layout gate normally catches this first; this is the double-safety net.
+ */
+function NoBabyState() {
+  return (
+    <div className="flex flex-col items-center justify-center gap-4 px-6 py-20 text-center">
+      <div className="relative flex size-20 items-center justify-center">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full bg-primary/10 blur-md"
+        />
+        <BowlMark className="relative size-14 drop-shadow-[0_4px_12px_rgba(249,115,22,0.18)]" />
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-base font-semibold text-foreground">
+          还没给宝宝建档
+        </p>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          完成建档后,我们就能为宝宝搭配每日辅食推荐。
+        </p>
+      </div>
+      <Link
+        href="/profile"
+        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/30 transition-colors hover:bg-primary/90 active:translate-y-px"
+      >
+        去建档
+      </Link>
     </div>
   );
 }

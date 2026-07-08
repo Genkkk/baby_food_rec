@@ -3,18 +3,20 @@ import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 /**
- * Behavioral tests for the `(app)` auth guard.
+ * Behavioral tests for the `(app)` shell guards.
  *
- * `useAuth` is mocked per-test to drive the three guard branches: loading,
- * logged-out (→ redirect), and authenticated (→ children + nav rendered). The
- * nav subcomponents are rendered for real (they read `usePathname`, also mocked)
- * so we can assert the responsive variants land in the DOM together.
+ * Two gates are exercised: the auth guard (loading / logged-out → /login /
+ * authenticated) and the no-baby gate (baby loading / baby===null on a non-
+ * /profile route → /profile / baby present → children render). `useAuth` and
+ * `useBaby` are both mocked per-test so each guard can be driven independently
+ * of the other; the nav subcomponents render for real (they read `usePathname`,
+ * also mocked) so we can assert the responsive variants land together.
  *
- * `redirect` from `next/navigation` is mocked as a plain `vi.fn()` — the real
- * function throws `NEXT_REDIRECT` to short-circuit rendering; here we just want
- * to assert it was invoked, so we replace it with a no-op stub and let the
- * component render its tail. That's fine because the authenticated test (the
- * only one that walks past the redirect call) sets a token.
+ * `redirect` from `next/navigation` is mocked to throw `NEXT_REDIRECT` — the
+ * real semantics — so the redirect tests can assert the guard actually
+ * short-circuits (children never surface) rather than just that the fn fired.
+ * `usePathname` is a hoisted vi.fn so the /profile-exemption test can override
+ * it per-call.
  */
 const USER = { id: 7, phone: "13800000000", nickname: "Mia" };
 const VALID_TOKEN =
@@ -25,26 +27,44 @@ const VALID_TOKEN =
   ).toString("base64url")}` +
   `.sig`;
 
+const BABY = {
+  id: 1,
+  name: "小宝",
+  birth_date: "2024-03-15",
+  age_months: 10,
+  gender: "male",
+};
+
 // vi.mock factories are hoisted above imports, so the mock fns they close over
 // must also be hoisted (vi.hoisted) — otherwise they're referenced before init.
-const { redirectMock, useAuthMock } = vi.hoisted(() => ({
-  // The real `redirect` throws `NEXT_REDIRECT` to abort rendering. Mirroring
-  // that here lets the no-token test assert the guard actually short-circuits
-  // (children never surface) instead of just that the fn was invoked.
-  redirectMock: vi.fn((path: string) => {
-    throw new Error(`NEXT_REDIRECT ${path}`);
+const { redirectMock, usePathnameMock, useAuthMock, useBabyMock } = vi.hoisted(
+  () => ({
+    // The real `redirect` throws `NEXT_REDIRECT` to abort rendering. Mirroring
+    // that here lets the redirect tests assert the guard actually short-circuits
+    // (children never surface) instead of just that the fn was invoked.
+    redirectMock: vi.fn((path: string) => {
+      throw new Error(`NEXT_REDIRECT ${path}`);
+    }),
+    // Default route is "/" (non-/profile); the exemption test overrides to
+    // "/profile" to exercise the gate's escape hatch.
+    usePathnameMock: vi.fn(() => "/"),
+    useAuthMock: vi.fn(),
+    useBabyMock: vi.fn(),
   }),
-  useAuthMock: vi.fn(),
-}));
+);
 
 vi.mock("next/navigation", () => ({
   redirect: redirectMock,
-  usePathname: () => "/",
+  usePathname: () => usePathnameMock(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
 }));
 
 vi.mock("@/lib/auth", () => ({
   useAuth: () => useAuthMock(),
+}));
+
+vi.mock("@/lib/use-baby", () => ({
+  useBaby: () => useBabyMock(),
 }));
 
 import AppLayout from "./layout";
@@ -53,10 +73,35 @@ function renderWith(children: ReactNode = <p>protected content</p>) {
   return render(<AppLayout>{children}</AppLayout>);
 }
 
+/** Defaults that satisfy BOTH guards — individual tests override what they need. */
+function authed() {
+  useAuthMock.mockReturnValue({
+    user: USER,
+    token: VALID_TOKEN,
+    isLoading: false,
+    login: vi.fn(),
+    logout: vi.fn(),
+  });
+}
+function withBaby() {
+  useBabyMock.mockReturnValue({
+    baby: BABY,
+    loading: false,
+    error: null,
+    refetch: vi.fn(),
+  });
+}
+
 describe("(app) auth guard", () => {
   beforeEach(() => {
     redirectMock.mockReset();
+    usePathnameMock.mockReset();
+    usePathnameMock.mockReturnValue("/");
     useAuthMock.mockReset();
+    useBabyMock.mockReset();
+    // Default to a resolved baby so the no-baby gate never interferes with the
+    // auth-focused tests; auth tests override useAuth as needed.
+    withBaby();
   });
 
   afterEach(() => {
@@ -99,13 +144,7 @@ describe("(app) auth guard", () => {
   });
 
   it("renders children plus both responsive nav variants when a token is present", () => {
-    useAuthMock.mockReturnValue({
-      user: USER,
-      token: VALID_TOKEN,
-      isLoading: false,
-      login: vi.fn(),
-      logout: vi.fn(),
-    });
+    authed();
 
     renderWith();
 
@@ -123,5 +162,77 @@ describe("(app) auth guard", () => {
     // (mobile) — at least one of each confirms both variants rendered.
     expect(screen.getAllByText("即将推出").length).toBeGreaterThan(0);
     expect(screen.getAllByText("即将").length).toBeGreaterThan(0);
+  });
+});
+
+describe("(app) no-baby gate", () => {
+  beforeEach(() => {
+    redirectMock.mockReset();
+    usePathnameMock.mockReset();
+    usePathnameMock.mockReturnValue("/");
+    useAuthMock.mockReset();
+    useBabyMock.mockReset();
+    // Auth is always resolved in this block — we're exercising the baby gate.
+    authed();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("renders the loading spinner while the baby profile is loading", () => {
+    useBabyMock.mockReturnValue({
+      baby: null,
+      loading: true,
+      error: null,
+      refetch: vi.fn(),
+    });
+
+    renderWith();
+
+    expect(screen.getByRole("status")).toBeTruthy();
+    // The protected content is not surfaced while we're still resolving.
+    expect(screen.queryByText("protected content")).toBeNull();
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it("redirects to /profile when there is no baby and the route is not /profile", () => {
+    useBabyMock.mockReturnValue({
+      baby: null,
+      loading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+
+    // usePathname is "/" (default) — not /profile — so the gate redirects.
+    expect(() => renderWith()).toThrow(/NEXT_REDIRECT/);
+    expect(redirectMock).toHaveBeenCalledWith("/profile");
+  });
+
+  it("does NOT redirect when there is no baby but the route is /profile", () => {
+    useBabyMock.mockReturnValue({
+      baby: null,
+      loading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    // Override the per-call pathname so the gate's exemption is exercised —
+    // the create form lives at /profile and must mount even with baby===null.
+    usePathnameMock.mockReturnValue("/profile");
+
+    renderWith();
+
+    expect(screen.getByText("protected content")).toBeTruthy();
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it("renders children when a baby exists (gate passes)", () => {
+    withBaby();
+
+    renderWith();
+
+    expect(screen.getByText("protected content")).toBeTruthy();
+    expect(redirectMock).not.toHaveBeenCalled();
   });
 });
