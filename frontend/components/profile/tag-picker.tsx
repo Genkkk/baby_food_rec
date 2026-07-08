@@ -268,7 +268,10 @@ export function TagPicker({
   );
 }
 
-/** Removable chip — ≥44px tap target via the embedded × button. */
+/** Removable chip — the embedded × button is a ≥44px tap target. The hit
+ *  area extends invisibly beyond the compact visual chip via negative margins
+ *  (`-m-2` cancels the extra `min-h/min-w-11` layout footprint), so the chip
+ *  stays the same visual size while the tappable area meets the ≥44px rule. */
 function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
     <span className="inline-flex min-h-9 items-center gap-1 rounded-full bg-primary/10 py-1 pr-1 pl-3 text-sm font-medium text-primary">
@@ -277,9 +280,13 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
         type="button"
         onClick={onRemove}
         aria-label={`移除 ${label}`}
-        className="inline-flex size-7 items-center justify-center rounded-full text-primary/70 transition-colors hover:bg-primary/15 hover:text-primary active:translate-y-px"
+        className="group -m-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full active:translate-y-px"
       >
-        <X className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
+        {/* Inner span = the compact visual circle; hover styles are tied to the
+            outer button via group-hover so the full 44px area gives feedback. */}
+        <span className="inline-flex size-7 items-center justify-center rounded-full text-primary/70 transition-colors group-hover:bg-primary/15 group-hover:text-primary">
+          <X className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
+        </span>
       </button>
     </span>
   );

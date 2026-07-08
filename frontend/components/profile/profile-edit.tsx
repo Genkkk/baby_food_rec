@@ -52,9 +52,10 @@ import { TagPicker } from "./tag-picker";
  *     network blip doesn't erase their typing (per spec).
  *   - Success → toast「已保存」; failure → toast「保存失败,重试」.
  *
- * `api.getIngredients()` is fetched ONCE per section that needs it
- * (TagPicker suggestions + tried-name lookup). The list is small (~30 rows)
- * and the browser dedupes; a shared SWR cache is a later optimization.
+ * `api.getIngredients()` is fetched ONCE per mount (in this top-level
+ * component) and the names are threaded down to each section that needs them
+ * (TagPicker suggestions + tried-name lookup). The list is small (~30 rows);
+ * a shared SWR cache is a later optimization.
  *
  * Visual vocabulary: each section is a soft `rounded-3xl` card with a subtle
  * ring + shadow, mirroring create-baby-form. The page stacks vertically on
@@ -73,13 +74,19 @@ const GENDER_OPTIONS = [
 ] as const;
 
 export function ProfileEdit({ baby, onUpdated }: ProfileEditProps) {
+  // Fetch the ingredient master list ONCE per mount and thread the names down
+  // to each section (TagPicker suggestions + tried-name lookup). Previously
+  // each section fetched independently (3 GETs per mount); this is now the
+  // single fetch site for `GET /api/ingredients` on `/profile`.
+  const { suggestions, ingredients, loading: namesLoading } =
+    useIngredientNames();
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 sm:gap-6">
       <ProfileHeader baby={baby} />
       <BasicsSection baby={baby} onUpdated={onUpdated} />
-      <AllergensSection />
-      <PreferencesSection />
-      <TriedSection />
+      <AllergensSection suggestions={suggestions} />
+      <PreferencesSection suggestions={suggestions} />
+      <TriedSection ingredients={ingredients} namesLoading={namesLoading} />
     </div>
   );
 }
@@ -391,7 +398,7 @@ function BasicsSection({
 
 /* ----------------------------------------------------------- 2. 过敏 */
 
-function AllergensSection() {
+function AllergensSection({ suggestions }: { suggestions: string[] }) {
   return (
     <SectionCard
       icon={
@@ -404,14 +411,13 @@ function AllergensSection() {
       title="过敏"
       description="已确认过敏源与暂不引入的食材"
     >
-      <AllergensBody />
+      <AllergensBody suggestions={suggestions} />
     </SectionCard>
   );
 }
 
-function AllergensBody() {
+function AllergensBody({ suggestions }: { suggestions: string[] }) {
   const { toast } = useToast();
-  const { suggestions } = useIngredientNames();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -505,21 +511,20 @@ function AllergensBody() {
 
 /* ----------------------------------------------------------- 3. 偏好 */
 
-function PreferencesSection() {
+function PreferencesSection({ suggestions }: { suggestions: string[] }) {
   return (
     <SectionCard
       icon={<Heart className="size-5" strokeWidth={2.2} aria-hidden="true" />}
       title="偏好"
       description="宝宝喜欢的与暂时不喜欢的味道"
     >
-      <PreferencesBody />
+      <PreferencesBody suggestions={suggestions} />
     </SectionCard>
   );
 }
 
-function PreferencesBody() {
+function PreferencesBody({ suggestions }: { suggestions: string[] }) {
   const { toast } = useToast();
-  const { suggestions } = useIngredientNames();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -639,7 +644,13 @@ const TRIED_STATUS_TONE: Record<
   },
 };
 
-function TriedSection() {
+function TriedSection({
+  ingredients,
+  namesLoading,
+}: {
+  ingredients: Map<number, string>;
+  namesLoading: boolean;
+}) {
   return (
     <SectionCard
       icon={
@@ -648,17 +659,21 @@ function TriedSection() {
       title="已尝试食材"
       description="系统自动记录,展示每样食材的最新观察状态"
     >
-      <TriedBody />
+      <TriedBody ingredients={ingredients} namesLoading={namesLoading} />
     </SectionCard>
   );
 }
 
-function TriedBody() {
+function TriedBody({
+  ingredients,
+  namesLoading,
+}: {
+  ingredients: Map<number, string>;
+  namesLoading: boolean;
+}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [items, setItems] = useState<TriedIngredient[]>([]);
-
-  const { ingredients, loading: namesLoading } = useIngredientNames();
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -749,14 +764,15 @@ function TriedBody() {
 /* ----------------------------------------------------------- hooks/utils */
 
 /**
- * Fetches the ingredient master list ONCE per mount and exposes:
- *   - `suggestions`: list of names (TagPicker autocomplete source)
- *   - `ingredients`: id→name map (TriedSection name resolution)
+ * Fetches the ingredient master list ONCE per `/profile` mount (called from
+ * the top-level `ProfileEdit`) and exposes:
+ *   - `suggestions`: list of names (TagPicker autocomplete source, threaded
+ *     into the allergen + preference pickers)
+ *   - `ingredients`: id→name map (threaded into TriedSection for name lookup)
  *   - `loading`     : true until the first fetch settles
  *
- * Each section calls this independently today; the backend list is small and
- * the browser dedupes identical requests. A shared SWR cache is a later
- * optimization, out of scope for Task 3.
+ * This is the single fetch site for `GET /api/ingredients` on the profile
+ * page — exactly one network call per mount.
  */
 function useIngredientNames(): {
   suggestions: string[];
