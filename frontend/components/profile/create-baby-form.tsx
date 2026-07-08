@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CalendarDays, CircleAlert, Sparkles } from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
+import { ageMonths } from "@/lib/age";
 import { useBabyCtx } from "@/lib/baby-context";
 import { useToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -57,12 +58,13 @@ export function CreateBabyForm({
   const trimmedName = name.trim();
   const nameValid = trimmedName.length > 0;
   const dateValid = useMemo(() => isValidDate(birthDate), [birthDate]);
-  const ageMonths = useMemo(
-    () => (dateValid ? computeAgeMonths(birthDate) : null),
-    [birthDate, dateValid],
-  );
+  // `ageMonths` (the helper) returns null for an invalid/empty date string, so
+  // the badge placeholder + the in-range check both gate on `months !== null`
+  // without needing a separate validity guard here. `dateValid` is still
+  // computed above because it drives the form-validation tips independently.
+  const months = useMemo(() => ageMonths(birthDate), [birthDate]);
   const inRange =
-    ageMonths !== null && ageMonths >= MIN_MONTHS && ageMonths <= MAX_MONTHS;
+    months !== null && months >= MIN_MONTHS && months <= MAX_MONTHS;
   const canSubmit = nameValid && dateValid && !submitting;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -175,7 +177,7 @@ export function CreateBabyForm({
                 aria-invalid={attempted && !dateValid}
                 className="h-13 rounded-xl text-[1rem]"
               />
-              {ageMonths !== null && (
+              {months !== null && (
                 <span
                   aria-live="polite"
                   className={cn(
@@ -185,14 +187,14 @@ export function CreateBabyForm({
                       : "bg-amber-500/15 text-amber-600",
                   )}
                 >
-                  {ageMonths} 个月
+                  {months} 个月
                 </span>
               )}
             </div>
             {attempted && !dateValid && (
               <FieldTip kind="error">请选择宝宝的出生日期</FieldTip>
             )}
-            {dateValid && ageMonths !== null && !inRange && (
+            {dateValid && months !== null && !inRange && (
               <FieldTip kind="warn">
                 推荐面向 {MIN_MONTHS}–{MAX_MONTHS} 月龄,建档后仍可使用
               </FieldTip>
@@ -348,24 +350,6 @@ function isValidDate(value: string): boolean {
     dt.getMonth() + 1 === Number(mo) &&
     dt.getDate() === Number(d)
   );
-}
-
-/**
- * Calendar-correct month count between `birth` (YYYY-MM-DD) and today.
- * Day-of-month is respected: if today's day hasn't reached the birth day yet,
- * subtract one so "8 months + 5 days" reads as 8, "8 months + 0 days" reads as
- * 8, and "8 months - 1 day" reads as 7. Returns 0 for future dates (defensive).
- */
-function computeAgeMonths(birth: string): number {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth);
-  if (!m) return 0;
-  const birthDate = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  const now = new Date();
-  let months =
-    (now.getFullYear() - birthDate.getFullYear()) * 12 +
-    (now.getMonth() - birthDate.getMonth());
-  if (now.getDate() < birthDate.getDate()) months -= 1;
-  return Math.max(months, 0);
 }
 
 /** Today's date as YYYY-MM-DD (local) — caps the date input so birth can't be future. */

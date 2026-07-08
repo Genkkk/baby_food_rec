@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
+import { ageMonths } from "@/lib/age";
 import { useToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type {
@@ -277,6 +278,12 @@ function BasicsSection({
     (gender || null) !== (baby.gender ?? null);
   const canSave = trimmedName.length > 0 && !!birthDate && dirty && !saving;
 
+  // Live 月龄 from the DRAFT birthDate (not the saved `baby.age_months`) so the
+  // badge moves as the user edits — matching the "修改出生日期会重新计算月龄"
+  // hint. `ageMonths` returns null for an empty/invalid date, which keeps the
+  // badge hidden (no stale value) until a valid date is entered.
+  const months = ageMonths(birthDate);
+
   // Hide 「不填」 once a gender is set (P5c review I1): a clear can't be
   // honored by the backend's partial-PUT, so we don't offer it. See the
   // comment on GENDER_OPTIONS_NO_CLEAR above. The 男↔女 switch stays open.
@@ -352,12 +359,12 @@ function BasicsSection({
               onChange={(e) => setBirthDate(e.target.value)}
               className="h-13 rounded-xl text-[1rem]"
             />
-            {birthDate && (
+            {months !== null && (
               <span
                 aria-live="polite"
                 className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-secondary/15 px-2.5 py-1 text-xs font-semibold text-secondary"
               >
-                {baby.age_months} 个月
+                {months} 个月
               </span>
             )}
           </div>

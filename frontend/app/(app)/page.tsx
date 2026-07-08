@@ -230,7 +230,7 @@ function TodayContent({
                 {dateLabel}
               </span>
               <h1 className="text-xl leading-tight font-bold tracking-tight text-foreground sm:text-2xl">
-                今天给宝宝吃点什么?
+                今天给宝宝吃点什么？
               </h1>
             </div>
           </div>
@@ -273,7 +273,7 @@ function TodayContent({
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           {MEALS.map((m, i) => {
-            const meal = m.key as MealKey;
+            const meal = m.key;
             const pick = meals[meal] ?? null;
             return (
               <MealCard

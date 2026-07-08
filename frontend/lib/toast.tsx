@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -48,6 +49,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   // Monotonic counter — avoids id collisions when two toasts land in the same ms.
   const nextId = useRef(1);
+  // Pending auto-dismiss timer handles, tracked so they can be cancelled on
+  // unmount. Without this, a `setTimeout` could fire `dismiss` (→ setState)
+  // after the provider has unmounted — a no-op warning at best and a
+  // post-unmount state update at worst. Stored in a ref (not state) because
+  // mutation mustn't trigger re-render; the set is emptied on cleanup.
+  const timers = useRef<Set<number>>(new Set());
 
   const dismiss = useCallback((id: number) => {
     setToasts((cur) => cur.filter((t) => t.id !== id));
@@ -60,11 +67,27 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       // `window` guard keeps this no-op under SSR (and in the rare test that
       // never advances the clock).
       if (typeof window !== "undefined") {
-        window.setTimeout(() => dismiss(id), AUTO_DISMISS_MS);
+        const handle = window.setTimeout(() => {
+          dismiss(id);
+          timers.current.delete(handle);
+        }, AUTO_DISMISS_MS);
+        timers.current.add(handle);
       }
     },
     [dismiss],
   );
+
+  // Cancel any still-pending auto-dismiss timers on unmount so no `dismiss`
+  // (→ setState) fires after the provider is gone.
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      if (typeof window !== "undefined") {
+        for (const h of pending) window.clearTimeout(h);
+      }
+      pending.clear();
+    };
+  }, []);
 
   const value = useMemo(() => ({ toast }), [toast]);
 

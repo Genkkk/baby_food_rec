@@ -17,8 +17,8 @@ import type { MealPick } from "@/lib/types";
  * flight). Body scroll is locked while open so the page behind stays still.
  *
  * Fields map 1:1 to `api.feedback`:
- *   - 吃了没?  → status: ate | partially | refused   (required — primary signal)
- *   - 爱不爱? → rating: love | ok | dislike         (optional)
+ *   - 吃了没？  → status: ate | partially | refused   (required — primary signal)
+ *   - 爱不爱？ → rating: love | ok | dislike         (optional)
  *   - 备注     → note: string                        (optional)
  *
  * Submit calls `api.feedback`. On success the parent closes the sheet and marks
@@ -154,7 +154,7 @@ export function FeedbackSheet({
 
         {/* Status group — required. */}
         <div className="mt-5" role="radiogroup" aria-label="吃了没">
-          <p className="mb-2 text-sm font-semibold text-foreground">吃了没?</p>
+          <p className="mb-2 text-sm font-semibold text-foreground">吃了没？</p>
           <div className="grid grid-cols-3 gap-2">
             {STATUS_OPTIONS.map((opt) => (
               <OptionTile
@@ -170,7 +170,7 @@ export function FeedbackSheet({
 
         {/* Rating group — optional but encouraged. */}
         <div className="mt-4" role="radiogroup" aria-label="爱不爱">
-          <p className="mb-2 text-sm font-semibold text-foreground">爱不爱?</p>
+          <p className="mb-2 text-sm font-semibold text-foreground">爱不爱？</p>
           <div className="grid grid-cols-3 gap-2">
             {RATING_OPTIONS.map((opt) => (
               <OptionTile
