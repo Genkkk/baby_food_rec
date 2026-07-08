@@ -93,6 +93,7 @@ export function MealCard({
   index = 0,
   isRecorded = false,
   isSwapping = false,
+  hideActions = false,
   onSwap,
   onFeedback,
 }: {
@@ -104,6 +105,13 @@ export function MealCard({
   isRecorded?: boolean;
   /** True while `api.swap` for this meal is in flight (per-meal loading). */
   isSwapping?: boolean;
+  /**
+   * Skip the actions row entirely (no 换一个 / 反馈 buttons). Used by surfaces
+   * that render a read-only match preview (e.g. the by-ingredients result)
+   * where the swap/feedback interactions don't apply. Defaults to false so the
+   * today page (and existing callers) keep their wired actions.
+   */
+  hideActions?: boolean;
   /** Tap 「换一个」 — parent runs the swap and replaces this card's pick. */
   onSwap?: () => void;
   /** Tap 「反馈」 / 「修改」 — parent opens the feedback sheet for this meal. */
@@ -146,8 +154,9 @@ export function MealCard({
         <NullMealBody />
       )}
 
-      {/* Actions row — swap + feedback. Only shown when there's a pick. */}
-      {pick && (
+      {/* Actions row — swap + feedback. Only shown when there's a pick AND the
+          caller hasn't opted out (read-only contexts like by-ingredients). */}
+      {pick && !hideActions && (
         <MealCardActions
           isRecorded={isRecorded}
           isSwapping={isSwapping}
