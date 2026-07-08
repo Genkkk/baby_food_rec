@@ -33,6 +33,11 @@ def age_rule(ing, ctx: BabyContext):
 
 
 def allergen_rule(ing, ctx: BabyContext):
+    # 用户按食材名录入的过敏/忌口 → 名字命中即拦截
+    if ing.name in (ctx.confirmed_allergens | ctx.avoidance):
+        return [Violation("allergen_match", "block",
+                          f"{ing.name}在宝宝过敏/忌口名单")]
+    # 组别命中(按高致敏组录入)
     if ing.allergen_group and ing.allergen_group in (ctx.confirmed_allergens | ctx.avoidance):
         return [Violation("allergen_match", "block",
                           f"{ing.name}属{ing.allergen_group},在宝宝过敏/忌口名单")]
