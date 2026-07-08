@@ -76,6 +76,13 @@ def db_session():
 @pytest.fixture
 def client(db_session, mock_verification):
     from app.routers.auth import get_verification_service
+    from app.routers import recommend as _recommend
+    # _record_usage writes the credit_ledger row on its OWN SessionLocal()
+    # (a separate transaction) so a ledger failure can't roll back the
+    # recommendation. In prod that's a second Postgres connection; repoint it
+    # at the test engine here so db_session can observe the committed row.
+    # StaticPool means both sessions share the single SQLite connection.
+    _recommend.SessionLocal = sessionmaker(bind=db_session.get_bind(), class_=Session)
     app.dependency_overrides[get_session] = lambda: db_session
     app.dependency_overrides[get_verification_service] = lambda: mock_verification
     yield TestClient(app)

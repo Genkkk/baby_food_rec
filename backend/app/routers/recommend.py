@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_user_id
 from app.config import settings
 from app.credits import record_credit_deduction
-from app.db.session import get_session
+from app.db.session import SessionLocal, get_session
 from app.llm.openai_adapter import OpenAICompatAdapter
 from app.llm.scripted import ScriptedLLM
 from app.llm.service import LLMService
@@ -46,7 +46,6 @@ def _get_baby_or_404(session: Session, user_id: int) -> Baby:
 
 
 def _record_usage(
-    session: Session,
     metered: MeteredLLM,
     *,
     user_id: int,
@@ -55,20 +54,27 @@ def _record_usage(
 ) -> None:
     """Best-effort: write one credit_ledger row if the LLM was used.
 
+    Uses a SEPARATE session (independent transaction) so a ledger failure can
+    never poison or roll back the route's recommendation transaction.
+
     Degrade path (no usage) -> no row. Never raises: logging must not block
     a successful recommendation.
     """
     usage = metered.total_usage()
     if usage is None:
         return  # degrade path (no real LLM) -> no deduction
+    ledger = SessionLocal()
     try:
         record_credit_deduction(
-            session, user_id=user_id, baby_id=baby_id, scenario=scenario,
+            ledger, user_id=user_id, baby_id=baby_id, scenario=scenario,
             model=settings.llm_model, usage=usage,
         )
-        session.flush()
+        ledger.commit()
     except Exception:  # best-effort: never block a recommendation on credit logging
+        ledger.rollback()
         logger.exception("credit deduction failed for user %s scenario %s", user_id, scenario)
+    finally:
+        ledger.close()
 
 
 def _meals_with_summary(session: Session, plan) -> dict:
@@ -98,7 +104,7 @@ def get_today(
     baby = _get_baby_or_404(session, user_id)
     metered = MeteredLLM(llm)
     plan = recommend_today_ai(session, baby.id, date.today(), metered)
-    _record_usage(session, metered, user_id=user_id, baby_id=baby.id, scenario="today")
+    _record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="today")
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
@@ -117,7 +123,7 @@ def swap(
     plan = recommend_swap_ai(
         session, baby.id, date.today(), req.meal, metered, req.exclude_recipe_id
     )
-    _record_usage(session, metered, user_id=user_id, baby_id=baby.id, scenario="swap")
+    _record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="swap")
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
@@ -137,7 +143,7 @@ def by_ingredients(
         session, baby.id, date.today(), req.meal, req.ingredients, metered
     )
     _record_usage(
-        session, metered, user_id=user_id, baby_id=baby.id, scenario="by_ingredients"
+        metered, user_id=user_id, baby_id=baby.id, scenario="by_ingredients"
     )
     return {
         "meals": _meals_with_summary(session, plan),

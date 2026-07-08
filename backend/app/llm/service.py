@@ -17,7 +17,7 @@ class LLMUsage:
 class LLMResult:
     """One LLM call's output. `usage` is None when unavailable (e.g. scripted tests)."""
     content: str
-    usage: "LLMUsage | None"
+    usage: LLMUsage | None
 
 
 class LLMService(Protocol):
