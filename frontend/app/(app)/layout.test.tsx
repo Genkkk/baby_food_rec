@@ -8,9 +8,12 @@ import type { ReactNode } from "react";
  * Two gates are exercised: the auth guard (loading / logged-out → /login /
  * authenticated) and the no-baby gate (baby loading / baby===null on a non-
  * /profile route → /profile / baby present → children render). `useAuth` and
- * `useBaby` are both mocked per-test so each guard can be driven independently
- * of the other; the nav subcomponents render for real (they read `usePathname`,
- * also mocked) so we can assert the responsive variants land together.
+ * `useBabyCtx` are both mocked per-test so each guard can be driven
+ * independently of the other; the nav subcomponents render for real (they read
+ * `usePathname`, also mocked) so we can assert the responsive variants land
+ * together. `BabyProvider` is mocked as a pass-through so the gate logic is
+ * exercised in isolation from the real shared context (covered separately in
+ * lib/baby-context.test.tsx).
  *
  * `redirect` from `next/navigation` is mocked to throw `NEXT_REDIRECT` — the
  * real semantics — so the redirect tests can assert the guard actually
@@ -37,21 +40,24 @@ const BABY = {
 
 // vi.mock factories are hoisted above imports, so the mock fns they close over
 // must also be hoisted (vi.hoisted) — otherwise they're referenced before init.
-const { redirectMock, usePathnameMock, useAuthMock, useBabyMock } = vi.hoisted(
-  () => ({
-    // The real `redirect` throws `NEXT_REDIRECT` to abort rendering. Mirroring
-    // that here lets the redirect tests assert the guard actually short-circuits
-    // (children never surface) instead of just that the fn was invoked.
-    redirectMock: vi.fn((path: string) => {
-      throw new Error(`NEXT_REDIRECT ${path}`);
-    }),
-    // Default route is "/" (non-/profile); the exemption test overrides to
-    // "/profile" to exercise the gate's escape hatch.
-    usePathnameMock: vi.fn(() => "/"),
-    useAuthMock: vi.fn(),
-    useBabyMock: vi.fn(),
+const {
+  redirectMock,
+  usePathnameMock,
+  useAuthMock,
+  useBabyCtxMock,
+} = vi.hoisted(() => ({
+  // The real `redirect` throws `NEXT_REDIRECT` to abort rendering. Mirroring
+  // that here lets the redirect tests assert the guard actually short-circuits
+  // (children never surface) instead of just that the fn was invoked.
+  redirectMock: vi.fn((path: string) => {
+    throw new Error(`NEXT_REDIRECT ${path}`);
   }),
-);
+  // Default route is "/" (non-/profile); the exemption test overrides to
+  // "/profile" to exercise the gate's escape hatch.
+  usePathnameMock: vi.fn(() => "/"),
+  useAuthMock: vi.fn(),
+  useBabyCtxMock: vi.fn(),
+}));
 
 vi.mock("next/navigation", () => ({
   redirect: redirectMock,
@@ -63,8 +69,12 @@ vi.mock("@/lib/auth", () => ({
   useAuth: () => useAuthMock(),
 }));
 
-vi.mock("@/lib/use-baby", () => ({
-  useBaby: () => useBabyMock(),
+vi.mock("@/lib/baby-context", () => ({
+  // Pass-through provider: the gate reads `useBabyCtx()` (mocked below), so we
+  // don't need the real shared state here — that's covered in
+  // lib/baby-context.test.tsx.
+  BabyProvider: ({ children }: { children: React.ReactNode }) => children,
+  useBabyCtx: () => useBabyCtxMock(),
 }));
 
 import AppLayout from "./layout";
@@ -84,7 +94,7 @@ function authed() {
   });
 }
 function withBaby() {
-  useBabyMock.mockReturnValue({
+  useBabyCtxMock.mockReturnValue({
     baby: BABY,
     loading: false,
     error: null,
@@ -98,7 +108,7 @@ describe("(app) auth guard", () => {
     usePathnameMock.mockReset();
     usePathnameMock.mockReturnValue("/");
     useAuthMock.mockReset();
-    useBabyMock.mockReset();
+    useBabyCtxMock.mockReset();
     // Default to a resolved baby so the no-baby gate never interferes with the
     // auth-focused tests; auth tests override useAuth as needed.
     withBaby();
@@ -174,7 +184,7 @@ describe("(app) no-baby gate", () => {
     usePathnameMock.mockReset();
     usePathnameMock.mockReturnValue("/");
     useAuthMock.mockReset();
-    useBabyMock.mockReset();
+    useBabyCtxMock.mockReset();
     // Auth is always resolved in this block — we're exercising the baby gate.
     authed();
   });
@@ -185,7 +195,7 @@ describe("(app) no-baby gate", () => {
   });
 
   it("renders the loading spinner while the baby profile is loading", () => {
-    useBabyMock.mockReturnValue({
+    useBabyCtxMock.mockReturnValue({
       baby: null,
       loading: true,
       error: null,
@@ -201,7 +211,7 @@ describe("(app) no-baby gate", () => {
   });
 
   it("redirects to /profile when there is no baby and the route is not /profile", () => {
-    useBabyMock.mockReturnValue({
+    useBabyCtxMock.mockReturnValue({
       baby: null,
       loading: false,
       error: null,
@@ -214,7 +224,7 @@ describe("(app) no-baby gate", () => {
   });
 
   it("does NOT redirect when there is no baby but the route is /profile", () => {
-    useBabyMock.mockReturnValue({
+    useBabyCtxMock.mockReturnValue({
       baby: null,
       loading: false,
       error: null,

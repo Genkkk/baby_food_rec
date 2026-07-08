@@ -191,6 +191,27 @@ describe("ProfileEdit", () => {
       const saveButtons = screen.getAllByRole("button", { name: /^保存$/ });
       expect(saveButtons[0]).toBeDisabled();
     });
+
+    it("hides the 不填 gender option when a gender is already set (P5c review I1)", () => {
+      // BABY has gender "male" → the unsatisfiable clear option is hidden so
+      // the UI can't attempt a backend-silent no-op (with a lying 已保存 toast).
+      renderEdit();
+      const group = screen.getByRole("radiogroup", { name: "性别" });
+      // 男↔女 switch stays open; 不填 is gone.
+      expect(group.querySelector('input[value="male"]')).toBeTruthy();
+      expect(group.querySelector('input[value="female"]')).toBeTruthy();
+      expect(group.querySelector('input[value=""]')).toBeNull();
+      // The 不填 label itself isn't rendered.
+      expect(screen.queryByText("不填")).toBeNull();
+    });
+
+    it("keeps the 不填 gender option when gender is null (clear still allowed pre-set)", () => {
+      renderEdit({ ...BABY, gender: null });
+      const group = screen.getByRole("radiogroup", { name: "性别" });
+      // Gender unset → 不填 remains a valid choice.
+      expect(group.querySelector('input[value=""]')).toBeTruthy();
+      expect(screen.getByText("不填")).toBeTruthy();
+    });
   });
 
   describe("过敏 section", () => {

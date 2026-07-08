@@ -12,14 +12,15 @@ import { ToastProvider } from "@/lib/toast";
 /**
  * Behavioral tests for the `/profile` page shell.
  *
- * `useBaby` is mocked per-test to drive the three branches: loading (spinner),
- * baby===null (renders `<CreateBabyForm>`), and baby present (renders
- * `<ProfileEdit>`). `api.*` is mocked so the real ProfileEdit (rendered for
- * the baby-present case) doesn't hit the network — its section bodies stub
- * their fetches to resolve empty, which is enough for the shell assertions.
+ * `useBabyCtx` (the shared baby context) is mocked per-test to drive the three
+ * branches: loading (spinner), baby===null (renders `<CreateBabyForm>`), and
+ * baby present (renders `<ProfileEdit>`). `api.*` is mocked so the real
+ * ProfileEdit (rendered for the baby-present case) doesn't hit the network —
+ * its section bodies stub their fetches to resolve empty, which is enough for
+ * the shell assertions.
  */
-const { useBabyMock, apiMock, pushMock, ApiErrorMock } = vi.hoisted(() => ({
-  useBabyMock: vi.fn(),
+const { useBabyCtxMock, apiMock, pushMock, ApiErrorMock } = vi.hoisted(() => ({
+  useBabyCtxMock: vi.fn(),
   apiMock: {
     createBaby: vi.fn(),
     updateBaby: vi.fn(),
@@ -42,8 +43,8 @@ const { useBabyMock, apiMock, pushMock, ApiErrorMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/lib/use-baby", () => ({
-  useBaby: () => useBabyMock(),
+vi.mock("@/lib/baby-context", () => ({
+  useBabyCtx: () => useBabyCtxMock(),
 }));
 
 vi.mock("@/lib/api", () => ({
@@ -75,7 +76,7 @@ function happyApi() {
 
 describe("/profile", () => {
   beforeEach(() => {
-    useBabyMock.mockReset();
+    useBabyCtxMock.mockReset();
     pushMock.mockReset();
     Object.values(apiMock).forEach((m) => m.mockReset());
   });
@@ -86,7 +87,7 @@ describe("/profile", () => {
   });
 
   it("renders the warm loading spinner while the baby profile resolves", () => {
-    useBabyMock.mockReturnValue({
+    useBabyCtxMock.mockReturnValue({
       baby: null,
       loading: true,
       error: null,
@@ -104,7 +105,7 @@ describe("/profile", () => {
   });
 
   it("renders the create form (with 建档引导 copy) when there is no baby", () => {
-    useBabyMock.mockReturnValue({
+    useBabyCtxMock.mockReturnValue({
       baby: null,
       loading: false,
       error: null,
@@ -127,7 +128,7 @@ describe("/profile", () => {
 
   it("renders <ProfileEdit> (4 sections) when a baby exists", async () => {
     happyApi();
-    useBabyMock.mockReturnValue({
+    useBabyCtxMock.mockReturnValue({
       baby: BABY,
       loading: false,
       error: null,
@@ -155,7 +156,7 @@ describe("/profile", () => {
   });
 
   it("routes to / on successful create (onCreated wires router.push)", async () => {
-    useBabyMock.mockReturnValue({
+    useBabyCtxMock.mockReturnValue({
       baby: null,
       loading: false,
       error: null,
@@ -183,7 +184,7 @@ describe("/profile", () => {
 
   it("renders an error state with retry when useBaby surfaces a real error", () => {
     const refetch = vi.fn();
-    useBabyMock.mockReturnValue({
+    useBabyCtxMock.mockReturnValue({
       baby: null,
       loading: false,
       error: new Error("网络异常"),

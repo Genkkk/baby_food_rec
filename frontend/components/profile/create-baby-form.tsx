@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CalendarDays, CircleAlert, Sparkles } from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
+import { useBabyCtx } from "@/lib/baby-context";
 import { useToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,7 @@ export function CreateBabyForm({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { refetch } = useBabyCtx();
 
   const [name, setName] = useState("");
   const [birthDate, setBirthDate] = useState("");
@@ -77,6 +79,11 @@ export function CreateBabyForm({
         // than the literal empty string.
         ...(gender ? { gender } : {}),
       });
+      // Refresh the SHARED baby context BEFORE navigating so the app-shell
+      // no-baby gate (which reads the same context) sees the new baby and
+      // doesn't bounce us back to /profile (P5c final-review fix C1). Must be
+      // awaited: `router.push("/")` reads `baby` on the next render.
+      await refetch();
       if (onCreated) onCreated();
       else router.push("/");
     } catch (err) {
@@ -299,12 +306,12 @@ function BowlMark({ className }: { className?: string }) {
   );
 }
 
-/** Inline validation tip with three tones — matches the warm palette. */
+/** Inline validation tip with two tones — matches the warm palette. */
 function FieldTip({
   kind,
   children,
 }: {
-  kind: "error" | "warn" | "info";
+  kind: "error" | "warn";
   children: React.ReactNode;
 }) {
   return (
@@ -314,7 +321,6 @@ function FieldTip({
         "flex items-start gap-1.5 rounded-lg px-2.5 py-1.5 text-xs leading-relaxed",
         kind === "error" && "bg-destructive/8 text-destructive",
         kind === "warn" && "bg-amber-500/8 text-amber-700",
-        kind === "info" && "bg-primary/8 text-primary",
       )}
     >
       {kind === "error" && (

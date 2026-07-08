@@ -3,7 +3,7 @@
 import { redirect, usePathname } from "next/navigation";
 
 import { useAuth } from "@/lib/auth";
-import { useBaby } from "@/lib/use-baby";
+import { BabyProvider, useBabyCtx } from "@/lib/baby-context";
 import { ToastProvider } from "@/lib/toast";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { TopHeader } from "@/components/nav/top-header";
@@ -12,12 +12,22 @@ import { LoadingSpinner } from "@/components/nav/loading-spinner";
 /**
  * Protected app shell.
  *
+ * `<BabyProvider>` wraps the shell (and is therefore ABOVE the gate logic in
+ * `AppShell`) so the no-baby gate AND `/profile` share ONE baby instance via
+ * `useBabyCtx()`. This is the P5c final-review fix C1: previously the layout
+ * and `/profile` each called `useBaby()` independently, and since the layout
+ * does not remount on client-side `router.push`, a freshly-created baby left
+ * the layout's instance stale at `null` → the gate bounced the user back to
+ * `/profile` in a loop. One shared context means `CreateBabyForm`'s
+ * `refetch()` updates the same `baby` the gate reads, so `router.push("/")`
+ * lands on today instead of redirecting back.
+ *
  * Two gates run in order before any protected surface renders:
  *
  *   1. Auth guard: while `AuthProvider` is resolving the cached session on
  *      first paint we show the warm loading state — this avoids a logged-out
  *      flicker on refresh. Once resolved, no token means `redirect('/login')`.
- *   2. No-baby guard (P5c Task 2): once auth resolves we also need a baby
+ *   2. No-baby gate (P5c Task 2): once auth resolves we also need a baby
  *      profile before non-`/profile` surfaces can render — a brand-new user
  *      without a baby would otherwise land on `/` and stare at a permanent
  *      加载失败. While the profile is loading we show the same warm spinner;
@@ -44,8 +54,19 @@ export default function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // The provider lives outside the gate so the single `useBaby()` fetch is
+  // shared by both the gate (`AppShell`) and `/profile`. Splitting into a
+  // child component is required: a component can't read its own provider.
+  return (
+    <BabyProvider>
+      <AppShell>{children}</AppShell>
+    </BabyProvider>
+  );
+}
+
+function AppShell({ children }: { children: React.ReactNode }) {
   const { token, isLoading } = useAuth();
-  const { baby, loading: babyLoading } = useBaby();
+  const { baby, loading: babyLoading } = useBabyCtx();
   const pathname = usePathname();
 
   if (isLoading) return <LoadingSpinner />;
@@ -53,14 +74,15 @@ export default function AppLayout({
 
   // No-baby gate (P5c Task 2): once the session is resolved, also resolve the
   // baby profile before letting any non-/profile surface render — otherwise a
-  // new user would land on `/` and stare at a permanent 加载失败. `/profile` is
-  // exempt so the create form can render (it owns its own useBaby instance).
+  // new user would land on `/` and stare at a permanent 加载失败. `/profile`
+  // is exempt so the create form can render (it reads the same shared
+  // context, so a successful create + refetch flips this gate to pass).
   if (babyLoading) return <LoadingSpinner />;
   if (baby === null && pathname !== "/profile") redirect("/profile");
 
   // ToastProvider wraps the shell so any protected page can surface
-  // swap/feedback outcomes without per-page plumbing. Its viewport is fixed and
-  // pointer-events-none when empty (see lib/toast.tsx).
+  // swap/feedback outcomes without per-page plumbing. Its viewport is fixed
+  // and pointer-events-none when empty (see lib/toast.tsx).
   return (
     <ToastProvider>
       <div className="flex min-h-dvh flex-col bg-background">

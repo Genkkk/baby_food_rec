@@ -25,7 +25,6 @@ import {
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { ByIngredientsResponse, Ingredient, MealPick } from "@/lib/types";
-import { LoadingSpinner } from "@/components/nav/loading-spinner";
 import {
   MealCard,
   MEALS,

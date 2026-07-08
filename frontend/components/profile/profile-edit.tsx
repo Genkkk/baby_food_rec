@@ -72,6 +72,17 @@ const GENDER_OPTIONS = [
   { value: "female", label: "女孩" },
   { value: "", label: "不填" },
 ] as const;
+/**
+ * When the baby already has a gender, the 「不填」 (clear) option is hidden in
+ * edit mode. The backend's partial-PUT (`BabyUpdate.gender`) defaults to None
+ * → `if req.gender is not None:` is False → an omitted field is left
+ * unchanged, so a "clear" attempt silently no-ops (and the old code still
+ * toasted「已保存」, lying to the user). Hiding the option keeps the UI honest:
+ * the user can switch 男↔女 but can't pick an unsatisfiable clear. True
+ * "clear gender" is a backend fast-follow (an explicit sentinel / nullable
+ * PUT semantics) — not fixable from the frontend alone. (P5c review I1.)
+ */
+const GENDER_OPTIONS_NO_CLEAR = GENDER_OPTIONS.filter((o) => o.value !== "");
 
 export function ProfileEdit({ baby, onUpdated }: ProfileEditProps) {
   // Fetch the ingredient master list ONCE per mount and thread the names down
@@ -266,6 +277,13 @@ function BasicsSection({
     (gender || null) !== (baby.gender ?? null);
   const canSave = trimmedName.length > 0 && !!birthDate && dirty && !saving;
 
+  // Hide 「不填」 once a gender is set (P5c review I1): a clear can't be
+  // honored by the backend's partial-PUT, so we don't offer it. See the
+  // comment on GENDER_OPTIONS_NO_CLEAR above. The 男↔女 switch stays open.
+  const genderOptions = baby.gender
+    ? GENDER_OPTIONS_NO_CLEAR
+    : GENDER_OPTIONS;
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSave) return;
@@ -359,9 +377,12 @@ function BasicsSection({
           <div
             role="radiogroup"
             aria-label="性别"
-            className="grid grid-cols-3 gap-2"
+            className={cn(
+              "grid gap-2",
+              genderOptions.length === 2 ? "grid-cols-2" : "grid-cols-3",
+            )}
           >
-            {GENDER_OPTIONS.map((opt) => {
+            {genderOptions.map((opt) => {
               const selected = gender === opt.value;
               return (
                 <label

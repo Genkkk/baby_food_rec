@@ -12,35 +12,47 @@ import { ToastProvider } from "@/lib/toast";
 /**
  * Behavioral tests for the CreateBabyForm.
  *
- * `api.createBaby` and `useRouter` are mocked per-test so we can drive the
- * happy path (fill + submit → api called + onCreated fired), the loading state
- * (button disabled + 「建档中…」), and the error path (rejection → error toast).
+ * `api.createBaby`, `useRouter`, and the shared baby context's `refetch` are
+ * mocked per-test so we can drive the happy path (fill + submit → api called +
+ * shared state refetched + onCreated fired), the loading state (button
+ * disabled + 「建档中…」), and the error path (rejection → error toast).
  * Validation is exercised via the name + date required-field tips.
  *
  * The form renders inside `<ToastProvider>` (mirrors production, where the app
  * shell supplies it) so the error-toast branch can be exercised without extra
- * plumbing.
+ * plumbing. `useBabyCtx` is mocked to surface a `refetch` spy so we can assert
+ * the create-success path refreshes the SHARED state before navigating
+ * (P5c final-review fix C1).
  */
-const { createBabyMock, pushMock, ApiErrorMock } = vi.hoisted(() => {
-  class ApiErrorMock extends Error {
-    constructor(
-      public status: number,
-      message: string,
-    ) {
-      super(message);
-      this.name = "ApiError";
+const { createBabyMock, pushMock, refetchMock, ApiErrorMock } = vi.hoisted(
+  () => {
+    class ApiErrorMock extends Error {
+      constructor(
+        public status: number,
+        message: string,
+      ) {
+        super(message);
+        this.name = "ApiError";
+      }
     }
-  }
-  return {
-    createBabyMock: vi.fn(),
-    pushMock: vi.fn(),
-    ApiErrorMock,
-  };
-});
+    return {
+      createBabyMock: vi.fn(),
+      pushMock: vi.fn(),
+      refetchMock: vi.fn(() => Promise.resolve()),
+      ApiErrorMock,
+    };
+  },
+);
 
 vi.mock("@/lib/api", () => ({
   api: { createBaby: createBabyMock },
   ApiError: ApiErrorMock,
+}));
+
+vi.mock("@/lib/baby-context", () => ({
+  // Only `refetch` is consumed by CreateBabyForm (to refresh the shared baby
+  // state after a successful create so the app-shell gate won't redirect).
+  useBabyCtx: () => ({ refetch: refetchMock }),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -83,6 +95,8 @@ describe("CreateBabyForm", () => {
   beforeEach(() => {
     createBabyMock.mockReset();
     pushMock.mockReset();
+    refetchMock.mockReset();
+    refetchMock.mockResolvedValue(undefined);
     // Pin "now" so 月龄 assertions are stable.
     vi.useFakeTimers({
       now: new Date(FIXED_TODAY + "T12:00:00").getTime(),
@@ -130,6 +144,9 @@ describe("CreateBabyForm", () => {
       birth_date: BIRTH_IN_RANGE,
       gender: "male",
     });
+    // The shared baby context is refreshed BEFORE navigating so the app-shell
+    // no-baby gate sees the new baby (P5c final-review fix C1).
+    expect(refetchMock).toHaveBeenCalledTimes(1);
     // onCreated overrides the default router.push — assert it ran, not push.
     expect(onCreated).toHaveBeenCalledTimes(1);
     expect(pushMock).not.toHaveBeenCalled();
@@ -159,6 +176,8 @@ describe("CreateBabyForm", () => {
     });
     // Crucially: no `gender` key at all, so the backend gets null rather than "".
     expect(createBabyMock.mock.calls[0][0]).not.toHaveProperty("gender");
+    // Shared state refreshed before navigating (P5c review C1).
+    expect(refetchMock).toHaveBeenCalledTimes(1);
     // Default path: onCreated unset → router.push("/").
     expect(pushMock).toHaveBeenCalledWith("/");
   });

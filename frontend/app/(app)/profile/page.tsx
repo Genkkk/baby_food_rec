@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { CircleAlert, RefreshCw } from "lucide-react";
 
-import { useBaby } from "@/lib/use-baby";
+import { useBabyCtx } from "@/lib/baby-context";
 import { LoadingSpinner } from "@/components/nav/loading-spinner";
 import { CreateBabyForm } from "@/components/profile/create-baby-form";
 import { ProfileEdit } from "@/components/profile/profile-edit";
@@ -11,7 +11,12 @@ import { ProfileEdit } from "@/components/profile/profile-edit";
 /**
  * `/profile` — first-run onboarding + profile edit surface (P5c Tasks 2 + 3).
  *
- * Four branches over `useBaby()`:
+ * Reads the SHARED baby context (`useBabyCtx`) — the same instance the `(app)`
+ * layout's no-baby gate reads (P5c final-review fix C1). One shared fetch
+ * instead of two, and a successful `CreateBabyForm` create flips the gate to
+ * pass before `router.push("/")` lands the user on today.
+ *
+ * Four branches over `useBabyCtx()`:
  *   - loading → reused warm spinner
  *   - error   → 「加载失败」 + retry (real failure, distinct from "no baby")
  *   - baby===null → `<CreateBabyForm onCreated={() => router.push("/")} />`
@@ -22,7 +27,7 @@ import { ProfileEdit } from "@/components/profile/profile-edit";
  */
 export default function ProfilePage() {
   const router = useRouter();
-  const { baby, loading, error, refetch } = useBaby();
+  const { baby, loading, error, refetch } = useBabyCtx();
 
   if (loading) return <LoadingSpinner label="正在加载宝宝档案…" />;
 
