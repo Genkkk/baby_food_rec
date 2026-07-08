@@ -13,34 +13,41 @@ import { ToastProvider } from "@/lib/toast";
  * Behavioral tests for the `/profile` page shell.
  *
  * `useBaby` is mocked per-test to drive the three branches: loading (spinner),
- * baby===null (renders `<CreateBabyForm>`), and baby present (renders the
- * placeholder summary until Task 3 swaps in `<ProfileEdit>`). `api.createBaby`
- * is also mocked so the real CreateBabyForm (rendered for the no-baby case)
- * doesn't try to hit the network.
+ * baby===null (renders `<CreateBabyForm>`), and baby present (renders
+ * `<ProfileEdit>`). `api.*` is mocked so the real ProfileEdit (rendered for
+ * the baby-present case) doesn't hit the network — its section bodies stub
+ * their fetches to resolve empty, which is enough for the shell assertions.
  */
-const { useBabyMock, createBabyMock, pushMock, ApiErrorMock } = vi.hoisted(
-  () => ({
-    useBabyMock: vi.fn(),
-    createBabyMock: vi.fn(),
-    pushMock: vi.fn(),
-    ApiErrorMock: class ApiErrorMock extends Error {
-      constructor(
-        public status: number,
-        message: string,
-      ) {
-        super(message);
-        this.name = "ApiError";
-      }
-    },
-  }),
-);
+const { useBabyMock, apiMock, pushMock, ApiErrorMock } = vi.hoisted(() => ({
+  useBabyMock: vi.fn(),
+  apiMock: {
+    createBaby: vi.fn(),
+    updateBaby: vi.fn(),
+    getAllergens: vi.fn(),
+    putAllergens: vi.fn(),
+    getPreferences: vi.fn(),
+    putPreferences: vi.fn(),
+    getIngredients: vi.fn(),
+    getTriedIngredients: vi.fn(),
+  },
+  pushMock: vi.fn(),
+  ApiErrorMock: class ApiErrorMock extends Error {
+    constructor(
+      public status: number,
+      message: string,
+    ) {
+      super(message);
+      this.name = "ApiError";
+    }
+  },
+}));
 
 vi.mock("@/lib/use-baby", () => ({
   useBaby: () => useBabyMock(),
 }));
 
 vi.mock("@/lib/api", () => ({
-  api: { createBaby: createBabyMock },
+  api: apiMock,
   ApiError: ApiErrorMock,
 }));
 
@@ -58,11 +65,19 @@ const BABY = {
   gender: "male",
 };
 
+/** Default happy-path api mocks for the baby-present branch (empty data). */
+function happyApi() {
+  apiMock.getIngredients.mockResolvedValue([]);
+  apiMock.getAllergens.mockResolvedValue({ confirmed: [], avoidance: [] });
+  apiMock.getPreferences.mockResolvedValue({ liked: [], disliked: [] });
+  apiMock.getTriedIngredients.mockResolvedValue([]);
+}
+
 describe("/profile", () => {
   beforeEach(() => {
     useBabyMock.mockReset();
-    createBabyMock.mockReset();
     pushMock.mockReset();
+    Object.values(apiMock).forEach((m) => m.mockReset());
   });
 
   afterEach(() => {
@@ -78,7 +93,11 @@ describe("/profile", () => {
       refetch: vi.fn(),
     });
 
-    render(<ToastProvider><ProfilePage /></ToastProvider>);
+    render(
+      <ToastProvider>
+        <ProfilePage />
+      </ToastProvider>,
+    );
 
     expect(screen.getByRole("status")).toBeTruthy();
     expect(screen.getByText(/正在加载宝宝档案/)).toBeTruthy();
@@ -92,7 +111,11 @@ describe("/profile", () => {
       refetch: vi.fn(),
     });
 
-    render(<ToastProvider><ProfilePage /></ToastProvider>);
+    render(
+      <ToastProvider>
+        <ProfilePage />
+      </ToastProvider>,
+    );
 
     // The form's hero copy surfaces — this is the 建档引导 entry point the
     // layout gate redirects to. The form fields are also present.
@@ -102,7 +125,8 @@ describe("/profile", () => {
     expect(screen.getByRole("radiogroup", { name: "性别" })).toBeTruthy();
   });
 
-  it("renders a minimal placeholder summary when a baby exists", () => {
+  it("renders <ProfileEdit> (4 sections) when a baby exists", async () => {
+    happyApi();
     useBabyMock.mockReturnValue({
       baby: BABY,
       loading: false,
@@ -110,16 +134,24 @@ describe("/profile", () => {
       refetch: vi.fn(),
     });
 
-    render(<ToastProvider><ProfilePage /></ToastProvider>);
+    render(
+      <ToastProvider>
+        <ProfilePage />
+      </ToastProvider>,
+    );
 
-    // The placeholder header (Task 3 will replace this surface).
+    // Header + 4 section titles surface. (Basics/Allergens/Preferences/Tried.)
     expect(screen.getByText("宝宝档案")).toBeTruthy();
-    // The baby's name + month count surface as a read-only summary.
-    expect(screen.getByText(BABY.name)).toBeTruthy();
-    expect(screen.getByText(`${BABY.age_months} 个月`)).toBeTruthy();
+    expect(await screen.findByText("基础信息")).toBeTruthy();
+    expect(screen.getByText("过敏")).toBeTruthy();
+    expect(screen.getByText("偏好")).toBeTruthy();
+    expect(screen.getByText("已尝试食材")).toBeTruthy();
+
     // The create form is NOT rendered.
     expect(screen.queryByText("给宝宝建档")).toBeNull();
-    expect(screen.queryByLabelText("宝宝昵称")).toBeNull();
+    // The basics section exposes the editable name field (the placeholder's
+    // read-only row is gone).
+    expect(screen.getByLabelText("宝宝昵称")).toBeTruthy();
   });
 
   it("routes to / on successful create (onCreated wires router.push)", async () => {
@@ -129,9 +161,13 @@ describe("/profile", () => {
       error: null,
       refetch: vi.fn(),
     });
-    createBabyMock.mockResolvedValueOnce(BABY);
+    apiMock.createBaby.mockResolvedValueOnce(BABY);
 
-    render(<ToastProvider><ProfilePage /></ToastProvider>);
+    render(
+      <ToastProvider>
+        <ProfilePage />
+      </ToastProvider>,
+    );
 
     fireEvent.change(screen.getByLabelText("宝宝昵称"), {
       target: { value: BABY.name },
@@ -141,7 +177,7 @@ describe("/profile", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /完成建档/ }));
 
-    await waitFor(() => expect(createBabyMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(apiMock.createBaby).toHaveBeenCalledTimes(1));
     expect(pushMock).toHaveBeenCalledWith("/");
   });
 
@@ -154,7 +190,11 @@ describe("/profile", () => {
       refetch,
     });
 
-    render(<ToastProvider><ProfilePage /></ToastProvider>);
+    render(
+      <ToastProvider>
+        <ProfilePage />
+      </ToastProvider>,
+    );
 
     expect(screen.getByText("加载失败")).toBeTruthy();
     expect(screen.getByText("网络异常")).toBeTruthy();

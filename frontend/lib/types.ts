@@ -27,6 +27,31 @@ export interface Preferences {
 }
 
 /**
+ * Lightweight ingredient row for picker suggestions + tried-name lookup.
+ * Mirrors `GET /api/ingredients` (P5c Task 1). `allergen_group` is null when
+ * the ingredient is not part of a known allergen group (most foods).
+ */
+export interface Ingredient {
+  id: number;
+  name: string;
+  category: string;
+  allergen_group: string | null;
+}
+
+/**
+ * A baby's first-tried record for one ingredient (read-only on the profile).
+ * `status` matches the backend enum (`BabyTriedIngredientStatus`):
+ *   - observing_3d — within the 3-day observation window after first exposure
+ *   - cleared       — observation cleared with no adverse reaction
+ *   - had_reaction  — a reaction was recorded during observation
+ */
+export interface TriedIngredient {
+  ingredient_id: number;
+  first_tried_date: string;
+  status: "observing_3d" | "cleared" | "had_reaction";
+}
+
+/**
  * A recipe pick in its summary form — the shape the recommend pipeline returns
  * for each meal slot (recipe summary built in P5b Task 3). `texture` is null
  * when the recipe has no texture recorded; `tags` may be empty.

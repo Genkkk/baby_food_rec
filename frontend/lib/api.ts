@@ -2,8 +2,10 @@ import type {
   Allergens,
   Baby,
   ByIngredientsResponse,
+  Ingredient,
   Preferences,
   RecommendResponse,
+  TriedIngredient,
   User,
 } from "./types";
 
@@ -140,6 +142,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+  updateBaby: (data: {
+    name?: string;
+    birth_date?: string;
+    gender?: string | null;
+  }) =>
+    apiFetch<Baby>("/api/baby", {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
 
   // Allergens / Preferences
   getAllergens: () => apiFetch<Allergens>("/api/baby/allergens"),
@@ -154,6 +165,11 @@ export const api = {
       method: "PUT",
       body: JSON.stringify(data),
     }),
+
+  // Ingredients + tried-ingredients (P5c Task 3 — profile pickers + tried list)
+  getIngredients: () => apiFetch<Ingredient[]>("/api/ingredients"),
+  getTriedIngredients: () =>
+    apiFetch<TriedIngredient[]>("/api/baby/tried-ingredients"),
 
   // Recommend
   getToday: () => apiFetch<RecommendResponse>("/api/recommend/today"),
