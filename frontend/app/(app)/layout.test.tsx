@@ -158,10 +158,13 @@ describe("(app) auth guard", () => {
     const todayMatches = screen.getAllByText("今日推荐");
     // Two occurrences: bottom-nav active tab label + desktop top-header active link.
     expect(todayMatches).toHaveLength(2);
-    // Placeholder destinations are labeled with "即将推出" (desktop) and "即将"
-    // (mobile) — at least one of each confirms both variants rendered.
-    expect(screen.getAllByText("即将推出").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("即将").length).toBeGreaterThan(0);
+    // P5c enables 档案 + 食材 — the "即将推出"/"即将" placeholder badges are gone
+    // and both render as real links (hrefs /profile + /by-ingredients).
+    expect(screen.queryByText("即将推出")).toBeNull();
+    expect(screen.queryByText("即将")).toBeNull();
+    const links = screen.getAllByRole("link");
+    expect(links.some((a) => a.getAttribute("href") === "/profile")).toBe(true);
+    expect(links.some((a) => a.getAttribute("href") === "/by-ingredients")).toBe(true);
   });
 });
 

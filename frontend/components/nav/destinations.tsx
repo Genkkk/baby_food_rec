@@ -8,10 +8,10 @@ import { Baby, Search, Soup, type LucideIcon } from "lucide-react";
  * `md+`). Keeping the list in one place means the two stay in sync as tabs are
  * added/enabled in P5b/P5c.
  *
- * P5a scope: only "今日推荐" is shippable. The other two routes don't exist
- * yet, so they render as disabled placeholders ("即将推出") — tapping must not
- * dead-end into a 404. `enabled: false` is the contract the nav components use
- * to render a non-interactive affordance instead of a link.
+ * P5a shipped only "今日推荐" (the others as disabled placeholders). P5c
+ * enables 宝宝档案 (/profile) + 按食材 (/by-ingredients). `enabled` is the
+ * contract the nav components use: false → disabled "即将推出" affordance;
+ * true → a real link.
  *
  * Icons lean into the brand: `Soup` for meals (warmer than a generic "home"),
  * `Baby` for the baby profile (literally on-theme), `Search` for "by-ingredient"
@@ -43,14 +43,14 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
     label: "宝宝档案",
     shortLabel: "档案",
     icon: Baby,
-    enabled: false,
+    enabled: true,
   },
   {
     href: "/by-ingredients",
     label: "按食材",
     shortLabel: "食材",
     icon: Search,
-    enabled: false,
+    enabled: true,
   },
 ] as const;
 
