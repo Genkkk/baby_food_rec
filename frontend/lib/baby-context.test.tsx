@@ -48,6 +48,19 @@ vi.mock("@/lib/api", () => ({
   ApiError: ApiErrorMock,
 }));
 
+// `useBaby` now reads `useAuth().token` to gate the fetch (no wasted 401).
+// These tests exercise the SHARED-context behavior with an always-authed
+// session; the token-gating branches live in use-baby.test.ts.
+vi.mock("@/lib/auth", () => ({
+  useAuth: () => ({
+    token: "valid-token",
+    isLoading: false,
+    user: null,
+    login: vi.fn(),
+    logout: vi.fn(),
+  }),
+}));
+
 import { BabyProvider, useBabyCtx } from "./baby-context";
 
 const BABY = {
