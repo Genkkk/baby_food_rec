@@ -1,4 +1,4 @@
-from sqlalchemy import String, create_engine, text
+from sqlalchemy import String, create_engine, event, text
 from sqlalchemy.orm import Mapped, Session, mapped_column, sessionmaker
 
 from app.db import session as session_module
@@ -107,3 +107,40 @@ def test_get_session_rolls_back_on_exception():
         session_module.SessionLocal = original
         Base.metadata.drop_all(engine)
         engine.dispose()
+
+
+def test_session_timezone_listener_registered():
+    """The Postgres session-tz listener is wired to the engine so CURRENT_DATE
+    aligns with the user-facing '0:00 重置' (China midnight). Real verification
+    (SET TIME ZONE actually runs) needs a live Postgres E2E; here we only assert
+    the listener is registered (no Postgres in CI)."""
+    assert event.contains(
+        session_module.engine, "connect", session_module._pin_session_timezone
+    )
+
+
+def test_session_timezone_listener_skips_sqlite(monkeypatch):
+    """The listener's dialect guard makes it a no-op on SQLite so the SQLite
+    test fixtures stay unaffected. We simulate the module engine being SQLite
+    and invoke the listener on a real SQLite dbapi connection: it must neither
+    raise nor emit `SET TIME ZONE` (which SQLite cannot parse). The connection
+    must remain usable afterwards.
+
+    (Without the `engine.dialect.name == "postgresql"` guard, this would raise
+    `sqlite3.OperationalError: near "SET": syntax error` — that's the failure
+    mode the guard prevents.)
+    """
+    # The guard reads engine.dialect.name — force the SQLite branch.
+    monkeypatch.setattr(session_module.engine.dialect, "name", "sqlite")
+    sqlite_conn = create_engine("sqlite:///:memory:").raw_connection()
+    try:
+        # No-op on SQLite — must not raise.
+        session_module._pin_session_timezone(sqlite_conn, None)
+
+        # Connection still usable post-call (no SET TIME ZONE was issued).
+        cur = sqlite_conn.cursor()
+        cur.execute("SELECT 1")
+        assert cur.fetchone() == (1,)
+        cur.close()
+    finally:
+        sqlite_conn.close()

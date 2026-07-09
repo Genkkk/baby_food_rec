@@ -257,7 +257,9 @@ describe("/by-ingredients", () => {
 
   it("renders 今日额度已用完 (distinct from 查找失败) on a 402, with no retry", async () => {
     // 402 = today's free quota spent. Distinct from a generic 查找失败: warm
-    // tone, no retry (resets at 0:00), distinct copy.
+    // tone, no retry (resets at 0:00), distinct copy. The parsed backend
+    // `detail` (carrying the「明日 0:00 重置」nuance) is surfaced as the
+    // subtext — parity with the today page's quota-exhausted state.
     byIngredientsMock.mockRejectedValueOnce(
       new ApiErrorMock(402, "今日 3 次免费推荐已用完,明日 0:00 重置"),
     );
@@ -266,9 +268,12 @@ describe("/by-ingredients", () => {
 
     await selectAndSubmit(["南瓜"], "晚餐");
 
-    // The quota-exhausted heading surfaces.
+    // The quota-exhausted heading surfaces, with the parsed backend message as
+    // the subtext (not the old hardcoded「明日再试」).
     expect(await screen.findByText("今日额度已用完")).toBeTruthy();
-    expect(screen.getByText("明日再试")).toBeTruthy();
+    expect(
+      screen.getByText("今日 3 次免费推荐已用完,明日 0:00 重置"),
+    ).toBeTruthy();
 
     // Crucially: NO generic 查找失败 heading and NO retry button.
     expect(screen.queryByText("查找失败")).toBeNull();

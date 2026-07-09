@@ -60,7 +60,7 @@ type ResultState =
   | { kind: "loading" }
   | { kind: "success"; data: ByIngredientsResponse; meal: MealKey }
   | { kind: "no-match" }
-  | { kind: "quota-exhausted" }
+  | { kind: "quota-exhausted"; message: string }
   | { kind: "error"; message: string };
 
 export default function ByIngredientsPage() {
@@ -146,9 +146,14 @@ export default function ByIngredientsPage() {
       }
     } catch (err) {
       // 402 = today's free quota spent — distinct from a generic 查找失败 so the
-      // mom knows retrying won't help (resets at 0:00). No retry button.
+      // mom knows retrying won't help (resets at 0:00). No retry button. Surface
+      // the parsed backend `detail` (carries the「明日 0:00 重置」nuance) for
+      // parity with the today page's quota-exhausted state.
       if (err instanceof ApiError && err.status === 402) {
-        setResult({ kind: "quota-exhausted" });
+        setResult({
+          kind: "quota-exhausted",
+          message: err.message || "今日额度已用完,明日再试",
+        });
       } else {
         setResult({
           kind: "error",
@@ -660,7 +665,8 @@ function ResultArea({
 
   if (state.kind === "no-match") return <NoMatchState />;
 
-  if (state.kind === "quota-exhausted") return <QuotaExhaustedState />;
+  if (state.kind === "quota-exhausted")
+    return <QuotaExhaustedState message={state.message} />;
 
   if (state.kind === "error") {
     return <ErrorState message={state.message} onRetry={onRetry} />;
@@ -800,9 +806,10 @@ function NoMatchState() {
  * Quota-exhausted state — by-ingredients submit returned 402. Distinct from a
  * generic 查找失败: warm amber tone (not destructive red), a clock mark framing
  * "come back tomorrow", and NO retry button (resets at 0:00). Mirrors the today
- * page's `QuotaExhaustedState` so both surfaces read as one system.
+ * page's `QuotaExhaustedState` (heading + parsed backend message) so both
+ * surfaces read as one system and the「明日 0:00 重置」nuance is preserved.
  */
-function QuotaExhaustedState() {
+function QuotaExhaustedState({ message }: { message: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-4 rounded-3xl bg-card px-6 py-12 text-center shadow-[0_10px_40px_-18px_rgba(28,25,23,0.18)] ring-1 ring-foreground/5">
       <div className="relative flex size-16 items-center justify-center">
@@ -818,7 +825,7 @@ function QuotaExhaustedState() {
         <p className="text-base font-semibold text-foreground">
           今日额度已用完
         </p>
-        <p className="max-w-sm text-sm text-muted-foreground">明日再试</p>
+        <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
       </div>
     </div>
   );
