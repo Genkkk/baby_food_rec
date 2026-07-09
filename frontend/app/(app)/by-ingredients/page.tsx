@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   Check,
   CircleAlert,
+  Clock,
   Lightbulb,
   Loader2,
   Plus,
@@ -59,6 +60,7 @@ type ResultState =
   | { kind: "loading" }
   | { kind: "success"; data: ByIngredientsResponse; meal: MealKey }
   | { kind: "no-match" }
+  | { kind: "quota-exhausted" }
   | { kind: "error"; message: string };
 
 export default function ByIngredientsPage() {
@@ -143,13 +145,19 @@ export default function ByIngredientsPage() {
         setResult({ kind: "success", data, meal });
       }
     } catch (err) {
-      setResult({
-        kind: "error",
-        message:
-          err instanceof ApiError && err.message
-            ? err.message
-            : "网络异常,请稍后重试",
-      });
+      // 402 = today's free quota spent — distinct from a generic 查找失败 so the
+      // mom knows retrying won't help (resets at 0:00). No retry button.
+      if (err instanceof ApiError && err.status === 402) {
+        setResult({ kind: "quota-exhausted" });
+      } else {
+        setResult({
+          kind: "error",
+          message:
+            err instanceof ApiError && err.message
+              ? err.message
+              : "网络异常,请稍后重试",
+        });
+      }
     }
   }, [canSubmit, meal, selected]);
 
@@ -652,6 +660,8 @@ function ResultArea({
 
   if (state.kind === "no-match") return <NoMatchState />;
 
+  if (state.kind === "quota-exhausted") return <QuotaExhaustedState />;
+
   if (state.kind === "error") {
     return <ErrorState message={state.message} onRetry={onRetry} />;
   }
@@ -781,6 +791,34 @@ function NoMatchState() {
         <p className="max-w-sm text-sm text-muted-foreground">
           试试加更多食材,或换个餐次
         </p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Quota-exhausted state — by-ingredients submit returned 402. Distinct from a
+ * generic 查找失败: warm amber tone (not destructive red), a clock mark framing
+ * "come back tomorrow", and NO retry button (resets at 0:00). Mirrors the today
+ * page's `QuotaExhaustedState` so both surfaces read as one system.
+ */
+function QuotaExhaustedState() {
+  return (
+    <div className="flex flex-col items-center justify-center gap-4 rounded-3xl bg-card px-6 py-12 text-center shadow-[0_10px_40px_-18px_rgba(28,25,23,0.18)] ring-1 ring-foreground/5">
+      <div className="relative flex size-16 items-center justify-center">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full bg-amber-500/10 blur-md"
+        />
+        <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-700">
+          <Clock className="size-6" strokeWidth={2.2} aria-hidden="true" />
+        </span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-base font-semibold text-foreground">
+          今日额度已用完
+        </p>
+        <p className="max-w-sm text-sm text-muted-foreground">明日再试</p>
       </div>
     </div>
   );

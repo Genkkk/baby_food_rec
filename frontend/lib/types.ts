@@ -73,6 +73,8 @@ export interface DailyMeals {
 export interface RecommendResponse {
   meals: DailyMeals;
   llm_explanation: string | null;
+  /** Daily free-quota remaining after this call (billing v1: 3/day). 0 → next call 402s. */
+  remaining_free_calls: number;
 }
 
 export interface ByIngredientsResponse extends RecommendResponse {

@@ -101,12 +101,14 @@ const FIXTURE: RecommendResponse = {
     },
   },
   llm_explanation: "今日搭配兼顾铁与蛋白,午晚餐互补,加餐补充维生素C。",
+  remaining_free_calls: 2,
 };
 
 /** All-four-null response — drives the whole-day empty state. */
 const ALL_NULL: RecommendResponse = {
   meals: { breakfast: null, lunch: null, dinner: null, snack: null },
   llm_explanation: null,
+  remaining_free_calls: 3,
 };
 
 describe("TodayPage", () => {
@@ -149,6 +151,18 @@ describe("TodayPage", () => {
     expect(screen.getByText("AI 搭配理由")).toBeTruthy();
   });
 
+  it("renders the 今日剩余 N 次 indicator in the header from remaining_free_calls", async () => {
+    getTodayMock.mockResolvedValue({ ...FIXTURE, remaining_free_calls: 2 });
+
+    renderToday();
+
+    // The chip renders (waits past the loading spinner). It carries a title
+    // attribute, so query by title then assert the full phrase + count on its
+    // combined textContent (the count is a <strong> child node).
+    const chip = await screen.findByTitle("今日剩余免费推荐次数");
+    expect(chip.textContent).toMatch(/今日剩余.*2.*次/);
+  });
+
   it("shows 加载失败 + a retry button, and retry re-fetches successfully", async () => {
     // First call rejects, second resolves — simulating a transient failure.
     getTodayMock
@@ -189,6 +203,30 @@ describe("TodayPage", () => {
     // Crucially: the generic 加载失败 state is NOT shown for a 404.
     expect(screen.queryByText("加载失败")).toBeNull();
     expect(screen.queryByRole("button", { name: /重试/ })).toBeNull();
+  });
+
+  it("shows 今日免费额度已用完 + NO retry button on a 402 (quota exhausted)", async () => {
+    // 402 = today's free quota spent. Distinct from a generic error: no retry
+    // (retrying won't help — quota resets at 0:00), warm tone.
+    getTodayMock.mockRejectedValueOnce(
+      new ApiErrorMock(
+        402,
+        "今日 3 次免费推荐已用完,明日 0:00 重置",
+      ),
+    );
+
+    renderToday();
+
+    // The quota-exhausted heading surfaces.
+    expect(await screen.findByText("今日免费额度已用完")).toBeTruthy();
+    // The backend's parsed message surfaces verbatim.
+    expect(
+      screen.getByText(/今日 3 次免费推荐已用完/),
+    ).toBeTruthy();
+
+    // Crucially: NO retry button (retrying won't help) and NO generic 加载失败.
+    expect(screen.queryByRole("button", { name: /重试/ })).toBeNull();
+    expect(screen.queryByText("加载失败")).toBeNull();
   });
 
   it("renders the whole-day empty state when every meal slot is null", async () => {
@@ -314,6 +352,26 @@ describe("TodayPage", () => {
     expect(
       screen.queryByText("新搭配·藜麦蔬菜碗"),
     ).toBeNull();
+  });
+
+  it("surfaces the 402 quota toast (distinct copy) + leaves the card unchanged when swap 402s", async () => {
+    getTodayMock.mockResolvedValue(FIXTURE);
+    swapMock.mockRejectedValueOnce(
+      new ApiErrorMock(402, "今日 3 次免费推荐已用完,明日 0:00 重置"),
+    );
+
+    renderToday();
+
+    expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole("button", { name: /换一个/ })[0]);
+
+    // 402-specific toast copy (NOT the generic 换一个失败,重试).
+    expect(await screen.findByText("今日额度已用完,明日再试")).toBeTruthy();
+    // The generic swap-error toast is NOT shown.
+    expect(screen.queryByText("换一个失败,重试")).toBeNull();
+    // Card unchanged — original recipe still present.
+    expect(screen.getByText("南瓜小米粥")).toBeTruthy();
   });
 
   // ── 反馈 (feedback sheet) ───────────────────────────────────────────────

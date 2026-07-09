@@ -143,6 +143,7 @@ describe("/by-ingredients", () => {
       },
       llm_explanation: "用您手边的南瓜搭配鸡蛋,补铁又好消化。",
       missing: ["小米", "西兰花"],
+      remaining_free_calls: 2,
     };
     byIngredientsMock.mockResolvedValueOnce(response);
 
@@ -185,6 +186,7 @@ describe("/by-ingredients", () => {
       },
       llm_explanation: null,
       missing: ["黄油"],
+      remaining_free_calls: 1,
     };
     byIngredientsMock.mockResolvedValueOnce(response);
 
@@ -251,6 +253,26 @@ describe("/by-ingredients", () => {
     fireEvent.click(screen.getByRole("button", { name: /重试/ }));
     expect(await screen.findByText("南瓜浓汤")).toBeTruthy();
     expect(byIngredientsMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("renders 今日额度已用完 (distinct from 查找失败) on a 402, with no retry", async () => {
+    // 402 = today's free quota spent. Distinct from a generic 查找失败: warm
+    // tone, no retry (resets at 0:00), distinct copy.
+    byIngredientsMock.mockRejectedValueOnce(
+      new ApiErrorMock(402, "今日 3 次免费推荐已用完,明日 0:00 重置"),
+    );
+
+    renderPage();
+
+    await selectAndSubmit(["南瓜"], "晚餐");
+
+    // The quota-exhausted heading surfaces.
+    expect(await screen.findByText("今日额度已用完")).toBeTruthy();
+    expect(screen.getByText("明日再试")).toBeTruthy();
+
+    // Crucially: NO generic 查找失败 heading and NO retry button.
+    expect(screen.queryByText("查找失败")).toBeNull();
+    expect(screen.queryByRole("button", { name: /重试/ })).toBeNull();
   });
 
   it("allows free-text add of a custom ingredient not in the catalog", async () => {

@@ -2,9 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, CircleAlert, Lightbulb, RefreshCw } from "lucide-react";
+import {
+  CalendarDays,
+  CircleAlert,
+  Clock,
+  Lightbulb,
+  RefreshCw,
+  Sparkles,
+} from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { useToast } from "@/lib/toast";
 import type { DailyMeals, MealPick, RecommendResponse } from "@/lib/types";
 import { LoadingSpinner } from "@/components/nav/loading-spinner";
@@ -47,6 +55,7 @@ type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "no-baby" }
+  | { kind: "quota-exhausted"; message: string }
   | { kind: "ready"; data: RecommendResponse };
 
 export default function TodayPage() {
@@ -63,6 +72,10 @@ export default function TodayPage() {
       // stale gate (or a race) never leaves the user on a generic error state.
       if (err instanceof ApiError && err.status === 404) {
         setState({ kind: "no-baby" });
+      } else if (err instanceof ApiError && err.status === 402) {
+        // 402 = today's free quota spent. Distinct from a transient error:
+        // retrying won't help (resets at 0:00), so no retry button.
+        setState({ kind: "quota-exhausted", message: toUserMessage(err) });
       } else {
         setState({ kind: "error", message: toUserMessage(err) });
       }
@@ -81,11 +94,15 @@ export default function TodayPage() {
     return <NoBabyState />;
   }
 
+  if (state.kind === "quota-exhausted") {
+    return <QuotaExhaustedState message={state.message} />;
+  }
+
   if (state.kind === "error") {
     return <ErrorState message={state.message} onRetry={load} />;
   }
 
-  const { meals, llm_explanation } = state.data;
+  const { meals, llm_explanation, remaining_free_calls } = state.data;
 
   // Whole day empty → friendly page-level empty state (distinct from a single
   // null slot, which is handled per-card).
@@ -97,6 +114,7 @@ export default function TodayPage() {
     <TodayContent
       initialMeals={meals}
       initialExplanation={llm_explanation}
+      initialRemaining={remaining_free_calls}
       dateLabel={todayLabel()}
     />
   );
@@ -105,10 +123,12 @@ export default function TodayPage() {
 function TodayContent({
   initialMeals,
   initialExplanation,
+  initialRemaining,
   dateLabel,
 }: {
   initialMeals: DailyMeals;
   initialExplanation: string | null;
+  initialRemaining: number;
   dateLabel: string;
 }) {
   const { toast } = useToast();
@@ -119,6 +139,9 @@ function TodayContent({
   const [explanation, setExplanation] = useState<string | null>(
     initialExplanation,
   );
+  // Remaining free calls today — seeds from the today fetch and refreshes on
+  // each successful swap (the swap response carries the post-call count).
+  const [remaining, setRemaining] = useState<number>(initialRemaining);
 
   // 「已记录」 session state — in-memory set of recipe_ids that received a
   // successful feedback POST this session. Resets on reload (spec §5.3). Keyed
@@ -161,8 +184,18 @@ function TodayContent({
           [meal]: res.meals[meal] ?? prev[meal] ?? null,
         }));
         setExplanation(res.llm_explanation);
-      } catch {
-        toast("换一个失败,重试", "error");
+        // Keep the indicator in sync with the post-call remaining count.
+        if (typeof res.remaining_free_calls === "number") {
+          setRemaining(res.remaining_free_calls);
+        }
+      } catch (err) {
+        // 402 = quota spent — distinct copy from a transient swap failure so
+        // the mom knows retrying won't help (and the card stays unchanged).
+        if (err instanceof ApiError && err.status === 402) {
+          toast("今日额度已用完,明日再试", "error");
+        } else {
+          toast("换一个失败,重试", "error");
+        }
         // Card unchanged — state is left as-is on error.
       } finally {
         setSwappingMeals((prev) => {
@@ -220,15 +253,18 @@ function TodayContent({
         <div className="relative flex flex-col gap-5">
           <div className="flex items-center gap-4">
             <BowlMark className="size-12 shrink-0 drop-shadow-[0_6px_16px_rgba(249,115,22,0.22)] sm:size-14" />
-            <div className="flex flex-col gap-1">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
-                <CalendarDays
-                  className="size-3.5"
-                  strokeWidth={2.4}
-                  aria-hidden="true"
-                />
-                {dateLabel}
-              </span>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+                  <CalendarDays
+                    className="size-3.5"
+                    strokeWidth={2.4}
+                    aria-hidden="true"
+                  />
+                  {dateLabel}
+                </span>
+                <RemainingCallsChip remaining={remaining} />
+              </div>
               <h1 className="text-xl leading-tight font-bold tracking-tight text-foreground sm:text-2xl">
                 今天给宝宝吃点什么？
               </h1>
@@ -302,6 +338,66 @@ function TodayContent({
           }
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * Remaining-calls indicator — a small chip in the today header showing
+ * 「今日剩余 N 次」. Echoes the date-label badge vocabulary (text-xs font-medium,
+ * ring-based) so it reads as a sibling, not an alert. N=0 shifts to the warm
+ * amber tone (the same warning vocabulary used by by-ingredients' 「还差」
+ * callout) to signal the next recommend action will 402 — muted, not alarming.
+ *
+ * `tabular-nums` keeps the digit width stable so the chip doesn't jitter as the
+ * count ticks down across interactions.
+ */
+function RemainingCallsChip({ remaining }: { remaining: number }) {
+  const exhausted = remaining <= 0;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1",
+        exhausted
+          ? "bg-amber-500/10 text-amber-700 ring-amber-500/25"
+          : "bg-primary/10 text-primary ring-primary/15",
+      )}
+      title={exhausted ? "今日免费额度已用完,明日 0:00 重置" : "今日剩余免费推荐次数"}
+    >
+      <Sparkles
+        className="size-3"
+        strokeWidth={2.4}
+        aria-hidden="true"
+      />
+      今日剩余&nbsp;<strong className="font-semibold tabular-nums">{remaining}</strong>&nbsp;次
+    </span>
+  );
+}
+
+/**
+ * Quota-exhausted state — `/today` returned 402. Distinct from a generic
+ * 「加载失败」: warm amber tone (not destructive red) + a clock mark framing it
+ * as "come back tomorrow" rather than "something broke", and crucially NO retry
+ * button (retrying won't help — the quota resets at 0:00).
+ */
+function QuotaExhaustedState({ message }: { message: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-4 px-6 py-20 text-center">
+      <div className="relative flex size-16 items-center justify-center">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full bg-amber-500/10 blur-md"
+        />
+        <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-700">
+          <Clock className="size-6" strokeWidth={2.2} aria-hidden="true" />
+        </span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-base font-semibold text-foreground">
+          今日免费额度已用完
+        </p>
+        <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
+      </div>
     </div>
   );
 }
