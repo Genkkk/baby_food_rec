@@ -1,10 +1,25 @@
 import math
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.llm.service import LLMUsage
 from app.models.credit import CreditLedger
+
+
+def today_call_count(session: Session, user_id: int) -> int:
+    """The user's successful LLM calls today (= today's credit_ledger rows).
+
+    Uses DB-side CURRENT_DATE (not a Python date) so it's robust to the
+    frozen-date test fixture and consistent with created_at's server default.
+    """
+    return session.execute(
+        select(func.count()).select_from(CreditLedger).where(
+            CreditLedger.user_id == user_id,
+            func.date(CreditLedger.created_at) == func.current_date(),
+        )
+    ).scalar_one()
 
 
 def compute_credits(usage: LLMUsage, model: str) -> int:

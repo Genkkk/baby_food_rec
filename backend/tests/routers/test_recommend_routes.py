@@ -1,6 +1,7 @@
 import json
 from datetime import date
 from app.auth import create_access_token
+from app.config import settings
 from app.llm.scripted import ScriptedLLM
 from app.models.account import User, Baby
 from app.models.credit import CreditLedger
@@ -128,3 +129,29 @@ def test_today_degrade_writes_no_credit(client, db_session, seed_data):
     resp = client.get("/api/recommend/today", headers=_auth())
     assert resp.status_code == 200
     assert db_session.query(CreditLedger).count() == 0
+
+
+def test_today_under_quota_returns_remaining(client, db_session, seed_data, replay_llm):
+    _seed(client, db_session, replay_llm)
+    resp = client.get("/api/recommend/today", headers=_auth())
+    assert resp.status_code == 200
+    # this call used 1 of the daily quota
+    assert resp.json()["remaining_free_calls"] == settings.daily_free_calls - 1
+
+
+def test_today_over_quota_returns_402_no_llm_no_charge(client, db_session, seed_data):
+    from app.llm.scripted import ScriptedLLM
+    mock = ScriptedLLM([])  # would raise if called; we assert it isn't
+    _seed(client, db_session, mock)
+    for _ in range(settings.daily_free_calls):
+        db_session.add(CreditLedger(
+            user_id=1, scenario="today", model="deepseek-chat",
+            prompt_tokens=1, completion_tokens=1, total_tokens=2, credits=4,
+        ))
+    db_session.flush()
+    before = db_session.query(CreditLedger).count()
+    resp = client.get("/api/recommend/today", headers=_auth())
+    assert resp.status_code == 402
+    assert "已用完" in resp.json()["detail"]
+    assert db_session.query(CreditLedger).count() == before  # no new ledger row
+    assert len(mock.calls) == 0  # LLM never called

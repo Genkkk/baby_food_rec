@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     credit_input_weight: int = 1
     credit_output_weight: int = 3
 
+    # 每日免费 LLM 调用次数(3 个推荐端点共享;本地 0 点按 DB CURRENT_DATE 重置)
+    daily_free_calls: int = 3
+
     @property
     def cors_origin_list(self) -> list[str]:
         """Parsed CORS origins (comma-separated env value → list)."""

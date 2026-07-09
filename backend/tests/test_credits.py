@@ -1,6 +1,6 @@
-from datetime import date
+from datetime import date, datetime, timedelta
 
-from app.credits import compute_credits, record_credit_deduction
+from app.credits import compute_credits, record_credit_deduction, today_call_count
 from app.llm.service import LLMUsage
 from app.models.account import Baby, User
 from app.models.credit import CreditLedger
@@ -25,3 +25,21 @@ def test_record_credit_deduction_writes_row(db_session):
     assert row.scenario == "today"
     rows = db_session.query(CreditLedger).all()
     assert len(rows) == 1
+
+
+def test_today_call_count_counts_only_today(db_session):
+    db_session.add(User(id=1, phone="13900000000"))
+    db_session.flush()
+    # 2 rows today (created_at server-default = now), 1 row yesterday
+    for _ in range(2):
+        db_session.add(CreditLedger(
+            user_id=1, scenario="today", model="deepseek-chat",
+            prompt_tokens=10, completion_tokens=5, total_tokens=15, credits=25,
+        ))
+    db_session.add(CreditLedger(
+        user_id=1, scenario="today", model="deepseek-chat",
+        prompt_tokens=10, completion_tokens=5, total_tokens=15, credits=25,
+        created_at=datetime.utcnow() - timedelta(days=1),
+    ))
+    db_session.flush()
+    assert today_call_count(db_session, 1) == 2

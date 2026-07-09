@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_user_id
 from app.config import settings
-from app.credits import record_credit_deduction
+from app.credits import record_credit_deduction, today_call_count
 from app.db.session import SessionLocal, get_session
 from app.llm.openai_adapter import OpenAICompatAdapter
 from app.llm.scripted import ScriptedLLM
@@ -102,12 +102,19 @@ def get_today(
     llm: LLMService = Depends(get_llm_service),
 ):
     baby = _get_baby_or_404(session, user_id)
+    if today_call_count(session, user_id) >= settings.daily_free_calls:
+        raise HTTPException(
+            status_code=402,
+            detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置",
+        )
     metered = MeteredLLM(llm)
     plan = recommend_today_ai(session, baby.id, date.today(), metered)
     _record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="today")
+    remaining = max(0, settings.daily_free_calls - today_call_count(session, user_id))
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
+        "remaining_free_calls": remaining,
     }
 
 
@@ -119,14 +126,21 @@ def swap(
     llm: LLMService = Depends(get_llm_service),
 ):
     baby = _get_baby_or_404(session, user_id)
+    if today_call_count(session, user_id) >= settings.daily_free_calls:
+        raise HTTPException(
+            status_code=402,
+            detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置",
+        )
     metered = MeteredLLM(llm)
     plan = recommend_swap_ai(
         session, baby.id, date.today(), req.meal, metered, req.exclude_recipe_id
     )
     _record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="swap")
+    remaining = max(0, settings.daily_free_calls - today_call_count(session, user_id))
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
+        "remaining_free_calls": remaining,
     }
 
 
@@ -138,6 +152,11 @@ def by_ingredients(
     llm: LLMService = Depends(get_llm_service),
 ):
     baby = _get_baby_or_404(session, user_id)
+    if today_call_count(session, user_id) >= settings.daily_free_calls:
+        raise HTTPException(
+            status_code=402,
+            detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置",
+        )
     metered = MeteredLLM(llm)
     plan, missing = recommend_by_ingredients_ai(
         session, baby.id, date.today(), req.meal, req.ingredients, metered
@@ -145,8 +164,10 @@ def by_ingredients(
     _record_usage(
         metered, user_id=user_id, baby_id=baby.id, scenario="by_ingredients"
     )
+    remaining = max(0, settings.daily_free_calls - today_call_count(session, user_id))
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
         "missing": missing,
+        "remaining_free_calls": remaining,
     }
