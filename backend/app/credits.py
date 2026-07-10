@@ -1,6 +1,6 @@
 import math
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -51,3 +51,19 @@ def record_credit_deduction(
     )
     session.add(row)
     return row
+
+
+_QUOTA_LOCK_NAMESPACE = 987654  # advisory-lock namespace for per-user quota serialization
+
+
+def acquire_quota_lock(session: Session, user_id: int) -> None:
+    """Serialize same-user recommend requests so the quota pre-check → LLM →
+    ledger write is atomic (closes the TOCTOU window where two concurrent
+    requests both pass the count check). Postgres-only: a transaction-scoped
+    advisory lock held until the route session commits. SQLite (tests) is a
+    no-op (no concurrency to guard)."""
+    if session.get_bind().dialect.name == "postgresql":
+        session.execute(
+            text("SELECT pg_advisory_xact_lock(:ns, :uid)"),
+            {"ns": _QUOTA_LOCK_NAMESPACE, "uid": user_id},
+        )

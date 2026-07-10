@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_user_id
 from app.config import settings
-from app.credits import record_credit_deduction, today_call_count
+from app.credits import acquire_quota_lock, record_credit_deduction, today_call_count
 from app.db.session import SessionLocal, get_session
 from app.llm.openai_adapter import OpenAICompatAdapter
 from app.llm.scripted import ScriptedLLM
@@ -102,6 +102,7 @@ def get_today(
     llm: LLMService = Depends(get_llm_service),
 ):
     baby = _get_baby_or_404(session, user_id)
+    acquire_quota_lock(session, user_id)  # serialize same-user quota check+write (TOCTOU)
     if today_call_count(session, user_id) >= settings.daily_free_calls:
         raise HTTPException(
             status_code=402,
@@ -126,6 +127,7 @@ def swap(
     llm: LLMService = Depends(get_llm_service),
 ):
     baby = _get_baby_or_404(session, user_id)
+    acquire_quota_lock(session, user_id)  # serialize same-user quota check+write (TOCTOU)
     if today_call_count(session, user_id) >= settings.daily_free_calls:
         raise HTTPException(
             status_code=402,
@@ -152,6 +154,7 @@ def by_ingredients(
     llm: LLMService = Depends(get_llm_service),
 ):
     baby = _get_baby_or_404(session, user_id)
+    acquire_quota_lock(session, user_id)  # serialize same-user quota check+write (TOCTOU)
     if today_call_count(session, user_id) >= settings.daily_free_calls:
         raise HTTPException(
             status_code=402,
