@@ -196,7 +196,7 @@ export function CreateBabyForm({
             )}
             {dateValid && months !== null && !inRange && (
               <FieldTip kind="warn">
-                推荐面向 {MIN_MONTHS}–{MAX_MONTHS} 月龄,建档后仍可使用
+                推荐面向 {MIN_MONTHS}-{MAX_MONTHS} 月龄,建档后仍可使用
               </FieldTip>
             )}
           </div>

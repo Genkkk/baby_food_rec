@@ -116,7 +116,7 @@ export default function LoginPage() {
           都用心搭配
         </h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
-          6–24 个月宝宝辅食智能推荐
+          6-24 个月宝宝辅食智能推荐
         </p>
       </header>
 

@@ -274,7 +274,7 @@ function TodayContent({
           {/* AI rationale — omitted gracefully when null. */}
           {explanation && (
             <div
-              className="animate-login-rise rounded-2xl bg-card/85 p-4 ring-1 ring-primary/15 backdrop-blur-sm"
+              className="animate-login-rise rounded-2xl bg-card p-4 ring-1 ring-primary/15"
               style={{ animationDelay: "100ms" }}
             >
               <div className="flex items-start gap-3">
@@ -289,7 +289,7 @@ function TodayContent({
                   <span className="text-xs font-semibold tracking-wide text-primary">
                     AI 搭配理由
                   </span>
-                  <p className="text-sm leading-relaxed text-foreground/85">
+                  <p className="text-sm leading-relaxed text-foreground/90">
                     {explanation}
                   </p>
                 </div>

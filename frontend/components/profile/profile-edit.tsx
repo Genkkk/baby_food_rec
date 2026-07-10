@@ -147,17 +147,34 @@ function SectionCard({
   icon,
   title,
   description,
+  tone = "primary",
   children,
 }: {
   icon: ReactNode;
   title: string;
   description?: string;
+  /**
+   * Header-icon semantic tone. `primary` (default) is the brand orange shared
+   * by most sections; `warn` shifts the icon to amber to signal caution — used
+   * only by the allergen section to echo the TriedSection status vocabulary
+   * (observing_3d amber / cleared green / had_reaction red) at the header level.
+   */
+  tone?: "primary" | "warn";
   children: ReactNode;
 }) {
+  const toneClass =
+    tone === "warn"
+      ? "bg-amber-500/10 text-amber-700"
+      : "bg-primary/10 text-primary";
   return (
     <section className="rounded-3xl bg-card px-5 py-5 shadow-[0_10px_40px_-18px_rgba(28,25,23,0.18)] ring-1 ring-foreground/5 sm:px-7 sm:py-6">
       <div className="mb-4 flex items-start gap-3">
-        <span className="mt-0.5 inline-flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <span
+          className={cn(
+            "mt-0.5 inline-flex size-9 items-center justify-center rounded-xl",
+            toneClass,
+          )}
+        >
           {icon}
         </span>
         <div className="flex flex-col gap-0.5">
@@ -438,6 +455,7 @@ function AllergensSection({ suggestions }: { suggestions: string[] }) {
       }
       title="过敏"
       description="已确认过敏源与暂不引入的食材"
+      tone="warn"
     >
       <AllergensBody suggestions={suggestions} />
     </SectionCard>

@@ -71,7 +71,7 @@ function renderForm(onCreated?: () => void) {
 
 /** Fixed "today" so 月龄 computation is deterministic regardless of run date. */
 const FIXED_TODAY = "2026-07-08";
-const BIRTH_IN_RANGE = "2025-11-15"; // ≈ 7.8 months on FIXED_TODAY → in 6–24 range
+const BIRTH_IN_RANGE = "2025-11-15"; // ≈ 7.8 months on FIXED_TODAY → in 6-24 range
 const BIRTH_OUT_OF_RANGE = "2024-01-15"; // ≈ 29.8 months → out of range
 
 function fillName(value: string) {
@@ -221,13 +221,13 @@ describe("CreateBabyForm", () => {
     expect(pushMock).not.toHaveBeenCalled();
   });
 
-  it("warns (but allows submit) when the computed age is outside 6–24 月龄", () => {
+  it("warns (but allows submit) when the computed age is outside 6-24 月龄", () => {
     renderForm();
 
     fillDate(BIRTH_OUT_OF_RANGE);
 
     // The out-of-range tip surfaces (gentle warning, not a blocker).
-    expect(screen.getByText(/推荐面向 6–24 月龄/)).toBeTruthy();
+    expect(screen.getByText(/推荐面向 6-24 月龄/)).toBeTruthy();
     // The 月龄 badge also renders, colored amber — we just assert presence.
     expect(screen.getByText(/个月/)).toBeTruthy();
 

@@ -763,7 +763,7 @@ function MissingCallout({ missing }: { missing: string[] }) {
  */
 function AiExplanation({ text }: { text: string }) {
   return (
-    <div className="animate-login-rise rounded-2xl bg-card/85 p-4 ring-1 ring-primary/15 backdrop-blur-sm">
+    <div className="animate-login-rise rounded-2xl bg-card p-4 ring-1 ring-primary/15">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
           <Lightbulb className="size-4" strokeWidth={2.4} aria-hidden="true" />
@@ -772,7 +772,7 @@ function AiExplanation({ text }: { text: string }) {
           <span className="text-xs font-semibold tracking-wide text-primary">
             AI 搭配理由
           </span>
-          <p className="text-sm leading-relaxed text-foreground/85">{text}</p>
+          <p className="text-sm leading-relaxed text-foreground/90">{text}</p>
         </div>
       </div>
     </div>

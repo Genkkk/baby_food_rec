@@ -195,7 +195,7 @@ function MealCardBody({ pick }: { pick: MealPick }) {
         <span className="inline-flex items-center gap-1">
           <Clock className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
           <span className="tabular-nums">{totalMin}</span> 分钟
-          <span className="text-muted-foreground/70">
+          <span className="text-muted-foreground/80">
             (备 {pick.prep_min} · 烹 {pick.cook_min})
           </span>
         </span>
@@ -207,7 +207,7 @@ function MealCardBody({ pick }: { pick: MealPick }) {
           {pick.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-primary/8 px-2 py-0.5 text-[0.7rem] font-medium text-foreground/70 ring-1 ring-primary/10"
+              className="rounded-full bg-primary/8 px-2 py-0.5 text-xs font-medium text-foreground/80 ring-1 ring-primary/10"
             >
               {tag}
             </span>
