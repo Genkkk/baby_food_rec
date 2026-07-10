@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     default: "宝宝辅食推荐",
     template: "%s · 宝宝辅食推荐",
   },
-  description: "为 6–24 个月宝宝的妈妈提供贴心的辅食推荐。",
+  description: "为 6-24 个月宝宝的妈妈提供贴心的辅食推荐。",
 };
 
 export const viewport: Viewport = {
