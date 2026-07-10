@@ -14,6 +14,7 @@ import {
 
 import type { MealPick } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { textureLabel } from "@/lib/texture";
 
 /**
  * Meal-card component for the today page.
@@ -188,7 +189,7 @@ function MealCardBody({ pick }: { pick: MealPick }) {
               className="size-1.5 rounded-full bg-primary/55"
               aria-hidden="true"
             />
-            {pick.texture}
+            {textureLabel(pick.texture)}
           </span>
         )}
         <span className="inline-flex items-center gap-1">
