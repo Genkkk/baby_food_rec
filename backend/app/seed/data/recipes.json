@@ -352,5 +352,60 @@
       {"name": "酸奶", "amount": "100", "unit": "g"},
       {"name": "苹果", "amount": "50", "unit": "g"}
     ]
+  },
+  {
+    "name": "蛋黄胡萝卜粥",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "breakfast",
+    "steps": ["大米淘洗加6倍水煮成软粥","胡萝卜去皮切薄片上锅蒸10分钟至软烂","熟蛋黄取半个压碎","将蛋黄碎、胡萝卜泥拌入软粥搅匀","晾至室温喂食"],
+    "portions_by_age": {"9": "大米30g+蛋黄半个+胡萝卜20g", "10": "大米40g+蛋黄半个+胡萝卜25g", "11": "大米50g+蛋黄1个+胡萝卜30g"},
+    "nutrition": {"kcal": 120, "protein_g": 6, "carb_g": 22, "iron_mg": 1.5, "vit_a_ug": 300},
+    "prep_min": 8, "cook_min": 25,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》婴儿喂养指南;9月龄起以软粥过渡颗粒感",
+    "tags": ["补铁", "易消化", "蔬菜蛋搭配", "过渡质地"],
+    "ingredients": [{"name": "大米", "amount": "40", "unit": "g"}, {"name": "蛋黄", "amount": "1个", "unit": "个"}, {"name": "胡萝卜", "amount": "25", "unit": "g"}]
+  },
+  {
+    "name": "鸡肉菠菜粥",
+    "min_age": 12, "max_age": 18, "texture": "coarse", "meal_type": "breakfast",
+    "steps": ["鸡胸肉去筋切小丁,冷水下锅焯去血沫","换水煮15分钟至熟透","菠菜焯水去草酸,切成碎末","大米淘洗加5倍水煮软粥","加入鸡肉丁、菠菜末同煮3分钟,轻压保留颗粒感"],
+    "portions_by_age": {"12": "大米40g+鸡肉30g+菠菜20g", "14": "大米50g+鸡肉40g+菠菜25g", "16": "大米60g+鸡肉50g+菠菜30g"},
+    "nutrition": {"kcal": 140, "protein_g": 11, "carb_g": 20, "iron_mg": 1.6, "folate_ug": 60},
+    "prep_min": 10, "cook_min": 22,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》幼儿喂养指南;菠菜焯水去草酸助铁吸收",
+    "tags": ["高蛋白", "补铁", "蔬菜肉搭配", "咀嚼练习"],
+    "ingredients": [{"name": "大米", "amount": "50", "unit": "g"}, {"name": "鸡肉", "amount": "40", "unit": "g"}, {"name": "菠菜", "amount": "25", "unit": "g"}]
+  },
+  {
+    "name": "蛋黄蔬菜软饼",
+    "min_age": 18, "max_age": 24, "texture": "chunk", "meal_type": "breakfast",
+    "steps": ["胡萝卜去皮切极小丁(约3mm),蒸8分钟至软","熟蛋黄1个压碎,加温水搅匀","小麦粉过筛入蛋黄液,搅成可流动稀面糊","拌入胡萝卜丁","不粘锅小火摊成小软饼,两面各煎2分钟至熟,切小块"],
+    "portions_by_age": {"18": "小麦粉40g+蛋黄1个+胡萝卜30g", "20": "小麦粉50g+蛋黄1个+胡萝卜30g", "22": "小麦粉60g+蛋黄1个+胡萝卜40g"},
+    "nutrition": {"kcal": 160, "protein_g": 7, "carb_g": 26, "fat_g": 3, "vit_a_ug": 350},
+    "prep_min": 10, "cook_min": 8,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》幼儿喂养指南;手指食物锻炼自主进食与咀嚼;含麸质,适合已适应小麦者",
+    "tags": ["咀嚼练习", "手指食物", "补铁", "块状", "含麸质"],
+    "ingredients": [{"name": "小麦粉", "amount": "50", "unit": "g"}, {"name": "蛋黄", "amount": "1个", "unit": "个"}, {"name": "胡萝卜", "amount": "30", "unit": "g"}]
+  },
+  {
+    "name": "猪肉西兰花软饭",
+    "min_age": 18, "max_age": 24, "texture": "chunk", "meal_type": "lunch",
+    "steps": ["大米淘洗加适量水煮成比平常略软的饭","瘦猪肉去筋切小丁,冷水焯去血沫","换少量水煮肉10分钟至软","西兰花掰小朵焯水,切成豌豆大碎粒","把肉丁、西兰花碎拌入软饭,加一勺肉汤稍煮收汁,晾至温凉"],
+    "portions_by_age": {"18": "大米50g+猪肉40g+西兰花30g", "20": "大米60g+猪肉50g+西兰花40g", "22": "大米70g+猪肉60g+西兰花40g"},
+    "nutrition": {"kcal": 200, "protein_g": 14, "carb_g": 30, "fat_g": 4, "vit_c_mg": 25, "iron_mg": 1.2},
+    "prep_min": 12, "cook_min": 22,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》幼儿喂养指南;软饭过渡,蔬菜肉搭配补维C",
+    "tags": ["咀嚼练习", "高蛋白", "蔬菜肉搭配", "块状"],
+    "ingredients": [{"name": "大米", "amount": "60", "unit": "g"}, {"name": "猪肉", "amount": "50", "unit": "g"}, {"name": "西兰花", "amount": "40", "unit": "g"}]
+  },
+  {
+    "name": "鳕鱼蔬菜粥",
+    "min_age": 12, "max_age": 18, "texture": "coarse", "meal_type": "dinner",
+    "steps": ["鳕鱼解冻,仔细去骨去皮切小块,柠檬片腌5分钟去腥(用后弃)","大米淘洗加6倍水煮软粥","胡萝卜去皮切小丁,蒸8分钟至软","鳕鱼上锅蒸6分钟至熟透,确认无刺后压碎","粥内加入胡萝卜丁、鳕鱼碎同煮2分钟,保留颗粒感"],
+    "portions_by_age": {"12": "大米40g+鳕鱼30g+胡萝卜25g", "14": "大米50g+鳕鱼40g+胡萝卜30g", "16": "大米60g+鳕鱼50g+胡萝卜30g"},
+    "nutrition": {"kcal": 110, "protein_g": 10, "carb_g": 18, "iodine_ug": 45, "vit_a_ug": 350},
+    "prep_min": 12, "cook_min": 20,
+    "source_note": "参考中国营养学会《中国居民膳食指南(2022)》幼儿喂养指南;富碘优蛋白;已适应鱼类者食用,确认无刺",
+    "tags": ["高蛋白", "补碘", "过渡质地", "脑发育"],
+    "ingredients": [{"name": "大米", "amount": "50", "unit": "g"}, {"name": "鳕鱼", "amount": "40", "unit": "g"}, {"name": "胡萝卜", "amount": "30", "unit": "g"}]
   }
 ]
