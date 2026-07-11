@@ -34,7 +34,6 @@ export function BottomNav() {
   const pathname = usePathname();
   return (
     <div
-      aria-hidden={false}
       className={cn(
         "fixed inset-x-0 bottom-0 z-40 md:hidden",
         // Respect the iOS home indicator + sink gesture for one-handed reach.

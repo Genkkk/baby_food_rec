@@ -291,17 +291,17 @@ describe("TodayPage", () => {
     expect(
       await screen.findByText("宝宝还小,满 6 个月再开始添加辅食哦"),
     ).toBeTruthy();
-    // The LLM explanation (the real per-baby reason) is surfaced instead of
-    // being discarded by the old early-return. It appears in BOTH the hero's
-    // AI-rationale inset (unchanged per the journey-UX constraint) AND as the
-    // NoMealsToday body — so assert at least one occurrence.
-    expect(screen.getAllByText(ALL_NULL_EXPLANATION).length).toBeGreaterThanOrEqual(1);
+    // The LLM explanation (the real per-baby reason) is surfaced as the
+    // NoMealsToday body instead of being discarded by the old early-return.
+    // It appears ONCE — the hero's AI-rationale inset is hidden in the
+    // all-null case so it isn't shown twice.
+    expect(screen.getByText(ALL_NULL_EXPLANATION)).toBeTruthy();
 
     // Hero still renders (date + title) so the page doesn't read as blank.
     expect(screen.getByText("今天给宝宝吃点什么？")).toBeTruthy();
-    // The AI-explanation inset stays in the hero (per the journey-UX constraint
-    // the inset is unchanged), so its heading + the explanation appear too.
-    expect(screen.getByText("AI 搭配理由")).toBeTruthy();
+    // The hero AI-rationale inset is hidden in the all-null case (the
+    // explanation lives in NoMealsToday), so its heading is absent.
+    expect(screen.queryByText("AI 搭配理由")).toBeNull();
 
     // Crucially: the OLD misleading empty copy is gone — no 「晚点再来看看」 /
     // 「还没准备好」 anywhere.

@@ -297,8 +297,10 @@ function TodayContent({
             </div>
           </div>
 
-          {/* AI rationale — omitted gracefully when null. */}
-          {explanation && (
+          {/* AI rationale — omitted when null OR when the whole day is empty
+              (the explanation then lives only in <NoMealsToday> below, so it
+              isn't shown twice). */}
+          {explanation && !allMealsNull && (
             <div
               className="animate-login-rise rounded-2xl bg-card p-4 ring-1 ring-primary/15"
               style={{ animationDelay: "100ms" }}
