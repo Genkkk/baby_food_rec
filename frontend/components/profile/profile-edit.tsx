@@ -51,7 +51,7 @@ import { TagPicker } from "./tag-picker";
  *     and only writes on explicit 保存. A failed save does NOT roll back the
  *     draft — the user's in-progress edits are preserved so a transient
  *     network blip doesn't erase their typing (per spec).
- *   - Success → toast「已保存」; failure → toast「保存失败,重试」.
+ *   - Success → toast「已保存,推荐将按新档案更新」; failure → toast「保存失败,重试」.
  *
  * `api.getIngredients()` is fetched ONCE per mount (in this top-level
  * component) and the names are threaded down to each section that needs them
@@ -322,7 +322,10 @@ function BasicsSection({
         // former when the user picked "不填".
         ...(gender ? { gender } : {}),
       });
-      toast("已保存", "success");
+      // Set expectations: the save doesn't just persist — Task 1's cache-
+      // invalidation means the next /today visit re-generates against this
+      // new profile (birth_date / allergens / preferences all reshape the plan).
+      toast("已保存,推荐将按新档案更新", "success");
       onUpdated?.();
     } catch (err) {
       toast(
@@ -505,7 +508,7 @@ function AllergensBody({ suggestions }: { suggestions: string[] }) {
       const data: Allergens = { confirmed, avoidance };
       await api.putAllergens(data);
       loadedRef.current = data;
-      toast("已保存", "success");
+      toast("已保存,推荐将按新档案更新", "success");
     } catch (err) {
       toast(
         err instanceof ApiError && err.message ? err.message : "保存失败,重试",
@@ -611,7 +614,7 @@ function PreferencesBody({ suggestions }: { suggestions: string[] }) {
       const data: Preferences = { liked, disliked };
       await api.putPreferences(data);
       loadedRef.current = data;
-      toast("已保存", "success");
+      toast("已保存,推荐将按新档案更新", "success");
     } catch (err) {
       toast(
         err instanceof ApiError && err.message ? err.message : "保存失败,重试",

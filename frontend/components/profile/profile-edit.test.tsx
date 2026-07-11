@@ -167,7 +167,11 @@ describe("ProfileEdit", () => {
         expect.objectContaining({ name: "大宝" }),
       );
       await waitFor(() => expect(onUpdated).toHaveBeenCalledTimes(1));
-      expect(await screen.findByText("已保存")).toBeTruthy();
+      // The toast sets expectations: the save also reshapes the next /today plan
+      // via Task 1's cache-invalidation, not just "persisted".
+      expect(
+        await screen.findByText("已保存,推荐将按新档案更新"),
+      ).toBeTruthy();
     });
 
     it("keeps the draft and shows an error toast when updateBaby rejects", async () => {
@@ -254,7 +258,9 @@ describe("ProfileEdit", () => {
         confirmed: ["鸡蛋", "花生"],
         avoidance: [],
       });
-      expect(await screen.findByText("已保存")).toBeTruthy();
+      expect(
+        await screen.findByText("已保存,推荐将按新档案更新"),
+      ).toBeTruthy();
     });
 
     it("rejects on save → error toast + draft kept (chip still present)", async () => {
@@ -306,6 +312,10 @@ describe("ProfileEdit", () => {
           disliked: [],
         }),
       );
+      // The success toast mirrors basics + allergens (sets the "推荐将刷新" expectation).
+      expect(
+        await screen.findByText("已保存,推荐将按新档案更新"),
+      ).toBeTruthy();
     });
   });
 

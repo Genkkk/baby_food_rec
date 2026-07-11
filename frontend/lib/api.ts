@@ -173,6 +173,10 @@ export const api = {
 
   // Recommend
   getToday: () => apiFetch<RecommendResponse>("/api/recommend/today"),
+  regenerateToday: () =>
+    apiFetch<RecommendResponse>("/api/recommend/today/regenerate", {
+      method: "POST",
+    }),
   swap: (meal: string, exclude_recipe_id: number) =>
     apiFetch<RecommendResponse>("/api/recommend/swap", {
       method: "POST",

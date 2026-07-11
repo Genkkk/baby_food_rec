@@ -7,6 +7,7 @@ import {
   CircleAlert,
   Clock,
   Lightbulb,
+  Loader2,
   RefreshCw,
 } from "lucide-react";
 
@@ -171,6 +172,11 @@ function TodayContent({
     () => new Set(),
   );
 
+  // 「重新搭配」 whole-day re-roll loading flag. Independent from per-meal
+  // `swappingMeals` so a day-level regenerate and a card-level 换一个 can't
+  // trample each other's spinners. Gates the button's disabled + spinner state.
+  const [regenerating, setRegenerating] = useState(false);
+
   // Per-meal swap loading. A Set (rather than a single key) so two meals can't
   // trample each other's flag if a user fires a second 换一个 before the first
   // resolves — each meal tracks its own spinner independently.
@@ -258,6 +264,46 @@ function TodayContent({
     [toast],
   );
 
+  // 「重新搭配」 — forces a fresh day-plan via POST /today/regenerate (quota-
+  // gated; 402 when exhausted). Replaces the whole day's meals + the plan-level
+  // explanation in place, and syncs the global quota indicator. Distinct from
+  // per-meal 换一个: this reshuffles all four slots at once (mom's "give me a
+  // different day" intent). The out-of-range case is hidden at render time
+  // (regenerate is a no-op there since the backend returns the same canned plan).
+  const handleRegenerate = useCallback(async () => {
+    if (regenerating) return;
+    setRegenerating(true);
+    try {
+      const res = await api.regenerateToday();
+      setMeals(res.meals);
+      setExplanation(res.llm_explanation);
+      if (typeof res.remaining_free_calls === "number") {
+        setRemaining(res.remaining_free_calls);
+      }
+    } catch (err) {
+      // 402 = today's free quota spent — distinct copy so the mom knows retrying
+      // won't help (resets at 0:00). Reflect exhaustion in the global indicator.
+      if (err instanceof ApiError && err.status === 402) {
+        setRemaining(0);
+        toast("今日额度已用完,明日再试", "error");
+      } else {
+        toast("重新搭配失败,重试", "error");
+      }
+      // Meals unchanged — state is left as-is on error.
+    } finally {
+      setRegenerating(false);
+    }
+  }, [regenerating, toast, setRemaining]);
+
+  // 「重新搭配」 is hidden for out-of-range babies (ageMonths <6 or >24 with an
+  // all-null plan): the backend returns the same canned plan on regenerate, so
+  // the button would be a misleading no-op. Visible everywhere else the meals
+  // section renders (in-range with meals, and the rare in-range all-null case).
+  const regenerateHidden =
+    allMealsNull &&
+    ageMonths !== null &&
+    (ageMonths < 6 || ageMonths > 24);
+
   return (
     <div className="flex flex-col gap-7 sm:gap-8">
       {/* Hero — compact greeting + date, with the AI rationale as a translucent
@@ -334,11 +380,41 @@ function TodayContent({
         <NoMealsToday ageMonths={ageMonths} explanation={explanation} />
       ) : (
         <section>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold tracking-wide text-foreground">
-              今日餐次
-            </h2>
-            <span className="text-xs text-muted-foreground">三餐一点</span>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="flex items-baseline gap-2">
+              <h2 className="text-sm font-semibold tracking-wide text-foreground">
+                今日餐次
+              </h2>
+              <span className="text-xs text-muted-foreground">三餐一点</span>
+            </div>
+            {/* 「重新搭配」 — secondary outline action (NOT a second primary).
+                Gives mom agency to reshuffle the whole day without going through
+                per-meal 换一个. Hidden for out-of-range babies (see
+                `regenerateHidden` above). Loading state disables + spins so a
+                double-tap can't fire a second regenerate. */}
+            {!regenerateHidden && (
+              <button
+                type="button"
+                onClick={() => void handleRegenerate()}
+                disabled={regenerating}
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-sm font-semibold text-foreground/80 transition-colors hover:bg-muted hover:text-foreground active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 sm:px-4"
+              >
+                {regenerating ? (
+                  <Loader2
+                    className="size-4 animate-spin"
+                    strokeWidth={2.4}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <RefreshCw
+                    className="size-4"
+                    strokeWidth={2.4}
+                    aria-hidden="true"
+                  />
+                )}
+                {regenerating ? "搭配中…" : "重新搭配"}
+              </button>
+            )}
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
             {MEALS.map((m, i) => {
@@ -455,6 +531,7 @@ function NoMealsToday({
   ageMonths: number | null;
   explanation: string | null;
 }) {
+  const isOver24 = ageMonths !== null && ageMonths > 24;
   const heading =
     ageMonths !== null && ageMonths < 6
       ? "宝宝还小,满 6 个月再开始添加辅食哦"
@@ -480,6 +557,17 @@ function NoMealsToday({
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
             可在宝宝档案确认月龄信息。
           </p>
+        )}
+        {/* >24mo actionable出路: point to /profile so a mis-entered birth date
+            can be corrected (Task 1 makes the edit actually refresh the plan).
+            The <6 branch has no edit出路 (age is real, just too young). */}
+        {isOver24 && (
+          <Link
+            href="/profile"
+            className="mt-1 text-sm font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80"
+          >
+            若月龄填写有误,可在档案中修改出生日期
+          </Link>
         )}
       </div>
     </section>

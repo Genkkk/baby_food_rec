@@ -33,6 +33,7 @@ import type { RecommendResponse } from "@/lib/types";
 // factory can close over them.
 const {
   getTodayMock,
+  regenerateTodayMock,
   swapMock,
   feedbackMock,
   setRemainingMock,
@@ -50,6 +51,7 @@ const {
   }
   return {
     getTodayMock: vi.fn(),
+    regenerateTodayMock: vi.fn(),
     swapMock: vi.fn(),
     feedbackMock: vi.fn(),
     // The page now syncs the GLOBAL quota indicator via `useQuota().setRemaining`
@@ -69,6 +71,7 @@ const {
 vi.mock("@/lib/api", () => ({
   api: {
     getToday: getTodayMock,
+    regenerateToday: regenerateTodayMock,
     swap: swapMock,
     feedback: feedbackMock,
   },
@@ -153,9 +156,54 @@ const ALL_NULL: RecommendResponse = {
   remaining_free_calls: 2,
 };
 
+/**
+ * Regenerate-response — a completely fresh set of meals + a new explanation.
+ * Used to assert the 「重新搭配」 button swaps the whole day in place. Every
+ * recipe_id + name differs from FIXTURE so we can assert the old day is gone.
+ */
+const REGENERATED: RecommendResponse = {
+  meals: {
+    breakfast: {
+      recipe_id: 101,
+      name: "新搭配·燕麦水果碗",
+      texture: "泥糊状",
+      prep_min: 5,
+      cook_min: 10,
+      tags: ["新"],
+    },
+    lunch: {
+      recipe_id: 102,
+      name: "新搭配·鸡肉蔬菜泥",
+      texture: "细碎",
+      prep_min: 10,
+      cook_min: 20,
+      tags: ["高蛋白"],
+    },
+    dinner: {
+      recipe_id: 103,
+      name: "新搭配·鳕鱼胡萝卜",
+      texture: "碎末",
+      prep_min: 8,
+      cook_min: 15,
+      tags: ["DHA"],
+    },
+    snack: {
+      recipe_id: 104,
+      name: "新搭配·梨泥",
+      texture: "泥",
+      prep_min: 3,
+      cook_min: 0,
+      tags: ["维生素"],
+    },
+  },
+  llm_explanation: "已为你重新搭配今日辅食,营养依旧均衡。",
+  remaining_free_calls: 1,
+};
+
 describe("TodayPage", () => {
   beforeEach(() => {
     getTodayMock.mockReset();
+    regenerateTodayMock.mockReset();
     swapMock.mockReset();
     feedbackMock.mockReset();
     setRemainingMock.mockReset();
@@ -325,6 +373,33 @@ describe("TodayPage", () => {
     ).toBeTruthy();
     // The misleading old copy is still absent.
     expect(screen.queryByText(/晚点再来看看/)).toBeNull();
+  });
+
+  it("renders the >24mo edit-birth-date出路 link (→ /profile) for an older baby", async () => {
+    // The >24 branch gets an actionable出路: a link to /profile so a mis-entered
+    // birth date can be corrected (Task 1 makes the edit actually refresh the
+    // plan). The <6 branch has no such出路 (age is real, just too young).
+    getTodayMock.mockResolvedValue(ALL_NULL);
+    babyMock.baby = { age_months: 30 };
+
+    renderToday();
+
+    const hint = await screen.findByRole("link", {
+      name: /若月龄填写有误.*修改出生日期/,
+    });
+    expect(hint).toHaveAttribute("href", "/profile");
+  });
+
+  it("does NOT render the edit-birth-date出路 for a <6mo baby (age is real, not a typo)", async () => {
+    getTodayMock.mockResolvedValue(ALL_NULL);
+    babyMock.baby = { age_months: 2 };
+
+    renderToday();
+
+    await screen.findByText("宝宝还小,满 6 个月再开始添加辅食哦");
+    expect(
+      screen.queryByRole("link", { name: /若月龄填写有误/ }),
+    ).toBeNull();
   });
 
   it("renders a per-card placeholder for a single null slot without blocking others", async () => {
@@ -533,5 +608,118 @@ describe("TodayPage", () => {
     ).toBeTruthy();
     // And the breakfast button has NOT flipped to 已记录.
     expect(screen.queryByRole("button", { name: "修改反馈" })).toBeNull();
+  });
+
+  // ── 重新搭配 (regenerate whole day) ──────────────────────────────────────
+
+  it("renders the 重新搭配 button when the baby is in-range and meals exist", async () => {
+    getTodayMock.mockResolvedValue(FIXTURE);
+    babyMock.baby = { age_months: 8 };
+
+    renderToday();
+
+    expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /重新搭配/ }),
+    ).toBeTruthy();
+  });
+
+  it("hides the 重新搭配 button for an out-of-range baby (regenerate is a no-op)", async () => {
+    // Out-of-range (<6 / >24) with an all-null plan → the meals section (and
+    // its header with the button) isn't rendered at all. The button is absent
+    // because regenerate would return the same canned plan — a misleading no-op.
+    getTodayMock.mockResolvedValue(ALL_NULL);
+    babyMock.baby = { age_months: 2 };
+
+    renderToday();
+
+    await screen.findByText("宝宝还小,满 6 个月再开始添加辅食哦");
+    expect(
+      screen.queryByRole("button", { name: /重新搭配/ }),
+    ).toBeNull();
+  });
+
+  it("regenerates the whole day in place when 重新搭配 resolves", async () => {
+    getTodayMock.mockResolvedValue(FIXTURE);
+    babyMock.baby = { age_months: 8 };
+    regenerateTodayMock.mockResolvedValue(REGENERATED);
+
+    renderToday();
+
+    // Day starts with FIXTURE.
+    expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /重新搭配/ }));
+
+    // Every meal name is replaced — old names gone, new names present.
+    expect(await screen.findByText("新搭配·燕麦水果碗")).toBeTruthy();
+    expect(screen.getByText("新搭配·鸡肉蔬菜泥")).toBeTruthy();
+    expect(screen.getByText("新搭配·鳕鱼胡萝卜")).toBeTruthy();
+    expect(screen.getByText("新搭配·梨泥")).toBeTruthy();
+    expect(screen.queryByText("南瓜小米粥")).toBeNull();
+
+    // The plan-level explanation refreshed.
+    expect(
+      screen.getByText("已为你重新搭配今日辅食,营养依旧均衡。"),
+    ).toBeTruthy();
+
+    // api.regenerateToday was called exactly once.
+    expect(regenerateTodayMock).toHaveBeenCalledTimes(1);
+
+    // The global quota indicator synced with the new remaining count.
+    await waitFor(() =>
+      expect(setRemainingMock).toHaveBeenCalledWith(1),
+    );
+
+    // The button is interactive again (no lingering 搭配中…).
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: /重新搭配/ }),
+      ).not.toBeDisabled();
+    });
+  });
+
+  it("surfaces the 402 quota toast + leaves meals unchanged when regenerate 402s", async () => {
+    getTodayMock.mockResolvedValue(FIXTURE);
+    babyMock.baby = { age_months: 8 };
+    regenerateTodayMock.mockRejectedValueOnce(
+      new ApiErrorMock(402, "今日 3 次免费推荐已用完,明日 0:00 重置"),
+    );
+
+    renderToday();
+
+    expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /重新搭配/ }));
+
+    // 402-specific toast copy.
+    expect(await screen.findByText("今日额度已用完,明日再试")).toBeTruthy();
+    // The generic regenerate-error toast is NOT shown.
+    expect(screen.queryByText("重新搭配失败,重试")).toBeNull();
+    // Meals unchanged — the original day is still on screen.
+    expect(screen.getByText("南瓜小米粥")).toBeTruthy();
+    expect(screen.queryByText("新搭配·燕麦水果碗")).toBeNull();
+    // Global indicator pushed to 0.
+    expect(setRemainingMock).toHaveBeenCalledWith(0);
+  });
+
+  it("surfaces a generic error toast when regenerate fails (non-402)", async () => {
+    getTodayMock.mockResolvedValue(FIXTURE);
+    babyMock.baby = { age_months: 8 };
+    regenerateTodayMock.mockRejectedValueOnce(
+      new ApiErrorMock(500, "服务异常"),
+    );
+
+    renderToday();
+
+    expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /重新搭配/ }));
+
+    expect(await screen.findByText("重新搭配失败,重试")).toBeTruthy();
+    // The 402-specific toast is NOT shown.
+    expect(screen.queryByText("今日额度已用完,明日再试")).toBeNull();
+    // Meals unchanged.
+    expect(screen.getByText("南瓜小米粥")).toBeTruthy();
   });
 });
