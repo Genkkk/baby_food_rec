@@ -14,6 +14,7 @@ from app.llm.scripted import ScriptedLLM
 from app.llm.service import LLMService
 from app.llm.usage_recorder import MeteredLLM
 from app.models.account import Baby
+from app.models.plan import DailyPlan
 from app.recommend.ai_pipeline import (
     recommend_by_ingredients_ai, recommend_swap_ai, recommend_today_ai,
 )
@@ -103,13 +104,33 @@ def get_today(
 ):
     baby = _get_baby_or_404(session, user_id)
     acquire_quota_lock(session, user_id)  # serialize same-user quota check+write (TOCTOU)
+    today = date.today()
+    # VIEW-ONLY: a cached DailyPlan for today is a pure read — no LLM, no
+    # ledger write. Serve it even when quota is exhausted so users can still
+    # VIEW the plan they already generated. Quota only gates GENERATING new
+    # content (no-cache path below). The cached plan is returned regardless
+    # of llm_explanation (rule-degrade plans are still "already generated")
+    # and regardless of all-null meals (out-of-range babies' plans are
+    # viewable — the frontend handles the honest empty state).
+    cached = session.execute(
+        select(DailyPlan).where(DailyPlan.baby_id == baby.id, DailyPlan.date == today)
+    ).scalar_one_or_none()
+    if cached is not None:
+        return {
+            "meals": _meals_with_summary(session, cached),
+            "llm_explanation": cached.llm_explanation,
+            "remaining_free_calls": max(
+                0, settings.daily_free_calls - today_call_count(session, user_id)
+            ),
+        }
+    # No cached plan -> generate new content. Quota gate fires here.
     if today_call_count(session, user_id) >= settings.daily_free_calls:
         raise HTTPException(
             status_code=402,
             detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置",
         )
     metered = MeteredLLM(llm)
-    plan = recommend_today_ai(session, baby.id, date.today(), metered)
+    plan = recommend_today_ai(session, baby.id, today, metered)
     _record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="today")
     remaining = max(0, settings.daily_free_calls - today_call_count(session, user_id))
     return {
