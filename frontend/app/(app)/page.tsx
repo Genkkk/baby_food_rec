@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
+import { useBabyCtx } from "@/lib/baby-context";
 import { useQuota } from "@/lib/quota-context";
 import { useToast } from "@/lib/toast";
 import type { DailyMeals, MealPick, RecommendResponse } from "@/lib/types";
@@ -33,11 +34,15 @@ import {
  *                     (double-safety: the layout gate already catches this, but
  *                     we handle it here too so a stale gate never strands the
  *                     user on a generic error state)
- *   - empty    (all four slots null) → friendly centered empty state
- *   - ready    → hero (date + AI rationale inset) + the 2×2 / 1-col meal grid
+ *   - ready    → hero (date + AI rationale inset) + the 2×2 / 1-col meal grid,
+ *               OR — when all four slots are null (e.g. a baby outside the
+ *               6-24 月龄 recipe range) — an honest `<NoMealsToday>` block that
+ *               branches on the baby's age and surfaces the LLM's explanation as
+ *               the body (instead of discarding it behind misleading 「晚点再
+ *               来看」 copy).
  *
- * A single null slot is handled inside `MealCard` (a gentle 「今日暂无推荐」
- * placeholder) so one missing meal never blocks the rest of the day.
+ * A single null slot is handled inside `MealCard` (a gentle 「该餐暂无可搭配
+ * 食谱」 placeholder) so one missing meal never blocks the rest of the day.
  *
  * `TodayContent` owns the interactive layer (P5b Task 5): in-place 换一个
  * (updates one meal + the page-level explanation), the feedback sheet, and the
@@ -64,6 +69,11 @@ export default function TodayPage() {
   // object — keeps this `load` stable across re-renders so the mount effect
   // doesn't refetch on every quota state change.
   const { setRemaining } = useQuota();
+  // Baby is guaranteed non-null here in production (the `(app)` layout's no-baby
+  // gate redirects to /profile before this page can render). We read age_months
+  // so `NoMealsToday` can branch its honest heading on age (spec §3.4). The
+  // nullish fallback only matters if a stale gate ever lets us render baby-less.
+  const { baby } = useBabyCtx();
 
   const load = useCallback(async () => {
     setState({ kind: "loading" });
@@ -113,17 +123,17 @@ export default function TodayPage() {
 
   const { meals, llm_explanation } = state.data;
 
-  // Whole day empty → friendly page-level empty state (distinct from a single
-  // null slot, which is handled per-card).
-  if (MEALS.every((m) => !meals[m.key])) {
-    return <EmptyState />;
-  }
-
+  // No more all-null early return: a baby outside the 6-24 月龄 range (or any
+  // case where every slot comes back null) flows into TodayContent, which shows
+  // the hero (with the AI explanation inset) + an honest <NoMealsToday> block
+  // instead of 4 empty cards. This keeps the LLM's per-baby explanation visible
+  // (e.g. "2月龄宝宝尚未添加辅食…") instead of discarding it.
   return (
     <TodayContent
       initialMeals={meals}
       initialExplanation={llm_explanation}
       dateLabel={todayLabel()}
+      ageMonths={baby?.age_months ?? null}
     />
   );
 }
@@ -132,10 +142,12 @@ function TodayContent({
   initialMeals,
   initialExplanation,
   dateLabel,
+  ageMonths,
 }: {
   initialMeals: DailyMeals;
   initialExplanation: string | null;
   dateLabel: string;
+  ageMonths: number | null;
 }) {
   const { toast } = useToast();
   // Only `setRemaining` is needed (to sync the global indicator post-swap).
@@ -147,6 +159,10 @@ function TodayContent({
   const [explanation, setExplanation] = useState<string | null>(
     initialExplanation,
   );
+
+  // Whole day empty (e.g. baby outside 6-24 月龄 range). Distinct from a single
+  // null slot — here we show one honest block instead of 4 empty cards.
+  const allMealsNull = MEALS.every((m) => !meals[m.key]);
 
   // 「已记录」 session state — in-memory set of recipe_ids that received a
   // successful feedback POST this session. Resets on reload (spec §5.3). Keyed
@@ -309,33 +325,39 @@ function TodayContent({
         </div>
       </section>
 
-      {/* Meals grid — single column on mobile, 2×2 from sm up. */}
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-wide text-foreground">
-            今日餐次
-          </h2>
-          <span className="text-xs text-muted-foreground">三餐一点</span>
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-          {MEALS.map((m, i) => {
-            const meal = m.key;
-            const pick = meals[meal] ?? null;
-            return (
-              <MealCard
-                key={m.key}
-                meal={meal}
-                pick={pick}
-                index={i}
-                isRecorded={pick ? recordedIds.has(pick.recipe_id) : false}
-                isSwapping={swappingMeals.has(meal)}
-                onSwap={() => void handleSwap(meal)}
-                onFeedback={() => handleOpenFeedback(meal)}
-              />
-            );
-          })}
-        </div>
-      </section>
+      {/* Meals grid — single column on mobile, 2×2 from sm up. When the whole
+          day is empty (all four slots null), show one honest <NoMealsToday>
+          block instead of 4 empty cards (spec §3.4). */}
+      {allMealsNull ? (
+        <NoMealsToday ageMonths={ageMonths} explanation={explanation} />
+      ) : (
+        <section>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold tracking-wide text-foreground">
+              今日餐次
+            </h2>
+            <span className="text-xs text-muted-foreground">三餐一点</span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+            {MEALS.map((m, i) => {
+              const meal = m.key;
+              const pick = meals[meal] ?? null;
+              return (
+                <MealCard
+                  key={m.key}
+                  meal={meal}
+                  pick={pick}
+                  index={i}
+                  isRecorded={pick ? recordedIds.has(pick.recipe_id) : false}
+                  isSwapping={swappingMeals.has(meal)}
+                  onSwap={() => void handleSwap(meal)}
+                  onFeedback={() => handleOpenFeedback(meal)}
+                />
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Feedback sheet — rendered once at this level so only one is open at a
           time. Driven by `feedbackPick`; closes itself on success/cancel. */}
@@ -415,10 +437,30 @@ function ErrorState({
   );
 }
 
-/** Friendly whole-day empty state — distinct from a single null slot. */
-function EmptyState() {
+/**
+ * Honest "no meals today" block — shown when all four slots come back null
+ * (e.g. a baby outside the 6-24 月龄 recipe range). Replaces the old generic
+ * EmptyState whose 「晚点再来看看」 / 「还没准备好」 copy implied a temporary
+ * outage. The heading branches on the baby's age so the real reason is upfront;
+ * the LLM explanation (which carries the per-baby rationale, e.g. "2月龄宝宝尚
+ * 未添加辅食…") is the body. Warm tones + the bowl mark reuse the app's empty
+ * vocabulary.
+ */
+function NoMealsToday({
+  ageMonths,
+  explanation,
+}: {
+  ageMonths: number | null;
+  explanation: string | null;
+}) {
+  const heading =
+    ageMonths !== null && ageMonths < 6
+      ? "宝宝还小,满 6 个月再开始添加辅食哦"
+      : ageMonths !== null && ageMonths > 24
+        ? "宝宝已超过辅食推荐月龄(6-24 月)"
+        : "今天暂时没有为宝宝生成合适搭配";
   return (
-    <div className="flex flex-col items-center justify-center gap-4 px-6 py-20 text-center">
+    <section className="flex flex-col items-center justify-center gap-4 rounded-3xl bg-card px-6 py-12 text-center ring-1 ring-foreground/5 sm:py-16">
       <div className="relative flex size-20 items-center justify-center">
         <span
           aria-hidden="true"
@@ -426,15 +468,19 @@ function EmptyState() {
         />
         <BowlMark className="relative size-14 drop-shadow-[0_4px_12px_rgba(249,115,22,0.18)]" />
       </div>
-      <div className="flex flex-col gap-1">
-        <p className="text-base font-semibold text-foreground">
-          暂无推荐,稍后再试
-        </p>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          今日的智能搭配还没准备好,晚点再来看看吧。
-        </p>
+      <div className="flex flex-col gap-1.5">
+        <p className="text-base font-semibold text-foreground">{heading}</p>
+        {explanation ? (
+          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+            {explanation}
+          </p>
+        ) : (
+          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+            可在宝宝档案确认月龄信息。
+          </p>
+        )}
       </div>
-    </div>
+    </section>
   );
 }
 

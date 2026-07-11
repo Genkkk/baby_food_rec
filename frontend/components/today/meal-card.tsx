@@ -218,7 +218,10 @@ function MealCardBody({ pick }: { pick: MealPick }) {
   );
 }
 
-/** Gentle on-brand placeholder for a single empty slot — doesn't block others. */
+/** Gentle on-brand placeholder for a single empty slot — doesn't block others.
+    Honest copy: states there's no matchable recipe for this slot, without
+    implying "come back later" (the old 「今日暂无推荐」 read as a temporary
+    outage). */
 function NullMealBody() {
   return (
     <div className="mt-3 flex flex-1 flex-col items-center justify-center gap-2 py-5 text-center">
@@ -227,7 +230,7 @@ function NullMealBody() {
         strokeWidth={1.6}
         aria-hidden="true"
       />
-      <p className="text-sm text-muted-foreground">今日暂无推荐</p>
+      <p className="text-sm text-muted-foreground">该餐暂无可搭配食谱</p>
     </div>
   );
 }

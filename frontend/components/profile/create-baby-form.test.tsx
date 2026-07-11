@@ -72,7 +72,8 @@ function renderForm(onCreated?: () => void) {
 /** Fixed "today" so 月龄 computation is deterministic regardless of run date. */
 const FIXED_TODAY = "2026-07-08";
 const BIRTH_IN_RANGE = "2025-11-15"; // ≈ 7.8 months on FIXED_TODAY → in 6-24 range
-const BIRTH_OUT_OF_RANGE = "2024-01-15"; // ≈ 29.8 months → out of range
+const BIRTH_OUT_OF_RANGE = "2024-01-15"; // ≈ 29.8 months → out of range (>24)
+const BIRTH_UNDER_SIX = "2026-04-15"; // ≈ 2.8 months on FIXED_TODAY → out of range (<6)
 
 function fillName(value: string) {
   fireEvent.change(screen.getByLabelText("宝宝昵称"), {
@@ -236,5 +237,32 @@ describe("CreateBabyForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /完成建档/ }));
     // createBaby fires — the warning doesn't gate submit.
     expect(createBabyMock).toHaveBeenCalled();
+  });
+
+  it("appends the <6mo expectation hint when the computed age is under 6 months", () => {
+    renderForm();
+
+    fillDate(BIRTH_UNDER_SIX); // ≈ 2.8 months → below辅食 range
+
+    // The shared out-of-range tip is present, AND the <6mo honest addendum is
+    // appended (spec §3.5): manages expectations without blocking submit.
+    expect(screen.getByText(/推荐面向 6-24 月龄/)).toBeTruthy();
+    expect(screen.getByText(/还没到加辅食的月龄/)).toBeTruthy();
+    expect(screen.getByText(/可以先熟悉界面/)).toBeTruthy();
+
+    // Still submittable (the hint is advisory, not a gate).
+    fillName("小不点");
+    fireEvent.click(screen.getByRole("button", { name: /完成建档/ }));
+    expect(createBabyMock).toHaveBeenCalled();
+  });
+
+  it("does NOT show the <6mo hint when the age is over 24 months", () => {
+    renderForm();
+
+    fillDate(BIRTH_OUT_OF_RANGE); // ≈ 29.8 months → >24 branch
+
+    // Out-of-range tip present, but the <6mo-specific addendum is absent.
+    expect(screen.getByText(/推荐面向 6-24 月龄/)).toBeTruthy();
+    expect(screen.queryByText(/还没到加辅食的月龄/)).toBeNull();
   });
 });

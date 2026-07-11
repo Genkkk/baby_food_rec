@@ -31,29 +31,40 @@ import type { RecommendResponse } from "@/lib/types";
 // `ApiError` is referenced (instanceof) by the page's error mapper, so the mock
 // must expose a compatible class. The api method mocks are hoisted so the
 // factory can close over them.
-const { getTodayMock, swapMock, feedbackMock, setRemainingMock, ApiErrorMock } =
-  vi.hoisted(() => {
-    class ApiErrorMock extends Error {
-      constructor(
-        public status: number,
-        message: string,
-      ) {
-        super(message);
-        this.name = "ApiError";
-      }
+const {
+  getTodayMock,
+  swapMock,
+  feedbackMock,
+  setRemainingMock,
+  babyMock,
+  ApiErrorMock,
+} = vi.hoisted(() => {
+  class ApiErrorMock extends Error {
+    constructor(
+      public status: number,
+      message: string,
+    ) {
+      super(message);
+      this.name = "ApiError";
     }
-    return {
-      getTodayMock: vi.fn(),
-      swapMock: vi.fn(),
-      feedbackMock: vi.fn(),
-      // The page now syncs the GLOBAL quota indicator via `useQuota().setRemaining`
-      // after each metered call (journey-UX Task 3). The chip itself moved to the
-      // layout's TopHeader/BottomNav, so this test only needs to assert the sync
-      // wiring — capture `setRemaining` calls with a mock.
-      setRemainingMock: vi.fn(),
-      ApiErrorMock,
-    };
-  });
+  }
+  return {
+    getTodayMock: vi.fn(),
+    swapMock: vi.fn(),
+    feedbackMock: vi.fn(),
+    // The page now syncs the GLOBAL quota indicator via `useQuota().setRemaining`
+    // after each metered call (journey-UX Task 3). The chip itself moved to the
+    // layout's TopHeader/BottomNav, so this test only needs to assert the sync
+    // wiring — capture `setRemaining` calls with a mock.
+    setRemainingMock: vi.fn(),
+    // TodayPage reads `baby.age_months` from the shared BabyContext to branch
+    // <NoMealsToday>'s heading on age (spec §3.4). Hold the baby in a mutable
+    // ref so individual tests can set the age (default 2mo = the out-of-range
+    // journey case that triggers the all-null response).
+    babyMock: { baby: { age_months: 2 } as { age_months: number } | null },
+    ApiErrorMock,
+  };
+});
 
 vi.mock("@/lib/api", () => ({
   api: {
@@ -75,6 +86,12 @@ vi.mock("@/lib/quota-context", () => ({
     setRemaining: setRemainingMock,
     refresh: vi.fn(),
   }),
+}));
+
+// TodayPage reads `baby.age_months` via useBabyCtx to branch <NoMealsToday>.
+// The mutable `babyMock` ref lets per-tests set the age (default 2 months).
+vi.mock("@/lib/baby-context", () => ({
+  useBabyCtx: () => ({ baby: babyMock.baby }),
 }));
 
 import TodayPage from "./page";
@@ -123,11 +140,17 @@ const FIXTURE: RecommendResponse = {
   remaining_free_calls: 2,
 };
 
-/** All-four-null response — drives the whole-day empty state. */
+/**
+ * All-four-null response — drives the honest <NoMealsToday> block. Mirrors the
+ * real 2-month-old backend response: every meal null + a real LLM explanation
+ * (which the old EmptyState early-return used to discard).
+ */
+const ALL_NULL_EXPLANATION =
+  "2月龄宝宝尚未添加辅食,仅以母乳或配方奶为主,无需安排三餐和加餐。";
 const ALL_NULL: RecommendResponse = {
   meals: { breakfast: null, lunch: null, dinner: null, snack: null },
-  llm_explanation: null,
-  remaining_free_calls: 3,
+  llm_explanation: ALL_NULL_EXPLANATION,
+  remaining_free_calls: 2,
 };
 
 describe("TodayPage", () => {
@@ -136,6 +159,9 @@ describe("TodayPage", () => {
     swapMock.mockReset();
     feedbackMock.mockReset();
     setRemainingMock.mockReset();
+    // Default baby = 2 months (the out-of-range journey case whose /today
+    // response is all-null). Tests that need a different age reassign this.
+    babyMock.baby = { age_months: 2 };
   });
 
   afterEach(() => {
@@ -255,17 +281,50 @@ describe("TodayPage", () => {
     expect(setRemainingMock).toHaveBeenCalledWith(0);
   });
 
-  it("renders the whole-day empty state when every meal slot is null", async () => {
+  it("renders the honest <NoMealsToday> block (with LLM explanation + hero) when every meal is null for a <6mo baby", async () => {
     getTodayMock.mockResolvedValue(ALL_NULL);
+    babyMock.baby = { age_months: 2 };
 
     renderToday();
 
-    // Page-level empty copy (distinct from a single null slot's copy).
-    expect(await screen.findByText("暂无推荐,稍后再试")).toBeTruthy();
+    // <NoMealsToday> age-branched heading (spec §3.4: <6mo branch).
+    expect(
+      await screen.findByText("宝宝还小,满 6 个月再开始添加辅食哦"),
+    ).toBeTruthy();
+    // The LLM explanation (the real per-baby reason) is surfaced instead of
+    // being discarded by the old early-return. It appears in BOTH the hero's
+    // AI-rationale inset (unchanged per the journey-UX constraint) AND as the
+    // NoMealsToday body — so assert at least one occurrence.
+    expect(screen.getAllByText(ALL_NULL_EXPLANATION).length).toBeGreaterThanOrEqual(1);
 
-    // No meal labels and no AI-rationale heading leak into the empty state.
+    // Hero still renders (date + title) so the page doesn't read as blank.
+    expect(screen.getByText("今天给宝宝吃点什么？")).toBeTruthy();
+    // The AI-explanation inset stays in the hero (per the journey-UX constraint
+    // the inset is unchanged), so its heading + the explanation appear too.
+    expect(screen.getByText("AI 搭配理由")).toBeTruthy();
+
+    // Crucially: the OLD misleading empty copy is gone — no 「晚点再来看看」 /
+    // 「还没准备好」 anywhere.
+    expect(screen.queryByText("暂无推荐,稍后再试")).toBeNull();
+    expect(screen.queryByText(/晚点再来看看/)).toBeNull();
+    expect(screen.queryByText(/还没准备好/)).toBeNull();
+
+    // No meal labels leak in (no 4 empty cards rendered).
     expect(screen.queryByText("早餐")).toBeNull();
-    expect(screen.queryByText("AI 搭配理由")).toBeNull();
+    expect(screen.queryByText("今日餐次")).toBeNull();
+  });
+
+  it("renders the >24mo heading for an older baby when every meal is null", async () => {
+    getTodayMock.mockResolvedValue(ALL_NULL);
+    babyMock.baby = { age_months: 30 };
+
+    renderToday();
+
+    expect(
+      await screen.findByText("宝宝已超过辅食推荐月龄(6-24 月)"),
+    ).toBeTruthy();
+    // The misleading old copy is still absent.
+    expect(screen.queryByText(/晚点再来看看/)).toBeNull();
   });
 
   it("renders a per-card placeholder for a single null slot without blocking others", async () => {
@@ -278,16 +337,18 @@ describe("TodayPage", () => {
 
     renderToday();
 
-    // The empty dinner slot shows its card-level placeholder copy.
-    expect(await screen.findByText("今日暂无推荐")).toBeTruthy();
+    // The empty dinner slot shows its honest card-level placeholder copy.
+    expect(await screen.findByText("该餐暂无可搭配食谱")).toBeTruthy();
     // The other three meals still render.
     expect(screen.getByText("南瓜小米粥")).toBeTruthy();
     expect(screen.getByText("胡萝卜牛肉碎")).toBeTruthy();
     expect(screen.getByText("苹果泥")).toBeTruthy();
     // The dinner recipe name is NOT present.
     expect(screen.queryByText("西兰花蛋黄羹")).toBeNull();
-    // The page-level empty copy is NOT shown (only a single slot is empty).
-    expect(screen.queryByText("暂无推荐,稍后再试")).toBeNull();
+    // The page-level NoMealsToday block is NOT shown (only a single slot empty).
+    expect(
+      screen.queryByText("宝宝还小,满 6 个月再开始添加辅食哦"),
+    ).toBeNull();
   });
 
   it("omits the AI-rationale block gracefully when explanation is null", async () => {
