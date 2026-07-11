@@ -18,6 +18,7 @@ from app.models.plan import DailyPlan
 from app.recommend.ai_pipeline import (
     recommend_by_ingredients_ai, recommend_swap_ai, recommend_today_ai,
 )
+from app.recommend.cache import invalidate_today_plan
 from app.recommend.recipe_summary import recipe_summaries
 from app.schemas import ByIngredientsRequest, SwapRequest
 
@@ -129,6 +130,46 @@ def get_today(
             status_code=402,
             detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置",
         )
+    metered = MeteredLLM(llm)
+    plan = recommend_today_ai(session, baby.id, today, metered)
+    _record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="today")
+    remaining = max(0, settings.daily_free_calls - today_call_count(session, user_id))
+    return {
+        "meals": _meals_with_summary(session, plan),
+        "llm_explanation": plan.llm_explanation,
+        "remaining_free_calls": remaining,
+    }
+
+
+@router.post("/today/regenerate")
+def regenerate_today(
+    user_id: int = Depends(get_current_user_id),
+    session: Session = Depends(get_session),
+    llm: LLMService = Depends(get_llm_service),
+):
+    """Force a fresh day-plan. Same shape as GET /today EXCEPT:
+    (1) no view-only short-circuit (always generate),
+    (2) invalidates the cached DailyPlan FIRST (else recommend_today_ai's
+        cache short-circuit would just hand back the old plan),
+    (3) quota-gated (402 when exhausted).
+
+    For an out-of-range baby the (B) guard inside recommend_today_ai fires
+    -> canned plan, llm untouched -> no charge. The frontend hides the
+    regenerate button for out-of-range babies, so this is a defensive no-op.
+    """
+    baby = _get_baby_or_404(session, user_id)
+    acquire_quota_lock(session, user_id)  # serialize same-user quota check+write (TOCTOU)
+    today = date.today()
+    # Quota gate fires BEFORE invalidating/generating so an exhausted user
+    # doesn't lose their cached plan on a 402.
+    if today_call_count(session, user_id) >= settings.daily_free_calls:
+        raise HTTPException(
+            status_code=402,
+            detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置",
+        )
+    # Drop today's cached plan so recommend_today_ai generates a fresh one
+    # (its internal cache short-circuit would otherwise return the old plan).
+    invalidate_today_plan(session, baby.id, today)
     metered = MeteredLLM(llm)
     plan = recommend_today_ai(session, baby.id, today, metered)
     _record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="today")

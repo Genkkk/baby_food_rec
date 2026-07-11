@@ -21,6 +21,12 @@ from app.recommend.rules_observation import one_new_allergen_rule
 from app.rules.context import ResolvedRecipe
 from app.rules.engine import filter_recipes
 
+# Out-of-range canned explanations (spec §3.2). Babies <6mo or >24mo are
+# outside the app's complementary-feeding window: we return an honest empty
+# plan WITHOUT calling the LLM (so no quota charge — see recommend_today_ai).
+_UNDER_6_MSG = "宝宝月龄较小,一般满 6 个月开始添加辅食,目前以奶类(母乳/配方奶)为主。"
+_OVER_24_MSG = "宝宝已超过 6-24 月的辅食推荐月龄,本应用暂不覆盖更大月龄的食谱。"
+
 
 def _call_with_retry(llm: LLMService, messages: list[dict]) -> dict | None:
     """One call + one retry on LLMError or parse-None. Returns parsed dict or None."""
@@ -44,6 +50,28 @@ def recommend_today_ai(session: Session, baby_id: int, today: date, llm: LLMServ
         return existing
 
     profile = build_profile(session, baby_id, today)
+    # Out-of-range short-circuit (spec §3.2): babies <6mo or >24mo are
+    # outside the complementary-feeding window. Return an honest all-null plan
+    # with a canned explanation WITHOUT calling the LLM — so the endpoint's
+    # MeteredLLM.total_usage() stays None and _record_usage writes no ledger
+    # row (no quota charge for a guaranteed-empty result). The canned plan is
+    # still cached (upsert existing or add new) so reloads are free via the
+    # view-only path. swap/by-ingredients fall back through here, then their
+    # own no-candidate branches handle the rest.
+    if profile.age_months < 6 or profile.age_months > 24:
+        canned = _UNDER_6_MSG if profile.age_months < 6 else _OVER_24_MSG
+        meals = {mt.value: None for mt in _MEAL_ORDER}
+        if existing is not None:
+            existing.meals = meals
+            existing.llm_explanation = canned
+            plan = existing
+        else:
+            plan = DailyPlan(
+                baby_id=baby_id, date=today, meals=meals, llm_explanation=canned
+            )
+            session.add(plan)
+        session.flush()
+        return plan  # llm untouched -> no charge
     ctx = profile.to_baby_context()
 
     candidates_per_meal = {}

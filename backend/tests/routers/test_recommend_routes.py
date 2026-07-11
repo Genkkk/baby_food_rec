@@ -6,6 +6,7 @@ from app.llm.scripted import ScriptedLLM
 from app.models.account import User, Baby
 from app.models.credit import CreditLedger
 from app.models.food import Recipe
+from app.routers.recommend import get_llm_service
 
 
 def _auth():
@@ -193,3 +194,192 @@ def test_today_view_only_when_quota_exhausted_with_cached_plan(client, db_sessio
     assert body["remaining_free_calls"] == 0
     assert len(mock.calls) == 0                 # LLM never called (pure read)
     assert db_session.query(CreditLedger).count() == before  # no new ledger row
+
+
+# --- Out-of-range (B): <6mo / >24mo -> canned plan, no LLM call, no charge ---
+
+# FROZEN_TODAY = 2026-07-05 (from routers/conftest.py). birth_date picks that
+# land just outside the 6-24mo window:
+#   2026-02-05 -> 5 completed months (<6)
+#   2024-04-05 -> 27 completed months (>24)
+
+def test_today_under_6mo_returns_canned_no_charge(client, db_session, seed_data):
+    from app.recommend.ai_pipeline import _UNDER_6_MSG
+    mock = ScriptedLLM([])  # would raise if called; we assert it isn't
+    client.app.dependency_overrides[get_llm_service] = lambda: mock
+    db_session.add(User(phone="13800000000", id=1))
+    # 2026-07-05 - 2026-02-05 = 5 completed months (<6).
+    db_session.add(Baby(user_id=1, name="宝", birth_date=date(2026, 2, 5)))
+    db_session.flush()
+    before_ledger = db_session.query(CreditLedger).count()
+    resp = client.get("/api/recommend/today", headers=_auth())
+    assert resp.status_code == 200
+    body = resp.json()
+    meals = body["meals"]
+    assert set(meals.keys()) == {"breakfast", "lunch", "dinner", "snack"}
+    assert all(v is None for v in meals.values())  # all-null plan
+    assert body["llm_explanation"] == _UNDER_6_MSG
+    # Quota untouched: remaining == full daily allowance.
+    assert body["remaining_free_calls"] == settings.daily_free_calls
+    # LLM never called.
+    assert len(mock.calls) == 0
+    # No new ledger row -> no charge.
+    assert db_session.query(CreditLedger).count() == before_ledger
+
+
+def test_today_over_24mo_returns_canned_no_charge(client, db_session, seed_data):
+    from app.recommend.ai_pipeline import _OVER_24_MSG
+    mock = ScriptedLLM([])  # would raise if called; we assert it isn't
+    client.app.dependency_overrides[get_llm_service] = lambda: mock
+    db_session.add(User(phone="13800000000", id=1))
+    # 2026-07-05 - 2024-04-05 = 27 completed months (>24).
+    db_session.add(Baby(user_id=1, name="宝", birth_date=date(2024, 4, 5)))
+    db_session.flush()
+    before_ledger = db_session.query(CreditLedger).count()
+    resp = client.get("/api/recommend/today", headers=_auth())
+    assert resp.status_code == 200
+    body = resp.json()
+    meals = body["meals"]
+    assert set(meals.keys()) == {"breakfast", "lunch", "dinner", "snack"}
+    assert all(v is None for v in meals.values())  # all-null plan
+    assert body["llm_explanation"] == _OVER_24_MSG
+    assert body["remaining_free_calls"] == settings.daily_free_calls
+    assert len(mock.calls) == 0
+    assert db_session.query(CreditLedger).count() == before_ledger
+
+
+def test_today_under_6mo_caches_canned_plan_for_free_reload(client, db_session, seed_data):
+    # First GET writes the canned plan; a second GET (even quota-exhausted)
+    # hits the view-only path and returns the SAME canned plan — no LLM, no
+    # new ledger row. This proves the guard caches (not just returns).
+    from app.models.plan import DailyPlan
+    mock = ScriptedLLM([])
+    client.app.dependency_overrides[get_llm_service] = lambda: mock
+    db_session.add(User(phone="13800000000", id=1))
+    db_session.add(Baby(user_id=1, name="宝", birth_date=date(2026, 2, 5)))
+    db_session.flush()
+    # First call -> canned plan written.
+    resp1 = client.get("/api/recommend/today", headers=_auth())
+    assert resp1.status_code == 200
+    # The canned plan IS cached for today.
+    baby = db_session.query(Baby).filter_by(user_id=1).one()
+    cached = db_session.query(DailyPlan).filter_by(
+        baby_id=baby.id, date=date(2026, 7, 5)
+    ).one()
+    assert cached.llm_explanation is not None  # canned text
+    assert all(v is None for v in cached.meals.values())
+    # Exhaust quota, then reload — view-only path serves the canned cache.
+    for _ in range(settings.daily_free_calls):
+        db_session.add(CreditLedger(
+            user_id=1, scenario="today", model="deepseek-chat",
+            prompt_tokens=1, completion_tokens=1, total_tokens=2, credits=4,
+        ))
+    db_session.flush()
+    before = db_session.query(CreditLedger).count()
+    resp2 = client.get("/api/recommend/today", headers=_auth())
+    assert resp2.status_code == 200
+    assert resp2.json()["llm_explanation"] == resp1.json()["llm_explanation"]
+    assert resp2.json()["remaining_free_calls"] == 0  # view-only, no charge
+    assert len(mock.calls) == 0
+    assert db_session.query(CreditLedger).count() == before
+
+
+# --- POST /today/regenerate (C): force fresh plan, quota-gated, invalidate-first ---
+
+def test_regenerate_in_range_returns_fresh_plan_and_charges(client, db_session, seed_data, replay_llm):
+    _seed(client, db_session, replay_llm)
+    # First, GET /today to cache a plan + spend 1 quota call.
+    resp1 = client.get("/api/recommend/today", headers=_auth())
+    assert resp1.status_code == 200
+    first_meals = resp1.json()["meals"]
+    first_explanation = resp1.json()["llm_explanation"]
+    assert resp1.json()["remaining_free_calls"] == settings.daily_free_calls - 1
+    # Regenerate -> 200, fresh plan, quota -1 again.
+    resp2 = client.post("/api/recommend/today/regenerate", headers=_auth())
+    assert resp2.status_code == 200
+    body = resp2.json()
+    assert set(body["meals"].keys()) == {"breakfast", "lunch", "dinner", "snack"}
+    assert isinstance(body["llm_explanation"], str) and body["llm_explanation"]
+    assert body["remaining_free_calls"] == settings.daily_free_calls - 2
+    # Cached plan for today was replaced (DailyPlan row still singular).
+    from app.models.plan import DailyPlan
+    baby = db_session.query(Baby).filter_by(user_id=1).one()
+    plans = db_session.query(DailyPlan).filter_by(
+        baby_id=baby.id, date=date(2026, 7, 5)
+    ).all()
+    assert len(plans) == 1
+    # And ledger now has 2 rows (GET + regenerate).
+    assert db_session.query(CreditLedger).filter_by(scenario="today").count() == 2
+
+
+def test_regenerate_exhausted_returns_402(client, db_session, seed_data):
+    mock = ScriptedLLM([])  # would raise if called; we assert it isn't
+    _seed(client, db_session, mock)
+    for _ in range(settings.daily_free_calls):
+        db_session.add(CreditLedger(
+            user_id=1, scenario="today", model="deepseek-chat",
+            prompt_tokens=1, completion_tokens=1, total_tokens=2, credits=4,
+        ))
+    db_session.flush()
+    before = db_session.query(CreditLedger).count()
+    resp = client.post("/api/recommend/today/regenerate", headers=_auth())
+    assert resp.status_code == 402
+    assert "已用完" in resp.json()["detail"]
+    assert len(mock.calls) == 0
+    assert db_session.query(CreditLedger).count() == before  # no new row
+
+
+def test_regenerate_out_of_range_returns_canned_no_charge(client, db_session, seed_data):
+    from app.recommend.ai_pipeline import _OVER_24_MSG
+    mock = ScriptedLLM([])  # would raise if called; we assert it isn't
+    client.app.dependency_overrides[get_llm_service] = lambda: mock
+    db_session.add(User(phone="13800000000", id=1))
+    db_session.add(Baby(user_id=1, name="宝", birth_date=date(2024, 4, 5)))  # 27mo
+    db_session.flush()
+    before_ledger = db_session.query(CreditLedger).count()
+    resp = client.post("/api/recommend/today/regenerate", headers=_auth())
+    assert resp.status_code == 200
+    body = resp.json()
+    assert all(v is None for v in body["meals"].values())
+    assert body["llm_explanation"] == _OVER_24_MSG
+    # Out-of-range -> (B) guard fires -> llm untouched -> no charge.
+    assert body["remaining_free_calls"] == settings.daily_free_calls
+    assert len(mock.calls) == 0
+    assert db_session.query(CreditLedger).count() == before_ledger
+
+
+def test_regenerate_drops_cached_plan_and_generates_fresh(client, db_session, seed_data):
+    # Seed a cached DailyPlan for today with non-None llm_explanation; that
+    # cache would short-circuit GET /today (and recommend_today_ai).
+    # regenerate MUST invalidate_first -> drop it -> generate a fresh plan.
+    # We prove invalidate-first by checking the response carries the FRESH
+    # LLM summary, NOT the stale cache's text, AND that the all-null stale
+    # meals were replaced with populated picks from the LLM.
+    from app.models.plan import DailyPlan
+    ch = _today_choices(db_session)
+    fresh_body = json.dumps({"choices": ch, "summary": "fresh from regenerate"})
+    mock_llm = ScriptedLLM([{
+        "content": fresh_body,
+        "usage": {"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+    }])
+    _seed(client, db_session, mock_llm)
+    baby = db_session.query(Baby).filter_by(user_id=1).one()
+    db_session.add(DailyPlan(
+        baby_id=baby.id,
+        date=date(2026, 7, 5),
+        meals={"breakfast": None, "lunch": None, "dinner": None, "snack": None},
+        llm_explanation="STALE CACHE — should be dropped",
+    ))
+    db_session.flush()
+    resp = client.post("/api/recommend/today/regenerate", headers=_auth())
+    assert resp.status_code == 200
+    body = resp.json()
+    # Stale cache was invalidated; new plan carries the fresh LLM summary.
+    assert body["llm_explanation"] == "fresh from regenerate"
+    assert body["llm_explanation"] != "STALE CACHE — should be dropped"
+    # Stale meals were all-null; regenerated meals are now populated by LLM.
+    populated = [v for v in body["meals"].values() if v]
+    assert populated, "regenerate should have produced populated meals, not the stale all-null cache"
+    assert body["remaining_free_calls"] == settings.daily_free_calls - 1
+    assert len(mock_llm.calls) == 1  # LLM called exactly once for the fresh plan
+
