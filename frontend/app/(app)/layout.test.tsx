@@ -45,6 +45,7 @@ const {
   usePathnameMock,
   useAuthMock,
   useBabyCtxMock,
+  useQuotaMock,
 } = vi.hoisted(() => ({
   // The real `redirect` throws `NEXT_REDIRECT` to abort rendering. Mirroring
   // that here lets the redirect tests assert the guard actually short-circuits
@@ -57,6 +58,7 @@ const {
   usePathnameMock: vi.fn(() => "/"),
   useAuthMock: vi.fn(),
   useBabyCtxMock: vi.fn(),
+  useQuotaMock: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -75,6 +77,15 @@ vi.mock("@/lib/baby-context", () => ({
   // lib/baby-context.test.tsx.
   BabyProvider: ({ children }: { children: React.ReactNode }) => children,
   useBabyCtx: () => useBabyCtxMock(),
+}));
+
+vi.mock("@/lib/quota-context", () => ({
+  // Pass-through provider: the shell mounts a real QuotaProvider in
+  // production, but the guard tests don't need the real fetch (covered in
+  // lib/quota-context.test.tsx). TopHeader/BottomNav read useQuota() to render
+  // the persistent chip, so stub it with a sane resolved value.
+  QuotaProvider: ({ children }: { children: React.ReactNode }) => children,
+  useQuota: () => useQuotaMock(),
 }));
 
 import AppLayout from "./layout";
@@ -101,6 +112,16 @@ function withBaby() {
     refetch: vi.fn(),
   });
 }
+/** Stubbed quota so TopHeader/BottomNav render their chips without a provider fetch. */
+function withQuota() {
+  useQuotaMock.mockReturnValue({
+    remaining: 2,
+    daily: 3,
+    loading: false,
+    setRemaining: vi.fn(),
+    refresh: vi.fn(),
+  });
+}
 
 describe("(app) auth guard", () => {
   beforeEach(() => {
@@ -109,9 +130,11 @@ describe("(app) auth guard", () => {
     usePathnameMock.mockReturnValue("/");
     useAuthMock.mockReset();
     useBabyCtxMock.mockReset();
-    // Default to a resolved baby so the no-baby gate never interferes with the
+    useQuotaMock.mockReset();
+    // Default to a resolved baby + quota so neither gate interferes with the
     // auth-focused tests; auth tests override useAuth as needed.
     withBaby();
+    withQuota();
   });
 
   afterEach(() => {
@@ -185,8 +208,11 @@ describe("(app) no-baby gate", () => {
     usePathnameMock.mockReturnValue("/");
     useAuthMock.mockReset();
     useBabyCtxMock.mockReset();
-    // Auth is always resolved in this block — we're exercising the baby gate.
+    useQuotaMock.mockReset();
+    // Auth + quota are always resolved in this block — we're exercising the
+    // baby gate.
     authed();
+    withQuota();
   });
 
   afterEach(() => {

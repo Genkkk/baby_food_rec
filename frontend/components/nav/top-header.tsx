@@ -9,6 +9,7 @@ import {
   NAV_DESTINATIONS,
   type NavDestination,
 } from "./destinations";
+import { QuotaChip } from "./quota-chip";
 
 /**
  * Desktop navigation: sticky top header, `md+` only.
@@ -49,18 +50,24 @@ export function TopHeader() {
           </span>
         </Link>
 
-        <nav aria-label="主导航">
-          <ul className="flex items-center gap-1">
-            {NAV_DESTINATIONS.map((dest) => (
-              <li key={dest.href}>
-                <DesktopLink
-                  destination={dest}
-                  active={isDestinationActive(dest.href, pathname)}
-                />
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="flex items-center gap-3">
+          {/* Global quota indicator (journey-UX Task 3) — persisted in the
+              header so it's visible on every desktop page/state, not just the
+              today ready state. Reads the shared QuotaProvider. */}
+          <QuotaChip />
+          <nav aria-label="主导航">
+            <ul className="flex items-center gap-1">
+              {NAV_DESTINATIONS.map((dest) => (
+                <li key={dest.href}>
+                  <DesktopLink
+                    destination={dest}
+                    active={isDestinationActive(dest.href, pathname)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </div>
     </header>
   );

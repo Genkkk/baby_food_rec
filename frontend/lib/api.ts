@@ -184,6 +184,12 @@ export const api = {
       body: JSON.stringify({ meal, ingredients }),
     }),
 
+  // Credits (journey-UX Task 3) — drives the global remaining-calls indicator.
+  getRemaining: () =>
+    apiFetch<{ remaining_free_calls: number; daily_free_calls: number }>(
+      "/api/credits/remaining",
+    ),
+
   // Feedback
   feedback: (data: {
     recipe_id: number;

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
+import { useQuota } from "@/lib/quota-context";
 import { cn } from "@/lib/utils";
 import type { ByIngredientsResponse, Ingredient, MealPick } from "@/lib/types";
 import {
@@ -64,6 +65,9 @@ type ResultState =
   | { kind: "error"; message: string };
 
 export default function ByIngredientsPage() {
+  // Only `setRemaining` is needed (to sync the global indicator post-submit).
+  const { setRemaining } = useQuota();
+
   // Ingredient catalog (one fetch per mount; small list ~30 rows).
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
@@ -137,6 +141,9 @@ export default function ByIngredientsPage() {
     setResult({ kind: "loading" });
     try {
       const data = await api.byIngredients(meal, selected);
+      // Keep the global quota indicator in sync with the authoritative
+      // post-call count from the backend (journey-UX Task 3).
+      setRemaining(data.remaining_free_calls);
       // No candidate for the requested slot → no-match empty state (distinct
       // from a network error so the user gets actionable guidance).
       if (!data.meals[meal]) {
@@ -150,6 +157,8 @@ export default function ByIngredientsPage() {
       // the parsed backend `detail` (carries the「明日 0:00 重置」nuance) for
       // parity with the today page's quota-exhausted state.
       if (err instanceof ApiError && err.status === 402) {
+        // Reflect the exhausted count in the global indicator.
+        setRemaining(0);
         setResult({
           kind: "quota-exhausted",
           message: err.message || "今日额度已用完,明日再试",
@@ -164,7 +173,7 @@ export default function ByIngredientsPage() {
         });
       }
     }
-  }, [canSubmit, meal, selected]);
+  }, [canSubmit, meal, selected, setRemaining]);
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 sm:gap-7">

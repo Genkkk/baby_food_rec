@@ -27,22 +27,26 @@ import type {
  * surfaces, missing callout reads the backend's `missing` list).
  */
 
-const { getIngredientsMock, byIngredientsMock, ApiErrorMock } = vi.hoisted(() => {
-  class ApiErrorMock extends Error {
-    constructor(
-      public status: number,
-      message: string,
-    ) {
-      super(message);
-      this.name = "ApiError";
+const { getIngredientsMock, byIngredientsMock, setRemainingMock, ApiErrorMock } =
+  vi.hoisted(() => {
+    class ApiErrorMock extends Error {
+      constructor(
+        public status: number,
+        message: string,
+      ) {
+        super(message);
+        this.name = "ApiError";
+      }
     }
-  }
-  return {
-    getIngredientsMock: vi.fn(),
-    byIngredientsMock: vi.fn(),
-    ApiErrorMock,
-  };
-});
+    return {
+      getIngredientsMock: vi.fn(),
+      byIngredientsMock: vi.fn(),
+      // The page now syncs the global quota indicator after each metered call
+      // (journey-UX Task 3). Capture setRemaining to assert the wiring.
+      setRemainingMock: vi.fn(),
+      ApiErrorMock,
+    };
+  });
 
 vi.mock("@/lib/api", () => ({
   api: {
@@ -50,6 +54,18 @@ vi.mock("@/lib/api", () => ({
     byIngredients: byIngredientsMock,
   },
   ApiError: ApiErrorMock,
+}));
+
+// Quota indicator is global now; this page still calls `useQuota()` to sync
+// after a by-ingredients call, so stub the context.
+vi.mock("@/lib/quota-context", () => ({
+  useQuota: () => ({
+    remaining: 3,
+    daily: 3,
+    loading: false,
+    setRemaining: setRemainingMock,
+    refresh: vi.fn(),
+  }),
 }));
 
 import ByIngredientsPage from "./page";
@@ -87,6 +103,7 @@ describe("/by-ingredients", () => {
   beforeEach(() => {
     getIngredientsMock.mockReset();
     byIngredientsMock.mockReset();
+    setRemainingMock.mockReset();
     getIngredientsMock.mockResolvedValue(CATALOG);
   });
 
@@ -167,6 +184,10 @@ describe("/by-ingredients", () => {
 
     // AI explanation renders verbatim.
     expect(screen.getByText(response.llm_explanation!)).toBeTruthy();
+
+    // The global quota indicator is pushed the post-call count (journey-UX
+    // Task 3 sync wiring).
+    expect(setRemainingMock).toHaveBeenCalledWith(2);
   });
 
   it("renders 还差 with a single ingredient (no list join edge case)", async () => {
@@ -278,6 +299,10 @@ describe("/by-ingredients", () => {
     // Crucially: NO generic 查找失败 heading and NO retry button.
     expect(screen.queryByText("查找失败")).toBeNull();
     expect(screen.queryByRole("button", { name: /重试/ })).toBeNull();
+
+    // The global indicator is pushed to 0 (exhausted) so the persistent chip
+    // reflects it on every page.
+    expect(setRemainingMock).toHaveBeenCalledWith(0);
   });
 
   it("allows free-text add of a custom ingredient not in the catalog", async () => {

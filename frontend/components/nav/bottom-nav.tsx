@@ -8,6 +8,7 @@ import {
   NAV_DESTINATIONS,
   type NavDestination,
 } from "./destinations";
+import { QuotaChip } from "./quota-chip";
 
 /**
  * Mobile navigation: fixed bottom bar, `<md` only.
@@ -21,34 +22,55 @@ import {
  * They're real, visible destinations — just not built yet — which matches the
  * brief: "render them but mark disabled".
  *
- * Desktop gets `TopHeader` instead; this component is `md:hidden`.
+ * A slim quota strip (journey-UX Task 3) sits directly ABOVE the tab bar so
+ * the「今日剩余 N 次」 indicator is persistent on every mobile page/state too
+ * — not just the today ready state. The strip + nav share ONE fixed container
+ * so they stack naturally (no fragile bottom-offset math) and the iOS home
+ * indicator is still respected via the nav's safe-area padding.
+ *
+ * Desktop gets `TopHeader` instead; this whole stack is `md:hidden`.
  */
 export function BottomNav() {
   const pathname = usePathname();
   return (
-    <nav
-      aria-label="主导航"
+    <div
+      aria-hidden={false}
       className={cn(
         "fixed inset-x-0 bottom-0 z-40 md:hidden",
-        // Warm floating bar: opaque card on a hairline border with a soft top
-        // shadow so content scrolling underneath is subtly occluded.
-        "border-t border-border/80 bg-card/95 backdrop-blur-md",
-        "shadow-[0_-8px_30px_-12px_rgba(28,25,23,0.12)]",
         // Respect the iOS home indicator + sink gesture for one-handed reach.
         "pb-[env(safe-area-inset-bottom)]",
       )}
     >
-      <ul className="mx-auto flex max-w-md items-stretch justify-around px-2 pt-1.5">
-        {NAV_DESTINATIONS.map((dest) => (
-          <li key={dest.href} className="flex-1">
-            <TabButton
-              destination={dest}
-              active={isDestinationActive(dest.href, pathname)}
-            />
-          </li>
-        ))}
-      </ul>
-    </nav>
+      {/* Quota strip — slim, full-width, directly atop the tab bar. */}
+      <div
+        className={cn(
+          "flex items-center justify-center border-t border-border/60 bg-card/95 px-4 py-1.5 backdrop-blur-md",
+          "shadow-[0_-8px_20px_-14px_rgba(28,25,23,0.10)]",
+        )}
+      >
+        <QuotaChip />
+      </div>
+      <nav
+        aria-label="主导航"
+        className={cn(
+          // Warm floating bar: opaque card on a hairline border with a soft top
+          // shadow so content scrolling underneath is subtly occluded.
+          "border-t border-border/80 bg-card/95 backdrop-blur-md",
+          "shadow-[0_-8px_30px_-12px_rgba(28,25,23,0.12)]",
+        )}
+      >
+        <ul className="mx-auto flex max-w-md items-stretch justify-around px-2 pt-1.5">
+          {NAV_DESTINATIONS.map((dest) => (
+            <li key={dest.href} className="flex-1">
+              <TabButton
+                destination={dest}
+                active={isDestinationActive(dest.href, pathname)}
+              />
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   );
 }
 

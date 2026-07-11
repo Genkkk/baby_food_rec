@@ -31,23 +31,29 @@ import type { RecommendResponse } from "@/lib/types";
 // `ApiError` is referenced (instanceof) by the page's error mapper, so the mock
 // must expose a compatible class. The api method mocks are hoisted so the
 // factory can close over them.
-const { getTodayMock, swapMock, feedbackMock, ApiErrorMock } = vi.hoisted(() => {
-  class ApiErrorMock extends Error {
-    constructor(
-      public status: number,
-      message: string,
-    ) {
-      super(message);
-      this.name = "ApiError";
+const { getTodayMock, swapMock, feedbackMock, setRemainingMock, ApiErrorMock } =
+  vi.hoisted(() => {
+    class ApiErrorMock extends Error {
+      constructor(
+        public status: number,
+        message: string,
+      ) {
+        super(message);
+        this.name = "ApiError";
+      }
     }
-  }
-  return {
-    getTodayMock: vi.fn(),
-    swapMock: vi.fn(),
-    feedbackMock: vi.fn(),
-    ApiErrorMock,
-  };
-});
+    return {
+      getTodayMock: vi.fn(),
+      swapMock: vi.fn(),
+      feedbackMock: vi.fn(),
+      // The page now syncs the GLOBAL quota indicator via `useQuota().setRemaining`
+      // after each metered call (journey-UX Task 3). The chip itself moved to the
+      // layout's TopHeader/BottomNav, so this test only needs to assert the sync
+      // wiring — capture `setRemaining` calls with a mock.
+      setRemainingMock: vi.fn(),
+      ApiErrorMock,
+    };
+  });
 
 vi.mock("@/lib/api", () => ({
   api: {
@@ -56,6 +62,19 @@ vi.mock("@/lib/api", () => ({
     feedback: feedbackMock,
   },
   ApiError: ApiErrorMock,
+}));
+
+// Quota indicator is global now (TopHeader/BottomNav read QuotaProvider).
+// TodayPage still calls `useQuota()` to sync after getToday/swap, so stub the
+// context with the captured setRemaining mock.
+vi.mock("@/lib/quota-context", () => ({
+  useQuota: () => ({
+    remaining: 3,
+    daily: 3,
+    loading: false,
+    setRemaining: setRemainingMock,
+    refresh: vi.fn(),
+  }),
 }));
 
 import TodayPage from "./page";
@@ -116,6 +135,7 @@ describe("TodayPage", () => {
     getTodayMock.mockReset();
     swapMock.mockReset();
     feedbackMock.mockReset();
+    setRemainingMock.mockReset();
   });
 
   afterEach(() => {
@@ -151,16 +171,18 @@ describe("TodayPage", () => {
     expect(screen.getByText("AI 搭配理由")).toBeTruthy();
   });
 
-  it("renders the 今日剩余 N 次 indicator in the header from remaining_free_calls", async () => {
+  it("syncs the global quota indicator with remaining_free_calls after a successful load", async () => {
     getTodayMock.mockResolvedValue({ ...FIXTURE, remaining_free_calls: 2 });
 
     renderToday();
 
-    // The chip renders (waits past the loading spinner). It carries a title
-    // attribute, so query by title then assert the full phrase + count on its
-    // combined textContent (the count is a <strong> child node).
-    const chip = await screen.findByTitle("今日剩余免费推荐次数");
-    expect(chip.textContent).toMatch(/今日剩余.*2.*次/);
+    // The page no longer renders the chip itself (it's global now, in the
+    // layout's TopHeader/BottomNav), but it MUST push the authoritative
+    // post-call count into the shared QuotaProvider so those indicators update.
+    expect(await screen.findByText("南瓜小米粥")).toBeTruthy();
+    await waitFor(() =>
+      expect(setRemainingMock).toHaveBeenCalledWith(2),
+    );
   });
 
   it("shows 加载失败 + a retry button, and retry re-fetches successfully", async () => {
@@ -227,6 +249,10 @@ describe("TodayPage", () => {
     // Crucially: NO retry button (retrying won't help) and NO generic 加载失败.
     expect(screen.queryByRole("button", { name: /重试/ })).toBeNull();
     expect(screen.queryByText("加载失败")).toBeNull();
+
+    // The global indicator is also pushed to 0 so the persistent chip reflects
+    // exhaustion on every page (journey-UX Task 3 sync wiring).
+    expect(setRemainingMock).toHaveBeenCalledWith(0);
   });
 
   it("renders the whole-day empty state when every meal slot is null", async () => {
