@@ -22,6 +22,8 @@
   - 单餐空位文案从「今日暂无推荐」改为诚实的「该餐暂无可搭配食谱」。
   - 额度指示器从「只在 today 的 TodayContent」提为**全局常驻**(桌面顶栏 + 移动底部导航上方细条),任何页面/状态可见。
 
+**D. 后端 - 额度耗尽仍可查看已有推荐**:`get_today` 先查今日 `DailyPlan` 缓存,**有缓存就返回(只读、不调 LLM、不扣费),无缓存才走 402→生成**。这样额度用完后 reload 今日页仍能看到已生成的方案;402 只拦「生成新内容」(首次生成 / 换一个 / 按食材找),不拦「查看」。(详见 §3.6)
+
 ### 1.2 不做(YAGNI)
 - 不改 LLM 提示词/管线逻辑(LLM 对 <6 月已给出正确解释,只是被前端丢了)。
 - 不改计费/配额模型(仍是 3 次/天、402、advisory lock)。
@@ -128,6 +130,43 @@ def get_remaining(user_id=Depends(get_current_user_id), session=Depends(get_sess
 ### 3.5 建档表单(轻量,可选,含在本轮)
 `create-baby-form.tsx`:出生日期算出月龄后,若 `<6` 月,在越界提示里追加一句「宝宝还没到加辅食的月龄,可以先熟悉界面」(不阻断建档,只管理预期)。
 
+### 3.6 后端 - 额度耗尽可查看已有推荐(view-only 路径)
+
+**现状问题**:`get_today` 里 `if today_call_count >= daily_free_calls: raise 402` 在 `recommend_today_ai` **之前**。但 `recommend_today_ai` 本身有 `DailyPlan` 缓存命中短路(返回已有 plan,不调 LLM、不扣费)。402 在前 → **额度耗尽后连 reload 查看今日已生成的方案都被 402 挡掉**。
+
+**修法**(`app/routers/recommend.py` `get_today`):把缓存检查提到 402 之前。
+```python
+baby = _get_baby_or_404(session, user_id)
+acquire_quota_lock(session, user_id)
+today = date.today()
+# VIEW-ONLY:今日已有 plan 就直接返回(不调 LLM、不扣费)。额度只拦「生成新内容」。
+cached = session.execute(
+    select(DailyPlan).where(DailyPlan.baby_id == baby.id, DailyPlan.date == today)
+).scalar_one_or_none()
+if cached is not None:
+    return {
+        "meals": _meals_with_summary(session, cached),
+        "llm_explanation": cached.llm_explanation,
+        "remaining_free_calls": max(0, settings.daily_free_calls - today_call_count(session, user_id)),
+    }
+# 无缓存 → 生成新方案,额度拦在这里。
+if today_call_count(session, user_id) >= settings.daily_free_calls:
+    raise HTTPException(status_code=402, detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置")
+metered = MeteredLLM(llm)
+plan = recommend_today_ai(session, baby.id, today, metered)
+_record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="today")
+return {...}  # 同现有
+```
+
+**不变**:`swap` / `by_ingredients` 仍 402 拦(它们是「生成新内容」;查看已有走 today 页)。`cached` 判定只看「plan 行存在」(不限 `llm_explanation` 是否为 None —— LLM 降级(rule 兜底)产出的 plan 也算已有内容,应可查看;全空 plan(如 <6 月)也照常返回,前端诚实空态承接)。
+
+**为什么不再有竞态**:view-only 路径是纯读(无 LLM、无 ledger 写),`acquire_quota_lock` 仍保留(事务内自动释放,无害)但不参与扣费原子性 —— 扣费竞态仍在「生成」路径上由 advisory lock 保护。
+
+**测试**(`tests/routers/test_recommend_routes.py`):
+- 额度耗尽(count=3)+ 今日已有 plan → `GET /today` 返回 **200 + 缓存的 meals + remaining=0**,不调 LLM(ScriptedLLM.calls 空),不新增 ledger 行。
+- 额度耗尽 + 今日**无** plan → 仍 402。
+- 额度未耗尽 + 无缓存 → 正常生成(200,扣 1 次)。
+
 ---
 
 ## 4. 契约变更
@@ -159,14 +198,14 @@ def get_remaining(user_id=Depends(get_current_user_id), session=Depends(get_sess
 - 配额耗尽(连调 3 次)→ 第 4 次 402 → 各态文案 + 额度 0;额度在 profile/by-ingredients 页也可见。
 - 换一个 / 反馈 / 按食材找 正常,额度随之同步。
 
-**DoD**:月龄内 4 餐无空缺;<6/>24 月诚实文案 + 不丢解释;额度全页面/全态可见;3 端点行为不变;`pytest`+`npm test`+`build` 绿;DeepSeek key 不入库;commits 本地未 push。
+**DoD**:月龄内 4 餐无空缺;<6/>24 月诚实文案 + 不丢解释;额度全页面/全态可见;**额度耗尽后仍可查看今日已生成方案**(view-only);换一个/按食材找 耗尽时仍 402;3 端点行为不变;`pytest`+`npm test`+`build` 绿;DeepSeek key 不入库;commits 本地未 push。
 
 ---
 
 ## 6. 任务拆分(SDD,全 opus)
 
 1. **后端 - 补食谱目录**(5 食谱 + 覆盖测试 + 重新 seed + seed_validate 过)。
-2. **后端 - 额度查询端点**(`GET /api/credits/remaining` + 注册 + 测试)。
+2. **后端 - 额度层**:`get_today` view-only 修复(缓存优先于 402)+ 新 `GET /api/credits/remaining` 端点 + 测试。
 3. **前端 - 全局额度**(QuotaProvider + top-header/bottom-nav 常驻指示器 + 移除 today hero chip + 响应同步)。
 4. **前端 - 诚实空态**(今日页 NoMealsToday + 单空位文案 + 建档 <6 月提示)。
-5. **final review + 旅程 E2E(2/8/14/20 月、配额耗尽、换一个/反馈/按食材)+ finish**。
+5. **final review + 旅程 E2E(2/8/14/20 月、配额耗尽→仍可查看、换一个/反馈/按食材)+ finish**。
