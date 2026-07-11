@@ -8,6 +8,7 @@ from app.domain.age import age_months
 from app.models.account import Baby
 from app.models.enums import AllergenType, PreferenceSentiment
 from app.models.profile import BabyAllergen, BabyPreference, BabyTriedIngredient
+from app.recommend.cache import invalidate_today_plan
 from app.schemas import AllergenUpdate, BabyCreate, BabyUpdate, PreferenceUpdate
 
 router = APIRouter(prefix="/api/baby", tags=["baby"])
@@ -61,12 +62,20 @@ def update_baby(
     session: Session = Depends(get_session),
 ):
     baby = _get_or_404_baby(session, user_id)
+    # Capture old birth_date BEFORE mutation so we can detect a REAL change.
+    # Age is the only recommendation-relevant field on this route; name/gender
+    # edits must NOT invalidate the cached plan (no effect + would disrupt the
+    # user's current day unnecessarily).
+    old_birth_date = baby.birth_date
     if req.name is not None:
         baby.name = req.name
     if req.birth_date is not None:
         baby.birth_date = req.birth_date
     if req.gender is not None:
         baby.gender = req.gender
+    if req.birth_date is not None and req.birth_date != old_birth_date:
+        # Same session/transaction as the update — a failure rolls both back.
+        invalidate_today_plan(session, baby.id)
     session.flush()
     return _baby_dict(baby)
 
@@ -122,6 +131,10 @@ def put_allergens(
                 type=AllergenType.avoidance,
             )
         )
+    # Allergen domain changed — today's plan may contain now-forbidden
+    # ingredients; invalidate so the next /today re-derives (allergen safety).
+    # Same session/transaction as the update.
+    invalidate_today_plan(session, baby.id)
     session.flush()
     return {"confirmed": confirmed, "avoidance": avoidance}
 
@@ -176,6 +189,9 @@ def put_preferences(
                 sentiment=PreferenceSentiment.dislike,
             )
         )
+    # liked/disliked affect the recommendation sort_key — invalidate so the
+    # next /today reflects the new tastes. Same session/transaction as update.
+    invalidate_today_plan(session, baby.id)
     session.flush()
     return {"liked": liked, "disliked": disliked}
 
