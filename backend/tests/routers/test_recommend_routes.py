@@ -1,6 +1,7 @@
 import json
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from app.auth import create_access_token
+from app.billing.quota import reserve_quota_slot
 from app.config import settings
 from app.llm.scripted import ScriptedLLM
 from app.models.account import User, Baby
@@ -19,6 +20,25 @@ def _seed(client, db_session, mock_llm):
     client.app.dependency_overrides[get_llm_service] = lambda: mock_llm
     db_session.add(User(phone="13800000000", id=1))
     db_session.add(Baby(user_id=1, name="宝", birth_date=date(2025, 11, 5)))
+    db_session.flush()
+
+
+def _make_vip(db_session, user_id=1):
+    """Upgrade the seeded user to VIP (membership active for 5 days).
+    Used by tests that exercise VIP-only endpoints (by-ingredients) or
+    VIP-tier quota cap."""
+    user = db_session.query(User).filter_by(id=user_id).one()
+    user.tier = "vip"
+    user.membership_expires_at = datetime.now(timezone.utc) + timedelta(days=5)
+    db_session.flush()
+
+
+def _exhaust_free_quota(db_session, user_id=1):
+    """Pre-fill the daily_quota_usage counter to the free-tier cap so the
+    next reserve_quota_slot() fails → 402. Uses the production quota function
+    (CURRENT_DATE) so the seed matches what the route reads."""
+    for _ in range(settings.daily_free_calls):
+        reserve_quota_slot(db_session, user_id, settings.daily_free_calls)
     db_session.flush()
 
 
@@ -71,7 +91,9 @@ def test_swap_changes_meal(client, db_session, seed_data, replay_llm):
 
 
 def test_by_ingredients_returns_missing(client, db_session, seed_data, replay_llm):
+    # by-ingredients is VIP-only (FREE → 403); upgrade for the positive case.
     _seed(client, db_session, replay_llm)
+    _make_vip(db_session)
     resp = client.post("/api/recommend/by-ingredients", json={
         "meal": "lunch", "ingredients": ["牛肉"]
     }, headers=_auth())
@@ -144,12 +166,9 @@ def test_today_over_quota_returns_402_no_llm_no_charge(client, db_session, seed_
     from app.llm.scripted import ScriptedLLM
     mock = ScriptedLLM([])  # would raise if called; we assert it isn't
     _seed(client, db_session, mock)
-    for _ in range(settings.daily_free_calls):
-        db_session.add(CreditLedger(
-            user_id=1, scenario="today", model="deepseek-chat",
-            prompt_tokens=1, completion_tokens=1, total_tokens=2, credits=4,
-        ))
-    db_session.flush()
+    # Quota source of truth is the daily_quota_usage counter (T3); ledger rows
+    # no longer gate the cap. Pre-fill the counter to the free-tier cap.
+    _exhaust_free_quota(db_session)
     before = db_session.query(CreditLedger).count()
     resp = client.get("/api/recommend/today", headers=_auth())
     assert resp.status_code == 402
@@ -166,12 +185,8 @@ def test_today_view_only_when_quota_exhausted_with_cached_plan(client, db_sessio
     from app.models.plan import DailyPlan
     mock = ScriptedLLM([])  # would raise if called; we assert it isn't
     _seed(client, db_session, mock)
-    # Exhaust quota (3 ledger rows).
-    for _ in range(settings.daily_free_calls):
-        db_session.add(CreditLedger(
-            user_id=1, scenario="today", model="deepseek-chat",
-            prompt_tokens=1, completion_tokens=1, total_tokens=2, credits=4,
-        ))
+    # Exhaust quota via the counter table (quota source of truth post-T3).
+    _exhaust_free_quota(db_session)
     # Seed a cached DailyPlan for today (FROZEN_TODAY = 2026-07-05, pinned by
     # the autouse freeze_today fixture in routers/conftest.py).
     baby = db_session.query(Baby).filter_by(user_id=1).one()
@@ -191,7 +206,8 @@ def test_today_view_only_when_quota_exhausted_with_cached_plan(client, db_sessio
     assert body["meals"]["breakfast"]["name"]  # summary attached by router
     assert body["meals"]["lunch"] is None      # null meals preserved
     assert body["llm_explanation"] == "cached explanation text"
-    assert body["remaining_free_calls"] == 0
+    assert body["remaining_today"] == 0
+    assert body["remaining_free_calls"] == 0  # back-compat alias
     assert len(mock.calls) == 0                 # LLM never called (pure read)
     assert db_session.query(CreditLedger).count() == before  # no new ledger row
 
@@ -268,18 +284,15 @@ def test_today_under_6mo_caches_canned_plan_for_free_reload(client, db_session, 
     ).one()
     assert cached.llm_explanation is not None  # canned text
     assert all(v is None for v in cached.meals.values())
-    # Exhaust quota, then reload — view-only path serves the canned cache.
-    for _ in range(settings.daily_free_calls):
-        db_session.add(CreditLedger(
-            user_id=1, scenario="today", model="deepseek-chat",
-            prompt_tokens=1, completion_tokens=1, total_tokens=2, credits=4,
-        ))
-    db_session.flush()
+    # Exhaust quota via counter table, then reload — view-only path serves the
+    # canned cache.
+    _exhaust_free_quota(db_session)
     before = db_session.query(CreditLedger).count()
     resp2 = client.get("/api/recommend/today", headers=_auth())
     assert resp2.status_code == 200
     assert resp2.json()["llm_explanation"] == resp1.json()["llm_explanation"]
-    assert resp2.json()["remaining_free_calls"] == 0  # view-only, no charge
+    assert resp2.json()["remaining_today"] == 0  # view-only, no charge
+    assert resp2.json()["remaining_free_calls"] == 0  # alias
     assert len(mock.calls) == 0
     assert db_session.query(CreditLedger).count() == before
 
@@ -315,12 +328,8 @@ def test_regenerate_in_range_returns_fresh_plan_and_charges(client, db_session, 
 def test_regenerate_exhausted_returns_402(client, db_session, seed_data):
     mock = ScriptedLLM([])  # would raise if called; we assert it isn't
     _seed(client, db_session, mock)
-    for _ in range(settings.daily_free_calls):
-        db_session.add(CreditLedger(
-            user_id=1, scenario="today", model="deepseek-chat",
-            prompt_tokens=1, completion_tokens=1, total_tokens=2, credits=4,
-        ))
-    db_session.flush()
+    # Exhaust the free-tier quota via the counter table (new in T3).
+    _exhaust_free_quota(db_session)
     before = db_session.query(CreditLedger).count()
     resp = client.post("/api/recommend/today/regenerate", headers=_auth())
     assert resp.status_code == 402

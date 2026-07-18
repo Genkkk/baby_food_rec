@@ -5,15 +5,18 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth import get_current_user_id
+from app.auth import get_current_user, get_current_user_id  # get_current_user_id 保留给其他 router
+from app.billing.membership import daily_quota_for_tier, effective_tier
+from app.billing.quota import refund_quota_slot, reserve_quota_slot, today_usage_count
 from app.config import settings
-from app.credits import acquire_quota_lock, record_credit_deduction, today_call_count
+from app.credits import record_credit_deduction
 from app.db.session import SessionLocal, get_session
 from app.llm.openai_adapter import OpenAICompatAdapter
 from app.llm.scripted import ScriptedLLM
 from app.llm.service import LLMService
 from app.llm.usage_recorder import MeteredLLM
-from app.models.account import Baby
+from app.models.account import Baby, User
+from app.models.enums import MembershipTier
 from app.models.plan import DailyPlan
 from app.recommend.ai_pipeline import (
     recommend_by_ingredients_ai, recommend_swap_ai, recommend_today_ai,
@@ -47,24 +50,15 @@ def _get_baby_or_404(session: Session, user_id: int) -> Baby:
     return baby
 
 
-def _record_usage(
-    metered: MeteredLLM,
-    *,
-    user_id: int,
-    baby_id: int,
-    scenario: str,
+def _settle_usage(
+    metered: MeteredLLM, session: Session, *, user_id: int, baby_id: int, scenario: str,
 ) -> None:
-    """Best-effort: write one credit_ledger row if the LLM was used.
-
-    Uses a SEPARATE session (independent transaction) so a ledger failure can
-    never poison or roll back the route's recommendation transaction.
-
-    Degrade path (no usage) -> no row. Never raises: logging must not block
-    a successful recommendation.
-    """
+    """真实 LLM → 写 ledger(独立会话,best-effort);degrade(无 usage)→ 减回额度槽,
+    保留'不成功不扣'。ledger 仍用独立 SessionLocal,失败不影响推荐。"""
     usage = metered.total_usage()
     if usage is None:
-        return  # degrade path (no real LLM) -> no deduction
+        refund_quota_slot(session, user_id)   # degrade:把预留的槽还回去(同事务)
+        return
     ledger = SessionLocal()
     try:
         record_credit_deduction(
@@ -72,7 +66,7 @@ def _record_usage(
             model=settings.llm_model, usage=usage,
         )
         ledger.commit()
-    except Exception:  # best-effort: never block a recommendation on credit logging
+    except Exception:
         ledger.rollback()
         logger.exception("credit deduction failed for user %s scenario %s", user_id, scenario)
     finally:
@@ -97,22 +91,27 @@ def _meals_with_summary(session: Session, plan) -> dict:
     return out
 
 
+def _remaining_today(session: Session, user: User) -> int:
+    cap = daily_quota_for_tier(effective_tier(user))
+    return max(0, cap - today_usage_count(session, user.id))
+
+
+def _quota_exhausted_detail(tier: MembershipTier) -> str:
+    if tier == MembershipTier.vip:
+        return f"今日 {settings.vip_daily_calls} 次会员额度已用完,明日 0:00 重置"
+    return f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置"
+
+
 @router.get("/today")
 def get_today(
-    user_id: int = Depends(get_current_user_id),
+    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
     llm: LLMService = Depends(get_llm_service),
 ):
-    baby = _get_baby_or_404(session, user_id)
-    acquire_quota_lock(session, user_id)  # serialize same-user quota check+write (TOCTOU)
+    baby = _get_baby_or_404(session, user.id)
     today = date.today()
-    # VIEW-ONLY: a cached DailyPlan for today is a pure read — no LLM, no
-    # ledger write. Serve it even when quota is exhausted so users can still
-    # VIEW the plan they already generated. Quota only gates GENERATING new
-    # content (no-cache path below). The cached plan is returned regardless
-    # of llm_explanation (rule-degrade plans are still "already generated")
-    # and regardless of all-null meals (out-of-range babies' plans are
-    # viewable — the frontend handles the honest empty state).
+    # VIEW-ONLY:命中今日缓存 = 纯读,不计额、不调 LLM。用户即便额度耗尽
+    # 仍能查看已生成的计划(包括 rule-degrade 计划和 out-of-range 的空计划)。
     cached = session.execute(
         select(DailyPlan).where(DailyPlan.baby_id == baby.id, DailyPlan.date == today)
     ).scalar_one_or_none()
@@ -120,30 +119,28 @@ def get_today(
         return {
             "meals": _meals_with_summary(session, cached),
             "llm_explanation": cached.llm_explanation,
-            "remaining_free_calls": max(
-                0, settings.daily_free_calls - today_call_count(session, user_id)
-            ),
+            "tier": effective_tier(user).value,
+            "remaining_today": _remaining_today(session, user),
+            "remaining_free_calls": _remaining_today(session, user),  # 兼容旧前端
         }
-    # No cached plan -> generate new content. Quota gate fires here.
-    if today_call_count(session, user_id) >= settings.daily_free_calls:
-        raise HTTPException(
-            status_code=402,
-            detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置",
-        )
+    tier = effective_tier(user)
+    if not reserve_quota_slot(session, user.id, daily_quota_for_tier(tier)):
+        raise HTTPException(status_code=402, detail=_quota_exhausted_detail(tier))
     metered = MeteredLLM(llm)
     plan = recommend_today_ai(session, baby.id, today, metered)
-    _record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="today")
-    remaining = max(0, settings.daily_free_calls - today_call_count(session, user_id))
+    _settle_usage(metered, session, user_id=user.id, baby_id=baby.id, scenario="today")
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
-        "remaining_free_calls": remaining,
+        "tier": tier.value,
+        "remaining_today": _remaining_today(session, user),
+        "remaining_free_calls": _remaining_today(session, user),
     }
 
 
 @router.post("/today/regenerate")
 def regenerate_today(
-    user_id: int = Depends(get_current_user_id),
+    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
     llm: LLMService = Depends(get_llm_service),
 ):
@@ -157,82 +154,76 @@ def regenerate_today(
     -> canned plan, llm untouched -> no charge. The frontend hides the
     regenerate button for out-of-range babies, so this is a defensive no-op.
     """
-    baby = _get_baby_or_404(session, user_id)
-    acquire_quota_lock(session, user_id)  # serialize same-user quota check+write (TOCTOU)
+    baby = _get_baby_or_404(session, user.id)
     today = date.today()
-    # Quota gate fires BEFORE invalidating/generating so an exhausted user
-    # doesn't lose their cached plan on a 402.
-    if today_call_count(session, user_id) >= settings.daily_free_calls:
-        raise HTTPException(
-            status_code=402,
-            detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置",
-        )
+    tier = effective_tier(user)
+    # 配额门在 invalidate 之前:超额(402)不清掉缓存计划。
+    if not reserve_quota_slot(session, user.id, daily_quota_for_tier(tier)):
+        raise HTTPException(status_code=402, detail=_quota_exhausted_detail(tier))
     # Drop today's cached plan so recommend_today_ai generates a fresh one
     # (its internal cache short-circuit would otherwise return the old plan).
     invalidate_today_plan(session, baby.id, today)
     metered = MeteredLLM(llm)
     plan = recommend_today_ai(session, baby.id, today, metered)
-    _record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="today")
-    remaining = max(0, settings.daily_free_calls - today_call_count(session, user_id))
+    _settle_usage(metered, session, user_id=user.id, baby_id=baby.id, scenario="today")
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
-        "remaining_free_calls": remaining,
+        "tier": tier.value,
+        "remaining_today": _remaining_today(session, user),
+        "remaining_free_calls": _remaining_today(session, user),
     }
 
 
 @router.post("/swap")
 def swap(
     req: SwapRequest,
-    user_id: int = Depends(get_current_user_id),
+    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
     llm: LLMService = Depends(get_llm_service),
 ):
-    baby = _get_baby_or_404(session, user_id)
-    acquire_quota_lock(session, user_id)  # serialize same-user quota check+write (TOCTOU)
-    if today_call_count(session, user_id) >= settings.daily_free_calls:
-        raise HTTPException(
-            status_code=402,
-            detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置",
-        )
+    baby = _get_baby_or_404(session, user.id)
+    tier = effective_tier(user)
+    if not reserve_quota_slot(session, user.id, daily_quota_for_tier(tier)):
+        raise HTTPException(status_code=402, detail=_quota_exhausted_detail(tier))
     metered = MeteredLLM(llm)
     plan = recommend_swap_ai(
         session, baby.id, date.today(), req.meal, metered, req.exclude_recipe_id
     )
-    _record_usage(metered, user_id=user_id, baby_id=baby.id, scenario="swap")
-    remaining = max(0, settings.daily_free_calls - today_call_count(session, user_id))
+    _settle_usage(metered, session, user_id=user.id, baby_id=baby.id, scenario="swap")
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
-        "remaining_free_calls": remaining,
+        "tier": tier.value,
+        "remaining_today": _remaining_today(session, user),
+        "remaining_free_calls": _remaining_today(session, user),
     }
 
 
 @router.post("/by-ingredients")
 def by_ingredients(
     req: ByIngredientsRequest,
-    user_id: int = Depends(get_current_user_id),
+    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
     llm: LLMService = Depends(get_llm_service),
 ):
-    baby = _get_baby_or_404(session, user_id)
-    acquire_quota_lock(session, user_id)  # serialize same-user quota check+write (TOCTOU)
-    if today_call_count(session, user_id) >= settings.daily_free_calls:
-        raise HTTPException(
-            status_code=402,
-            detail=f"今日 {settings.daily_free_calls} 次免费推荐已用完,明日 0:00 重置",
-        )
+    baby = _get_baby_or_404(session, user.id)
+    tier = effective_tier(user)
+    # 功能门禁:按食材生成 = VIP 专属(免费可预览/选材,前端拦;后端 403 兜底)。
+    if tier == MembershipTier.free:
+        raise HTTPException(status_code=403, detail="按食材搭配为会员专享功能,开通会员即可使用")
+    if not reserve_quota_slot(session, user.id, daily_quota_for_tier(tier)):
+        raise HTTPException(status_code=402, detail=_quota_exhausted_detail(tier))
     metered = MeteredLLM(llm)
     plan, missing = recommend_by_ingredients_ai(
         session, baby.id, date.today(), req.meal, req.ingredients, metered
     )
-    _record_usage(
-        metered, user_id=user_id, baby_id=baby.id, scenario="by_ingredients"
-    )
-    remaining = max(0, settings.daily_free_calls - today_call_count(session, user_id))
+    _settle_usage(metered, session, user_id=user.id, baby_id=baby.id, scenario="by_ingredients")
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
         "missing": missing,
-        "remaining_free_calls": remaining,
+        "tier": tier.value,
+        "remaining_today": _remaining_today(session, user),
+        "remaining_free_calls": _remaining_today(session, user),
     }

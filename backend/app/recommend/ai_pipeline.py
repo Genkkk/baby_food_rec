@@ -53,11 +53,11 @@ def recommend_today_ai(session: Session, baby_id: int, today: date, llm: LLMServ
     # Out-of-range short-circuit (spec §3.2): babies <6mo or >24mo are
     # outside the complementary-feeding window. Return an honest all-null plan
     # with a canned explanation WITHOUT calling the LLM — so the endpoint's
-    # MeteredLLM.total_usage() stays None and _record_usage writes no ledger
-    # row (no quota charge for a guaranteed-empty result). The canned plan is
-    # still cached (upsert existing or add new) so reloads are free via the
-    # view-only path. swap/by-ingredients fall back through here, then their
-    # own no-candidate branches handle the rest.
+    # MeteredLLM.total_usage() stays None and _settle_usage refunds the
+    # reserved quota slot (no charge for a guaranteed-empty result). The
+    # canned plan is still cached (upsert existing or add new) so reloads
+    # are free via the view-only path. swap/by-ingredients fall back through
+    # here, then their own no-candidate branches handle the rest.
     if profile.age_months < 6 or profile.age_months > 24:
         canned = _UNDER_6_MSG if profile.age_months < 6 else _OVER_24_MSG
         meals = {mt.value: None for mt in _MEAL_ORDER}
