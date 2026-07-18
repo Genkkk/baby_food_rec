@@ -15,6 +15,9 @@ EXPECTED_TABLES = {
     "recipe_ingredients",
     "daily_plans",
     "meal_feedback",
+    "credit_ledger",
+    "orders",
+    "daily_quota_usage",
 }
 
 

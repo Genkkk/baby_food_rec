@@ -52,3 +52,15 @@ class FeedbackRating(str, enum.Enum):
 class PreferenceTargetType(str, enum.Enum):
     recipe = "recipe"
     ingredient = "ingredient"
+
+
+class MembershipTier(str, enum.Enum):
+    free = "free"
+    vip = "vip"
+
+
+class OrderStatus(str, enum.Enum):
+    pending = "pending"
+    paid = "paid"
+    cancelled = "cancelled"
+    refunded = "refunded"

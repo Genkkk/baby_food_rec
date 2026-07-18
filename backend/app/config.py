@@ -26,6 +26,23 @@ class Settings(BaseSettings):
     # 而非 UTC 0:00 = 北京 08:00)。
     daily_free_calls: int = 3
 
+    # VIP 每日额度(会员);免费用户用 daily_free_calls。
+    vip_daily_calls: int = 50
+
+    # 支付通道:"mock"(本期)/ 未来 "wechat"/"alipay"。get_payment_gateway() 按此返回。
+    payment_provider: str = "mock"
+
+    # 连接池:默认 SQLAlchemy 是 5+10=15,会卡住"LLM 期间持有连接"的吞吐。
+    # 调到 20+20=40(部署需确保 Postgres max_connections ≥ 实例数×40+余量)。
+    db_pool_size: int = 20
+    db_max_overflow: int = 20
+
+    # 限流(进程内 token bucket,够用到几 k DAU;scale 后换 Redis)
+    sms_rate_window_seconds: int = 60
+    sms_rate_max_per_window: int = 1          # 每 phone 每 60s 1 条
+    recommend_rate_window_seconds: int = 60
+    recommend_rate_max_per_window: int = 30   # 每 user 每 60s 30 次(额度内防脚本)
+
     # Pin the Postgres SESSION timezone so CURRENT_DATE / date(now()) align with
     # the user-facing「0:00 重置」(China midnight). The connect listener in
     # db/session.py runs `SET TIME ZONE '<app_timezone>'` on each Postgres
