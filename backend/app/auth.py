@@ -3,8 +3,11 @@ from datetime import datetime, timedelta, timezone
 import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.db.session import get_session
+from app.models.account import User
 
 _security = HTTPBearer()
 
@@ -32,3 +35,18 @@ def get_current_user_id(
     if payload is None:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
     return payload["user_id"]
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(_security),
+    session: Session = Depends(get_session),
+) -> User:
+    """解码 JWT 并加载完整 User 行(含 tier / membership_expires_at)。
+    tier 不放 JWT(避免刚付费 token 陈旧仍显示免费态),每次查库。"""
+    payload = decode_token(credentials.credentials)
+    if payload is None:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    user = session.get(User, payload["user_id"])
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+    return user
