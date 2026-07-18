@@ -11,3 +11,6 @@
 .agents/
 .superpowers/
 skills-lock.json
+
+# Local-only compose overrides (China mirrors, etc.) — never shared
+docker-compose.override.yml

@@ -5,6 +5,7 @@ services:
       POSTGRES_USER: babyfood
       POSTGRES_PASSWORD: babyfood
       POSTGRES_DB: babyfood
+      TZ: Asia/Shanghai
     ports:
       - "5432:5432"
     volumes:
@@ -14,6 +15,36 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Host is the compose service name `db`, not localhost.
+      DATABASE_URL: postgresql+psycopg://babyfood:babyfood@db:5432/babyfood
+      TZ: Asia/Shanghai
+      APP_TIMEZONE: Asia/Shanghai
+    # LLM_API_KEY / LLM_BASE_URL / LLM_MODEL injected at runtime from the local
+    # gitignored backend/.env (never baked into the image). If absent the app
+    # still boots; only the recommendation endpoints will fail.
+    env_file:
+      - backend/.env
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Inlined into the client bundle at build time — the browser reaches
+        # the backend via the host-published :8000.
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
 
 volumes:
   babyfood_pgdata:

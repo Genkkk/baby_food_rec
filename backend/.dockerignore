@@ -1,0 +1,12 @@
+# Local venv / caches — never bake into the image
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Tests aren't needed in the prod image
+tests/
+
+# Secrets must come via compose env_file at runtime, never baked into image
+.env

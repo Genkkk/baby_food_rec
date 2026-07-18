@@ -12,12 +12,15 @@ dependencies = [
     "pydantic>=2.6",
     "pydantic-settings>=2.2",
     "pyjwt>=2.8",
+    # httpx is a RUNTIME dep — app/llm/openai_adapter.py imports it to call the
+    # LLM API. (Previously mis-filed under dev extras, which only worked because
+    # the local conda env installed dev extras too.)
+    "httpx>=0.27",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
-    "httpx>=0.27",
 ]
 
 [build-system]
