@@ -7,6 +7,7 @@ from app.routers import baby as baby_router
 from app.routers import credits as credits_router
 from app.routers import feedback as feedback_router
 from app.routers import ingredients as ingredients_router
+from app.routers import membership as membership_router
 from app.routers import recommend as recommend_router
 
 app = FastAPI(title=settings.app_name)
@@ -27,6 +28,7 @@ app.include_router(baby_router.router)
 app.include_router(credits_router.router)
 app.include_router(feedback_router.router)
 app.include_router(ingredients_router.router)
+app.include_router(membership_router.router)
 app.include_router(recommend_router.router)
 
 
