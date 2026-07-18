@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth import get_current_user, get_current_user_id  # get_current_user_id 保留给其他 router
+from app.auth import decode_token, get_current_user, get_current_user_id  # get_current_user_id 保留给其他 router
 from app.billing.membership import daily_quota_for_tier, effective_tier
 from app.billing.quota import refund_quota_slot, reserve_quota_slot, today_usage_count
 from app.config import settings
@@ -18,6 +18,7 @@ from app.llm.usage_recorder import MeteredLLM
 from app.models.account import Baby, User
 from app.models.enums import MembershipTier
 from app.models.plan import DailyPlan
+from app.ratelimit import rate_limit
 from app.recommend.ai_pipeline import (
     recommend_by_ingredients_ai, recommend_swap_ai, recommend_today_ai,
 )
@@ -39,6 +40,23 @@ def get_llm_service() -> LLMService:
             settings.llm_base_url, settings.llm_api_key, settings.llm_model
         )
     return _fallback_llm
+
+
+# 限流 key:优先从 Authorization 头解码出 user_id(同一用户跨设备统一计数),
+# token 缺失/失效 → 回退客户端 IP(host)。Depends 顺序放在 user 之前,即便
+# 未鉴权请求(如 token 过期)也能按 IP 限流,避免未登录刷接口绕过限额。
+def _recommend_key(request) -> str:
+    payload = decode_token(request.headers.get("authorization", "").removeprefix("Bearer "))
+    if isinstance(payload, dict) and payload.get("user_id") is not None:
+        return f"u:{payload['user_id']}"
+    return f"ip:{request.client.host if request.client else '?'}"
+
+
+_recommend_rate_limit = rate_limit(
+    key=_recommend_key,
+    max_calls=settings.recommend_rate_max_per_window,
+    window_seconds=settings.recommend_rate_window_seconds,
+)
 
 
 def _get_baby_or_404(session: Session, user_id: int) -> Baby:
@@ -104,6 +122,7 @@ def _quota_exhausted_detail(tier: MembershipTier) -> str:
 
 @router.get("/today")
 def get_today(
+    _rl: None = Depends(_recommend_rate_limit),
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
     llm: LLMService = Depends(get_llm_service),
@@ -140,6 +159,7 @@ def get_today(
 
 @router.post("/today/regenerate")
 def regenerate_today(
+    _rl: None = Depends(_recommend_rate_limit),
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
     llm: LLMService = Depends(get_llm_service),
@@ -178,6 +198,7 @@ def regenerate_today(
 @router.post("/swap")
 def swap(
     req: SwapRequest,
+    _rl: None = Depends(_recommend_rate_limit),
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
     llm: LLMService = Depends(get_llm_service),
@@ -203,6 +224,7 @@ def swap(
 @router.post("/by-ingredients")
 def by_ingredients(
     req: ByIngredientsRequest,
+    _rl: None = Depends(_recommend_rate_limit),
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
     llm: LLMService = Depends(get_llm_service),

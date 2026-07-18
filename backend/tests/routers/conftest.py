@@ -75,8 +75,9 @@ def db_session():
 
 @pytest.fixture
 def client(db_session, mock_verification):
-    from app.routers.auth import get_verification_service
+    from app.routers.auth import get_verification_service, _sms_rate_limit
     from app.routers import recommend as _recommend
+    from app.routers.recommend import _recommend_rate_limit
     # _record_usage writes the credit_ledger row on its OWN SessionLocal()
     # (a separate transaction) so a ledger failure can't roll back the
     # recommendation. In prod that's a second Postgres connection; repoint it
@@ -85,6 +86,15 @@ def client(db_session, mock_verification):
     _recommend.SessionLocal = sessionmaker(bind=db_session.get_bind(), class_=Session)
     app.dependency_overrides[get_session] = lambda: db_session
     app.dependency_overrides[get_verification_service] = lambda: mock_verification
+    # Rate-limit bypass: the in-process fixed-window limiter is a module-level
+    # singleton shared across the whole pytest session. Without an override,
+    # ~25 recommend hits keyed on the same user_id=1 (all router tests auth as
+    # the same JWT) would approach the 30/60s prod cap and silently break the
+    # next test added. Limiter behaviour itself is covered in
+    # tests/test_ratelimit.py; router tests should be independent of prod
+    # limits, so stub both limiters to no-ops here. (Prod limits unchanged.)
+    app.dependency_overrides[_sms_rate_limit] = lambda: None
+    app.dependency_overrides[_recommend_rate_limit] = lambda: None
     yield TestClient(app)
     app.dependency_overrides.clear()
 
