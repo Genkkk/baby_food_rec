@@ -19,4 +19,4 @@ class DailyQuotaUsage(Base):
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
     usage_date: Mapped[date] = mapped_column(Date, primary_key=True)
-    call_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    call_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")

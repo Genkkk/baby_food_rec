@@ -18,7 +18,7 @@ class Order(Base):
     amount_fen: Mapped[int] = mapped_column(BigInteger)        # price in fen, snapshotted
     period_days: Mapped[int] = mapped_column(Integer)          # snapshotted from plan
     status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="pending")
-    provider: Mapped[str] = mapped_column(String(16), default="mock")
+    provider: Mapped[str] = mapped_column(String(16), default="mock", server_default="mock")
     provider_order_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
