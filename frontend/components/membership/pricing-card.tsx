@@ -36,9 +36,13 @@ const BENEFITS: Record<string, string[]> = {
   ],
 };
 
-/** Computes the per-month unit price for the "折合 ¥X/月" hint. */
+/** Computes the per-month unit price for the "折合 ¥X/月" hint.
+ *  Only shown when it carries a discount signal — i.e. period_days > 30
+ *  (yearly). On the monthly plan the hint would just echo the headline
+ *  price, so we hide it to keep the row quiet.
+ */
 function monthlyAverage(plan: Plan): number | null {
-  if (!plan.period_days || plan.period_days < 30) return null;
+  if (!plan.period_days || plan.period_days <= 30) return null;
   return Math.round((plan.price_fen / (plan.period_days / 30)) / 100);
 }
 
@@ -58,16 +62,19 @@ export function PricingCard({
   return (
     <section
       className={cn(
-        "group relative flex flex-col gap-4 overflow-hidden rounded-3xl bg-card px-5 py-6 shadow-[0_10px_40px_-18px_rgba(28,25,23,0.18)] ring-1 ring-foreground/5 transition-all duration-200 sm:px-6",
+        "group relative flex flex-col gap-4 rounded-3xl bg-card px-5 py-6 shadow-[0_10px_40px_-18px_rgba(28,25,23,0.18)] ring-1 ring-foreground/5 transition-all duration-200 sm:px-6",
         "hover:-translate-y-1 hover:shadow-[0_18px_50px_-22px_rgba(28,25,23,0.28)]",
         highlight && "ring-2 ring-primary/30",
       )}
     >
-      {/* Highlight wash — a soft warm gradient INSIDE the card, not a flat tint. */}
+      {/* Highlight wash — a soft warm gradient INSIDE the card, not a flat tint.
+          The wash div is self-contained via rounded-3xl so it follows the card's
+          corners; the section no longer needs overflow-hidden, which would clip
+          the 推荐 pill that sits above the top edge at -top-2.5. */}
       {highlight && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/8 via-primary/3 to-transparent"
+          className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/8 via-primary/3 to-transparent"
         />
       )}
 
