@@ -1,4 +1,4 @@
-import { Baby, Search, Soup, type LucideIcon } from "lucide-react";
+import { Baby, Crown, Search, Soup, type LucideIcon } from "lucide-react";
 
 /**
  * Single source of truth for the app's navigation tabs.
@@ -50,6 +50,13 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
     label: "按食材",
     shortLabel: "食材",
     icon: Search,
+    enabled: true,
+  },
+  {
+    href: "/membership",
+    label: "会员",
+    shortLabel: "会员",
+    icon: Crown,
     enabled: true,
   },
 ] as const;

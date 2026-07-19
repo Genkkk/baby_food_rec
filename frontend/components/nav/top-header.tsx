@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Crown } from "lucide-react";
 
+import { useMembership } from "@/lib/membership-context";
 import { cn } from "@/lib/utils";
 import {
   isDestinationActive,
@@ -24,6 +26,7 @@ import { QuotaChip } from "./quota-chip";
  */
 export function TopHeader() {
   const pathname = usePathname();
+  const { isVip } = useMembership();
   return (
     <header
       className={cn(
@@ -53,8 +56,23 @@ export function TopHeader() {
         <div className="flex items-center gap-3">
           {/* Global quota indicator (journey-UX Task 3) — persisted in the
               header so it's visible on every desktop page/state, not just the
-              today ready state. Reads the shared QuotaProvider. */}
+              today ready state. Reads the shared MembershipProvider (billing
+              v2; was QuotaProvider). */}
           <QuotaChip />
+          {/* Upgrade CTA (billing v2 / FE-T3) — desktop-only, free users only.
+              Uses the canonical primary-CTA vocabulary (bg-primary + soft
+              shadow) so it reads as the most prominent action in the header
+              and routes users to /membership. VIPs see nothing here — their
+              tier is communicated on /membership itself. */}
+          {!isVip && (
+            <Link
+              href="/membership"
+              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm shadow-primary/30 transition-colors hover:bg-primary/90 active:translate-y-px"
+            >
+              <Crown className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+              升级会员
+            </Link>
+          )}
           <nav aria-label="主导航">
             <ul className="flex items-center gap-1">
               {NAV_DESTINATIONS.map((dest) => (
