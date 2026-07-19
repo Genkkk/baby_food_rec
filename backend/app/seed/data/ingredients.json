@@ -348,7 +348,7 @@
     "allergen_group": null,
     "choking_hazard_level": "needs_processing",
     "nutrition": {"kcal": 207, "protein_g": 26, "iodine_ug": 4323, "iron_mg": 2.8},
-    "safety_notes": "磨成细粉/碎末作汤底;注意钠含量,少量使用;needs_processing 仅限泥/糊质地食谱引用"
+    "safety_notes": "需磨成细粉/碎末作汤底后使用;注意钠含量,少量使用;仅限泥/糊质地食谱引用"
   },
   {
     "name": "柠檬",
