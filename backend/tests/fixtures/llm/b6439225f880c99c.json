@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "b6439225f880c99c",
+  "content": "{\n  \"choices\": {\n    \"breakfast\": {\n      \"recipe_id\": 1,\n      \"reason\": \"米粉糊低敏易消化，适合8月初次加辅食宝宝\"\n    },\n    \"lunch\": {\n      \"recipe_id\": 3,\n      \"reason\": \"西兰花牛肉泥补铁且维C促吸收，无致敏风险\"\n    },\n    \"dinner\": {\n      \"recipe_id\": 4,\n      \"reason\": \"胡萝卜南瓜泥护眼易消化，作为晚餐清淡适宜\"\n    },\n    \"snack\": {\n      \"recipe_id\": 2,\n      \"reason\": \"苹果泥低敏温和，作为初次水果加餐合适\"\n    }\n  },\n  \"summary\": \"全天选择低敏、易消化、补铁的主食加餐，逐步适应新食材\"\n}",
+  "usage": {
+    "prompt_tokens": 1085,
+    "completion_tokens": 176,
+    "total_tokens": 1261
+  }
+}

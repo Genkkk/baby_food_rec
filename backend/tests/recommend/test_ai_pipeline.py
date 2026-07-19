@@ -124,16 +124,23 @@ def test_swap_writes_a_different_recipe(seed_data, db_session):
 
 def test_swap_no_change_when_pool_empty_after_exclude(seed_data, db_session):
     from app.recommend.ai_pipeline import recommend_swap_ai
-    # For an 8mo baby, lunch has exactly ONE rule-allowed candidate (西兰花牛肉泥; the 9-12
-    # lunch recipes are age-filtered). Excluding it -> empty pool -> plan unchanged.
+    from app.models.enums import AllergenType
+    from app.models.profile import BabyAllergen
+    # 6-9mo dinner candidates after T3 enrichment: 胡萝卜南瓜泥(无过敏原),
+    # 鳕鱼胡萝卜泥(鱼), 三文鱼山药泥(鱼), 菠菜蛋黄米糊(蛋). A baby confirmed-allergic
+    # to 蛋+鱼 has exactly ONE allowed candidate (胡萝卜南瓜泥). Excluding it -> empty
+    # pool -> plan unchanged, LLM not called.
     baby = make_baby(db_session, birth_date=date(2025, 11, 5))
-    lunch_id = _rid(db_session, "西兰花牛肉泥")
+    db_session.add(BabyAllergen(baby_id=baby.id, ingredient_or_group="蛋", type=AllergenType.confirmed))
+    db_session.add(BabyAllergen(baby_id=baby.id, ingredient_or_group="鱼", type=AllergenType.confirmed))
+    db_session.flush()
+    dinner_id = _rid(db_session, "胡萝卜南瓜泥")
     plan = DailyPlan(baby_id=baby.id, date=date(2026, 7, 5),
-                     meals={"lunch": {"recipe_id": lunch_id}}, llm_explanation="x")
+                     meals={"dinner": {"recipe_id": dinner_id}}, llm_explanation="x")
     db_session.add(plan); db_session.flush()
     mock = ScriptedLLM(["unused"])
-    out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "lunch", mock, exclude_recipe_id=lunch_id)
-    assert out.meals["lunch"]["recipe_id"] == lunch_id   # unchanged
+    out = recommend_swap_ai(db_session, baby.id, date(2026, 7, 5), "dinner", mock, exclude_recipe_id=dinner_id)
+    assert out.meals["dinner"]["recipe_id"] == dinner_id   # unchanged
     assert len(mock.calls) == 0                           # LLM not called (early return)
 
 

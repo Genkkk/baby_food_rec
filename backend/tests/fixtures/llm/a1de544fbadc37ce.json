@@ -1,9 +1,0 @@
-{
-  "prompt_hash": "a1de544fbadc37ce",
-  "content": "{\"choices\":{\"lunch\":{\"recipe_id\":3,\"reason\":\"仅需补西兰花，牛肉已有；营养搭配好\"}},\"summary\":\"推荐西兰花牛肉泥，只需补买西兰花，适合8月龄宝宝补铁。\"}",
-  "usage": {
-    "prompt_tokens": 226,
-    "completion_tokens": 51,
-    "total_tokens": 277
-  }
-}

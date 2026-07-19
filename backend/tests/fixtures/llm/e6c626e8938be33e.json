@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "e6c626e8938be33e",
+  "content": "{\"choices\":{\"breakfast\":{\"recipe_id\":5,\"reason\":\"蛋黄补充铁质，强化米粉易消化，适合8月龄早餐。\"}},\"summary\":\"选择蛋黄强化铁米粉作为早餐，营养均衡且安全。\"}",
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 47,
+    "total_tokens": 358
+  }
+}

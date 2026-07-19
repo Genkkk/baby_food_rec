@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "4fa1dba146c3d539",
+  "content": "{\"choices\":{\"lunch\":{\"recipe_id\":3,\"reason\":\"仅缺西兰花，补买最少，且补铁高蛋白。\"}},\"summary\":\"推荐西兰花牛肉泥，只需补买西兰花，适合8月龄宝宝补铁。\"}",
+  "usage": {
+    "prompt_tokens": 424,
+    "completion_tokens": 53,
+    "total_tokens": 477
+  }
+}
