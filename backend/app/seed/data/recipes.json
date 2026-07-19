@@ -424,9 +424,9 @@
     "min_age": 6, "max_age": 9, "texture": "puree", "meal_type": "lunch",
     "steps": ["鸡肝去筋膜去血管,切小块,冷水浸泡10分钟去血水","换清水煮5分钟至完全熟透,捞出冲净","红薯洗净去皮切薄片,上锅蒸15分钟至软烂","鸡肝、红薯加少量温水放入料理机打成细腻泥","过筛后晾至室温喂食;每周仅1-2次防维A累积"],
     "portions_by_age": {"6": "鸡肝15g+红薯30g", "7": "鸡肝20g+红薯30g", "8": "鸡肝25g+红薯40g"},
-    "nutrition": {"kcal": 90, "protein_g": 6, "iron_mg": 2, "vit_a_ug": 1500, "zinc_mg": 1},
+    "nutrition": {"kcal": 90, "protein_g": 6, "iron_mg": 2, "vit_a_ug": 2200, "zinc_mg": 1},
     "prep_min": 15, "cook_min": 20,
-    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;富铁富维A,辅食需供99%铁,肝脏每周1-2次防维A过量",
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;富铁富维A,辅食需供99%铁,肝脏每周1-2次防维A过量。单次维A(~2200µg)超日UL(600µg),但肝脏储存型维A以周平均计:周1次约315µg/d,远低于UL",
     "tags": ["补铁", "高蛋白", "维A", "限量防过量"],
     "ingredients": [{"name": "鸡肝", "amount": "20", "unit": "g"}, {"name": "红薯", "amount": "30", "unit": "g"}]
   },
@@ -448,7 +448,7 @@
     "portions_by_age": {"6": "牛肉20g+番茄20g+大米15g", "7": "牛肉30g+番茄30g+大米20g", "8": "牛肉40g+番茄30g+大米25g"},
     "nutrition": {"kcal": 110, "protein_g": 9, "iron_mg": 1.5, "vit_c_mg": 8, "carb_g": 12},
     "prep_min": 12, "cook_min": 30,
-    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;富铁辅食优先,番茄维C促非血红素铁吸收2-6倍",
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;富铁辅食优先,番茄维C促铁吸收",
     "tags": ["补铁", "维C助铁吸收", "高蛋白", "蔬菜肉搭配"],
     "ingredients": [{"name": "牛肉", "amount": "30", "unit": "g"}, {"name": "番茄", "amount": "30", "unit": "g"}, {"name": "大米", "amount": "20", "unit": "g"}]
   },

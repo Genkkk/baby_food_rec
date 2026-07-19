@@ -185,8 +185,8 @@
     "min_age_months": 6,
     "allergen_group": null,
     "choking_hazard_level": "none",
-    "nutrition": {"kcal": 165, "protein_g": 24, "iron_mg": 8, "zinc_mg": 4, "vit_a_ug": 15000},
-    "safety_notes": "富铁富维A;煮透制泥;每周1-2次防维A过量"
+    "nutrition": {"kcal": 165, "protein_g": 24, "iron_mg": 8, "zinc_mg": 4, "vit_a_ug": 10000},
+    "safety_notes": "富铁富维A;煮透制泥;每周1-2次防维A过量。维A值取《中国食物成分表》鸡肝可食部(生)约10414µg/100g,此处取整10000µg/100g"
   },
   {
     "name": "红薯",
