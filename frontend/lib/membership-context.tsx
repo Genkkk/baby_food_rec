@@ -54,8 +54,8 @@ import type { MembershipStatusResponse, MembershipTier, Plan } from "./types";
  * FIELD-NAME PARITY WITH QuOTA STATE: `remaining` / `setRemaining` / `loading`
  * / `refresh` keep their old names and semantics so consumer COMPONENT bodies
  * barely change — only the import path + hook name (`useQuota` → `useMembership`).
- * `daily` is omitted now that the cap is tier-aware (`dailyQuota`); no consumer
- * read the old `daily` field anyway, and exposing both would invite drift.
+ * `daily` is kept as an alias for `dailyQuota` so any consumer still reading the
+ * old field name keeps working; both expose the same tier-aware cap.
  */
 export interface MembershipState {
   /** Membership tier (`"free"` / `"vip"`). Default `"free"` until first fetch. */
@@ -66,6 +66,8 @@ export interface MembershipState {
   expiresAt: string | null;
   /** Tier-aware daily cap (3 for free / 50 for vip). */
   dailyQuota: number;
+  /** Alias for `dailyQuota` — kept for parity with the old `QuotaContext`. */
+  daily: number;
   /** Purchasable plans for the upgrade surfaces (label / price / period). */
   plans: Plan[];
   /** Remaining calls today (null until first fetch resolves). */
@@ -83,6 +85,7 @@ const EMPTY: Omit<MembershipState, "setRemaining" | "refresh"> = {
   isVip: false,
   expiresAt: null,
   dailyQuota: 3,
+  daily: 3,
   plans: [],
   remaining: null,
   loading: true,
@@ -133,15 +136,17 @@ export function MembershipProvider({ children }: { children: ReactNode }) {
           isVip: res.is_vip,
           expiresAt: res.expires_at,
           dailyQuota: res.daily_quota,
+          daily: res.daily_quota,
           plans: res.plans,
           remaining: res.remaining_today,
           loading: false,
         });
       } catch {
-        // Membership is decorative — it must never block the app. On failure
-        // we leave `remaining` at null so consumers keep showing the skeleton
-        // (not a misleading 0). The next `setRemaining` from a metered call
-        // or a `refresh()` will recover the live value.
+        // Decorative — never block. On a REFRESH failure after a prior
+        // success we keep the last-known `remaining` (better than flickering
+        // the chip back to a skeleton); on a MOUNT failure `remaining` stays
+        // at its EMPTY seed (null) so consumers show the skeleton until the
+        // next metered call's setRemaining or a successful refresh recovers.
         setState((s) => ({ ...s, loading: false }));
       }
     })();
