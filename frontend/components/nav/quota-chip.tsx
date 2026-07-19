@@ -2,16 +2,16 @@
 
 import { Sparkles } from "lucide-react";
 
-import { useQuota } from "@/lib/quota-context";
+import { useMembership } from "@/lib/membership-context";
 import { cn } from "@/lib/utils";
 
 /**
  * 「今日剩余 N 次」 indicator chip (journey-UX Task 3).
  *
- * Reads the shared `QuotaProvider` (one fetch of `GET /api/credits/remaining`
- * on mount) so the SAME quota state drives BOTH the desktop top-header chip
- * and the mobile bottom-nav strip — one source of truth, updated in
- * lock-step by `setRemaining` after each metered call.
+ * Reads the shared `MembershipProvider` (one fetch of
+ * `GET /api/membership/status` on mount) so the SAME quota state drives BOTH
+ * the desktop top-header chip and the mobile bottom-nav strip — one source of
+ * truth, updated in lock-step by `setRemaining` after each metered call.
  *
  * Three visual states:
  *   - loading / `remaining === null` → subtle skeleton bar (no flash of 0;
@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
  * the count ticks down across interactions.
  */
 export function QuotaChip({ className }: { className?: string }) {
-  const { remaining, loading } = useQuota();
+  const { remaining, loading } = useMembership();
 
   if (loading || remaining === null) {
     return (

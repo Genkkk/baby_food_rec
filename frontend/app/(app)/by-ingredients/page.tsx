@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
-import { useQuota } from "@/lib/quota-context";
+import { useMembership } from "@/lib/membership-context";
 import { cn } from "@/lib/utils";
 import type { ByIngredientsResponse, Ingredient, MealPick } from "@/lib/types";
 import {
@@ -66,7 +66,7 @@ type ResultState =
 
 export default function ByIngredientsPage() {
   // Only `setRemaining` is needed (to sync the global indicator post-submit).
-  const { setRemaining } = useQuota();
+  const { setRemaining } = useMembership();
 
   // Ingredient catalog (one fetch per mount; small list ~30 rows).
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);

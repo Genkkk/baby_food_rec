@@ -13,7 +13,7 @@ import {
 
 import { api, ApiError } from "@/lib/api";
 import { useBabyCtx } from "@/lib/baby-context";
-import { useQuota } from "@/lib/quota-context";
+import { useMembership } from "@/lib/membership-context";
 import { useToast } from "@/lib/toast";
 import type { DailyMeals, MealPick, RecommendResponse } from "@/lib/types";
 import { LoadingSpinner } from "@/components/nav/loading-spinner";
@@ -69,7 +69,7 @@ export default function TodayPage() {
   // metered call). Depending on the stable callback — not the whole context
   // object — keeps this `load` stable across re-renders so the mount effect
   // doesn't refetch on every quota state change.
-  const { setRemaining } = useQuota();
+  const { setRemaining } = useMembership();
   // Baby is guaranteed non-null here in production (the `(app)` layout's no-baby
   // gate redirects to /profile before this page can render). We read age_months
   // so `NoMealsToday` can branch its honest heading on age (spec §3.4). The
@@ -152,7 +152,7 @@ function TodayContent({
 }) {
   const { toast } = useToast();
   // Only `setRemaining` is needed (to sync the global indicator post-swap).
-  const { setRemaining } = useQuota();
+  const { setRemaining } = useMembership();
 
   // Meals + explanation seed from the initial fetch, then mutate locally on
   // each 换一个 (one slot's pick + the page-level explanation refresh).

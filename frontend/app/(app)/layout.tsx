@@ -4,7 +4,7 @@ import { redirect, usePathname } from "next/navigation";
 
 import { useAuth } from "@/lib/auth";
 import { BabyProvider, useBabyCtx } from "@/lib/baby-context";
-import { QuotaProvider } from "@/lib/quota-context";
+import { MembershipProvider } from "@/lib/membership-context";
 import { ToastProvider } from "@/lib/toast";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { TopHeader } from "@/components/nav/top-header";
@@ -85,14 +85,15 @@ function AppShell({ children }: { children: React.ReactNode }) {
   // swap/feedback outcomes without per-page plumbing. Its viewport is fixed
   // and pointer-events-none when empty (see lib/toast.tsx).
   //
-  // QuotaProvider (journey-UX Task 3) sits inside the protected return so it
-  // only fetches `GET /api/credits/remaining` once BOTH gates pass (a token
-  // AND a baby exist). It feeds the persistent indicators in TopHeader
-  // (desktop) and the BottomNav strip (mobile), and exposes `setRemaining`
+  // MembershipProvider (billing v2) sits inside the protected return so it
+  // only fetches `GET /api/membership/status` once BOTH gates pass (a token
+  // AND a baby exist). It is the single source of truth for BOTH quota
+  // (remaining/dailyQuota) AND membership (tier/isVip/expiresAt/plans), and
+  // exposes the same `setRemaining` sync primitive the old QuotaProvider did
   // so today / by-ingredients can sync the count after each metered call.
   return (
     <ToastProvider>
-      <QuotaProvider>
+      <MembershipProvider>
         <div className="flex min-h-dvh flex-col bg-background">
           <TopHeader />
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-10">
@@ -100,7 +101,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
           </main>
           <BottomNav />
         </div>
-      </QuotaProvider>
+      </MembershipProvider>
     </ToastProvider>
   );
 }

@@ -45,7 +45,7 @@ const {
   usePathnameMock,
   useAuthMock,
   useBabyCtxMock,
-  useQuotaMock,
+  useMembershipMock,
 } = vi.hoisted(() => ({
   // The real `redirect` throws `NEXT_REDIRECT` to abort rendering. Mirroring
   // that here lets the redirect tests assert the guard actually short-circuits
@@ -58,7 +58,7 @@ const {
   usePathnameMock: vi.fn(() => "/"),
   useAuthMock: vi.fn(),
   useBabyCtxMock: vi.fn(),
-  useQuotaMock: vi.fn(),
+  useMembershipMock: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -79,13 +79,14 @@ vi.mock("@/lib/baby-context", () => ({
   useBabyCtx: () => useBabyCtxMock(),
 }));
 
-vi.mock("@/lib/quota-context", () => ({
-  // Pass-through provider: the shell mounts a real QuotaProvider in
+vi.mock("@/lib/membership-context", () => ({
+  // Pass-through provider: the shell mounts a real MembershipProvider in
   // production, but the guard tests don't need the real fetch (covered in
-  // lib/quota-context.test.tsx). TopHeader/BottomNav read useQuota() to render
-  // the persistent chip, so stub it with a sane resolved value.
-  QuotaProvider: ({ children }: { children: React.ReactNode }) => children,
-  useQuota: () => useQuotaMock(),
+  // lib/membership-context.test.tsx). TopHeader/BottomNav read useMembership()
+  // via QuotaChip to render the persistent chip, so stub it with a sane
+  // resolved value.
+  MembershipProvider: ({ children }: { children: React.ReactNode }) => children,
+  useMembership: () => useMembershipMock(),
 }));
 
 import AppLayout from "./layout";
@@ -112,11 +113,15 @@ function withBaby() {
     refetch: vi.fn(),
   });
 }
-/** Stubbed quota so TopHeader/BottomNav render their chips without a provider fetch. */
-function withQuota() {
-  useQuotaMock.mockReturnValue({
+/** Stubbed membership so TopHeader/BottomNav render their chips without a provider fetch. */
+function withMembership() {
+  useMembershipMock.mockReturnValue({
+    tier: "free",
+    isVip: false,
+    expiresAt: null,
+    dailyQuota: 3,
+    plans: [],
     remaining: 2,
-    daily: 3,
     loading: false,
     setRemaining: vi.fn(),
     refresh: vi.fn(),
@@ -130,11 +135,11 @@ describe("(app) auth guard", () => {
     usePathnameMock.mockReturnValue("/");
     useAuthMock.mockReset();
     useBabyCtxMock.mockReset();
-    useQuotaMock.mockReset();
-    // Default to a resolved baby + quota so neither gate interferes with the
-    // auth-focused tests; auth tests override useAuth as needed.
+    useMembershipMock.mockReset();
+    // Default to a resolved baby + membership so neither gate interferes with
+    // the auth-focused tests; auth tests override useAuth as needed.
     withBaby();
-    withQuota();
+    withMembership();
   });
 
   afterEach(() => {
@@ -208,11 +213,11 @@ describe("(app) no-baby gate", () => {
     usePathnameMock.mockReturnValue("/");
     useAuthMock.mockReset();
     useBabyCtxMock.mockReset();
-    useQuotaMock.mockReset();
-    // Auth + quota are always resolved in this block — we're exercising the
-    // baby gate.
+    useMembershipMock.mockReset();
+    // Auth + membership are always resolved in this block — we're exercising
+    // the baby gate.
     authed();
-    withQuota();
+    withMembership();
   });
 
   afterEach(() => {

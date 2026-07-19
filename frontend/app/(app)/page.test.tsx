@@ -78,13 +78,20 @@ vi.mock("@/lib/api", () => ({
   ApiError: ApiErrorMock,
 }));
 
-// Quota indicator is global now (TopHeader/BottomNav read QuotaProvider).
-// TodayPage still calls `useQuota()` to sync after getToday/swap, so stub the
-// context with the captured setRemaining mock.
-vi.mock("@/lib/quota-context", () => ({
-  useQuota: () => ({
+// Quota indicator is global now (TopHeader/BottomNav read MembershipProvider).
+// TodayPage still calls `useMembership()` to sync after getToday/swap, so stub
+// the context with the captured setRemaining mock. The membership-specific
+// fields (tier/isVip/expiresAt/dailyQuota/plans) are filled with sane free-
+// tier defaults — TodayPage itself doesn't read them, but the hook contract
+// requires them to be present.
+vi.mock("@/lib/membership-context", () => ({
+  useMembership: () => ({
+    tier: "free" as const,
+    isVip: false,
+    expiresAt: null,
+    dailyQuota: 3,
+    plans: [],
     remaining: 3,
-    daily: 3,
     loading: false,
     setRemaining: setRemainingMock,
     refresh: vi.fn(),
