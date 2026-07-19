@@ -102,3 +102,17 @@ def test_band_18_24_dinner_snack_9_and_rule_clean(seed_data):
         for r in rows:
             assert r.texture == Texture.chunk, f"{r.name} 非 chunk(18-24mo)"
             assert r.source_note, f"{r.name} 缺 source_note"
+
+
+def test_full_matrix_meets_targets(seed_data):
+    """全矩阵覆盖:每个 (月龄段 × 餐次) 格至少 N 个食谱。
+
+    聚合 T3–T6 各 band 的下限,确保全矩阵没有空洞:
+        6-9mo  ≥4 / 9-12mo ≥5 / 12-18mo ≥7 / 18-24mo ≥9
+    每 band × 4 个 MealType = 16 格全部达标。
+    """
+    targets = {(6, 9): 4, (9, 12): 5, (12, 18): 7, (18, 24): 9}
+    for (a, b), need in targets.items():
+        for meal in MealType:
+            n = len(_band_recipes(seed_data, meal, a, b))
+            assert n >= need, f"{a}-{b}mo {meal.value} {n} < {need}"
