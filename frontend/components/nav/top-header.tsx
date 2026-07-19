@@ -16,11 +16,9 @@ import { QuotaChip } from "./quota-chip";
 /**
  * Desktop navigation: sticky top header, `md+` only.
  *
- * Logo (bowl + sprout mark + wordmark) on the left, the three destinations as
+ * Logo (bowl + sprout mark + wordmark) on the left, the four destinations as
  * horizontal links on the right. The active link picks up the primary tint and
- * an animated underline; placeholder links (P5b/P5c) render as visibly disabled
- * with a "即将推出" pill so desktop users see the full product shape without
- * risking a 404.
+ * an animated underline.
  *
  * Mobile gets `BottomNav` instead; this component is `hidden md:flex`.
  */

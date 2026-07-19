@@ -80,7 +80,7 @@ export function PaySheet({
       }}
     >
       <div
-        className="animate-pay-sheet-rise w-full max-w-sm rounded-3xl bg-card p-6 shadow-[0_24px_64px_-20px_rgba(28,25,23,0.42)] ring-1 ring-foreground/10"
+        className="animate-pay-sheet-rise overscroll-contain w-full max-w-sm rounded-3xl bg-card p-6 shadow-[0_24px_64px_-20px_rgba(28,25,23,0.42)] ring-1 ring-foreground/10"
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="text-lg font-bold tracking-tight text-foreground">

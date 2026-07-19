@@ -63,7 +63,7 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
 
 /**
  * A tab is "active" when its href matches the current pathname exactly (the
- * three destinations are all top-level; no nested route hierarchy to consider).
+ * four destinations are all top-level; no nested route hierarchy to consider).
  * Exposed so both nav variants apply the same active rule.
  */
 export function isDestinationActive(

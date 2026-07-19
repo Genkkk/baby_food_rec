@@ -13,14 +13,14 @@ import { QuotaChip } from "./quota-chip";
 /**
  * Mobile navigation: fixed bottom bar, `<md` only.
  *
- * 3 tabs with icon + label and ≥44px tap targets. The active tab gets a soft
- * primary tint plus a small top indicator bar (a common bottom-nav convention
- * that survives even when the icon color is muted for accessibility).
+ * 4 tabs with icon + shortLabel and ≥44px tap targets. The active tab gets a
+ * soft primary tint plus a small top indicator bar (a common bottom-nav
+ * convention that survives even when the icon color is muted for accessibility).
  *
- * Placeholder tabs (P5b/P5c) render as disabled buttons with an inline
- * "即将推出" pill so a tap gives feedback rather than dead-ending into a 404.
- * They're real, visible destinations — just not built yet — which matches the
- * brief: "render them but mark disabled".
+ * Tabs render `NavDestination.shortLabel` (推荐/档案/食材/会员) instead of the
+ * full `label` — at SE-width four full labels (今日推荐/宝宝档案/按食材/会员)
+ * crowd, and `shortLabel` is the field that exists exactly for tight mobile
+ * slots. `TopHeader` (desktop) keeps the full `label`.
  *
  * A slim quota strip (journey-UX Task 3) sits directly ABOVE the tab bar so
  * the「今日剩余 N 次」 indicator is persistent on every mobile page/state too
@@ -80,7 +80,7 @@ function TabButton({
   destination: NavDestination;
   active: boolean;
 }) {
-  const { label, shortLabel, icon: Icon, enabled } = destination;
+  const { shortLabel, icon: Icon, enabled } = destination;
 
   if (!enabled) {
     return (
@@ -143,7 +143,7 @@ function TabButton({
         aria-hidden="true"
       />
       <span className="relative text-[0.7rem] font-medium leading-none">
-        {label}
+        {shortLabel}
       </span>
     </a>
   );

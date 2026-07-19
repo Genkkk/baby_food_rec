@@ -190,14 +190,16 @@ describe("(app) auth guard", () => {
     expect(screen.getByText("protected content")).toBeTruthy();
     // No redirect.
     expect(redirectMock).not.toHaveBeenCalled();
-    // All three destinations from the shared list render in BOTH nav variants.
+    // All four destinations from the shared list render in BOTH nav variants.
     // (Both variants are mounted simultaneously; visibility is CSS-driven, so
     // we assert presence rather than visual hiding.)
-    const todayMatches = screen.getAllByText("今日推荐");
-    // Two occurrences: bottom-nav active tab label + desktop top-header active link.
-    expect(todayMatches).toHaveLength(2);
-    // P5c enables 档案 + 食材 — the "即将推出"/"即将" placeholder badges are gone
-    // and both render as real links (hrefs /profile + /by-ingredients).
+    // Bottom-nav renders shortLabel (推荐) for tight mobile slots; TopHeader
+    // (desktop) renders the full label (今日推荐). Both variants share one
+    // NAV_DESTINATIONS list, so we assert one of each here.
+    expect(screen.getByText("今日推荐")).toBeTruthy(); // desktop full label
+    expect(screen.getByText("推荐")).toBeTruthy(); // mobile short label
+    // The "即将推出"/"即将" placeholder badges are gone — every destination
+    // renders as a real link (hrefs /profile + /by-ingredients + /membership).
     expect(screen.queryByText("即将推出")).toBeNull();
     expect(screen.queryByText("即将")).toBeNull();
     const links = screen.getAllByRole("link");

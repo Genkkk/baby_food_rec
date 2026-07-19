@@ -62,7 +62,7 @@ export function PricingCard({
   return (
     <section
       className={cn(
-        "group relative flex flex-col gap-4 rounded-3xl bg-card px-5 py-6 shadow-[0_10px_40px_-18px_rgba(28,25,23,0.18)] ring-1 ring-foreground/5 transition-all duration-200 sm:px-6",
+        "group relative flex flex-col gap-4 rounded-3xl bg-card px-5 py-6 shadow-[0_10px_40px_-18px_rgba(28,25,23,0.18)] ring-1 ring-foreground/5 transition-[transform,box-shadow] duration-200 sm:px-6",
         "hover:-translate-y-1 hover:shadow-[0_18px_50px_-22px_rgba(28,25,23,0.28)]",
         highlight && "ring-2 ring-primary/30",
       )}

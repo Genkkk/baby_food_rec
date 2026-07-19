@@ -859,9 +859,15 @@ function QuotaExhaustedState({ message }: { message: string }) {
 function VipGatedState() {
   return (
     <div className="flex flex-col items-center justify-center gap-4 rounded-3xl bg-card px-6 py-12 text-center shadow-[0_10px_40px_-18px_rgba(28,25,23,0.18)] ring-1 ring-foreground/5">
-      <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <Sparkles className="size-6" strokeWidth={2.2} aria-hidden="true" />
-      </span>
+      <div className="relative flex size-16 items-center justify-center">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full bg-primary/10 blur-md"
+        />
+        <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Sparkles className="size-6" strokeWidth={2.2} aria-hidden="true" />
+        </span>
+      </div>
       <div className="flex flex-col gap-1">
         <p className="text-base font-semibold text-foreground">会员专享功能</p>
         <p className="max-w-sm text-sm text-muted-foreground">

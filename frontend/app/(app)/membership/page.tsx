@@ -243,7 +243,11 @@ function OrderHistoryBlock({ history }: { history: Order[] | null }) {
         <h2 className="text-sm font-semibold text-foreground">我的订单</h2>
       </div>
       {history === null ? (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div
+          className="flex items-center gap-2 text-sm text-muted-foreground"
+          aria-busy="true"
+          aria-live="polite"
+        >
           <Loader2
             className="size-4 animate-spin"
             strokeWidth={2.4}
