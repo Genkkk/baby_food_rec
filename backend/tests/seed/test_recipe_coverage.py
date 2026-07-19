@@ -60,3 +60,14 @@ def test_band_9_12_has_5_per_meal_and_rule_clean(seed_data):
             assert r.texture in (Texture.mash, Texture.coarse), \
                 f"{r.name} 质地 {r.texture.value} 不符 9-12mo(应为 mash/coarse)"
             assert r.source_note, f"{r.name} 缺 source_note"
+
+
+def test_band_12_18_breakfast_lunch_7_and_rule_clean(seed_data):
+    """12-18mo 批(早+午子任务):breakfast 与 lunch 各≥7 个,全部 coarse/chunk,全部有 source_note。"""
+    for meal in (MealType.breakfast, MealType.lunch):
+        rows = _band_recipes(seed_data, meal, 12, 18)
+        assert len(rows) >= 7, f"12-18mo {meal.value} 仅 {len(rows)} 个,需≥7"
+        for r in rows:
+            assert r.texture in (Texture.coarse, Texture.chunk), \
+                f"{r.name} 质地 {r.texture.value} 不符 12-18mo(应为 coarse/chunk)"
+            assert r.source_note, f"{r.name} 缺 source_note"
