@@ -495,5 +495,170 @@
     "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;蓝莓整颗噎呛需压碎打泥,富含花青素,搭配香蕉补钾",
     "tags": ["免烹", "花青素", "抗氧化", "水果加餐"],
     "ingredients": [{"name": "蓝莓", "amount": "30", "unit": "g"}, {"name": "香蕉", "amount": "50", "unit": "g"}]
+  },
+  {
+    "name": "燕麦香蕉核桃油粥",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "breakfast",
+    "steps": ["纯燕麦片加5倍水小火煮8-10分钟成软烂粥,不断搅拌防糊底","选熟透香蕉,去皮切段,用叉压成带软颗粒的泥","将香蕉泥拌入燕麦粥搅匀","滴入精炼核桃油拌匀(冷拌勿高温)","晾至室温喂食"],
+    "portions_by_age": {"9": "燕麦20g+香蕉40g+核桃油2g", "10": "燕麦25g+香蕉50g+核桃油3g", "11": "燕麦30g+香蕉60g+核桃油3g"},
+    "nutrition": {"kcal": 170, "carb_g": 28, "protein_g": 4.8, "fat_g": 3, "fiber_g": 3.8, "iron_mg": 1, "potassium_mg": 180, "omega3_g": 0.3},
+    "prep_min": 5, "cook_min": 10,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;9-12月过渡颗粒感(WHO critical window 10mo),燕麦富铁膳食纤维,香蕉补钾,核桃油助脂溶维生素吸收",
+    "tags": ["过渡质地", "全谷", "补钾", "健康脂肪"],
+    "ingredients": [{"name": "燕麦", "amount": "25", "unit": "g"}, {"name": "香蕉", "amount": "50", "unit": "g"}, {"name": "核桃油", "amount": "3", "unit": "g"}]
+  },
+  {
+    "name": "小米南瓜粗颗粒",
+    "min_age": 9, "max_age": 12, "texture": "coarse", "meal_type": "breakfast",
+    "steps": ["小米淘洗加6倍水煮成软烂粥","南瓜去皮去瓤切薄片,上锅蒸12分钟至软烂","南瓜取出用叉粗压成豌豆大颗粒(保留颗粒感,不打泥)","拌入小米粥搅匀","晾至室温喂食"],
+    "portions_by_age": {"9": "小米25g+南瓜40g", "10": "小米30g+南瓜50g", "11": "小米40g+南瓜60g"},
+    "nutrition": {"kcal": 120, "carb_g": 26, "protein_g": 2.7, "iron_mg": 0.9, "vit_a_ug": 125, "folate_ug": 5},
+    "prep_min": 5, "cook_min": 18,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;9-10月龄 lumpy 质地必须出现(Health Canada 硬期限9mo、WHO critical window 10mo),小米B族南瓜β-胡萝卜素",
+    "tags": ["过渡质地", "粗颗粒过渡", "维A", "B族"],
+    "ingredients": [{"name": "小米", "amount": "30", "unit": "g"}, {"name": "南瓜", "amount": "50", "unit": "g"}]
+  },
+  {
+    "name": "红薯玉米糊",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "breakfast",
+    "steps": ["红薯洗净去皮切薄片,上锅蒸15分钟至软烂","玉米粒(整粒噎呛风险)用料理机打成细泥或用玉米粉调糊","玉米泥/糊小火煮3分钟至熟透","红薯用叉压成带颗粒的泥,拌入玉米糊搅匀","晾至室温喂食"],
+    "portions_by_age": {"9": "红薯40g+玉米20g", "10": "红薯50g+玉米30g", "11": "红薯60g+玉米40g"},
+    "nutrition": {"kcal": 70, "carb_g": 16, "protein_g": 1, "fiber_g": 2.3, "vit_a_ug": 350},
+    "prep_min": 8, "cook_min": 18,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;玉米整粒噎呛需打泥/磨粉仅用于泥糊质地,红薯β-胡萝卜素补维A,9-12月保留软颗粒",
+    "tags": ["过渡质地", "高纤维", "维A"],
+    "ingredients": [{"name": "红薯", "amount": "50", "unit": "g"}, {"name": "玉米", "amount": "30", "unit": "g"}]
+  },
+  {
+    "name": "强化铁米粉苹果糊",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "breakfast",
+    "steps": ["强化铁米粉按包装比例用70℃温水冲调成稠糊","苹果洗净去皮去核,用擦丝器擦粗丝或刀切豌豆大碎丁(保留颗粒感)","苹果丁上锅蒸4分钟至微软(仍是颗粒)","将苹果粗粒拌入米粉糊搅匀","晾至室温喂食"],
+    "portions_by_age": {"9": "米粉25g+苹果40g", "10": "米粉30g+苹果50g", "11": "米粉35g+苹果60g"},
+    "nutrition": {"kcal": 140, "protein_g": 1.8, "iron_mg": 2.4, "carb_g": 30, "vit_c_mg": 2.5, "fiber_g": 1.2},
+    "prep_min": 5, "cook_min": 5,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;7-12月龄铁RDA 11mg/d,99%来自辅食,强化铁米粉为重要铁源;苹果粗粒过渡颗粒感",
+    "tags": ["补铁", "过渡质地", "易消化"],
+    "ingredients": [{"name": "强化铁米粉", "amount": "30", "unit": "g"}, {"name": "苹果", "amount": "50", "unit": "g"}]
+  },
+  {
+    "name": "羊肉胡萝卜洋葱粗颗粒",
+    "min_age": 9, "max_age": 12, "texture": "coarse", "meal_type": "lunch",
+    "steps": ["羊肉选瘦部位去筋膜,冷水下锅焯去血沫,换清水加姜葱水(用后弃)炖35分钟至软烂","胡萝卜去皮切薄片,上锅蒸10分钟至软","洋葱切极细末,用少量温水炒软去辛辣","羊肉、胡萝卜切成豌豆大粗粒","将羊肉、胡萝卜、洋葱末混合,加一勺肉汤稍煮,晾至室温"],
+    "portions_by_age": {"9": "羊肉30g+胡萝卜25g+洋葱8g", "10": "羊肉40g+胡萝卜30g+洋葱10g", "11": "羊肉50g+胡萝卜40g+洋葱15g"},
+    "nutrition": {"kcal": 95, "protein_g": 8, "fat_g": 5.6, "iron_mg": 0.8, "zinc_mg": 1.6, "vit_a_ug": 250},
+    "prep_min": 12, "cook_min": 38,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;7-12月龄铁RDA 11mg/d锌RDA 3mg/d,羊肉富铁富锌min_age 7mo,洋葱作调味基底少量,9-12月粗颗粒过渡",
+    "tags": ["补铁", "高蛋白", "粗颗粒过渡", "蔬菜肉搭配"],
+    "ingredients": [{"name": "羊肉", "amount": "40", "unit": "g"}, {"name": "胡萝卜", "amount": "30", "unit": "g"}, {"name": "洋葱", "amount": "10", "unit": "g"}]
+  },
+  {
+    "name": "虾肉番茄大米糊",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "lunch",
+    "steps": ["鲜虾去壳去虾线,煮透后剁成豌豆大碎粒(甲壳高致敏,首次1-2勺观察3天)","大米淘洗加6倍水煮成软粥","番茄顶部划十字,开水烫20秒去皮去籽,切小块蒸6分钟至软","软粥、虾碎、番茄一起用勺背粗压成带颗粒糊","晾至室温喂食"],
+    "portions_by_age": {"9": "虾20g+番茄25g+大米15g", "10": "虾30g+番茄30g+大米20g", "11": "虾40g+番茄30g+大米25g"},
+    "nutrition": {"kcal": 90, "protein_g": 7, "carb_g": 6, "iodine_ug": 10, "vit_c_mg": 4},
+    "prep_min": 12, "cook_min": 25,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;虾属甲壳高致敏min_age 8mo,首次少量观察3天;富碘优质蛋白,番茄维C",
+    "tags": ["高蛋白", "补碘", "高致敏-首次少量", "过渡质地"],
+    "ingredients": [{"name": "虾", "amount": "30", "unit": "g"}, {"name": "番茄", "amount": "30", "unit": "g"}, {"name": "大米", "amount": "20", "unit": "g"}]
+  },
+  {
+    "name": "鸡肝番茄洋葱糊",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "lunch",
+    "steps": ["鸡肝去筋膜去血管切小块,冷水浸泡10分钟去血水,换清水煮5分钟至完全熟透,捞出冲净","番茄去皮去籽蒸6分钟至软","洋葱切极细末炒软","鸡肝、番茄、洋葱一起用叉粗压成带软颗粒的糊(不打成细泥)","每周仅1-2次防维A累积"],
+    "portions_by_age": {"9": "鸡肝15g+番茄25g+洋葱5g", "10": "鸡肝20g+番茄30g+洋葱10g", "11": "鸡肝25g+番茄35g+洋葱10g"},
+    "nutrition": {"kcal": 50, "protein_g": 5, "iron_mg": 1.6, "vit_a_ug": 2000, "vit_c_mg": 4, "zinc_mg": 0.8},
+    "prep_min": 15, "cook_min": 12,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;鸡肝富铁富维A,每周1-2次防维A累积。单次维A(~2000µg)超7-12月日UL(600µg),但肝脏储存型维A以周平均计:周1次约285µg/d,远低于UL;番茄维C促铁吸收",
+    "tags": ["补铁", "维A", "限量防过量", "过渡质地"],
+    "ingredients": [{"name": "鸡肝", "amount": "20", "unit": "g"}, {"name": "番茄", "amount": "30", "unit": "g"}, {"name": "洋葱", "amount": "10", "unit": "g"}]
+  },
+  {
+    "name": "鳕鱼豌豆泥",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "dinner",
+    "steps": ["鳕鱼解冻,仔细检查去骨去皮切小块,柠檬汁腌5分钟去腥(用后弃柠檬)","鳕鱼上锅蒸6-8分钟至熟透,确认无刺后压碎","豌豆(整粒噎呛需压碎)加水煮8分钟至软烂,用叉压碎去粗皮","鳕鱼碎与豌豆泥混合,加少量煮豌豆汤调稠度","晾至室温喂食;首次尝试鱼类少量观察3天"],
+    "portions_by_age": {"9": "鳕鱼25g+豌豆25g", "10": "鳕鱼35g+豌豆30g", "11": "鳕鱼45g+豌豆35g"},
+    "nutrition": {"kcal": 55, "protein_g": 8, "iodine_ug": 40, "iron_mg": 0.5, "fiber_g": 1.5},
+    "prep_min": 12, "cook_min": 12,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;鳕鱼属低汞鱼min_age 6mo富碘优蛋白,鱼类首次少量观察3天;豌豆整粒噎呛需压碎打泥",
+    "tags": ["高蛋白", "补碘", "高致敏-首次少量", "过渡质地"],
+    "ingredients": [{"name": "鳕鱼", "amount": "35", "unit": "g"}, {"name": "豌豆", "amount": "30", "unit": "g"}]
+  },
+  {
+    "name": "奶酪红薯粗颗粒",
+    "min_age": 9, "max_age": 12, "texture": "coarse", "meal_type": "dinner",
+    "steps": ["红薯洗净去皮,切豌豆大丁,上锅蒸15分钟至软烂(保留粗粒感)","洋葱切极细末,用少量温水炒软去辛辣","奶酪(选低钠巴氏杀菌儿童奶酪)擦细丝","红薯粗粒、洋葱末入碗,趁热拌入奶酪丝,利用余温融化","晾至室温喂食;奶类高致敏首次少量观察3天"],
+    "portions_by_age": {"9": "奶酪10g+红薯50g+洋葱8g", "10": "奶酪15g+红薯60g+洋葱10g", "11": "奶酪20g+红薯70g+洋葱15g"},
+    "nutrition": {"kcal": 110, "protein_g": 4, "fat_g": 4, "carb_g": 12, "calcium_mg": 105, "vit_a_ug": 420, "sodium_mg": 100},
+    "prep_min": 8, "cook_min": 18,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;奶酪min_age 8mo选低钠巴氏杀菌儿童奶酪补钙,单份钠约100mg远低于1-3岁日上限1200mg;红薯β-胡萝卜素补维A",
+    "tags": ["补钙", "高致敏-首次少量", "粗颗粒过渡", "维A"],
+    "ingredients": [{"name": "奶酪", "amount": "15", "unit": "g"}, {"name": "红薯", "amount": "60", "unit": "g"}, {"name": "洋葱", "amount": "10", "unit": "g"}]
+  },
+  {
+    "name": "豆腐山药蔬菜糊",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "dinner",
+    "steps": ["北豆腐切小丁,焯水2分钟去豆腥","山药戴手套去皮(防皮肤刺激)切薄片,上锅蒸15分钟至软","洋葱切极细末,用少量温水炒软","豆腐丁、山药片、洋葱末加少量水煮2分钟,用勺背粗压成带颗粒糊(保留颗粒感)","晾至室温喂食;大豆致敏首次少量观察3天"],
+    "portions_by_age": {"9": "豆腐50g+山药25g+洋葱5g", "10": "豆腐60g+山药30g+洋葱10g", "11": "豆腐70g+山药30g+洋葱10g"},
+    "nutrition": {"kcal": 70, "protein_g": 5.4, "calcium_mg": 80, "iron_mg": 0.9, "carb_g": 5},
+    "prep_min": 10, "cook_min": 18,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;北豆腐min_age 8mo为优质植物蛋白与补钙来源(北豆腐130mg钙/100g),大豆属高致敏首次少量观察3天",
+    "tags": ["植物蛋白", "补钙", "高致敏-首次少量", "过渡质地"],
+    "ingredients": [{"name": "豆腐", "amount": "60", "unit": "g"}, {"name": "山药", "amount": "30", "unit": "g"}, {"name": "洋葱", "amount": "10", "unit": "g"}]
+  },
+  {
+    "name": "番茄牛肉山药糊",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "dinner",
+    "steps": ["牛肉去筋膜切小丁,冷水下锅焯去血沫,换清水炖30分钟至软烂","番茄顶部划十字,开水烫20秒去皮去籽,切小块蒸6分钟","山药戴手套去皮切薄片,上锅蒸15分钟至软","牛肉、番茄、山药一起用勺背粗压成带颗粒糊(保留颗粒感,不打细泥)","晾至室温喂食"],
+    "portions_by_age": {"9": "牛肉25g+番茄25g+山药25g", "10": "牛肉30g+番茄30g+山药30g", "11": "牛肉40g+番茄30g+山药30g"},
+    "nutrition": {"kcal": 100, "protein_g": 6, "iron_mg": 0.75, "zinc_mg": 1.8, "vit_c_mg": 4, "carb_g": 4},
+    "prep_min": 10, "cook_min": 32,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;牛肉富血红素铁(吸收率~25%)与锌(7-12月RDA 3mg/d),番茄维C促非血红素铁吸收2-6倍",
+    "tags": ["补铁", "高蛋白", "蔬菜肉搭配", "过渡质地"],
+    "ingredients": [{"name": "牛肉", "amount": "30", "unit": "g"}, {"name": "番茄", "amount": "30", "unit": "g"}, {"name": "山药", "amount": "30", "unit": "g"}]
+  },
+  {
+    "name": "酸奶蓝莓泥",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "snack",
+    "steps": ["蓝莓洗净(整颗噎呛风险,必须压碎或打泥),用叉压碎出汁","取无糖全脂原味酸奶入碗","将压碎的蓝莓拌入酸奶搅匀","即拌即食,室温放置不超过30分钟;奶类首次少量观察3天"],
+    "portions_by_age": {"9": "酸奶60g+蓝莓20g", "10": "酸奶80g+蓝莓30g", "11": "酸奶100g+蓝莓40g"},
+    "nutrition": {"kcal": 75, "protein_g": 2, "carb_g": 4, "fat_g": 1.2, "calcium_mg": 80, "vit_c_mg": 3, "fiber_g": 0.7},
+    "prep_min": 3, "cook_min": 0,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;酸奶min_age 8mo选无糖全脂原味,补钙+益生菌;蓝莓整颗噎呛需压碎,富含花青素;禁用蜂蜜调味(<12月)",
+    "tags": ["补钙", "益生菌", "高致敏-首次少量", "免烹", "水果加餐"],
+    "ingredients": [{"name": "酸奶", "amount": "80", "unit": "g"}, {"name": "蓝莓", "amount": "30", "unit": "g"}]
+  },
+  {
+    "name": "紫薯山药糊",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "snack",
+    "steps": ["紫薯洗净去皮切薄片,上锅蒸15分钟至软烂","山药戴手套去皮切薄片,上锅同蒸15分钟至软","紫薯、山药一起用叉压成带软颗粒的泥(保留颗粒感)","可加少量温水调至适宜稠度","晾至室温喂食"],
+    "portions_by_age": {"9": "紫薯40g+山药20g", "10": "紫薯50g+山药30g", "11": "紫薯60g+山药30g"},
+    "nutrition": {"kcal": 60, "carb_g": 13, "protein_g": 0.6, "fiber_g": 1.3},
+    "prep_min": 8, "cook_min": 18,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;紫薯富含花青素与膳食纤维,山药易消化,9-12月保留软颗粒有助质地过渡",
+    "tags": ["花青素", "高纤维", "水果加餐", "过渡质地"],
+    "ingredients": [{"name": "紫薯", "amount": "50", "unit": "g"}, {"name": "山药", "amount": "30", "unit": "g"}]
+  },
+  {
+    "name": "奶酪苹果泥",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "snack",
+    "steps": ["苹果洗净去皮去核,用擦丝器擦粗丝或刀切豌豆大碎丁","奶酪(选低钠巴氏杀菌儿童奶酪)擦细丝或切极小丁","将奶酪拌入苹果碎,室温放置2分钟令奶酪稍软","用叉轻压部分苹果出汁增加甜味,即拌即食;奶类首次少量观察3天"],
+    "portions_by_age": {"9": "奶酪8g+苹果50g", "10": "奶酪10g+苹果60g", "11": "奶酪12g+苹果70g"},
+    "nutrition": {"kcal": 70, "protein_g": 2.5, "fat_g": 2.7, "carb_g": 8, "calcium_mg": 70, "vit_c_mg": 3, "fiber_g": 1.4},
+    "prep_min": 5, "cook_min": 0,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;奶酪min_age 8mo选低钠巴氏杀菌儿童奶酪,配苹果补钙果胶维C;奶类高致敏首次少量观察3天",
+    "tags": ["补钙", "高致敏-首次少量", "免烹", "水果加餐"],
+    "ingredients": [{"name": "奶酪", "amount": "10", "unit": "g"}, {"name": "苹果", "amount": "60", "unit": "g"}]
+  },
+  {
+    "name": "豌豆香蕉泥",
+    "min_age": 9, "max_age": 12, "texture": "mash", "meal_type": "snack",
+    "steps": ["豌豆(整粒噎呛需压碎)加水煮8分钟至软烂,捞出用叉压碎去粗皮,或料理机粗打保留颗粒感","选熟透香蕉,去皮切段,用叉压成带颗粒泥","豌豆泥与香蕉泥混合搅匀","兑少量温水调至适宜稠度,晾至室温喂食"],
+    "portions_by_age": {"9": "豌豆20g+香蕉50g", "10": "豌豆30g+香蕉60g", "11": "豌豆40g+香蕉70g"},
+    "nutrition": {"kcal": 80, "protein_g": 1.6, "carb_g": 18, "fiber_g": 3, "iron_mg": 0.5, "potassium_mg": 215},
+    "prep_min": 5, "cook_min": 10,
+    "source_note": "参考中国营养学会《7~24月龄婴幼儿喂养指南》;豌豆整粒噎呛需压碎打泥,富含植物蛋白膳食纤维;香蕉补钾;9-12月软糊保留软颗粒",
+    "tags": ["高纤维", "补钾", "水果加餐", "过渡质地"],
+    "ingredients": [{"name": "豌豆", "amount": "30", "unit": "g"}, {"name": "香蕉", "amount": "60", "unit": "g"}]
   }
 ]

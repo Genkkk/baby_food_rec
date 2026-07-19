@@ -49,3 +49,14 @@ def test_band_6_9_has_4_per_meal_all_puree_and_rule_clean(seed_data):
         for r in rows:
             assert r.texture == Texture.puree, f"{r.name} 非 puree(6-9mo 应为泥)"
             assert r.source_note, f"{r.name} 缺 source_note"
+
+
+def test_band_9_12_has_5_per_meal_and_rule_clean(seed_data):
+    """9-12mo 批:每餐≥5 个食谱,全部 mash/coarse(过渡颗粒感),全部有 source_note。"""
+    for meal in MealType:
+        rows = _band_recipes(seed_data, meal, 9, 12)
+        assert len(rows) >= 5, f"9-12mo {meal.value} 仅 {len(rows)} 个,需≥5"
+        for r in rows:
+            assert r.texture in (Texture.mash, Texture.coarse), \
+                f"{r.name} 质地 {r.texture.value} 不符 9-12mo(应为 mash/coarse)"
+            assert r.source_note, f"{r.name} 缺 source_note"
