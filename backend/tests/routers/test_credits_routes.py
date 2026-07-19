@@ -1,4 +1,6 @@
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import text
 
 from app.auth import create_access_token
 from app.config import settings
@@ -24,9 +26,14 @@ def _make_vip(db_session, user_id=1):
 
 
 def _seed_usage(db_session, user_id, count):
-    """Pre-fill daily_quota_usage counter (the source of truth post-T3)."""
+    """Pre-fill daily_quota_usage counter (the source of truth post-T3).
+
+    `usage_date` MUST be the DB's CURRENT_DATE (not Python's `date.today()`) so
+    it matches what `today_usage_count` reads. SQLite's CURRENT_DATE is UTC while
+    `date.today()` is host-local — they diverge in the hours after local midnight,
+    which would make these count-based assertions flaky by time-of-day."""
     db_session.add(DailyQuotaUsage(
-        user_id=user_id, usage_date=date.today(), call_count=count,
+        user_id=user_id, usage_date=text("CURRENT_DATE"), call_count=count,
     ))
     db_session.flush()
 
