@@ -182,7 +182,8 @@
   .animate-login-pop,
   .animate-app-bloom,
   .animate-app-breathe,
-  .animate-card-swap {
+  .animate-card-swap,
+  .animate-pay-sheet-rise {
     animation: none;
   }
 }
@@ -241,4 +242,24 @@
 
 .animate-card-swap {
   animation: card-swap 0.32s ease-out both;
+}
+
+/*
+ * Mock-payment PaySheet entrance — a soft rise + slight scale that reads as
+ * "a card floated up from below", congruent with the login-rise family. CSS-
+ * only (zero JS), disabled under prefers-reduced-motion.
+ */
+@keyframes pay-sheet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pay-sheet-rise {
+  animation: pay-sheet-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
