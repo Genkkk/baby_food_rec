@@ -476,6 +476,12 @@ function QuotaExhaustedState({ message }: { message: string }) {
         </p>
         <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
       </div>
+      <Link
+        href="/membership"
+        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/30 transition-colors hover:bg-primary/90 active:translate-y-px"
+      >
+        开通会员,解除限制
+      </Link>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
 import { useMembership } from "@/lib/membership-context";
@@ -63,6 +64,14 @@ export function QuotaChip({ className }: { className?: string }) {
     >
       <Sparkles className="size-3" strokeWidth={2.4} aria-hidden="true" />
       今日剩余&nbsp;<strong className="font-semibold tabular-nums">{remaining}</strong>&nbsp;次
+      {exhausted && (
+        <Link
+          href="/membership"
+          className="ml-1 text-xs font-semibold text-primary hover:underline"
+        >
+          升级解锁
+        </Link>
+      )}
     </span>
   );
 }

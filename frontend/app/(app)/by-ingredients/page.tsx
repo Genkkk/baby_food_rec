@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   Check,
@@ -61,6 +62,7 @@ type ResultState =
   | { kind: "loading" }
   | { kind: "success"; data: ByIngredientsResponse; meal: MealKey }
   | { kind: "no-match" }
+  | { kind: "vip-gated" }
   | { kind: "quota-exhausted"; message: string }
   | { kind: "error"; message: string };
 
@@ -152,11 +154,14 @@ export default function ByIngredientsPage() {
         setResult({ kind: "success", data, meal });
       }
     } catch (err) {
-      // 402 = today's free quota spent — distinct from a generic 查找失败 so the
-      // mom knows retrying won't help (resets at 0:00). No retry button. Surface
-      // the parsed backend `detail` (carries the「明日 0:00 重置」nuance) for
-      // parity with the today page's quota-exhausted state.
-      if (err instanceof ApiError && err.status === 402) {
+      // 403 = by-ingredients is a VIP-only feature and the user is on the free
+      // tier — distinct from a 402 (quota spent, come back tomorrow). A free
+      // user hits this BEFORE any quota is charged (the backend gates at the
+      // route), so no setRemaining(0) here. Route to the VIP-gate state, which
+      // surfaces the 开通会员 CTA.
+      if (err instanceof ApiError && err.status === 403) {
+        setResult({ kind: "vip-gated" });
+      } else if (err instanceof ApiError && err.status === 402) {
         // Reflect the exhausted count in the global indicator.
         setRemaining(0);
         setResult({
@@ -674,6 +679,8 @@ function ResultArea({
 
   if (state.kind === "no-match") return <NoMatchState />;
 
+  if (state.kind === "vip-gated") return <VipGatedState />;
+
   if (state.kind === "quota-exhausted")
     return <QuotaExhaustedState message={state.message} />;
 
@@ -836,6 +843,37 @@ function QuotaExhaustedState({ message }: { message: string }) {
         </p>
         <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
       </div>
+    </div>
+  );
+}
+
+/**
+ * VIP-gate state — by-ingredients submit returned 403. 「按食材搭配」 is a
+ * member-only feature; a free user hits this BEFORE any quota is charged (the
+ * backend gates at the route). Distinct from `QuotaExhaustedState` (402): a
+ * primary Sparkles mark (not amber Clock) frames it as "upgrade to unlock"
+ * rather than "come back tomorrow", and the CTA is the canonical primary
+ * upgrade button → /membership. Reuses the same card frame as the other result
+ * states so the surface reads as one system.
+ */
+function VipGatedState() {
+  return (
+    <div className="flex flex-col items-center justify-center gap-4 rounded-3xl bg-card px-6 py-12 text-center shadow-[0_10px_40px_-18px_rgba(28,25,23,0.18)] ring-1 ring-foreground/5">
+      <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <Sparkles className="size-6" strokeWidth={2.2} aria-hidden="true" />
+      </span>
+      <div className="flex flex-col gap-1">
+        <p className="text-base font-semibold text-foreground">会员专享功能</p>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          「按食材搭配」为会员功能,开通会员即可使用
+        </p>
+      </div>
+      <Link
+        href="/membership"
+        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/30 transition-colors hover:bg-primary/90 active:translate-y-px"
+      >
+        开通会员
+      </Link>
     </div>
   );
 }
