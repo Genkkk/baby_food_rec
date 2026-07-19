@@ -135,12 +135,13 @@ def get_today(
         select(DailyPlan).where(DailyPlan.baby_id == baby.id, DailyPlan.date == today)
     ).scalar_one_or_none()
     if cached is not None:
+        remaining = _remaining_today(session, user)
         return {
             "meals": _meals_with_summary(session, cached),
             "llm_explanation": cached.llm_explanation,
             "tier": effective_tier(user).value,
-            "remaining_today": _remaining_today(session, user),
-            "remaining_free_calls": _remaining_today(session, user),  # 兼容旧前端
+            "remaining_today": remaining,
+            "remaining_free_calls": remaining,  # 兼容旧前端
         }
     tier = effective_tier(user)
     if not reserve_quota_slot(session, user.id, daily_quota_for_tier(tier)):
@@ -148,12 +149,13 @@ def get_today(
     metered = MeteredLLM(llm)
     plan = recommend_today_ai(session, baby.id, today, metered)
     _settle_usage(metered, session, user_id=user.id, baby_id=baby.id, scenario="today")
+    remaining = _remaining_today(session, user)
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
         "tier": tier.value,
-        "remaining_today": _remaining_today(session, user),
-        "remaining_free_calls": _remaining_today(session, user),
+        "remaining_today": remaining,
+        "remaining_free_calls": remaining,
     }
 
 
@@ -186,12 +188,13 @@ def regenerate_today(
     metered = MeteredLLM(llm)
     plan = recommend_today_ai(session, baby.id, today, metered)
     _settle_usage(metered, session, user_id=user.id, baby_id=baby.id, scenario="today")
+    remaining = _remaining_today(session, user)
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
         "tier": tier.value,
-        "remaining_today": _remaining_today(session, user),
-        "remaining_free_calls": _remaining_today(session, user),
+        "remaining_today": remaining,
+        "remaining_free_calls": remaining,
     }
 
 
@@ -212,12 +215,13 @@ def swap(
         session, baby.id, date.today(), req.meal, metered, req.exclude_recipe_id
     )
     _settle_usage(metered, session, user_id=user.id, baby_id=baby.id, scenario="swap")
+    remaining = _remaining_today(session, user)
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
         "tier": tier.value,
-        "remaining_today": _remaining_today(session, user),
-        "remaining_free_calls": _remaining_today(session, user),
+        "remaining_today": remaining,
+        "remaining_free_calls": remaining,
     }
 
 
@@ -241,11 +245,12 @@ def by_ingredients(
         session, baby.id, date.today(), req.meal, req.ingredients, metered
     )
     _settle_usage(metered, session, user_id=user.id, baby_id=baby.id, scenario="by_ingredients")
+    remaining = _remaining_today(session, user)
     return {
         "meals": _meals_with_summary(session, plan),
         "llm_explanation": plan.llm_explanation,
         "missing": missing,
         "tier": tier.value,
-        "remaining_today": _remaining_today(session, user),
-        "remaining_free_calls": _remaining_today(session, user),
+        "remaining_today": remaining,
+        "remaining_free_calls": remaining,
     }

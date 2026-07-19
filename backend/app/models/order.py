@@ -10,7 +10,10 @@ class Order(Base):
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    order_no: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    # unique=True backs lookups with a B-tree index in PG, so index=True is
+    # redundant (would emit a second, separate ix_orders_order_no). Keep
+    # `unique=True` only — that matches migration 7c2a1f9b4d10's uq_orders_order_no.
+    order_no: Mapped[str] = mapped_column(String(32), unique=True)
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )

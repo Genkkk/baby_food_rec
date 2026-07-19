@@ -45,6 +45,17 @@ def handle_paid_callback(
     1. 幂等:已 paid → 直接返回(防重复回调/重复 pay)。
     2. 标记 paid + paid_at + provider_order_id。
     3. activate_or_extend 叠加会员天数。
+
+    NOTE:上面的「已 paid → 直接返回」是 **app-level 的 check-then-set 幂等**
+    (Python 里读 → 判断 → 写,中间没有行锁)。mock 自助 pay 是单请求,安全。
+    但真实支付通道的 webhook 可能并行重试同一订单:两个回调同时进到
+    `if order.status == "paid"` 之前,都读到 `pending`,都会往下走 → 重复
+    activate_or_extend(天数翻倍)。接入真实通道时,必须把幂等下沉到 DB 原子层:
+
+      * `SELECT … FOR UPDATE` 锁行后再 check-then-set;或
+      * 条件 UPDATE 只让一个分支赢:
+        `UPDATE orders SET status='paid' WHERE order_no=:no AND status='pending'
+         RETURNING …`(只激活一个分支)。
     """
     order = session.execute(
         select(Order).where(Order.order_no == order_no)

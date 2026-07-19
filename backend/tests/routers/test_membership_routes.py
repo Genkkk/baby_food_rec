@@ -84,3 +84,10 @@ def test_pay_other_users_order_forbidden(client, db_session):
     # 用户 1 试图支付用户 2 的单 → 403
     r2 = client.post(f"/api/membership/orders/{order_no}/pay", headers=_auth())
     assert r2.status_code == 403
+
+
+def test_pay_unknown_order_returns_404(client, db_session):
+    _seed(db_session)
+    # Unknown order_no with valid auth → covers the `order is None` branch.
+    r = client.post("/api/membership/orders/BFRBOGUS/pay", headers=_auth())
+    assert r.status_code == 404
