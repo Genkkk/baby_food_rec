@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiFetch, API_BASE } from "./api";
+import { ApiError, api, apiFetch, API_BASE } from "./api";
 
 /**
  * Focused unit tests for the apiFetch wrapper. The `api` object is just a
@@ -179,5 +179,61 @@ describe("apiFetch", () => {
     } finally {
       globalThis.window = originalWindow;
     }
+  });
+});
+
+/**
+ * Membership API surface (billing v2). The four methods under test are thin
+ * pass-throughs to `apiFetch`, so these tests only assert that the right path,
+ * HTTP method, and (where relevant) JSON body are produced. `fetch` is mocked
+ * via the same `vi.spyOn(globalThis, "fetch")` idiom used above.
+ */
+describe("api membership", () => {
+  let fetchMock: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+    fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(okResponse({ ok: true }));
+  });
+
+  it("getMembershipStatus GETs /api/membership/status", async () => {
+    await api.getMembershipStatus();
+
+    const [url, init] = fetchMock.mock.lastCall!;
+    expect(String(url)).toContain("/api/membership/status");
+    // apiFetch follows the fetch default (method undefined = GET) for reads,
+    // matching the existing `getBaby` / `getToday` style — so we assert that
+    // no write method is set rather than an explicit "GET".
+    expect(init?.method ?? "GET").toBe("GET");
+    expect(init?.body).toBeUndefined();
+  });
+
+  it("createMembershipOrder POSTs plan_id", async () => {
+    await api.createMembershipOrder("monthly");
+
+    const [url, init] = fetchMock.mock.lastCall!;
+    expect(String(url)).toContain("/api/membership/orders");
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(init?.body as string)).toEqual({ plan_id: "monthly" });
+  });
+
+  it("payOrder POSTs the pay path", async () => {
+    await api.payOrder("BFR123");
+
+    const [url, init] = fetchMock.mock.lastCall!;
+    expect(String(url)).toContain("/api/membership/orders/BFR123/pay");
+    expect(init?.method).toBe("POST");
+  });
+
+  it("listMembershipOrders GETs /api/membership/orders", async () => {
+    await api.listMembershipOrders();
+
+    const [url, init] = fetchMock.mock.lastCall!;
+    expect(String(url)).toContain("/api/membership/orders");
+    expect(init?.method ?? "GET").toBe("GET");
+    expect(init?.body).toBeUndefined();
   });
 });

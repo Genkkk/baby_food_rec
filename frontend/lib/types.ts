@@ -6,6 +6,14 @@ export interface User {
   id: number;
   phone: string;
   nickname: string | null;
+  /**
+   * Membership tier (billing v2). Optional so existing `auth_user` localStorage
+   * JSON written before this field existed still validates in `readStoredUser`.
+   * The `/auth/sms/login` response also omits it today; refresh flow can re-hydrate.
+   */
+  tier?: MembershipTier;
+  /** ISO timestamp; null/absent when the user is on the free tier. */
+  membership_expires_at?: string | null;
 }
 
 export interface Baby {
@@ -73,10 +81,64 @@ export interface DailyMeals {
 export interface RecommendResponse {
   meals: DailyMeals;
   llm_explanation: string | null;
-  /** Daily free-quota remaining after this call (billing v1: 3/day). 0 → next call 402s. */
+  /**
+   * Tier-aware alias of `remaining_today` (billing v2: cap depends on the
+   * user's effective tier — free=3, vip=50). 0 → the next call 402s.
+   */
   remaining_free_calls: number;
 }
 
 export interface ByIngredientsResponse extends RecommendResponse {
   missing: string[];
+}
+
+/**
+ * Membership tier (billing v2). Backend stores as a string column
+ * (`models/account.User.tier`); the `/auth` refresh flow does NOT include it
+ * in the token — it's re-read from the DB on every authenticated request so a
+ * freshly-paid upgrade is visible without re-login.
+ */
+export type MembershipTier = "free" | "vip";
+
+/**
+ * Purchasable plan row. The backend (`billing/plans.py`) is the single source
+ * of truth for `price_fen` / `period_days` — the client never sends an amount.
+ */
+export interface Plan {
+  plan_id: string; // "monthly" | "yearly"
+  label: string; // 月卡 / 年卡
+  price_fen: number; // 1800 / 12800
+  period_days: number; // 30 / 365
+}
+
+/**
+ * `GET /api/membership/status` body. `daily_quota` is tier-aware (3 / 50);
+ * `remaining_today` is `max(0, daily_quota - today_usage_count)`.
+ */
+export interface MembershipStatusResponse {
+  tier: MembershipTier;
+  is_vip: boolean;
+  expires_at: string | null;
+  daily_quota: number;
+  remaining_today: number;
+  plans: Plan[];
+}
+
+/** Membership order row (created + listed server-side; paid via `payOrder`). */
+export interface Order {
+  order_no: string;
+  plan_id: string;
+  amount_fen: number;
+  status: "pending" | "paid" | "cancelled" | "refunded";
+  paid_at: string | null;
+}
+
+/**
+ * `POST /api/membership/orders/{order_no}/pay` body. Mock gateway is
+ * self-service (synchronous), so `status` is always `"paid"` on success;
+ * real gateways would instead return a `pay_url` for client-side redirect.
+ */
+export interface PayResponse {
+  status: string;
+  membership: { tier: MembershipTier; expires_at: string | null };
 }

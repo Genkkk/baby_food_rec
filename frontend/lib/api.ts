@@ -3,6 +3,9 @@ import type {
   Baby,
   ByIngredientsResponse,
   Ingredient,
+  MembershipStatusResponse,
+  Order,
+  PayResponse,
   Preferences,
   RecommendResponse,
   TriedIngredient,
@@ -189,10 +192,16 @@ export const api = {
     }),
 
   // Credits (journey-UX Task 3) — drives the global remaining-calls indicator.
+  // `remaining_today` / `daily_quota` are the tier-aware source of truth
+  // (billing v2); `remaining_free_calls` / `daily_free_calls` are backcompat
+  // aliases whose values are also tier-aware.
   getRemaining: () =>
-    apiFetch<{ remaining_free_calls: number; daily_free_calls: number }>(
-      "/api/credits/remaining",
-    ),
+    apiFetch<{
+      remaining_today: number;
+      remaining_free_calls: number;
+      daily_quota: number;
+      daily_free_calls: number;
+    }>("/api/credits/remaining"),
 
   // Feedback
   feedback: (data: {
@@ -209,4 +218,23 @@ export const api = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+
+  // Membership (billing v2) — status reads tier-aware quota; pay is mock self-service.
+  getMembershipStatus: () =>
+    apiFetch<MembershipStatusResponse>("/api/membership/status"),
+  createMembershipOrder: (plan_id: string) =>
+    apiFetch<{
+      order_no: string;
+      plan_id: string;
+      amount_fen: number;
+      provider: string;
+    }>("/api/membership/orders", {
+      method: "POST",
+      body: JSON.stringify({ plan_id }),
+    }),
+  payOrder: (order_no: string) =>
+    apiFetch<PayResponse>(`/api/membership/orders/${order_no}/pay`, {
+      method: "POST",
+    }),
+  listMembershipOrders: () => apiFetch<Order[]>("/api/membership/orders"),
 };
