@@ -15,5 +15,8 @@ CLAUDE.md
 frontend/CLAUDE.md
 frontend/AGENTS.md
 
+# Local-only design/plan docs (superpowers working docs, not shared)
+docs/superpowers/
+
 # Local-only compose overrides (China mirrors, etc.) — never shared
 docker-compose.override.yml
