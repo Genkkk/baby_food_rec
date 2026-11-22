@@ -1,0 +1,264 @@
+/**
+ * TinyTable domain schema.
+ *
+ * The single source of truth shared by the food/recipe database
+ * (src/data/*), the safety engine (safety.ts), the recommendation agent
+ * (agent.ts) and the UI. Pure data + pure functions — no framework imports
+ * so everything is unit-testable in isolation.
+ */
+
+/** US "Big 9" allergens (FASTER Act 2021 added sesame). */
+export type AllergenGroup =
+  | "milk"
+  | "egg"
+  | "peanut"
+  | "tree_nut"
+  | "wheat"
+  | "soy"
+  | "sesame"
+  | "fish"
+  | "shellfish";
+
+export const ALLERGEN_GROUPS: readonly AllergenGroup[] = [
+  "milk",
+  "egg",
+  "peanut",
+  "tree_nut",
+  "wheat",
+  "soy",
+  "sesame",
+  "fish",
+  "shellfish",
+] as const;
+
+export const ALLERGEN_LABELS: Record<AllergenGroup, string> = {
+  milk: "Milk (dairy)",
+  egg: "Egg",
+  peanut: "Peanut",
+  tree_nut: "Tree nuts",
+  wheat: "Wheat (gluten)",
+  soy: "Soy",
+  sesame: "Sesame",
+  fish: "Fish",
+  shellfish: "Shellfish",
+};
+
+export type FoodCategory =
+  | "grain"
+  | "vegetable"
+  | "fruit"
+  | "meat"
+  | "fish"
+  | "dairy"
+  | "legume"
+  | "egg"
+  | "nut_seed"
+  | "fat_oil"
+  | "herb_spice"
+  | "pantry";
+
+export const CATEGORY_LABELS: Record<FoodCategory, string> = {
+  grain: "Grains",
+  vegetable: "Vegetables",
+  fruit: "Fruits",
+  meat: "Meat",
+  fish: "Fish & seafood",
+  dairy: "Dairy",
+  legume: "Legumes",
+  egg: "Eggs",
+  nut_seed: "Nuts & seeds",
+  fat_oil: "Fats & oils",
+  herb_spice: "Herbs & spices",
+  pantry: "Pantry staples",
+};
+
+/**
+ * Choking hazard classification.
+ * - none: safe when served in the recipe's texture
+ * - needs_processing: must be puréed/mashed/grated (e.g. raw carrot, nuts)
+ * - age_shape_rule: safe only with a specific cut/shape at young ages
+ *   (grapes, cherry tomatoes, hot dogs — see `shapeRule`)
+ */
+export type ChokingHazard = "none" | "needs_processing" | "age_shape_rule";
+
+export interface Nutrition {
+  kcal: number;
+  proteinG: number;
+  carbG: number;
+  fatG: number;
+  fiberG: number;
+  ironMg: number;
+  calciumMg: number;
+  zincMg: number;
+  vitCMg: number;
+  vitDUg: number;
+  /** Vitamin A as RAE micrograms. */
+  vitAUg: number;
+  /** Omega-3 fatty acids (EPA+DHA or ALA where noted), grams. */
+  omega3G: number;
+  cholineMg: number;
+  potassiumMg: number;
+  vitaminEMg: number;
+}
+
+export interface Food {
+  /** kebab-case stable id, referenced by recipes */
+  id: string;
+  name: string;
+  category: FoodCategory;
+  /** minimum age in completed months */
+  minAgeMonths: number;
+  allergenGroup: AllergenGroup | null;
+  chokingHazard: ChokingHazard;
+  /** For age_shape_rule foods: the exact safe serving shape. */
+  shapeRule?: string;
+  /** Per 100 g edible portion (cooked where applicable). All fields optional. */
+  nutrition: Partial<Nutrition>;
+  /** Flag for iron-rich first foods (AAP emphasis). */
+  ironRich?: boolean;
+  /** Free-text safety / prep note surfaced in the UI. */
+  notes?: string;
+  tags?: string[];
+}
+
+export type Texture = "puree" | "mash" | "soft_pieces" | "chunks" | "finger_food";
+
+export const TEXTURE_LABELS: Record<Texture, string> = {
+  puree: "Smooth purée",
+  mash: "Soft mash",
+  soft_pieces: "Soft pieces",
+  chunks: "Chunky",
+  finger_food: "Finger food",
+};
+
+export type MealSlot = "breakfast" | "lunch" | "dinner" | "snack";
+
+export const MEAL_SLOT_LABELS: Record<MealSlot, string> = {
+  breakfast: "Breakfast",
+  lunch: "Lunch",
+  dinner: "Dinner",
+  snack: "Snack",
+};
+
+/** Feeding stages mapped to completed months. */
+export type StageId = 1 | 2 | 3 | 4;
+
+export interface StageInfo {
+  id: StageId;
+  name: string;
+  minAgeMonths: number;
+  maxAgeMonths: number;
+  textures: Texture[];
+  blurb: string;
+}
+
+export type FeedingApproach = "puree" | "blw" | "mixed";
+
+export type DietStyle =
+  | "none"
+  | "vegetarian"
+  | "vegan"
+  | "pescatarian"
+  | "halal"
+  | "kosher"
+  | "gluten_free";
+
+export const DIET_STYLE_LABELS: Record<DietStyle, string> = {
+  none: "No restrictions",
+  vegetarian: "Vegetarian",
+  vegan: "Vegan",
+  pescatarian: "Pescatarian",
+  halal: "Halal",
+  kosher: "Kosher",
+  gluten_free: "Gluten-free",
+};
+
+export interface RecipeIngredient {
+  foodId: string;
+  /** e.g. "1/2 cup (60 g)" US customary first, metric in parens. */
+  amountUs: string;
+  amountMetric: string;
+}
+
+export interface Recipe {
+  id: string;
+  name: string;
+  minAgeMonths: number;
+  maxAgeMonths: number;
+  stage: StageId;
+  texture: Texture;
+  /** Which meal slots this recipe can fill. */
+  mealSlots: MealSlot[];
+  /** Feeding approaches this recipe suits. */
+  approach: FeedingApproach[];
+  prepMin: number;
+  cookMin: number;
+  /** Batch size in toddler servings (omitted = single serving). */
+  servingsPerBatch?: number;
+  steps: string[];
+  ingredients: RecipeIngredient[];
+  nutritionPerServing: Partial<Nutrition>;
+  /** Serving / BLW-shape / storage tips. */
+  tips?: string[];
+  tags: string[];
+  /** Guidance source note, e.g. "Aligned with NHS Start4Life". */
+  sourceNote?: string;
+}
+
+export interface BabyProfile {
+  name: string;
+  birthDate: string; // ISO yyyy-mm-dd
+  feedingApproach: FeedingApproach;
+  dietStyle: DietStyle;
+  /** Confirmed or suspected allergies — hard blocked everywhere. */
+  allergenAvoid: AllergenGroup[];
+  dislikedFoodIds: string[];
+  likedFoodIds: string[];
+  units: "us" | "metric";
+}
+
+export type ExposureStatus = "untried" | "observing" | "cleared" | "reacted";
+
+export interface AllergenExposure {
+  group: AllergenGroup;
+  /** ISO date of first introduction */
+  firstTriedDate: string;
+  status: Exclude<ExposureStatus, "untried">;
+}
+
+/** A rule-engine verdict for one candidate recipe. */
+export interface SafetyVerdict {
+  blocked: boolean;
+  /** Violation codes, e.g. "honey_under_12m". */
+  codes: string[];
+  /** Human-readable notes to surface to the parent. */
+  messages: string[];
+  /** Warn-level notes (not blocking, but show them). */
+  warnings: string[];
+}
+
+export interface PlanPick {
+  recipeId: string;
+  /** Why the agent picked this (1–2 short sentences). */
+  reason: string;
+  /** Warn-level safety notes for this pick. */
+  safetyNotes: string[];
+  /** Allergen group this meal introduces for the first time, if any. */
+  introducesAllergen: AllergenGroup | null;
+}
+
+export interface DayPlan {
+  date: string; // ISO date planned for
+  meals: Partial<Record<MealSlot, PlanPick | null>>;
+  /** One-line day summary from the agent. */
+  summary: string;
+  /** Stage the plan was generated for. */
+  stageId: StageId;
+}
+
+export interface PlanHistoryEntry {
+  date: string;
+  mealSlot: MealSlot;
+  recipeId: string;
+  action: "served" | "swapped" | "rejected";
+}

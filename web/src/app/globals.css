@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  /* TinyTable palette — warm editorial nursery */
+  --color-cream: #faf6ee;
+  --color-cream-deep: #f3ecdd;
+  --color-paper: #fffdf8;
+  --color-ink: #26332a;
+  --color-ink-soft: #5a6a5e;
+  --color-forest: #2f5238;
+  --color-forest-deep: #22402b;
+  --color-sage: #9db8a2;
+  --color-sage-soft: #dce8dd;
+  --color-clay: #d9724f;
+  --color-clay-deep: #c05f3d;
+  --color-apricot: #f2c37e;
+  --color-apricot-soft: #fae9c9;
+  --color-berry: #b04a6e;
+  --color-berry-soft: #f6dde5;
+  --color-sky-soft: #dde8ee;
+  --color-sky-ink: #33566b;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-karla), system-ui, sans-serif;
+
+  --radius-xl2: 1.75rem;
+  --radius-blob: 2.25rem;
+
+  --shadow-lift: 0 1px 2px rgb(38 51 42 / 0.06), 0 8px 24px -8px rgb(38 51 42 / 0.18);
+  --shadow-sticker: 0 2px 0 0 rgb(38 51 42 / 0.9);
+
+  --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade: fade 0.9s ease both;
+  --animate-pop: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-wiggle: wiggle 2.8s ease-in-out infinite;
+  --animate-bob: bob 5s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-apricot);
+  color: var(--color-ink);
+}
+
+/* ---- Signature effects ---- */
+
+/* Paper grain overlay — gives the cream background a print-like tooth */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hand-drawn dashed connector between steps */
+.dotted-connector {
+  background-image: linear-gradient(to bottom, var(--color-sage) 55%, transparent 45%);
+  background-size: 2px 12px;
+  background-repeat: repeat-y;
+}
+
+/* Sticker badge — solid offset shadow, tiny rotation */
+.sticker {
+  box-shadow: var(--shadow-sticker);
+  border: 1.5px solid var(--color-ink);
+}
+
+/* Underline marker highlight for hero words */
+.marker {
+  background-image: linear-gradient(100deg, transparent 0.5%, var(--color-apricot) 4%, var(--color-apricot) 96%, transparent 98%);
+  background-repeat: no-repeat;
+  background-size: 100% 46%;
+  background-position: 0 78%;
+}
+
+/* Card hover lift */
+.lift {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lift:hover {
+  transform: translateY(-4px) rotate(-0.35deg);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Staggered reveal helper (children animate in sequence) */
+.stagger > * {
+  animation: var(--animate-rise);
+}
+.stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger > *:nth-child(2) { animation-delay: 0.12s; }
+.stagger > *:nth-child(3) { animation-delay: 0.19s; }
+.stagger > *:nth-child(4) { animation-delay: 0.26s; }
+.stagger > *:nth-child(5) { animation-delay: 0.33s; }
+.stagger > *:nth-child(6) { animation-delay: 0.40s; }
+.stagger > *:nth-child(7) { animation-delay: 0.47s; }
+.stagger > *:nth-child(8) { animation-delay: 0.54s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *, [class*="animate-"] {
+    animation: none !important;
+  }
+  .lift, .lift:hover {
+    transform: none;
+  }
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 3px solid var(--color-clay);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Print: recipe cards print clean */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

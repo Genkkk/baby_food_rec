@@ -1,0 +1,451 @@
+import { FOODS, foodIndex } from "@/data/foods";
+import { RECIPES } from "@/data/recipes";
+import { checkRecipe, introducedAllergens } from "./safety";
+
+/** Injectable data sources — tests pass fixtures; prod uses the defaults. */
+export interface AgentDeps {
+  recipes: Recipe[];
+  foods: Map<string, Food>;
+}
+
+export const defaultDeps: AgentDeps = {
+  recipes: RECIPES,
+  foods: foodIndex(),
+};
+import { stageForAge } from "./stages";
+import {
+  ALLERGEN_LABELS,
+  type AllergenExposure,
+  type AllergenGroup,
+  type BabyProfile,
+  type DayPlan,
+  type Food,
+  type MealSlot,
+  type PlanHistoryEntry,
+  type PlanPick,
+  type Recipe,
+} from "./types";
+
+/**
+ * TinyTable recommendation agent.
+ *
+ * Pipeline (guardrailed — deterministic core, optional LLM narration):
+ *   1. Filter: slot fit, feeding approach, diet style, hard safety rules.
+ *   2. Score: iron coverage, variety vs history, taste preferences,
+ *      allergen-introduction priority, pantry coverage, time budget.
+ *   3. Select with day-level constraints: no recipe twice in one day,
+ *      at most ONE brand-new allergen per day.
+ *   4. Guardrail: every final pick is re-checked by the safety engine.
+ *
+ * The agent is fully deterministic given (profile, date, history, exposures)
+ * so tests are stable and plans are explainable. An optional LLM pass
+ * (llm.ts) may rewrite narration but can never change picks.
+ */
+
+export const ALL_MEAL_SLOTS: MealSlot[] = ["breakfast", "lunch", "dinner", "snack"];
+
+/** Evidence-based introduction priority (peanut & egg lead — LEAP/EAT). */
+const ALLERGEN_PRIORITY: AllergenGroup[] = [
+  "peanut",
+  "egg",
+  "milk",
+  "wheat",
+  "soy",
+  "sesame",
+  "fish",
+  "tree_nut",
+  "shellfish",
+];
+
+/** Days an allergen stays "observing" after first taste. */
+export const OBSERVATION_DAYS = 2;
+
+export interface AgentInput {
+  profile: BabyProfile;
+  date: string; // ISO date the plan is for
+  history: PlanHistoryEntry[]; // recent served/swapped/rejected entries
+  exposures: AllergenExposure[];
+  /** Pantry mode: foods on hand. */
+  pantryFoodIds?: string[];
+  /** Swap mode: only refill this slot. */
+  slotFocus?: MealSlot | null;
+  /** Swap mode: recipe ids to exclude (e.g. the one being swapped away). */
+  excludeRecipeIds?: string[];
+}
+
+export interface AgentOutput {
+  plan: DayPlan;
+  /** Per-slot blocking notes surfaced in dev/tests. */
+  guardrailNotes: string[];
+}
+
+// ---------- diet style filtering ----------
+
+const MEAT_CATEGORIES = new Set(["meat"]);
+const FISH_CATEGORIES = new Set(["fish"]);
+const DAIRY_CATEGORIES = new Set(["dairy"]);
+
+function violatesDietStyle(recipe: Recipe, foods: Map<string, Food>, style: BabyProfile["dietStyle"]): boolean {
+  if (style === "none") return false;
+  const ings = recipe.ingredients.map((i) => foods.get(i.foodId)).filter(Boolean) as Food[];
+  const cats = new Set(ings.map((f) => f.category));
+  const hasMeat = ings.some((f) => MEAT_CATEGORIES.has(f.category));
+  const hasFish = ings.some((f) => FISH_CATEGORIES.has(f.category));
+  const hasDairy = ings.some((f) => DAIRY_CATEGORIES.has(f.category));
+  const hasEgg = ings.some((f) => f.category === "egg");
+  const hasPork = recipe.ingredients.some((i) => i.foodId === "pork" || i.foodId === "bacon" || i.foodId === "ham" || i.foodId === "sausage");
+  const hasShellfish = ings.some((f) => f.allergenGroup === "shellfish");
+  const hasGluten = ings.some((f) => f.allergenGroup === "wheat");
+
+  switch (style) {
+    case "vegetarian":
+      return hasMeat || hasFish;
+    case "vegan":
+      return hasMeat || hasFish || hasDairy || hasEgg ||
+        recipe.ingredients.some((i) => i.foodId === "honey");
+    case "pescatarian":
+      return hasMeat;
+    case "halal":
+      return hasPork;
+    case "kosher":
+      return hasPork || hasShellfish || (hasMeat && hasDairy);
+    case "gluten_free":
+      return hasGluten || cats.has("grain") && recipe.ingredients.some((i) => {
+        const f = foods.get(i.foodId);
+        return f?.id === "bread-whole-wheat" || f?.id === "pasta-small" || f?.id === "couscous" || f?.id === "flour-tortilla";
+      });
+  }
+  return false;
+}
+
+// ---------- scoring ----------
+
+/** Deterministic 0..n-1 hash so the same input always yields the same plan. */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+function daysBetween(a: string, b: string): number {
+  return Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+}
+
+interface ScoredCandidate {
+  recipe: Recipe;
+  score: number;
+  introduces: AllergenGroup[];
+  matchedPantry: number;
+  missingPantry: number;
+}
+
+function scoreCandidates(
+  candidates: Recipe[],
+  ctx: {
+    slot: MealSlot;
+    profile: BabyProfile;
+    ageMonths: number;
+    date: string;
+    history: PlanHistoryEntry[];
+    exposures: AllergenExposure[];
+    pantry: Set<string>;
+    pickedToday: Set<string>;
+    newAllergenToday: AllergenGroup | null;
+    foods: Map<string, Food>;
+  },
+): ScoredCandidate[] {
+  const scored: ScoredCandidate[] = [];
+  const triedGroups = new Set(ctx.exposures.map((e) => e.group));
+  const observing = ctx.exposures.filter((e) => e.status === "observing");
+  const avoid = new Set(ctx.profile.allergenAvoid);
+
+  for (const recipe of candidates) {
+    let score = 0;
+
+    // Iron coverage — the #1 nutritional job of the first year.
+    const iron = recipe.nutritionPerServing.ironMg ?? 0;
+    score += Math.min(iron, 3) * 2.5;
+    if (recipe.tags.includes("iron-rich")) score += 3;
+
+    // Variety — strongly avoid repeats within 4 days, mildly after.
+    const recentSameSlot = ctx.history.filter(
+      (h) => h.recipeId === recipe.id && h.mealSlot === ctx.slot,
+    );
+    const lastSame = recentSameSlot
+      .map((h) => daysBetween(h.date, ctx.date))
+      .filter((d) => d >= 0)
+      .sort((a, b) => a - b)[0];
+    if (lastSame !== undefined) {
+      score -= lastSame <= 1 ? 14 : lastSame <= 3 ? 9 : 4;
+    }
+    const lastAny = ctx.history
+      .filter((h) => h.recipeId === recipe.id)
+      .map((h) => daysBetween(h.date, ctx.date))
+      .filter((d) => d >= 0)
+      .sort((a, b) => a - b)[0];
+    if (lastAny !== undefined && lastAny <= 1) score -= 5;
+    if (ctx.history.some((h) => h.recipeId === recipe.id && h.action === "rejected" && daysBetween(h.date, ctx.date) <= 10)) {
+      score -= 12; // recently rejected — give it a rest
+    }
+
+    // Taste preferences.
+    const ings = recipe.ingredients.map((i) => ctx.foods.get(i.foodId)).filter(Boolean) as Food[];
+    for (const f of ings) {
+      if (ctx.profile.likedFoodIds.includes(f.id)) score += 3;
+      if (ctx.profile.dislikedFoodIds.includes(f.id)) score -= 3;
+    }
+
+    // Allergen introduction priority — the wedge feature.
+    const introduces = introducedAllergens(recipe, ctx.foods, ctx.exposures, ctx.profile.allergenAvoid);
+    if (introduces.length > 0) {
+      if (observing.length > 0 || ctx.newAllergenToday) {
+        score -= 6; // one new allergen per day, none while observing
+      } else {
+        const best = introduces
+          .map((g) => ALLERGEN_PRIORITY.indexOf(g))
+          .sort((a, b) => a - b)[0];
+        score += 7 - Math.min(best, 6); // peanut/egg get the biggest boost
+      }
+    }
+    // Maintenance: keep serving tolerated allergens (LEAP insight).
+    if (ings.some((f) => {
+      const g = f.allergenGroup;
+      return g && triedGroups.has(g) && !avoid.has(g);
+    })) {
+      score += 1.5;
+    }
+
+    // Pantry mode — reward coverage, gently.
+    let matchedPantry = 0;
+    let missingPantry = 0;
+    if (ctx.pantry.size > 0) {
+      for (const ing of recipe.ingredients) {
+        if (ctx.pantry.has(ing.foodId)) matchedPantry++;
+        else missingPantry++;
+      }
+      const coverage = matchedPantry / recipe.ingredients.length;
+      score += coverage * 6;
+    }
+
+    // Stage fit — exact stage beats stretching.
+    const stage = stageForAge(ctx.ageMonths);
+    if (stage && recipe.stage === stage.id) score += 2;
+
+    // Weeknight speed at dinner.
+    if (ctx.slot === "dinner" || ctx.slot === "lunch") {
+      if (recipe.prepMin + recipe.cookMin <= 15) score += 1.5;
+    }
+
+    // Deterministic variety jitter so the same picks don't repeat daily.
+    score += (hash(recipe.id + ctx.date + ctx.slot) % 100) / 100;
+
+    scored.push({ recipe, score, introduces, matchedPantry, missingPantry });
+  }
+  return scored.sort((a, b) => b.score - a.score);
+}
+
+// ---------- reason generation ----------
+
+function firstFoodName(recipe: Recipe, foods: Map<string, Food>, pred: (f: Food) => boolean): string | null {
+  for (const ing of recipe.ingredients) {
+    const f = foods.get(ing.foodId);
+    if (f && pred(f)) return f.name.toLowerCase();
+  }
+  return null;
+}
+
+function buildReason(
+  c: ScoredCandidate,
+  ctx: {
+    slot: MealSlot;
+    profile: BabyProfile;
+    ageMonths: number;
+    date: string;
+    history: PlanHistoryEntry[];
+    pantry: Set<string>;
+    foods: Map<string, Food>;
+  },
+): string {
+  const parts: string[] = [];
+  const iron = c.recipe.nutritionPerServing.ironMg ?? 0;
+  const protein = firstFoodName(c.recipe, ctx.foods, (f) => f.category === "meat" || f.category === "fish" || f.category === "egg" || f.category === "legume" || f.id === "tofu");
+
+  if (c.introduces.length > 0) {
+    const label = ALLERGEN_LABELS[c.introduces[0]].toLowerCase();
+    parts.push(`First ${label} taste — start with a small amount early in the day and keep serving it 2–3× a week once it goes well`);
+  } else if (iron >= 1.5) {
+    parts.push(`Iron-rich (${iron.toFixed(1)} mg)${protein ? ` from ${protein}` : ""} — the nutrient that matters most right now`);
+  } else if (c.recipe.tags.includes("omega-3")) {
+    parts.push("Omega-3s + vitamin D for brain development");
+  } else if (c.recipe.tags.includes("calcium")) {
+    parts.push("Calcium + protein for bone-building");
+  } else {
+    parts.push("Gentle on the tummy and easy to love");
+  }
+
+  if (ctx.pantry.size > 0 && c.missingPantry === 0) {
+    parts.push("uses everything you already have");
+  } else if (ctx.pantry.size > 0 && c.matchedPantry >= 2) {
+    parts.push(`uses ${c.matchedPantry} things you already have`);
+  }
+
+  if (c.recipe.prepMin + c.recipe.cookMin <= 10) parts.push("ready in under 10 minutes");
+  if (c.recipe.tags.includes("freezer-friendly")) parts.push("freezer-friendly for batch day");
+
+  const recent = ctx.history.some((h) => h.recipeId === c.recipe.id && daysBetween(h.date, ctx.date) <= 6);
+  if (!recent && parts.length < 3) parts.push("a fresh pick — not served this week");
+
+  const first = parts[0];
+  const rest = parts.slice(1);
+  const sentence = first.charAt(0).toUpperCase() + first.slice(1);
+  return rest.length > 0 ? `${sentence}; ${rest.join(", ")}.` : sentence + ".";
+}
+
+// ---------- main entry ----------
+
+export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): AgentOutput {
+  const foods = deps.foods;
+  const RECIPE_POOL = deps.recipes;
+  const profile = input.profile;
+  const ageMonths = (() => {
+    const b = new Date(profile.birthDate + "T00:00:00Z");
+    const t = new Date(input.date + "T00:00:00Z");
+    let m = (t.getUTCFullYear() - b.getUTCFullYear()) * 12 + (t.getUTCMonth() - b.getUTCMonth());
+    if (t.getUTCDate() < b.getUTCDate()) m -= 1;
+    return Math.max(m, 0);
+  })();
+
+  const stage = stageForAge(ageMonths);
+  const safetyCtx = {
+    ageMonths,
+    profile: { allergenAvoid: profile.allergenAvoid },
+    exposures: input.exposures,
+  };
+
+  const pantry = new Set(input.pantryFoodIds ?? []);
+  const exclude = new Set(input.excludeRecipeIds ?? []);
+  const slots = input.slotFocus ? [input.slotFocus] : ALL_MEAL_SLOTS;
+  // Day-level hard invariant: while an allergen is under observation, no
+  // recipe introducing a brand-new allergen is even a candidate.
+  const observingNow = input.exposures.filter((e) => e.status === "observing").length > 0;
+
+  const pickedToday = new Set<string>();
+  let newAllergenToday: AllergenGroup | null = null;
+  const meals: DayPlan["meals"] = {};
+  const guardrailNotes: string[] = [];
+  const introducedToday: { slot: MealSlot; group: AllergenGroup }[] = [];
+
+  for (const slot of slots) {
+    // 1. Candidate pool. Same-day uniqueness is preferred but never leaves a
+    // slot empty: if only same-day repeats remain, we serve a repeat (the
+    // variety penalty already deprioritizes it) rather than nothing.
+    const basePool = RECIPE_POOL.filter((r) => {
+      if (!r.mealSlots.includes(slot)) return false;
+      if (exclude.has(r.id)) return false;
+      if (!r.approach.includes(profile.feedingApproach)) return false;
+      if (violatesDietStyle(r, foods, profile.dietStyle)) return false;
+      if (checkRecipe(r, foods, safetyCtx).blocked) return false;
+      if (observingNow && introducedAllergens(r, foods, input.exposures, profile.allergenAvoid).length > 0) {
+        return false;
+      }
+      return true;
+    });
+    const pool = basePool.filter((r) => !pickedToday.has(r.id));
+    const usable = pool.length > 0 ? pool : basePool;
+
+    if (usable.length === 0) {
+      meals[slot] = null;
+      guardrailNotes.push(`No safe candidate for ${slot} (age ${ageMonths}m, filters too strict).`);
+      continue;
+    }
+
+    // 2. Score + pick
+    const scored = scoreCandidates(pool, {
+      slot,
+      profile,
+      ageMonths,
+      date: input.date,
+      history: input.history,
+      exposures: input.exposures,
+      pantry,
+      pickedToday,
+      newAllergenToday,
+      foods,
+    });
+
+    let chosen = scored[0];
+    // Day-level constraint: ≤1 new allergen per day.
+    if (newAllergenToday) {
+      const withoutNew = scored.find((c) => c.introduces.length === 0);
+      if (withoutNew) chosen = withoutNew;
+    }
+
+    // 4. Guardrail re-check (paranoia pass).
+    const verdict = checkRecipe(chosen.recipe, foods as Map<string, Food>, safetyCtx);
+    if (verdict.blocked) {
+      const alt = scored.find((c) => !checkRecipe(c.recipe, foods as Map<string, Food>, safetyCtx).blocked);
+      if (!alt) {
+        meals[slot] = null;
+        guardrailNotes.push(`${slot}: all candidates failed the guardrail.`);
+        continue;
+      }
+      chosen = alt;
+    }
+
+    pickedToday.add(chosen.recipe.id);
+    if (chosen.introduces.length > 0 && !newAllergenToday) {
+      newAllergenToday = chosen.introduces[0];
+      introducedToday.push({ slot, group: chosen.introduces[0] });
+    }
+
+    meals[slot] = {
+      recipeId: chosen.recipe.id,
+      reason: buildReason(chosen, {
+        slot,
+        profile,
+        ageMonths,
+        date: input.date,
+        history: input.history,
+        pantry,
+        foods,
+      }),
+      safetyNotes: [...new Set(checkRecipe(chosen.recipe, foods as Map<string, Food>, safetyCtx).warnings)],
+      introducesAllergen: chosen.introduces[0] ?? null,
+    };
+  }
+
+  // Day summary — composed from what actually happened.
+  const ironCount = slots.filter((s) => {
+    const pick = meals[s];
+    if (!pick) return false;
+    const r = RECIPE_POOL.find((x) => x.id === pick.recipeId);
+    return r != null && ((r.nutritionPerServing.ironMg ?? 0) >= 1.5 || r.tags.includes("iron-rich"));
+  }).length;
+  const summaryBits: string[] = [];
+  if (stage) summaryBits.push(`${stage.name} plan for ${ageMonths} months`);
+  summaryBits.push(`${ironCount} iron-rich meal${ironCount === 1 ? "" : "s"}`);
+  if (introducedToday.length > 0) {
+    summaryBits.push(`first ${ALLERGEN_LABELS[introducedToday[0].group].toLowerCase()} taste at ${introducedToday[0].slot}`);
+  }
+  if (pantry.size > 0) summaryBits.push("built around your pantry");
+
+  const plan: DayPlan = {
+    date: input.date,
+    meals,
+    summary: summaryBits.join(" · ") + ".",
+    stageId: stage?.id ?? 1,
+  };
+  return { plan, guardrailNotes };
+}
+
+/** Swap one slot: same pipeline, single slot, excluding the old pick. */
+export function swapSlot(input: AgentInput, slot: MealSlot, oldRecipeId: string): AgentOutput {
+  return generatePlan({
+    ...input,
+    slotFocus: slot,
+    excludeRecipeIds: [...(input.excludeRecipeIds ?? []), oldRecipeId],
+  });
+}
