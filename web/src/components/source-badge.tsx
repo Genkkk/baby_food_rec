@@ -1,18 +1,16 @@
 import type { ReactNode } from "react";
 
 /**
- * Source badges — TinyTable's trust wedge. Every safety claim in the product
- * renders with its guidance source, inline. (See docs/product/01-market-research.md
- * §6: no incumbent surfaces FDA/NHS citations at recipe level.)
+ * Source badges — the trust wedge, restyled as HUD chips.
  */
 
 const SOURCES = {
-  AAP: { label: "AAP", color: "bg-forest text-cream", tip: "American Academy of Pediatrics" },
-  NHS: { label: "NHS", color: "bg-sky-ink text-white", tip: "NHS Start4Life weaning guidance" },
-  FDA: { label: "FDA", color: "bg-berry text-white", tip: "U.S. FDA (Closer to Zero, fish advice)" },
-  WHO: { label: "WHO", color: "bg-sky-ink text-white", tip: "World Health Organization" },
-  LEAP: { label: "LEAP", color: "bg-clay text-white", tip: "LEAP trial — early peanut introduction" },
-  USDA: { label: "USDA", color: "bg-sage text-forest", tip: "USDA nutrition data" },
+  AAP: { label: "AAP", color: "text-mint border-mint/40 bg-mint/10", tip: "American Academy of Pediatrics" },
+  NHS: { label: "NHS", color: "text-sky-300 border-sky-300/40 bg-sky-300/10", tip: "NHS Start4Life weaning guidance" },
+  FDA: { label: "FDA", color: "text-berry border-berry/40 bg-berry/10", tip: "U.S. FDA (Closer to Zero, fish advice)" },
+  WHO: { label: "WHO", color: "text-sky-300 border-sky-300/40 bg-sky-300/10", tip: "World Health Organization" },
+  LEAP: { label: "LEAP", color: "text-apricot border-apricot/40 bg-apricot/10", tip: "LEAP trial — early peanut introduction" },
+  USDA: { label: "USDA", color: "text-lime border-lime/40 bg-lime/10", tip: "USDA nutrition data" },
 } as const;
 
 export type SourceKey = keyof typeof SOURCES;
@@ -22,12 +20,7 @@ export function SourceBadge({ source, className = "" }: { source: SourceKey; cla
   return (
     <span
       title={s.tip}
-      className={
-        "inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider " +
-        s.color +
-        " " +
-        className
-      }
+      className={"hud inline-flex items-center rounded border px-1.5 py-0.5 " + s.color + " " + className}
     >
       {s.label}
     </span>
@@ -36,7 +29,7 @@ export function SourceBadge({ source, className = "" }: { source: SourceKey; cla
 
 export function SourceLine({ children, sources }: { children: ReactNode; sources: SourceKey[] }) {
   return (
-    <p className="text-xs leading-relaxed text-ink-soft">
+    <p className="text-xs leading-relaxed text-text-low">
       {children}{" "}
       <span className="inline-flex gap-1 align-middle">
         {sources.map((s) => (

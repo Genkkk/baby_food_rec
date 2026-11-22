@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Card } from "@/components/ui";
-import { SourceBadge } from "@/components/source-badge";
+import { FOODS } from "@/data/foods";
 import { checkRecipe } from "@/lib/domain/safety";
 import { ageInMonths } from "@/lib/domain/stages";
 import { useApp } from "@/lib/app-state";
-import { FOODS } from "@/data/foods";
+import { SourceBadge } from "@/components/source-badge";
 import type { Recipe } from "@/lib/domain/types";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 
@@ -23,18 +22,18 @@ export function RecipeSafetyPanel({ recipe }: { recipe: Recipe }) {
   const profile = state.profile;
 
   if (!hydrated) {
-    return <Card className="animate-pulse border-dashed">Checking…</Card>;
+    return <div className="panel animate-pulse rounded-2xl p-5">&nbsp;</div>;
   }
 
   if (!profile) {
     return (
-      <Card className="border-2 border-dashed border-ink/15 bg-cream-deep/40">
-        <p className="text-sm text-ink-soft">
-          <ShieldCheck className="mr-1.5 inline h-4 w-4 text-forest" aria-hidden />
-          <Link href="/onboarding">Set up your baby</Link> to see whether this
-          recipe fits their exact age and allergies.
+      <div className="panel rounded-2xl p-5">
+        <p className="text-sm text-text-mid">
+          <ShieldCheck className="mr-2 inline h-4 w-4 text-lime" aria-hidden />
+          <Link href="/onboarding" className="ulink text-lime">Set up your baby</Link> to see
+          whether this recipe fits their exact age and allergies.
         </p>
-      </Card>
+      </div>
     );
   }
 
@@ -48,54 +47,63 @@ export function RecipeSafetyPanel({ recipe }: { recipe: Recipe }) {
 
   if (verdict.blocked) {
     return (
-      <Card className="border-berry/40 bg-berry-soft/50" data-testid="safety-blocked">
-        <div className="flex items-start gap-3">
-          <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-berry" aria-hidden />
+      <div
+        className="panel-raised rounded-2xl border-berry/40 p-6"
+        data-testid="safety-blocked"
+      >
+        <div className="flex items-start gap-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-berry/40 bg-berry/10">
+            <ShieldAlert className="h-5 w-5 text-berry" aria-hidden />
+          </span>
           <div>
-            <h2 className="font-display text-lg font-semibold text-berry">
-              Not for {profile.name} right now
-            </h2>
-            <ul className="mt-2 space-y-1.5">
+            <p className="hud text-berry">Blocked for {profile.name} · {age} mo</p>
+            <ul className="mt-3 space-y-2">
               {verdict.messages.map((m) => (
-                <li key={m} className="text-sm font-semibold leading-relaxed text-berry">
-                  · {m}
+                <li key={m} className="text-sm font-semibold leading-relaxed text-text-hi">
+                  <span className="font-mono text-xs text-berry mr-2" aria-hidden>BLK</span>
+                  {m}
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[11px] text-ink-soft">
-              Hard rules from published guidance — this recipe is excluded from
-              all plans automatically. <SourceBadge source="AAP" />{" "}
-              <SourceBadge source="NHS" /> <SourceBadge source="FDA" />
+            <p className="mt-3 flex items-center gap-1.5 text-[11px] text-text-low">
+              Hard rules from published guidance — excluded from all plans automatically.
+              <SourceBadge source="AAP" />
+              <SourceBadge source="NHS" />
+              <SourceBadge source="FDA" />
             </p>
           </div>
         </div>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="border-forest/30 bg-sage-soft/40" data-testid="safety-ok">
-      <div className="flex items-start gap-3">
-        <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-forest" aria-hidden />
+    <div
+      className="panel-raised rounded-2xl border-mint/30 p-6"
+      data-testid="safety-ok"
+    >
+      <div className="flex items-start gap-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-mint/40 bg-mint/10">
+          <ShieldCheck className="h-5 w-5 text-mint" aria-hidden />
+        </span>
         <div>
-          <h2 className="font-display text-lg font-semibold text-forest">
-            Safe for {profile.name} ({age} months)
-          </h2>
+          <p className="hud text-mint">Cleared for {profile.name} · {age} mo</p>
           {verdict.warnings.length > 0 ? (
-            <ul className="mt-1.5 space-y-1">
+            <ul className="mt-3 space-y-2">
               {verdict.warnings.map((w) => (
-                <li key={w} className="text-[13px] font-semibold leading-relaxed text-[#7a5410]">
-                  · {w}
+                <li key={w} className="text-[13px] font-medium leading-relaxed text-apricot">
+                  <span className="font-mono text-xs mr-2" aria-hidden>NB</span>
+                  {w}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-[13px] text-forest/80">
+            <p className="mt-2 text-[13px] text-text-mid">
               No allergens or redlines flagged for this profile.
             </p>
           )}
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

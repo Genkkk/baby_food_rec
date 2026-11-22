@@ -12,14 +12,14 @@ export function SaveButton({ recipeId }: { recipeId: string }) {
       onClick={() => toggleSavedRecipe(recipeId)}
       aria-pressed={saved}
       className={
-        "inline-flex items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-bold transition-all no-print " +
+        "hud inline-flex items-center gap-2 rounded-lg border px-4 py-2 transition-all no-print " +
         (saved
-          ? "border-clay bg-[#fbe4da] text-clay-deep"
-          : "border-ink/15 bg-paper text-ink-soft hover:border-ink/40")
+          ? "border-apricot/50 bg-apricot/10 text-apricot"
+          : "border-line-strong bg-white/[0.03] text-text-mid hover:border-apricot/50 hover:text-apricot")
       }
     >
-      <span className="text-base leading-none">{saved ? "♥" : "♡"}</span>
-      {saved ? "Saved" : "Save"}
+      <span className="font-mono text-sm leading-none">{saved ? "♥" : "♡"}</span>
+      {saved ? "SAVED" : "SAVE"}
     </button>
   );
 }

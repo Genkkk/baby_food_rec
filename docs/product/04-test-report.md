@@ -48,6 +48,16 @@
 - API contracts: under-4-month profile refused with 422 (US-04); free quota 402 after 1 plan; swaps never count against quota; Big-9-avoiding baby still gets a plan with zero allergen picks; checkout returns the simulated entitlement contract
 - Zero console page errors
 
+## v1.1 — Lunar Kitchen redesign verification
+
+The full UI/UX was rebuilt (dark mission-control design system: Instrument
+Serif + Geist Mono, aurora field, timeline Today rail, Big-9 orbit map,
+agent terminal on landing). All suites re-run green after the redesign:
+64/64 unit + component tests, tsc clean, production build, **22/22 E2E**
+(same funnel + API contracts, updated selectors). Domain engine, data,
+routes and safety behavior untouched — the redesign is purely presentational
+plus interaction layout.
+
 ## Known limitations (documented, by design in v1)
 - Server quota counter is in-memory (per-process); client-side usage is the primary meter, server is the backstop
 - Checkout is simulated (Stripe-ready boundary in /api/checkout)

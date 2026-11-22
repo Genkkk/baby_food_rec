@@ -68,7 +68,7 @@ describe("MealCard", () => {
         units="metric"
       />,
     );
-    expect(screen.getByText(/Finding something great/i)).toBeInTheDocument();
+    expect(screen.getByText(/Searching candidates/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Swapping/i })).toBeDisabled();
   });
 

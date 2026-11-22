@@ -8,6 +8,15 @@ US / UK / EU / AU families, rebuilt from scratch end-to-end — market research,
 PRD, user stories, product, and tests. Product docs live in
 [`docs/product/`](../docs/product/).
 
+## Design language: Lunar Kitchen
+
+The UI deliberately inverts baby-product convention (pastel, soft, light) into
+a **dark mission-control for the 2AM feeding shift**: near-black moss surfaces
+under a drifting lime/mint aurora, Instrument Serif display type against
+Geist Mono HUD labels, timeline-rail meal planning, an animated agent
+terminal on the landing page, and a Big-9 allergen **orbit map**. Think
+premium health tech (Whoop/Linear lineage), not nursery pastel.
+
 ## Why it can win (see the research)
 
 - **Rules run first, AI runs second.** A hard-coded pediatric safety engine

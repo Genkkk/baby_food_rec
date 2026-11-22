@@ -1,21 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { FOODS, foodIndex } from "@/data/foods";
+import { foodIndex } from "@/data/foods";
 import { RECIPES } from "@/data/recipes";
-import { Card, Chip } from "@/components/ui";
-import { SourceBadge, SourceLine } from "@/components/source-badge";
 import { MedicalDisclaimer } from "@/components/disclaimer";
+import { SourceLine } from "@/components/source-badge";
 import { RecipeSafetyPanel } from "@/components/recipes/safety-panel";
 import { SaveButton } from "@/components/recipes/save-button";
+import { PrintButton } from "@/components/recipes/print-button";
 import { stageById } from "@/lib/domain/stages";
 import {
   ALLERGEN_LABELS,
   MEAL_SLOT_LABELS,
   TEXTURE_LABELS,
 } from "@/lib/domain/types";
-import { ArrowLeft, ChefHat, Clock, Flame } from "lucide-react";
-import { PrintButton } from "@/components/recipes/print-button";
+import { ArrowLeft } from "lucide-react";
 
 export function generateStaticParams() {
   return RECIPES.map((r) => ({ id: r.id }));
@@ -61,107 +60,108 @@ export default async function RecipePage({
   const n = recipe.nutritionPerServing;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-10">
+    <div className="mx-auto max-w-3xl space-y-7 pb-10">
       <Link
         href="/recipes"
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-soft hover:text-ink"
+        className="inline-flex items-center gap-2 text-xs font-semibold text-text-mid hover:text-lime transition-colors"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden /> All recipes
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> LIBRARY
       </Link>
 
       <header>
         <div className="flex flex-wrap items-center gap-2">
-          <Chip tone="apricot">Stage {recipe.stage} · {stage.name}</Chip>
-          <Chip tone="sage">{TEXTURE_LABELS[recipe.texture]}</Chip>
-          <Chip tone="neutral">
-            <Clock className="h-3 w-3" aria-hidden />
-            {recipe.cookMin === 0
-              ? "no cook"
-              : recipe.prepMin + " prep · " + recipe.cookMin + " cook"}
-          </Chip>
+          <span className="hud rounded-md border border-line bg-white/[0.03] px-2 py-1 text-text-mid">
+            STAGE {recipe.stage} · {stage.name.toUpperCase()}
+          </span>
+          <span className="hud rounded-md border border-line bg-white/[0.03] px-2 py-1 text-text-mid">
+            {TEXTURE_LABELS[recipe.texture].toUpperCase()}
+          </span>
+          <span className="hud rounded-md border border-line bg-white/[0.03] px-2 py-1 font-mono text-text-mid">
+            {String(recipe.minAgeMonths).padStart(2, "0")}–{String(recipe.maxAgeMonths).padStart(2, "0")} MO
+          </span>
           {recipe.servingsPerBatch && recipe.servingsPerBatch > 1 && (
-            <Chip tone="sky">makes {recipe.servingsPerBatch} portions</Chip>
+            <span className="hud rounded-md border border-line bg-white/[0.03] px-2 py-1 text-text-mid">
+              ×{recipe.servingsPerBatch} PORTIONS
+            </span>
           )}
         </div>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink">
+        <h1 className="mt-5 font-display text-5xl leading-[1.02] tracking-tight text-text-hi">
           {recipe.name}
         </h1>
-        <p className="mt-2 text-sm font-bold text-ink-soft">
-          For {recipe.minAgeMonths}–{recipe.maxAgeMonths} month olds · good for{" "}
-          {recipe.mealSlots.map((s) => MEAL_SLOT_LABELS[s].toLowerCase()).join(", ")}
+        <p className="mt-3 text-xs text-text-mid">
+          good for {recipe.mealSlots.map((s) => MEAL_SLOT_LABELS[s].toLowerCase()).join(", ")}
           {recipe.approach.includes("blw") ? " · baby-led friendly" : ""}
         </p>
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-5 flex items-center gap-3 no-print">
           <SaveButton recipeId={recipe.id} />
-          <span className="hidden print:inline">tinytable.app</span>
+          <PrintButton />
         </div>
       </header>
 
       {/* Live safety check for YOUR baby */}
       <RecipeSafetyPanel recipe={recipe} />
 
-      <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
-        {/* Ingredients + steps */}
-        <div className="space-y-5">
-          <Card>
-            <h2 className="font-display text-xl font-semibold text-ink">Ingredients</h2>
-            <ul className="mt-3 space-y-2.5">
+      <div className="grid gap-6 md:grid-cols-[1.25fr_1fr]">
+        <div className="space-y-6">
+          {/* Ingredients */}
+          <section className="panel-raised rounded-2xl p-6">
+            <p className="hud text-text-low">Ingredients</p>
+            <ul className="mt-4 space-y-3">
               {ingredients.map(({ foodId, amountUs, amountMetric, food }) => (
-                <li key={foodId} className="flex items-baseline justify-between gap-3 border-b border-dashed border-ink/10 pb-2 last:border-0">
-                  <span className="text-sm font-bold text-ink">
+                <li key={foodId} className="flex items-baseline justify-between gap-4 border-b border-dashed border-line pb-3 last:border-0 last:pb-0">
+                  <span className="text-sm font-semibold text-text-hi">
                     {food?.name ?? foodId}
                     {food?.allergenGroup && (
-                      <span className="ml-2 align-middle">
-                        <Chip tone="berry">{ALLERGEN_LABELS[food.allergenGroup]}</Chip>
+                      <span className="hud ml-2.5 rounded border border-berry/30 bg-berry/10 px-1.5 py-0.5 text-berry align-middle">
+                        {ALLERGEN_LABELS[food.allergenGroup].toUpperCase()}
                       </span>
                     )}
                   </span>
-                  <span className="shrink-0 text-right text-xs font-semibold text-ink-soft">
+                  <span className="shrink-0 text-right font-mono text-[11px] leading-relaxed text-text-mid">
                     {amountUs}
                     <br />
-                    <span className="text-ink-soft/60">{amountMetric}</span>
+                    <span className="text-text-low">{amountMetric}</span>
                   </span>
                 </li>
               ))}
             </ul>
             {allergens.length > 0 && (
-              <p className="mt-3 text-xs text-ink-soft">
+              <p className="mt-4 text-xs leading-relaxed text-text-low">
                 Contains {allergens.map((g) => ALLERGEN_LABELS[g].toLowerCase()).join(", ")} — one of
-                the Big 9. First time? Offer a small amount in the morning and watch for ~2 hours.{" "}
-                <SourceBadge source="AAP" />
+                the Big 9. First time? Offer a small amount in the morning and
+                watch for ~2 hours.
               </p>
             )}
-          </Card>
+          </section>
 
-          <Card>
-            <h2 className="font-display text-xl font-semibold text-ink">Method</h2>
-            <ol className="mt-4 space-y-0">
+          {/* Method */}
+          <section className="panel-raised rounded-2xl p-6">
+            <p className="hud text-text-low">Method</p>
+            <ol className="mt-5 space-y-0">
               {recipe.steps.map((s, i) => (
-                <li key={i} className="relative flex gap-4 pb-5 last:pb-0">
+                <li key={i} className="relative flex gap-5 pb-6 last:pb-0">
                   {i < recipe.steps.length - 1 && (
-                    <span aria-hidden className="dotted-connector absolute left-[17px] top-9 h-[calc(100%-2rem)] w-0.5" />
+                    <span aria-hidden className="rail absolute left-[15px] top-9 h-[calc(100%-2.2rem)] w-0.5" />
                   )}
-                  <span className="z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-ink/15 bg-apricot-soft font-display text-sm font-bold text-ink">
-                    {i + 1}
+                  <span className="z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-lime/30 bg-lime/10 font-mono text-xs font-semibold text-lime">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
-                  <p className="pt-1.5 text-sm leading-relaxed text-ink">{s}</p>
+                  <p className="pt-1 text-sm leading-relaxed text-text-mid">{s}</p>
                 </li>
               ))}
             </ol>
-          </Card>
+          </section>
         </div>
 
-        {/* Sidebar: nutrition, tips, safety notes */}
-        <div className="space-y-5">
+        {/* Sidebar */}
+        <div className="space-y-6">
           {(n.kcal != null || n.ironMg != null || n.proteinG != null) && (
-            <Card>
-              <h2 className="font-display text-lg font-semibold text-ink">Per serving</h2>
-              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+            <section className="panel-raised rounded-2xl p-6">
+              <p className="hud text-text-low">Per serving</p>
+              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
                 {n.kcal != null && <Stat label="Energy" value={n.kcal + " kcal"} />}
                 {n.proteinG != null && <Stat label="Protein" value={n.proteinG + " g"} />}
-                {n.ironMg != null && (
-                  <Stat label="Iron" value={n.ironMg.toFixed(1) + " mg"} highlight />
-                )}
+                {n.ironMg != null && <Stat label="Iron" value={n.ironMg.toFixed(1) + " mg"} highlight />}
                 {n.calciumMg != null && <Stat label="Calcium" value={n.calciumMg + " mg"} />}
                 {n.fatG != null && <Stat label="Fat" value={n.fatG + " g"} />}
                 {n.fiberG != null && <Stat label="Fiber" value={n.fiberG + " g"} />}
@@ -171,43 +171,40 @@ export default async function RecipePage({
                   Iron-rich picks matter daily from month six.
                 </SourceLine>
               )}
-            </Card>
+            </section>
           )}
 
           {recipe.tips && recipe.tips.length > 0 && (
-            <Card className="bg-apricot-soft/40">
-              <h2 className="font-display text-lg font-semibold text-ink">
-                <ChefHat className="mr-1.5 inline h-4 w-4" aria-hidden /> Tips
-              </h2>
-              <ul className="mt-2 space-y-2">
+            <section className="panel-raised rounded-2xl border-apricot/25 p-6">
+              <p className="hud text-apricot">Field notes</p>
+              <ul className="mt-4 space-y-3">
                 {recipe.tips.map((t) => (
-                  <li key={t} className="flex gap-2 text-[13px] leading-relaxed text-ink">
-                    <span className="text-clay">★</span> {t}
+                  <li key={t} className="flex gap-3 text-[13px] leading-relaxed text-text-mid">
+                    <span className="font-mono text-apricot" aria-hidden>›</span> {t}
                   </li>
                 ))}
               </ul>
-            </Card>
+            </section>
           )}
 
-          <Card className="bg-cream-deep/50 no-print">
-            <h2 className="font-display text-lg font-semibold text-ink">Food notes</h2>
-            <ul className="mt-2 space-y-2.5">
+          <section className="panel rounded-2xl p-6 no-print">
+            <p className="hud text-text-low">Food notes</p>
+            <ul className="mt-3.5 space-y-3">
               {ingredients.map(({ foodId, food }) =>
                 food?.notes ? (
-                  <li key={foodId} className="text-[12px] leading-relaxed text-ink-soft">
-                    <strong className="text-ink">{food.name}:</strong> {food.notes}
+                  <li key={foodId} className="text-[12px] leading-relaxed text-text-mid">
+                    <span className="font-semibold text-text-hi">{food.name}:</span> {food.notes}
                   </li>
                 ) : null,
               )}
             </ul>
-          </Card>
+          </section>
 
           {recipe.sourceNote && (
-            <Card className="border-forest/25 bg-sage-soft/40">
-              <p className="text-[12px] leading-relaxed text-forest">
-                <strong>Guidance alignment:</strong> {recipe.sourceNote}
-              </p>
-            </Card>
+            <section className="panel rounded-2xl border-mint/20 p-6">
+              <p className="hud text-mint">Guidance alignment</p>
+              <p className="mt-2.5 text-[12px] leading-relaxed text-text-mid">{recipe.sourceNote}</p>
+            </section>
           )}
 
           <div className="no-print">
@@ -216,10 +213,8 @@ export default async function RecipePage({
         </div>
       </div>
 
-      <div className="no-print flex items-center justify-between rounded-2xl border-2 border-ink/10 bg-paper px-5 py-3.5">
-        <p className="text-xs font-semibold text-ink-soft">
-          Recipe from TinyTable&apos;s screened library
-        </p>
+      <div className="no-print flex items-center justify-between rounded-xl border border-line px-5 py-3.5">
+        <p className="hud text-text-low">Screened library · tinytable</p>
         <PrintButton />
       </div>
     </div>
@@ -229,10 +224,8 @@ export default async function RecipePage({
 function Stat({ label, value, highlight = false }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div>
-      <dt className={"text-[10px] font-extrabold uppercase tracking-wider " + (highlight ? "text-clay-deep" : "text-ink-soft/70")}>
-        {label}
-      </dt>
-      <dd className={"font-display text-lg font-semibold " + (highlight ? "text-clay-deep" : "text-ink")}>
+      <dt className={"hud " + (highlight ? "text-lime" : "text-text-low")}>{label}</dt>
+      <dd className={"mt-1.5 font-mono text-lg font-semibold " + (highlight ? "text-lime" : "text-text-hi")}>
         {value}
       </dd>
     </div>

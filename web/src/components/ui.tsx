@@ -2,17 +2,21 @@
 
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+/*
+ * Lunar Kitchen primitives — dark mission-control components.
+ */
+
+type Variant = "primary" | "ghost" | "outline" | "danger";
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    "bg-forest text-cream border-ink/20 hover:bg-forest-deep active:translate-y-px shadow-[0_2px_0_0_var(--color-ink)] hover:shadow-[0_1px_0_0_var(--color-ink)] hover:translate-y-[1px]",
-  secondary:
-    "bg-paper text-ink border-ink/25 hover:border-ink/50 hover:bg-cream-deep active:translate-y-px",
+    "bg-lime text-ink-0 hover:bg-lime-deep hover:shadow-[0_0_28px_-6px_var(--color-lime-glow)] active:translate-y-px font-bold",
   ghost:
-    "bg-transparent text-ink-soft border-transparent hover:text-ink hover:bg-cream-deep",
+    "bg-transparent text-text-mid border border-transparent hover:text-text-hi hover:bg-white/5",
+  outline:
+    "bg-white/[0.03] text-text-hi border border-line-strong hover:border-lime/60 hover:text-lime",
   danger:
-    "bg-berry text-white border-ink/20 hover:brightness-95 active:translate-y-px",
+    "bg-berry/15 text-berry border border-berry/40 hover:bg-berry/25",
 };
 
 export function Button({
@@ -27,14 +31,14 @@ export function Button({
 }) {
   const sizeCls =
     size === "sm"
-      ? "px-3.5 py-1.5 text-sm rounded-full"
+      ? "px-3.5 py-1.5 text-xs rounded-lg"
       : size === "lg"
-        ? "px-7 py-3.5 text-base rounded-full"
-        : "px-5 py-2.5 text-sm rounded-full";
+        ? "px-7 py-3.5 text-sm rounded-xl"
+        : "px-5 py-2.5 text-sm rounded-xl";
   return (
     <button
       className={
-        "inline-flex items-center justify-center gap-2 font-semibold border-2 transition-all duration-150 disabled:opacity-45 disabled:pointer-events-none " +
+        "inline-flex items-center justify-center gap-2 font-semibold tracking-tight transition-all duration-150 disabled:opacity-40 disabled:pointer-events-none " +
         sizeCls +
         " " +
         variantClasses[variant] +
@@ -48,15 +52,14 @@ export function Button({
   );
 }
 
-type Tone = "sage" | "apricot" | "clay" | "berry" | "sky" | "neutral";
+type Tone = "lime" | "apricot" | "berry" | "mint" | "neutral";
 
 const toneClasses: Record<Tone, string> = {
-  sage: "bg-sage-soft text-forest border-forest/25",
-  apricot: "bg-apricot-soft text-[#7a5410] border-[#c9973a]/40",
-  clay: "bg-[#fbe4da] text-clay-deep border-clay/30",
-  berry: "bg-berry-soft text-berry border-berry/30",
-  sky: "bg-sky-soft text-sky-ink border-sky-ink/20",
-  neutral: "bg-cream-deep text-ink-soft border-ink/15",
+  lime: "bg-lime/10 text-lime border-lime/30",
+  apricot: "bg-apricot/10 text-apricot border-apricot/30",
+  berry: "bg-berry/10 text-berry border-berry/30",
+  mint: "bg-mint/10 text-mint border-mint/30",
+  neutral: "bg-white/[0.04] text-text-mid border-line",
 };
 
 export function Chip({
@@ -71,39 +74,10 @@ export function Chip({
   return (
     <span
       className={
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wide " +
+        "hud inline-flex items-center gap-1.5 rounded-md border px-2 py-1 " +
         toneClasses[tone] +
         " " +
         className
-      }
-    >
-      {children}
-    </span>
-  );
-}
-
-export function StickerBadge({
-  rotate = "-rotate-3",
-  tone = "apricot",
-  children,
-}: {
-  rotate?: string;
-  tone?: "apricot" | "clay" | "sage";
-  children: ReactNode;
-}) {
-  const bg =
-    tone === "clay"
-      ? "bg-clay text-white"
-      : tone === "sage"
-        ? "bg-sage-soft text-forest"
-        : "bg-apricot text-ink";
-  return (
-    <span
-      className={
-        "sticker inline-block rounded-lg px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-widest " +
-        rotate +
-        " " +
-        bg
       }
     >
       {children}
@@ -119,14 +93,33 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <div
-      className={
-        "rounded-3xl border-2 border-ink/10 bg-paper p-5 shadow-[var(--shadow-lift)] " + className
-      }
-      {...rest}
-    >
+    <div className={"panel-raised rounded-2xl p-5 " + className} {...rest}>
       {children}
     </div>
+  );
+}
+
+/** Glowing corner tag — replaces the old sticker. */
+export function CornerTag({
+  tone = "lime",
+  className = "",
+  children,
+}: {
+  tone?: Tone;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={
+        "hud inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 " +
+        toneClasses[tone] +
+        " " +
+        className
+      }
+    >
+      {children}
+    </span>
   );
 }
 
@@ -141,12 +134,8 @@ export function SectionHeading({
 }) {
   return (
     <div className={className}>
-      {eyebrow ? (
-        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-clay mb-2">
-          {eyebrow}
-        </p>
-      ) : null}
-      <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+      {eyebrow ? <p className="hud text-lime mb-3">{eyebrow}</p> : null}
+      <h2 className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-text-hi">
         {title}
       </h2>
     </div>

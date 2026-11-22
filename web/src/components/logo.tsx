@@ -1,41 +1,27 @@
-export function BowlMark({ className = "h-8 w-8" }: { className?: string }) {
-  // Hand-drawn bowl + spoon mark
+export function BowlMark({ className = 'h-8 w-8' }: { className?: string }) {
+  // Neon orbit bowl — spoon as a satellite
   return (
     <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+      <circle cx='24' cy='24' r='21' stroke='var(--color-lime)' stroke-opacity='0.35' stroke-width='1.5' stroke-dasharray='3 5' />
       <path
-        d="M8 24c0-1.7 1.3-3 3-3h26c1.7 0 3 1.3 3 3 0 9.4-7.2 17-16 17S8 33.4 8 24Z"
-        fill="var(--color-forest)"
+        d='M9 26c0-1.4 1.1-2.5 2.5-2.5h25c1.4 0 2.5 1.1 2.5 2.5 0 8.3-6.7 15-13.5 15S9 34.3 9 26Z'
+        fill='var(--color-ink-2)'
+        stroke='var(--color-lime)'
+        stroke-width='2'
       />
-      <path
-        d="M13 21.5c0-1 .8-1.8 1.8-1.8H33c1 0 1.8.8 1.8 1.8 0 7.6-5.8 13.8-11.4 14.7-4.9-1.3-10.4-7-10.4-14.7Z"
-        fill="var(--color-apricot)"
-      />
-      <circle cx="24" cy="17.5" r="3.4" fill="var(--color-clay)" />
-      <path
-        d="M24 14.5V9c0-1.6 1-3 2.6-3"
-        stroke="var(--color-ink)"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12 41.5c8 3 16 3 24 0"
-        stroke="var(--color-sage)"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
+      <path d='M14 26.5c2 3.5 5.5 5.5 10 5.5s8-2 10-5.5' stroke='var(--color-lime)' stroke-width='2' stroke-linecap='round' />
+      <circle cx='33' cy='13' r='3.2' fill='var(--color-apricot)' />
+      <path d='M35.5 10.5 39 7' stroke='var(--color-apricot)' stroke-width='2.4' stroke-linecap='round' />
     </svg>
   );
 }
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2.5 select-none">
-      <BowlMark className={compact ? "h-7 w-7" : "h-9 w-9"} />
-      <span
-        className="font-display font-semibold tracking-tight text-ink"
-        style={{ fontSize: compact ? "1.25rem" : "1.45rem" }}
-      >
-        tiny<span className="text-clay">table</span>
+    <span className='inline-flex items-center gap-2.5 select-none'>
+      <BowlMark className={compact ? 'h-7 w-7' : 'h-9 w-9'} />
+      <span className='font-display text-text-hi tracking-tight' style={{ fontSize: compact ? '1.3rem' : '1.5rem' }}>
+        tiny<span className='text-lime italic'>table</span>
       </span>
     </span>
   );
