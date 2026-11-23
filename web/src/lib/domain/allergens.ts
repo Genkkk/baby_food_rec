@@ -49,8 +49,12 @@ export function groupStates(
   const byGroup = new Map(exposures.map((e) => [e.group, e]));
   const avoidSet = new Set(avoid);
   return ALLERGEN_GROUPS.map((group): GroupState => {
-    if (avoidSet.has(group)) return { group, status: "avoided" };
     const e = byGroup.get(group);
+    // A logged reaction shows as reacted even while the group sits on the
+    // avoid list (that is how the engine blocks it); "avoided" stays for
+    // declared, never-tried allergies from onboarding.
+    if (e?.status === "reacted") return { group, status: "reacted" };
+    if (avoidSet.has(group)) return { group, status: "avoided" };
     if (!e) return { group, status: "untried" };
     if (e.status === "observing") {
       const elapsed = daysSince(e.firstTriedDate);
