@@ -70,6 +70,6 @@ export async function POST(req: Request) {
     ...reply,
     message,
     parsedBy: parsed ? "llm" : "fallback",
-    intent: { kind: intent.kind },
+    intent: intent.kind,
   });
 }

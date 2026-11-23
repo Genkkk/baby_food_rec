@@ -80,7 +80,7 @@ export type AgentAction =
   | { type: "swap"; slot: MealSlot | "all" }
   | { type: "reject"; slot: MealSlot }
   | { type: "prefer" | "avoid"; slots: MealSlot[]; foodIds: string[] }
-  | { type: "log"; slot: LogSlot; amount: LogAmount; recipeId: string | null; foodIds: string[] }
+  | { type: "log"; slot: LogSlot; amount: LogAmount; recipeId: string | null; foodIds: string[]; note?: string }
   | { type: "reaction"; group: AllergenGroup; note?: string }
   | { type: "clear_allergen"; group: AllergenGroup }
   | { type: "pantry_add" | "pantry_remove"; foodIds: string[] }
@@ -707,12 +707,17 @@ export function resolveAgentTurn(
   const { profile, plan } = input;
   const today = localIsoDate(now);
   const ageMonths = ageMonthsFor(profile, now);
-  const withDefaults = (r: Omit<AgentReply, "intent" | "parsedBy" | "suggestions"> & { suggestions?: string[] }): AgentReply => ({
+  const withDefaults = (
+    r: Omit<AgentReply, "intent" | "parsedBy" | "suggestions" | "actions"> & {
+      suggestions?: string[];
+      actions?: AgentAction[];
+    },
+  ): AgentReply => ({
     intent: intent.kind,
     parsedBy: opts.parsedBy ?? "fallback",
     suggestions: SUGGESTIONS[intent.kind],
-    actions: [],
     ...r,
+    actions: r.actions ?? [],
   });
   const clarify = (message: string, suggestions: string[]): AgentReply =>
     withDefaults({ message, actions: [{ type: "answer", topic: "clarify" }], suggestions });
@@ -747,7 +752,7 @@ export function resolveAgentTurn(
       }
     } else if (ai.kind === "swap_all") {
       actions.push({ type: "swap", slot: "all" });
-    } else {
+    } else if (ai.kind === "prefer_food" || ai.kind === "avoid_food") {
       const targets = ai.slot ? [ai.slot] : slotsChanged;
       actions.push({ type: ai.kind === "prefer_food" ? "prefer" : "avoid", slots: targets, foodIds: ai.foodIds });
       if (!r.refused && ai.kind === "prefer_food" && slotsChanged.length === 1) {
@@ -790,7 +795,7 @@ export function resolveAgentTurn(
       const foodIds = recipeId ? foodIdsOf(recipeId, []) : mentioned;
       const prior = input.logs.filter((l) => l.date !== today || l.mealSlot !== slot);
       const message = logMessage(intent.amount, keyFoodName(recipeId, foodIds, foods), prior, recipeId, foodIds);
-      const action: AgentAction = { type: "log", slot, amount: intent.amount, recipeId, foodIds };
+      const action: AgentAction = { type: "log", slot, amount: intent.amount, recipeId, foodIds, ...(intent.note ? { note: intent.note } : {}) };
       return withDefaults({ message, actions: [action] });
     }
 

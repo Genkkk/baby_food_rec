@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useState } from "react";
 import { Button, IconButton, Card, CardTitle, Chip, Sticker, Segmented, Toggle, ProgressBar, SectionTitle, EmptyState, Stack, Row } from "@/components/ui";
 import { SourceBadge, SourceLine } from "@/components/source-badge";
 import { SafetyChip } from "@/components/safety/safety-chip";
-
-export const metadata: Metadata = {
-  title: "Styleguide",
-  robots: { index: false, follow: false },
-};
 
 const VERDICTS = [
   { name: "safe", verdict: { blocked: false, codes: [], messages: [], warnings: [] } },
@@ -15,6 +12,8 @@ const VERDICTS = [
 ];
 
 export default function StyleguidePage() {
+  const [units, setUnits] = useState<"us" | "metric">("us");
+  const [nudges, setNudges] = useState(true);
   return (
     <div className="space-y-6">
       <header>
@@ -109,10 +108,10 @@ export default function StyleguidePage() {
           <Segmented
             ariaLabel="Units"
             options={[{ value: "us", label: "US cups" }, { value: "metric", label: "Metric" }]}
-            value={"us"}
-            onChange={() => {}}
+            value={units}
+            onChange={(v) => setUnits(v as "us" | "metric")}
           />
-          <Toggle checked onChange={() => {}} label="Mealtime nudges" hint="A gentle note when a meal window opens" />
+          <Toggle checked={nudges} onChange={setNudges} label="Mealtime nudges" hint="A gentle note when a meal window opens" />
           <ProgressBar value={0.6} label="Steps" />
         </Card>
       </section>

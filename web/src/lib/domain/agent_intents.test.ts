@@ -129,8 +129,9 @@ describe("resolveAgentTurn", () => {
     // an untried group from today's plan (fish at lunch / peanut at breakfast)
     // but never applies it without confirmation.
     const r = resolveAgentTurn(input({ text: "she got sick after lunch" }), parseAgentIntentFallback("she got sick after lunch"));
-    expect(r.needsConfirmation?.type).toBe("reaction");
-    expect(["fish", "peanut"]).toContain(r.needsConfirmation?.group);
+    const pending = r.needsConfirmation;
+    expect(pending?.type).toBe("reaction");
+    if (pending?.type === "reaction") expect(["fish", "peanut"]).toContain(pending.group);
     expect(r.actions).toHaveLength(0);
   });
 
