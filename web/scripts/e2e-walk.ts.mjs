@@ -29,9 +29,9 @@ async function runDesktop() {
 
   await page.goto(BASE, { waitUntil: "networkidle" });
   log("landing: title", (await page.title()).includes("TinyTable"));
-  log("landing: hero headline", await page.getByRole("heading", { name: /First foods/i }).isVisible());
+  log("landing: hero headline", await page.getByRole("heading", { name: /Know what to feed/i }).isVisible());
   await page.screenshot({ path: OUT + "/01-landing-top.png" });
-  await page.getByRole("link", { name: /Plan my first meal/i }).first().click();
+  await page.getByRole("link", { name: /Start free/i }).first().click();
   await page.waitForURL("**/onboarding");
   log("onboarding: reached", true);
 
@@ -44,13 +44,13 @@ async function runDesktop() {
   await page.getByRole("button", { name: /Continue/i }).click();
 
   // Step 2: approach
-  await page.getByRole("button", { name: /A bit of both/i }).click();
+  await page.getByRole("radio", { name: /^Both/i }).click();
   await page.screenshot({ path: OUT + "/03-onboarding-approach.png" });
   await page.getByRole("button", { name: /Continue/i }).click();
 
   // Step 3: diet + units
-  await page.getByRole("button", { name: "No restrictions" }).click();
-  await page.getByRole("button", { name: /Grams & ml/i }).click();
+  await page.getByRole("button", { name: "None" }).click();
+  await page.getByRole("button", { name: /Grams and millilitres/i }).click();
   await page.getByRole("button", { name: /Continue/i }).click();
 
   // Step 4: allergies — none
@@ -59,7 +59,7 @@ async function runDesktop() {
   // Step 5: consent
   await page.screenshot({ path: OUT + "/04-onboarding-consent.png" });
   await page.locator("input[type=checkbox]").check();
-  await page.getByRole("button", { name: /Let's eat/i }).click();
+  await page.getByRole("button", { name: /See today's plan/i }).click();
   await page.waitForURL("**/today");
   log("today: reached after onboarding", true);
 
@@ -79,12 +79,24 @@ async function runDesktop() {
   log("today: swap flow ran", true);
   await page.screenshot({ path: OUT + "/06-today-swapped.png" });
 
+  // Ask to adjust (conversational, goes through the safety engine)
+  const adjustInput = page.getByLabel("Describe a change to today's plan");
+  if (await adjustInput.isVisible().catch(() => false)) {
+    await adjustInput.fill("no more beef today");
+    await page.getByRole("button", { name: "Send" }).click();
+    await page.waitForTimeout(2500);
+    const reply = await page.locator('[aria-live="polite"]').filter({ hasText: /beef|couldn't|nothing/i }).first().textContent().catch(() => "");
+    log("today: ask-to-adjust replies", /beef|couldn't|nothing/i.test(reply ?? ""), (reply ?? "").slice(0, 60));
+  } else {
+    log("today: ask-to-adjust replies", false, "input not visible");
+  }
+
   // Allergens
   await page.getByRole("link", { name: "Allergens" }).first().click();
   await page.waitForURL("**/allergens");
-  await page.getByText(/The allergen garden/i).first().waitFor();
-  const tiles = await page.locator("[data-testid^=allergen-]").count();
-  log("allergens: 9 tiles", tiles === 9, "tiles=" + tiles);
+  await page.getByRole("heading", { name: "Allergens", level: 1 }).waitFor();
+  const tiles = await page.locator('tr[data-testid^="allergen-"]').count();
+  log("allergens: 9 rows", tiles === 9, "rows=" + tiles);
   await page.screenshot({ path: OUT + "/07-allergens.png", fullPage: true });
 
   // Recipes browse
@@ -117,7 +129,7 @@ async function runDesktop() {
   await page.getByRole("button", { name: /Sweet potato/i }).first().click();
   await page.waitForTimeout(400);
   await page.screenshot({ path: OUT + "/10-pantry.png", fullPage: true });
-  log("pantry: pro gate visible", await page.getByText(/is a Pro feature/i).isVisible());
+  log("pantry: pro gate visible", await page.getByText(/part of Pro/i).isVisible());
 
   // US-18: free food lookup from landing
   await page.goto(BASE, { waitUntil: "networkidle" });
@@ -132,11 +144,11 @@ async function runDesktop() {
   const rejectBtn = page.getByRole("button", { name: /^Reject /i }).first();
   if (await rejectBtn.isVisible().catch(() => false)) {
     await rejectBtn.click();
-    await page.getByText(/Marked as rejected/i).first().waitFor({ timeout: 5000 });
+    await page.getByText(/Rejected\. Avoided/i).first().waitFor({ timeout: 5000 });
     log("today: reject marks slot", true);
     await page.getByRole("button", { name: "Undo" }).first().click();
     await page.waitForTimeout(300);
-    log("today: undo reject restores slot", !(await page.getByText(/Marked as rejected/i).isVisible().catch(() => false)));
+    log("today: undo reject restores slot", !(await page.getByText(/Rejected\. Avoided/i).isVisible().catch(() => false)));
   } else {
     log("today: reject marks slot", false, "no reject button visible");
   }
@@ -156,11 +168,11 @@ async function runDesktop() {
   log("today: print plan opens printable window", printOk);
 
   // Pricing + checkout
-  await page.getByRole("link", { name: "Pro" }).first().click();
+  await page.getByRole("link", { name: /Upgrade|Pro/ }).first().click();
   await page.waitForURL("**/pricing");
   await page.screenshot({ path: OUT + "/11-pricing.png", fullPage: true });
-  await page.getByRole("button", { name: /Start 7-day free trial/i }).click();
-  await page.getByText(/Welcome to Pro/i).waitFor({ timeout: 10000 });
+  await page.getByRole("button", { name: /Start free trial/i }).click();
+  await page.getByText(/Trial started/i).waitFor({ timeout: 10000 });
   log("pricing: mock checkout granted pro", true);
   await page.screenshot({ path: OUT + "/12-pricing-pro.png" });
 
@@ -168,7 +180,7 @@ async function runDesktop() {
   await page.getByRole("link", { name: "Pantry" }).first().click();
   await page.waitForURL("**/pantry");
   await page.waitForTimeout(500);
-  log("pantry: matches unlocked for pro", !(await page.getByText(/is a Pro feature/i).isVisible().catch(() => false)));
+  log("pantry: matches unlocked for pro", !(await page.getByText(/part of Pro/i).isVisible().catch(() => false)));
   await page.screenshot({ path: OUT + "/13-pantry-pro.png", fullPage: true });
 
   log("console errors: none", errors.length === 0, errors.slice(0, 3).join("; "));

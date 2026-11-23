@@ -123,12 +123,12 @@ await page.goto(BASE + "/onboarding", { waitUntil: "networkidle" });
 await page.locator("#baby-name").fill("Luna");
 await page.locator("#birth-date").fill("2026-05-14");
 await page.getByRole("button", { name: /Continue/i }).click();
-await page.getByRole("button", { name: /A bit of both/i }).click();
+await page.getByRole("radio", { name: /^Both/i }).click();
 await page.getByRole("button", { name: /Continue/i }).click();
 await page.getByRole("button", { name: /Continue/i }).click();
 await page.getByRole("button", { name: /Continue/i }).click();
 await page.locator("input[type=checkbox]").check();
-await page.getByRole("button", { name: /Let's eat/i }).click();
+await page.getByRole("button", { name: /See today's plan/i }).click();
 await page.waitForURL("**/today");
 for (const [url, label] of [["/today", "today-empty"], ["/allergens", "allergens"], ["/pantry", "pantry"], ["/settings", "settings"]]) {
   results.push(await auditPage(page, url, "desk-" + label, { width: 1440, height: 900 }));

@@ -8,15 +8,38 @@ US / UK / EU / AU families, rebuilt from scratch end-to-end — market research,
 PRD, user stories, product, and tests. Product docs live in
 [`docs/product/`](../docs/product/).
 
-## Design language: Sunlit Nursery
+## Design language
 
-The UI lives inside the maternal-baby theme rather than against it: a warm
-daylight palette (oat milk, peach, sage, honey, clay), rounded storybook
-type (Quicksand display + Nunito body), soft breathing motion, and tactile
-"3D-press" buttons. The Big-9 allergen tracker is a **garden** — nine little
-pots where tolerance literally grows (seed → sprout → bloom). Modern craft in
-service of warmth: the trust system (AAP/NHS/FDA/LEAP badges, two-pass
-screening) is still explicit and visible, just wrapped gently.
+Warm and professional, like a well-made parenting book. Warm off-white paper,
+terracotta as the single accent, soft sage for "safe", amber for attention.
+Nunito Sans throughout (humanist, round but not childish), IBM Plex Mono for
+numbers. 14px cards. No emoji-as-icons, no uppercase eyebrow labels, no
+gradient text, no em dashes. Every page passed a real-browser audit for
+WCAG AA contrast, 36px+ touch targets, heading order and horizontal overflow.
+
+## The AI: conversational adjustment, guarded
+
+TinyTable uses a language model in exactly one place: understanding what a
+parent asks for. The contract is strict and tested:
+
+```
+parent sentence  ->  DeepSeek parses INTENT ONLY (structured JSON)
+                 ->  rules engine filters a safe candidate pool
+                 ->  deterministic selection inside that pool
+                 ->  DeepSeek may narrate the result
+```
+
+The model never names a recipe, never bypasses a redline, and cannot
+introduce a second new allergen in a day. Asking for honey at 6 months, or
+salmon for a fish-allergic baby, is refused by the engine with a plain
+reason. Without a key a keyword parser yields the same intent shape.
+
+Set in `web/.env.local`:
+```
+DEEPSEEK_API_KEY=sk-...
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+DEEPSEEK_MODEL=deepseek-chat
+```
 
 ## Why it can win (see the research)
 

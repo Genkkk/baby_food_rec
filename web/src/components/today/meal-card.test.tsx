@@ -68,7 +68,7 @@ describe("MealCard", () => {
         units="metric"
       />,
     );
-    expect(screen.getByText(/Finding something lovely/i)).toBeInTheDocument();
+    expect(screen.getByText(/Finding an alternative/i)).toBeInTheDocument();
     // While swapping, no "Try again" button is offered (the retry appears after)
     expect(screen.queryByRole("button", { name: /Try again/i })).toBeNull();
   });
@@ -77,6 +77,6 @@ describe("MealCard", () => {
     render(
       <MealCard slot="dinner" pick={pick} recipe={recipe} onSwap={() => {}} swapping={false} units="us" />,
     );
-    expect(screen.getAllByText(/iron 2.1 mg/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/2\.1 mg iron/i).length).toBeGreaterThan(0);
   });
 });

@@ -1,99 +1,67 @@
 @import "tailwindcss";
 
 /*
-  SUNLIT NURSERY — TinyTable design system v3.
-  A warm, breathing, picture-book-inspired world for parents feeding
-  their babies. Soft daylight palette (oat, peach, sage, clay, honey),
-  rounded storybook type, gentle organic motion. Modern craft in service
-  of maternal warmth — never pastel-cute for its own sake.
+  TinyTable design system v5.
+  Warm and professional, like a well-made parenting book. Warm off-white
+  paper, terracotta as the single accent, soft sage for safety, amber for
+  attention. Nunito Sans: humanist, round but not childish. 14px cards.
+  No emoji, no eyebrow labels, no gradient text, no em dashes.
 */
 
 @theme {
-  /* surfaces — oat milk to warm cream */
-  --color-bg: #fbf7f0;
-  --color-bg-warm: #f6efe3;
-  --color-bg-deep: #efe5d3;
-  --color-card: #fffdf9;
-  --color-card-soft: #fdf9f1;
+  --color-bg: #faf8f4;
+  --color-bg-subtle: #f1ede5;
+  --color-card: #ffffff;
+  --color-card-soft: #fcfaf6;
 
-  /* ink — warm charcoal-brown, not black */
-  --color-ink: #3b3129;
-  --color-ink-soft: #635648;
-  --color-ink-faint: #7d6f60;
+  --color-ink: #2b2520;
+  --color-ink-soft: #66594d;
+  --color-ink-faint: #73665a;
 
-  /* accents — a nursery windowsill.
-     "-deep" tones are tuned to clear WCAG AA (≥4.5:1) on cream and on
-     their own soft tints, so labels and body text stay readable. */
-  --color-sage: #8fae8b;
-  --color-sage-deep: #3f6341;
-  --color-sage-soft: #e4eee1;
-  --color-peach: #f0b394;
-  --color-peach-deep: #a8532f;
-  --color-peach-soft: #fbe9df;
-  --color-honey: #e9c274;
-  --color-honey-deep: #7d5a12;
-  --color-honey-soft: #faefd2;
-  --color-clay: #b4512f;
-  --color-clay-soft: #f8e1d7;
-  --color-rose: #ad3f51;
-  --color-rose-soft: #f9e2e5;
-  --color-sky: #8fb3c9;
-  --color-sky-deep: #2f5d77;
-  --color-sky-soft: #e3eef4;
+  --color-clay: #9d4f35;
+  --color-clay-deep: #843f28;
+  --color-clay-soft: #f7e6df;
 
-  /* lines */
-  --color-line: #e9dfd0;
-  --color-line-strong: #d8c9b4;
+  --color-sage: #6b8f71;
+  --color-sage-deep: #3f6046;
+  --color-sage-soft: #e6efe7;
 
-  --font-display: var(--font-quicksand), "Trebuchet MS", sans-serif;
-  --font-story: var(--font-nunito), var(--font-quicksand), sans-serif;
+  --color-amber: #9a6516;
+  --color-amber-deep: #7a4f0f;
+  --color-amber-soft: #f9eedb;
+
+  --color-berry: #a3404f;
+  --color-berry-soft: #f8e3e6;
+
+  --color-sky: #3f6d86;
+  --color-sky-soft: #e4edf2;
+
+  --color-line: #e8e2d8;
+  --color-line-strong: #d4cbc0;
+
+  --font-display: var(--font-nunito), system-ui, sans-serif;
   --font-body: var(--font-nunito), system-ui, sans-serif;
+  --font-mono: var(--font-nunito-mono), ui-monospace, monospace;
 
-  --radius-card: 1.75rem;
-  --radius-pill: 999px;
+  --radius-card: 14px;
+  --radius-control: 10px;
 
-  --shadow-soft: 0 2px 4px rgba(59, 49, 41, 0.04), 0 12px 32px -12px rgba(59, 49, 41, 0.12);
-  --shadow-lift: 0 4px 8px rgba(59, 49, 41, 0.05), 0 20px 44px -16px rgba(59, 49, 41, 0.18);
-  --shadow-cozy: 0 0 0 6px rgba(143, 174, 139, 0.12);
+  --shadow-card: 0 1px 2px rgba(43, 37, 32, 0.04), 0 2px 8px rgba(43, 37, 32, 0.04);
+  --shadow-lift: 0 2px 4px rgba(43, 37, 32, 0.05), 0 10px 28px rgba(43, 37, 32, 0.09);
 
-  --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-fade: fade 1s ease both;
-  --animate-pop: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  --animate-breathe: breathe 6s ease-in-out infinite;
-  --animate-float: float 9s ease-in-out infinite;
-  --animate-sway: sway 12s ease-in-out infinite;
-  --animate-shimmer: shimmer 2.4s ease-in-out infinite;
-  --animate-ticker: ticker 48s linear infinite;
+  --animate-rise: rise 0.45s cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-fade: fade 0.4s ease both;
+  --animate-pop: pop 0.22s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop {
-  from { opacity: 0; transform: scale(0.9); }
+  from { opacity: 0; transform: scale(0.98); }
   to { opacity: 1; transform: scale(1); }
-}
-@keyframes breathe {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.06); opacity: 1; }
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50% { transform: translateY(-10px) rotate(1.5deg); }
-}
-@keyframes sway {
-  0%, 100% { transform: rotate(-3deg) translateY(0); }
-  50% { transform: rotate(3deg) translateY(-4px); }
-}
-@keyframes shimmer {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
-}
-@keyframes ticker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
 }
 
 html {
@@ -112,207 +80,100 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Headings never leave a single word on the last line */
-h1, h2, h3 {
-  text-wrap: balance;
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+::selection { background: var(--color-clay-soft); color: var(--color-ink); }
+
+/* ---------- surfaces ---------- */
+
+.card {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
-p {
-  text-wrap: pretty;
+/* Flat surface: no background so a bg-* utility can override it when needed. */
+.card-flat {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+.bg-clay.card-flat, .bg-clay-deep.card-flat, .bg-sage.card-flat, .bg-amber.card-flat { background-color: unset; }
+.bg-clay { background-color: var(--color-clay) !important; }
+.bg-clay-deep { background-color: var(--color-clay-deep) !important; }
+
+.card-lift {
+  transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.card-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+
+.nums { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+.quiet { font-size: 13px; color: var(--color-ink-faint); }
+
+.rows > * + * { border-top: 1px solid var(--color-line); }
+
+.dotted-connector {
+  background-image: linear-gradient(to bottom, var(--color-line-strong) 55%, transparent 45%);
+  background-size: 2px 10px;
+  background-repeat: repeat-y;
 }
 
-/* Numeric columns line up */
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
+.stagger > * { animation: var(--animate-rise); }
+.stagger > *:nth-child(1) { animation-delay: 0s; }
+.stagger > *:nth-child(2) { animation-delay: 0.05s; }
+.stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.stagger > *:nth-child(4) { animation-delay: 0.15s; }
 
-/* Skip link — first tab stop */
 .skip-link {
   position: absolute;
   left: 1rem;
   top: -3rem;
   z-index: 100;
   padding: 0.6rem 1rem;
-  border-radius: 999px;
-  background: var(--color-sage-deep);
+  border-radius: var(--radius-control);
+  background: var(--color-clay);
   color: white;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.85rem;
   transition: top 0.15s ease;
 }
-.skip-link:focus {
-  top: 1rem;
-}
+.skip-link:focus { top: 1rem; }
 
-::selection {
-  background: var(--color-honey);
-  color: var(--color-ink);
-}
-
-/* ---------- atmosphere ---------- */
-
-/* Soft daylight blobs — like sun through a nursery curtain */
-.sunlight {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-}
-.sunlight::before,
-.sunlight::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-}
-.sunlight::before {
-  width: 60vw;
-  height: 60vw;
-  top: -28vw;
-  right: -18vw;
-  background: radial-gradient(circle, rgba(233, 194, 116, 0.28), transparent 62%);
-  animation: var(--animate-breathe);
-}
-.sunlight::after {
-  width: 52vw;
-  height: 52vw;
-  bottom: -26vw;
-  left: -16vw;
-  background: radial-gradient(circle, rgba(143, 174, 139, 0.22), transparent 60%);
-  animation: var(--animate-breathe);
-  animation-delay: -3s;
-}
-
-/* Paper grain — subtle, gives warmth a texture */
-.grain::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* ---------- surfaces ---------- */
-
-.card {
-  background: var(--color-card);
-  border: 1.5px solid var(--color-line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-soft);
-}
-
-.card-cozy {
-  background: linear-gradient(160deg, var(--color-card) 0%, var(--color-card-soft) 100%);
-  border: 1.5px solid var(--color-line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-soft);
-}
-
-.card-lift {
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.card-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lift);
-}
-
-/* Pill label */
-.label {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-/* Marker highlight for hero words */
-.marker {
-  background-image: linear-gradient(100deg, transparent 0.5%, var(--color-honey) 4%, var(--color-honey) 96%, transparent 98%);
-  background-repeat: no-repeat;
-  background-size: 100% 42%;
-  background-position: 0 82%;
-  padding: 0 0.08em;
-}
-
-/* Squiggle underline */
-.squiggle {
-  text-decoration: underline;
-  text-decoration-color: var(--color-peach);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 5px;
-  text-decoration-style: wavy;
-}
-
-/* Dotted connector for step lists */
-.dotted-connector {
-  background-image: linear-gradient(to bottom, var(--color-line-strong) 55%, transparent 45%);
-  background-size: 2px 12px;
-  background-repeat: repeat-y;
-}
-
-/* Staggered reveal */
-.stagger > * { animation: var(--animate-rise); }
-.stagger > *:nth-child(1) { animation-delay: 0.05s; }
-.stagger > *:nth-child(2) { animation-delay: 0.12s; }
-.stagger > *:nth-child(3) { animation-delay: 0.19s; }
-.stagger > *:nth-child(4) { animation-delay: 0.26s; }
-.stagger > *:nth-child(5) { animation-delay: 0.33s; }
-.stagger > *:nth-child(6) { animation-delay: 0.40s; }
-.stagger > *:nth-child(7) { animation-delay: 0.47s; }
-.stagger > *:nth-child(8) { animation-delay: 0.54s; }
-
-/* Marquee */
-.ticker-track {
-  display: flex;
-  width: max-content;
-  animation: var(--animate-ticker);
-}
-
-/* Focus */
 :focus-visible {
-  outline: 3px solid var(--color-peach-deep);
-  outline-offset: 3px;
-  border-radius: 8px;
+  outline: 2px solid var(--color-clay);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
-/* Dialogs contain their own scroll */
-[role="dialog"] {
-  overscroll-behavior: contain;
-}
-[role="dialog"] > div {
-  overscroll-behavior: contain;
-}
-
-/* Inputs */
 .field {
   width: 100%;
-  border-radius: 1.25rem;
-  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-line-strong);
   background: var(--color-card);
-  padding: 0.9rem 1.1rem;
-  font-weight: 600;
+  padding: 0.75rem 0.9rem;
+  font-weight: 500;
   color: var(--color-ink);
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 .field::placeholder { color: var(--color-ink-faint); }
 .field:focus {
-  border-color: var(--color-sage);
-  box-shadow: 0 0 0 4px rgba(143, 174, 139, 0.18);
+  border-color: var(--color-clay);
+  box-shadow: 0 0 0 3px rgba(181, 101, 74, 0.14);
 }
 
+[role="dialog"] { overscroll-behavior: contain; }
+[role="dialog"] > div { overscroll-behavior: contain; }
+
 @media (prefers-reduced-motion: reduce) {
-  .stagger > *, [class*="animate-"], .sunlight::before, .sunlight::after, .ticker-track {
-    animation: none !important;
-  }
+  .stagger > *, [class*="animate-"] { animation: none !important; }
   .card-lift:hover { transform: none; }
 }
 
 @media print {
   .no-print { display: none !important; }
   body { background: white; }
-  .sunlight { display: none; }
 }

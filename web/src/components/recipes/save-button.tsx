@@ -1,5 +1,6 @@
 "use client";
 
+import { Heart } from "lucide-react";
 import { useApp } from "@/lib/app-state";
 
 export function SaveButton({ recipeId }: { recipeId: string }) {
@@ -11,14 +12,9 @@ export function SaveButton({ recipeId }: { recipeId: string }) {
       type="button"
       onClick={() => toggleSavedRecipe(recipeId)}
       aria-pressed={saved}
-      className={
-        "inline-flex items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] no-print " +
-        (saved
-          ? "border-rose bg-rose-soft text-rose"
-          : "border-line bg-card text-ink-soft hover:border-rose hover:text-rose")
-      }
+      className={"inline-flex h-9 items-center gap-1.5 rounded-lg border px-3.5 text-[13px] font-medium transition-colors no-print " + (saved ? "border-berry/40 bg-berry-soft text-berry" : "border-line-strong bg-card text-ink-soft hover:border-ink-soft hover:text-ink")}
     >
-      <span className="text-base leading-none">{saved ? "♥" : "♡"}</span>
+      <Heart className={"h-3.5 w-3.5 " + (saved ? "fill-current" : "")} aria-hidden />
       {saved ? "Saved" : "Save"}
     </button>
   );

@@ -1,142 +1,38 @@
-"use client";
-
-import { useApp } from "@/lib/app-state";
-import { RECIPES } from "@/data/recipes";
-import { ALL_MEAL_SLOTS } from "@/lib/domain/agent";
-import { MEAL_SLOT_LABELS, type PlanPick } from "@/lib/domain/types";
-import { Check, Clock, Flame, Heart } from "lucide-react";
+"use client"; import { RECIPES } from "@/data/recipes";
+import { MEAL_SLOT_LABELS, type MealSlot, type PlanPick } from "@/lib/domain/types";
+import { Clock, Flame, ShieldCheck } from "lucide-react";
 
 /**
- * A gentle, static "peek" at a real TinyTable plan — actual recipes from the
- * library rendered as soft tactile cards. Warm and honest: no fake terminal,
- * no simulated typing — just what a parent will actually see.
- */
-
-const SAMPLE: Partial<Record<typeof ALL_MEAL_SLOTS[number], PlanPick>> = {
-  breakfast: {
-    recipeId: "peanut-oatmeal",
-    reason: "First peanut taste — 1 tsp thinned into oatmeal, watched closely, then kept in rotation.",
-    safetyNotes: [],
-    introducesAllergen: "peanut",
-  },
-  lunch: {
-    recipeId: "broccoli-beef-puree",
-    reason: "Iron-rich (1.8 mg) from beef — the nutrient that matters most right now.",
-    safetyNotes: [],
-    introducesAllergen: null,
-  },
-  snack: {
-    recipeId: "avocado-banana-smash",
-    reason: "Ready in 3 minutes, no cooking.",
-    safetyNotes: [],
-    introducesAllergen: null,
-  },
-  dinner: {
-    recipeId: "lentil-veggie-dahl",
-    reason: "Plant iron paired with squash for better absorption.",
-    safetyNotes: [],
-    introducesAllergen: null,
-  },
-};
-
-const EMOJI: Record<string, string> = {
-  breakfast: "🌅",
-  lunch: "☀️",
-  snack: "🫧",
-  dinner: "🌙",
-};
-
-export function TodaysPlanPeek() {
-  const { state, hydrated } = useApp();
-  const hasProfile = hydrated && state.profile != null;
-
-  return (
-    <div className="relative overflow-visible sm:overflow-visible">
-      {/* soft blob behind */}
-      <div
-        aria-hidden
-        className="absolute -inset-4 sm:-inset-6 rounded-[3rem] bg-gradient-to-br from-honey-soft via-peach-soft to-sage-soft opacity-70 blur-2xl"
-      />
-
-      <div className="card-lift relative rotate-1 rounded-[2rem] border-[1.5px] border-line bg-card p-5 shadow-lift sm:rotate-2">
-        <div className="flex items-center justify-between">
-          <p className="font-display text-lg font-bold text-ink">
-            {hasProfile ? state.profile!.name + "'s day" : "A day with TinyTable"}
-          </p>
-          <span className="label rounded-full bg-sage-soft px-3 py-1 text-sage-deep">8 months</span>
-        </div>
-
-        <div className="mt-4 space-y-3">
-          {ALL_MEAL_SLOTS.map((slot) => {
-            const pick = SAMPLE[slot];
-            const recipe = pick ? RECIPES.find((r) => r.id === pick.recipeId) : null;
-            if (!pick || !recipe) return null;
-            const isIntro = pick.introducesAllergen != null;
-            const iron = recipe.nutritionPerServing.ironMg ?? 0;
-            return (
-              <div
-                key={slot}
-                className={
-                  "rounded-3xl border-[1.5px] p-4 " +
-                  (isIntro
-                    ? "border-peach/60 bg-peach-soft/60"
-                    : "border-line bg-card-soft")
-                }
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="label text-ink-soft">
-                    {EMOJI[slot]} {MEAL_SLOT_LABELS[slot]}
-                  </p>
-                  {isIntro && (
-                    <span className="label rounded-full bg-peach-deep px-2.5 py-1 text-white">
-                      new taste
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1.5 font-display text-lg font-bold leading-snug text-ink">
-                  {recipe.name}
-                </p>
-                <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{pick.reason}</p>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-bg-warm px-2.5 py-1 text-xs font-bold text-ink-soft">
+ * A real TinyTable plan rendered from actual library recipes. Honest preview:
+ * the same cards, the same data, nothing simulated.
+ */ const SAMPLE: Record<MealSlot, PlanPick> = { breakfast: { recipeId: "peanut-oatmeal", reason: "First peanut taste. One teaspoon, thinned into oatmeal.", safetyNotes: [], introducesAllergen: "peanut" }, lunch: { recipeId: "broccoli-beef-puree", reason: "Beef and broccoli. 1.8 mg iron.", safetyNotes: [], introducesAllergen: null }, snack: { recipeId: "avocado-banana-smash", reason: "No cooking. Three minutes.", safetyNotes: [], introducesAllergen: null }, dinner: { recipeId: "lentil-veggie-dahl", reason: "Lentils with squash for iron absorption.", safetyNotes: [], introducesAllergen: null },
+}; export function TodaysPlanPeek() { return (
+    <div className="card overflow-hidden">
+      <div className="flex items-center justify-between border-b border-line px-5 py-3">
+        <p className="text-sm font-semibold text-ink">Today, for an 8 month old</p>
+        <span className="text-xs text-ink-faint">Stage 2</span> </div>
+      <ul className="divide-y divide-line">
+        {(Object.keys(SAMPLE) as MealSlot[]).map((slot) => { const pick = SAMPLE[slot]; const r = RECIPES.find((x) => x.id === pick.recipeId); if (!r) return null; const iron = r.nutritionPerServing.ironMg ?? 0; const isIntro = pick.introducesAllergen != null; return (
+            <li key={slot} className={"flex gap-4 px-5 py-3.5 " + (isIntro ? "bg-amber-soft/60" : "")}>
+              <div className="w-20 shrink-0 pt-0.5 text-xs font-medium text-ink-faint">{MEAL_SLOT_LABELS[slot]}</div>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold leading-snug text-ink">{r.name}</p>
+                <p className="mt-0.5 text-[13px] leading-relaxed text-ink-soft">{pick.reason}</p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
+                  <span className="inline-flex items-center gap-1 nums">
                     <Clock className="h-3 w-3" aria-hidden />
-                    {recipe.prepMin + recipe.cookMin} min
-                  </span>
+                    {r.prepMin + r.cookMin} min </span>
                   {iron >= 1.5 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-peach-soft px-2.5 py-1 text-xs font-bold text-peach-deep">
+                    <span className="inline-flex items-center gap-1 nums text-amber-deep">
                       <Flame className="h-3 w-3" aria-hidden />
-                      iron {iron.toFixed(1)} mg
-                    </span>
+                      {iron.toFixed(1)} mg iron </span>
                   )}
-                  <span className="inline-flex items-center gap-1 rounded-full bg-bg-warm px-2.5 py-1 text-xs font-bold text-ink-soft">
-                    <Check className="h-3 w-3 text-sage-deep" aria-hidden />
-                    screened
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <p className="mt-4 flex items-center gap-2 text-center text-xs font-semibold text-ink-faint">
-          <Heart className="h-3.5 w-3.5 fill-current text-peach" aria-hidden />
-          Every recipe checked twice — before planning, and again before serving.
-        </p>
-      </div>
-
-      {/* little floating accents */}
-      <div
-        aria-hidden
-        className="absolute -left-3 -top-4 hidden -rotate-6 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-bold text-ink-soft shadow-soft sm:block animate-float"
-      >
-        🥜 peanut · day 1
-      </div>
-      <div
-        aria-hidden
-        className="absolute -right-2 bottom-16 hidden rotate-6 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-bold text-ink-soft shadow-soft sm:block animate-sway"
-      >
-        🥕 iron ×2 today
-      </div>
-    </div>
+                  {isIntro && (
+                    <span className="rounded-full bg-amber px-2 py-0.5 text-[11px] font-semibold text-white">first taste</span>
+                  )}
+                  <span className="inline-flex items-center gap-1 text-sage-deep">
+                    <ShieldCheck className="h-3 w-3" aria-hidden /> screened </span> </div> </div> </li>
+          );
+        })} </ul> </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * TinyTable client state — a single versioned localStorage document
+ * TinyTable client state, a single versioned localStorage document
  * ("tinytable.state.v1"). v1 keeps everything on-device (privacy-first for
  * baby data; server accounts are a v2 roadmap item), so the server only ever
  * sees what a plan request needs: profile + history + exposures + pantry.
@@ -140,7 +140,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // storage full/blocked — app still works in-memory
+      // storage full/blocked, app still works in-memory
     }
   }, [state, hydrated]);
 
