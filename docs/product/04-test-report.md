@@ -58,6 +58,14 @@ agent terminal on landing). All suites re-run green after the redesign:
 routes and safety behavior untouched — the redesign is purely presentational
 plus interaction layout.
 
+## v1.2 — Sunlit Nursery redesign verification
+
+The Lunar Kitchen dark theme was replaced by a warm maternal design system
+(Sunlit Nursery): oat/peach/sage/honey palette, Quicksand + Nunito type,
+breathing motion, tactile buttons, allergen garden metaphor. All suites
+re-run green: 64/64 unit + component tests, tsc clean, production build,
+**22/22 E2E**. Domain engine, data, API and safety behavior untouched.
+
 ## Known limitations (documented, by design in v1)
 - Server quota counter is in-memory (per-process); client-side usage is the primary meter, server is the backstop
 - Checkout is simulated (Stripe-ready boundary in /api/checkout)

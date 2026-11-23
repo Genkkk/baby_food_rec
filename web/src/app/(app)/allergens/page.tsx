@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
 import { SourceBadge } from "@/components/source-badge";
 import { useApp } from "@/lib/app-state";
 import { RECIPES } from "@/data/recipes";
@@ -11,89 +11,36 @@ import {
   groupStates,
   nextToIntroduce,
   spotlightRecipeIdFor,
-  type GroupState,
 } from "@/lib/domain/allergens";
 import { isoDate } from "@/lib/domain/stages";
-import { ALLERGEN_GROUPS, ALLERGEN_LABELS, type AllergenGroup } from "@/lib/domain/types";
-import { Egg, Sparkles } from "lucide-react";
+import { ALLERGEN_LABELS, type AllergenGroup } from "@/lib/domain/types";
+import { Check, Heart, Sparkles } from "lucide-react";
 
-const SHORT: Record<AllergenGroup, string> = {
-  milk: "MI",
-  egg: "EG",
-  peanut: "PN",
-  tree_nut: "TN",
-  wheat: "WH",
-  soy: "SO",
-  sesame: "SE",
-  fish: "FI",
-  shellfish: "SH",
+/**
+ * The allergen garden — nine little pots. A seed that hasn't been sown, a
+ * sprout being watched, a blooming plant that's cleared, or a pot set aside.
+ * Growing things is the right metaphor for building tolerance.
+ */
+
+const POT: Record<AllergenGroup, { emoji: string; hint: string }> = {
+  peanut: { emoji: "🥜", hint: "thinned peanut butter" },
+  egg: { emoji: "🥚", hint: "soft scrambled egg" },
+  milk: { emoji: "🥛", hint: "plain whole-milk yogurt" },
+  wheat: { emoji: "🌾", hint: "soft pasta or toast strips" },
+  soy: { emoji: "🫘", hint: "silken tofu in purée" },
+  sesame: { emoji: "🌸", hint: "tahini stirred into yogurt" },
+  fish: { emoji: "🐟", hint: "flaked low-mercury fish" },
+  tree_nut: { emoji: "🌰", hint: "almond butter, thinned" },
+  shellfish: { emoji: "🦐", hint: "finely chopped, well-cooked" },
 };
 
-const STATE_COLOR: Record<GroupState["status"], { stroke: string; fill: string; text: string }> = {
-  untried: { stroke: "rgba(244,255,248,0.18)", fill: "rgba(244,255,248,0.03)", text: "var(--color-text-low)" },
-  observing: { stroke: "var(--color-apricot)", fill: "rgba(255,181,107,0.12)", text: "var(--color-apricot)" },
-  cleared: { stroke: "var(--color-mint)", fill: "rgba(111,227,180,0.12)", text: "var(--color-mint)" },
-  reacted: { stroke: "var(--color-berry)", fill: "rgba(255,107,157,0.14)", text: "var(--color-berry)" },
-  avoided: { stroke: "rgba(244,255,248,0.10)", fill: "transparent", text: "var(--color-text-low)" },
-};
-
-function Orbit({ groups, focus }: { groups: GroupState[]; focus: AllergenGroup | null }) {
-  const cx = 160;
-  const cy = 160;
-  const r = 112;
-  return (
-    <svg viewBox="0 0 320 320" className="mx-auto w-full max-w-[340px]" role="img" aria-label="Big-9 allergen orbit map">
-      {/* orbit rings */}
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(244,255,248,0.08)" strokeDasharray="2 6" />
-      <circle cx={cx} cy={cy} r={r - 62} fill="none" stroke="rgba(244,255,248,0.05)" />
-      {/* core */}
-      <circle cx={cx} cy={cy} r={34} fill="rgba(200,245,92,0.06)" stroke="var(--color-lime)" strokeOpacity={0.5} />
-      <text x={cx} y={cy - 4} textAnchor="middle" className="fill-lime" fontFamily="var(--font-mono)" fontSize="11" letterSpacing="2">BIG-9</text>
-      <text x={cx} y={cy + 12} textAnchor="middle" fill="var(--color-text-low)" fontFamily="var(--font-mono)" fontSize="8" letterSpacing="1">
-        SCHEDULE
-      </text>
-      {groups.map((g, i) => {
-        const angle = (-90 + i * (360 / 9)) * (Math.PI / 180);
-        const x = cx + r * Math.cos(angle);
-        const y = cy + r * Math.sin(angle);
-        const c = STATE_COLOR[g.status];
-        const isFocus = focus === g.group;
-        return (
-          <g key={g.group}>
-            <line x1={cx} y1={cy} x2={x} y2={y} stroke={c.stroke} strokeOpacity={isFocus ? 0.8 : 0.25} strokeWidth={1} />
-            {g.status === "observing" && (
-              <circle cx={x} cy={y} r={26} fill="none" stroke={c.stroke} strokeOpacity={0.4}>
-                <animate attributeName="r" values="20;26" dur="2.2s" repeatCount="indefinite" />
-                <animate attributeName="stroke-opacity" values="0.5;0" dur="2.2s" repeatCount="indefinite" />
-              </circle>
-            )}
-            <circle
-              cx={x}
-              cy={y}
-              r={19}
-              fill={c.fill}
-              stroke={c.stroke}
-              strokeWidth={g.status === "untried" ? 1 : 1.5}
-              strokeDasharray={g.status === "avoided" ? "3 3" : undefined}
-            />
-            <text
-              x={x}
-              y={y + 3.5}
-              textAnchor="middle"
-              fill={c.text}
-              fontFamily="var(--font-mono)"
-              fontSize="10"
-              fontWeight="600"
-              opacity={g.status === "avoided" ? 0.5 : 1}
-            >
-              {SHORT[g.group]}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
+const STAGE_EMOJI = {
+  untried: "🌱",
+  observing: "🌿",
+  cleared: "🌻",
+  reacted: "🥀",
+  avoided: "🪹",
+} as const;
 
 export default function AllergensPage() {
   const app = useApp();
@@ -103,7 +50,7 @@ export default function AllergensPage() {
   if (!hydrated) {
     return (
       <div className="flex justify-center pt-24">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-lime" aria-label="Loading" />
+        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-sage-soft border-t-sage-deep" aria-label="Loading" />
       </div>
     );
   }
@@ -115,71 +62,72 @@ export default function AllergensPage() {
   const canIntroduce = canIntroduceNewToday(state.exposures);
   const observing = groups.filter((g) => g.status === "observing");
   const cleared = groups.filter((g) => g.status === "cleared").length;
-  const done = groups.filter((g) => g.status !== "untried" && g.status !== "avoided").length;
+  const progress = Math.round((cleared / 9) * 100);
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-lg pt-20 text-center">
-        <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-apricot/30 bg-apricot/10">
-          <Egg className="h-8 w-8 text-apricot" aria-hidden />
-        </span>
-        <h1 className="mt-7 font-display text-4xl tracking-tight text-text-hi">
-          The scheduler needs a subject.
-        </h1>
-        <p className="mt-4 text-sm text-text-mid">
-          Set up your baby to unlock the Big-9 introduction schedule — planned,
-          paced and logged.
+      <div className="mx-auto max-w-lg pt-16 text-center">
+        <span className="text-6xl">🌻</span>
+        <h1 className="mt-5 font-display text-3xl font-bold text-ink">The allergen garden needs a gardener</h1>
+        <p className="mt-3 text-ink-soft">
+          Set up your baby to start the Big-9 introduction schedule — gently
+          planned, paced and logged.
         </p>
-        <Link href="/onboarding" className="mt-8 inline-block">
-          <Button size="lg">Start setup</Button>
-        </Link>
+        <Link href="/onboarding" className="mt-6 inline-block"><Button size="lg">Start setup</Button></Link>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <p className="hud text-text-low">Allergy program · always free — safety is never paywalled</p>
-          <h1 className="mt-2 font-display text-4xl tracking-tight text-text-hi sm:text-5xl">
-            The Big-9 <em className="text-apricot">schedule.</em>
-          </h1>
+    <div className="space-y-6">
+      <header>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="label rounded-full bg-sage-soft px-3 py-1 text-sage-deep">Always free — safety is never a paywall</span>
         </div>
-        <div className="flex gap-3">
-          <div className="panel rounded-xl px-4 py-3 text-center">
-            <p className="font-mono text-xl text-mint">{cleared}<span className="text-text-low">/9</span></p>
-            <p className="hud mt-0.5 text-text-low">cleared</p>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          The allergen garden
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+          Nine allergens cause most reactions. Like seedlings, tolerance grows
+          with gentle, repeated exposure: introduce each one <strong className="text-ink">early and
+          on purpose</strong> — one per day, small amounts, watched — then keep
+          serving it 2–3× a week so it keeps blooming.{" "}
+          <SourceBadge source="LEAP" /> <SourceBadge source="AAP" />
+        </p>
+        {/* progress bar */}
+        <div className="mt-4 flex items-center gap-3">
+          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-bg-warm">
+            <div className="h-full rounded-full bg-gradient-to-r from-sage to-honey transition-all duration-700" style={{ width: progress + "%" }} />
           </div>
-          <div className="panel rounded-xl px-4 py-3 text-center">
-            <p className="font-mono text-xl text-text-hi">{done}<span className="text-text-low">/9</span></p>
-            <p className="hud mt-0.5 text-text-low">started</p>
-          </div>
+          <span className="text-sm font-bold text-sage-deep">{cleared}/9 blooming</span>
         </div>
       </header>
 
-      {/* Next-up banner */}
+      {/* Next-up */}
       {next ? (
-        <div className="panel-raised rounded-2xl border-apricot/30 p-6">
+        <Card className="border-peach/50 bg-peach-soft/50">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="hud text-apricot">
-                {canIntroduce ? "Next window · today" : "Window closed — observing"}
-              </p>
-              <p className="mt-2 font-display text-2xl text-text-hi">
-                {canIntroduce
-                  ? ALLERGEN_LABELS[next]
-                  : observing.length > 0
-                    ? "Finish watching " + ALLERGEN_LABELS[observing[0].group].toLowerCase()
-                    : "One per day"}
-              </p>
-              <p className="mt-1.5 text-sm text-text-mid">
-                {canIntroduce
-                  ? "Small amount in the morning, watch ~2 hours. If all is well, mark it and keep it in rotation."
-                  : observing[0]?.daysLeft != null
-                    ? observing[0].daysLeft + " day(s) left in the observation window."
-                    : "New allergens resume tomorrow."}
-              </p>
+            <div className="flex items-start gap-4">
+              <span className="text-4xl">{POT[next].emoji}</span>
+              <div>
+                <p className="label text-peach-deep">
+                  {canIntroduce ? "Next to sow · today" : "Patience — one at a time"}
+                </p>
+                <p className="mt-1 font-display text-2xl font-bold text-ink">
+                  {canIntroduce
+                    ? ALLERGEN_LABELS[next]
+                    : observing.length > 0
+                      ? "Watching " + ALLERGEN_LABELS[observing[0].group].toLowerCase()
+                      : "One per day"}
+                </p>
+                <p className="mt-1 text-sm text-ink-soft">
+                  {canIntroduce
+                    ? "Try " + POT[next].hint + ". A small amount in the morning; watch ~2 hours. If all is well, mark it below and keep it in rotation."
+                    : observing[0]?.daysLeft != null
+                      ? observing[0].daysLeft + " day(s) left in the observation window."
+                      : "New allergens start again tomorrow."}
+                </p>
+              </div>
             </div>
             {canIntroduce && spotlight && (
               <Link href={"/recipes/" + spotlight}>
@@ -187,168 +135,133 @@ export default function AllergensPage() {
               </Link>
             )}
           </div>
-        </div>
+        </Card>
       ) : (
-        <div className="panel-raised rounded-2xl border-mint/30 p-6">
-          <p className="font-display text-2xl text-mint">
-            Every non-avoided allergen has been introduced.
+        <Card className="border-sage/50 bg-sage-soft/50">
+          <p className="font-display text-xl font-bold text-sage-deep">🌻 Every allergen has been introduced.</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            Keep serving them all regularly — maintenance is what keeps the garden blooming.
           </p>
-          <p className="mt-1.5 text-sm text-text-mid">
-            Keep serving them all regularly — maintenance is the whole game.{" "}
-            <SourceBadge source="LEAP" />
-          </p>
-        </div>
+        </Card>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[340px_1fr]">
-        {/* Orbit */}
-        <div className="panel-raised rounded-2xl p-6">
-          <p className="hud mb-4 text-text-low">Orbit map</p>
-          <Orbit groups={groups} focus={next} />
-          <div className="mt-5 grid grid-cols-2 gap-2 text-[10px]">
-            {[
-              ["bg-mint/40", "cleared"],
-              ["bg-apricot/60", "observing"],
-              ["bg-white/15", "untried"],
-              ["bg-berry/60", "reacted"],
-            ].map(([dot, label]) => (
-              <span key={label} className="flex items-center gap-2 text-text-low">
-                <span className={"h-2 w-2 rounded-full " + dot} aria-hidden />
-                <span className="hud">{label}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Status board */}
-        <div className="space-y-2.5">
-          {groups.map((g) => {
-            const exposure = state.exposures.find((e) => e.group === g.group);
-            return (
-              <div
-                key={g.group}
-                className="panel flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl px-5 py-4"
-                data-testid={"allergen-" + g.group}
-              >
-                <span className="font-mono text-[11px] font-semibold" style={{ color: STATE_COLOR[g.status].text }}>
-                  {SHORT[g.group]}
+      {/* Garden grid */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
+        {groups.map((g) => {
+          const exposure = state.exposures.find((e) => e.group === g.group);
+          const isNext = next === g.group && canIntroduce;
+          return (
+            <div
+              key={g.group}
+              className={
+                "card-lift card relative flex flex-col p-4 " +
+                (g.status === "cleared" ? "border-sage/50 bg-sage-soft/40"
+                  : g.status === "observing" ? "border-honey/60 bg-honey-soft/40"
+                  : g.status === "reacted" ? "border-rose/50 bg-rose-soft/40"
+                  : isNext ? "border-peach/60"
+                  : "")
+              }
+              data-testid={"allergen-" + g.group}
+            >
+              <div className="flex items-start justify-between">
+                <span className="text-3xl" aria-hidden>
+                  {g.status === "untried" && !isNext ? POT[g.group].emoji : STAGE_EMOJI[g.status]}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-text-hi">{ALLERGEN_LABELS[g.group]}</p>
-                  <p className="hud mt-0.5 text-text-low">
-                    {g.status}
-                    {g.status === "observing" && g.daysLeft != null ? " · " + g.daysLeft + "d left" : ""}
-                    {g.status === "cleared" && exposure ? " · since " + exposure.firstTriedDate : ""}
-                  </p>
-                </span>
+                {isNext && <span className="label rounded-full bg-peach px-2 py-0.5 text-white">next</span>}
+                {g.status === "cleared" && <Heart className="h-4 w-4 fill-current text-rose" aria-hidden />}
+              </div>
+              <p className="mt-2 font-display text-base font-bold leading-snug text-ink">
+                {ALLERGEN_LABELS[g.group]}
+              </p>
+              <p className="label mt-0.5 text-ink-soft">
+                {g.status === "untried" ? "not tried yet"
+                  : g.status === "observing" ? "watching" + (g.daysLeft != null ? " · " + g.daysLeft + "d" : "")
+                  : g.status === "cleared" ? "blooming" + (exposure ? " · since " + exposure.firstTriedDate.slice(5) : "")
+                  : g.status === "reacted" ? "reacted — paused"
+                  : "set aside"}
+              </p>
 
-                {g.status === "untried" && (
+              {g.status === "untried" && (
+                <div className="mt-3">
                   <Button
                     size="sm"
-                    variant="outline"
-                    disabled={!canIntroduce || next !== g.group}
+                    variant={isNext ? "primary" : "secondary"}
+                    disabled={!isNext}
                     onClick={() => setConfirmGroup(g.group)}
                   >
-                    {next === g.group ? "Mark first taste" : "Queued"}
+                    {isNext ? "Sow today" : "Queued"}
                   </Button>
-                )}
-
-                {g.status === "observing" && (
-                  <div className="flex gap-2">
-                    <Button size="sm" variant="outline" onClick={() => app.resolveAllergen(g.group, "cleared")}>
-                      All clear
-                    </Button>
-                    <Button size="sm" variant="danger" onClick={() => app.resolveAllergen(g.group, "reacted")}>
-                      Reaction
-                    </Button>
-                  </div>
-                )}
-
-                {g.status === "cleared" && (
-                  <span className="hud rounded-md border border-mint/40 bg-mint/10 px-2.5 py-1.5 text-mint">
-                    IN ROTATION
-                  </span>
-                )}
-
-                {g.status === "reacted" && (
-                  <span className="hud rounded-md border border-berry/40 bg-berry/10 px-2.5 py-1.5 text-berry">
-                    BLOCKED EVERYWHERE
-                  </span>
-                )}
-
-                {g.status === "avoided" && (
-                  <span className="hud rounded-md border border-line px-2.5 py-1.5 text-text-low">
-                    ON AVOID LIST
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                </div>
+              )}
+              {g.status === "observing" && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  <Button size="sm" variant="secondary" onClick={() => app.resolveAllergen(g.group, "cleared")}>
+                    <Check className="h-3.5 w-3.5" aria-hidden /> All clear
+                  </Button>
+                  <Button size="sm" variant="danger" onClick={() => app.resolveAllergen(g.group, "reacted")}>
+                    Reaction
+                  </Button>
+                </div>
+              )}
+              {g.status === "reacted" && (
+                <p className="mt-2 text-[11px] font-semibold leading-relaxed text-rose">
+                  Blocked from every plan. Talk with your pediatrician.
+                </p>
+              )}
+            </div>
+          );
+        })}
       </div>
 
-      {/* Protocol explainer */}
-      <section className="panel-raised rounded-2xl p-6">
-        <p className="hud text-text-low">How the schedule works</p>
-        <ol className="mt-4 grid gap-5 text-sm leading-relaxed text-text-mid sm:grid-cols-3">
+      {/* How it works */}
+      <Card>
+        <h2 className="font-display text-lg font-bold text-ink">How the garden grows</h2>
+        <ol className="mt-3 grid gap-4 text-sm leading-relaxed text-ink-soft sm:grid-cols-3">
           <li>
-            <p className="font-mono text-xs text-lime">01 · EARLY BEATS LATE</p>
-            <p className="mt-1.5">
-              Around 6 months — earlier for high-eczema babies with pediatrician
-              guidance — planned exposure prevents allergies.{" "}
-              <SourceBadge source="LEAP" />
-            </p>
+            <p className="font-display font-bold text-ink">1 · Early beats late</p>
+            <p className="mt-1">Around 6 months — earlier for eczema-prone babies with pediatrician guidance — planned exposure prevents allergies. <SourceBadge source="LEAP" /></p>
           </li>
           <li>
-            <p className="font-mono text-xs text-lime">02 · ONE PER DAY</p>
-            <p className="mt-1.5">
-              New allergens never share a day, so reactions are traceable to
-              one food.
-            </p>
+            <p className="font-display font-bold text-ink">2 · One per day</p>
+            <p className="mt-1">New allergens never share a day, so a reaction traces to one food.</p>
           </li>
           <li>
-            <p className="font-mono text-xs text-lime">03 · KEEP IT COMING</p>
-            <p className="mt-1.5">
-              Tolerance fades without maintenance — plans keep cleared
-              allergens in rotation 2–3×/week.
-            </p>
+            <p className="font-display font-bold text-ink">3 · Keep it blooming</p>
+            <p className="mt-1">Tolerance fades without maintenance — plans keep cleared allergens in rotation 2–3× a week.</p>
           </li>
         </ol>
-        <p className="mt-5 rounded-xl border border-berry/30 bg-berry/5 px-4 py-3 text-xs font-semibold leading-relaxed text-berry">
+        <p className="mt-4 rounded-xl border border-rose/30 bg-rose-soft px-4 py-3 text-xs font-semibold leading-relaxed text-rose">
           Suspected reaction: stop the food and call your pediatrician. For
-          breathing trouble, swelling of lips/tongue, or widespread hives —
+          breathing trouble, swelling of lips or tongue, or widespread hives —
           emergency services immediately (911 US / 999 UK). Never delay care
           for an app.
         </p>
-      </section>
+      </Card>
 
       {/* Confirm modal */}
       {confirmGroup && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-0/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           onClick={() => setConfirmGroup(null)}
         >
-          <div
-            className="panel-raised halo w-full max-w-md rounded-2xl p-7 animate-pop"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p className="hud text-apricot">First exposure protocol</p>
-            <h2 className="mt-3 font-display text-3xl text-text-hi">
+          <div className="card animate-pop w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+            <span className="text-4xl">{POT[confirmGroup].emoji}</span>
+            <h2 className="mt-3 font-display text-2xl font-bold text-ink">
               First {ALLERGEN_LABELS[confirmGroup].toLowerCase()} taste
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-text-mid">
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
               Serve a small amount now (or earlier today), ideally not right
               before a nap. Watch for ~2 hours: hives, vomiting, swelling,
               breathing changes. Mild fussiness or a red bottom usually
               isn&apos;t allergy — note it and mention it at your next visit.
             </p>
-            <p className="mt-3 flex items-center gap-2 text-xs text-text-low">
+            <p className="mt-2 flex items-center gap-2 text-xs text-ink-soft">
               <SourceBadge source="AAP" />
-              Common first-taste portions: ½ tsp purée · ¼ egg · 1 tsp thinned nut butter.
+              First tastes: ½ tsp purée · ¼ egg · 1 tsp thinned nut butter.
             </p>
-            <div className="mt-6 flex gap-2.5">
+            <div className="mt-5 flex gap-2">
               <Button
                 className="flex-1"
                 onClick={() => {
@@ -356,7 +269,7 @@ export default function AllergensPage() {
                   setConfirmGroup(null);
                 }}
               >
-                Served — start watching
+                <Heart className="h-4 w-4 fill-current" aria-hidden /> Served — start watching
               </Button>
               <Button variant="ghost" onClick={() => setConfirmGroup(null)}>Cancel</Button>
             </div>

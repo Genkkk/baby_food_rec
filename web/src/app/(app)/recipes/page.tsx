@@ -8,7 +8,7 @@ import { foodIndex } from "@/data/foods";
 import { checkRecipe } from "@/lib/domain/safety";
 import { ageInMonths, STAGES } from "@/lib/domain/stages";
 import { useApp } from "@/lib/app-state";
-import { ALLERGEN_LABELS, TEXTURE_LABELS, type Recipe, type StageId } from "@/lib/domain/types";
+import { ALLERGEN_LABELS, TEXTURE_LABELS, type Recipe } from "@/lib/domain/types";
 
 const TAG_FILTERS = [
   { id: "iron-rich", label: "Iron-rich" },
@@ -25,7 +25,7 @@ const TAG_FILTERS = [
 export default function RecipesPage() {
   const { state, hydrated, toggleSavedRecipe } = useApp();
   const [q, setQ] = useState("");
-  const [stage, setStage] = useState<StageId | null>(null);
+  const [stage, setStage] = useState<number | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   const [onlySafe, setOnlySafe] = useState(false);
 
@@ -46,7 +46,7 @@ export default function RecipesPage() {
       return { recipe: r, verdict };
     })
       .filter(({ recipe }) => {
-        if (stage && recipe.stage !== stage) return false;
+        if (stage !== null && recipe.stage !== stage) return false;
         if (tag && !recipe.tags.includes(tag)) return false;
         if (query) {
           const hay = (
@@ -62,85 +62,73 @@ export default function RecipesPage() {
   }, [q, stage, tag, onlySafe, foods, state.profile, state.exposures, ageMonths]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="hud text-text-low">Library · {RECIPES.length} recipes · all screened</p>
-          <h1 className="mt-2 font-display text-4xl tracking-tight text-text-hi sm:text-5xl">
-            The index.
+          <p className="label text-peach-deep">Recipe library</p>
+          <h1 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Little meals, big love
           </h1>
+          <p className="mt-1.5 text-sm text-ink-soft">
+            {RECIPES.length} recipes · every one screened for{" "}
+            {state.profile ? state.profile.name + "'s exact age" : "your baby once you set up"}
+          </p>
         </div>
-        <p className="max-w-xs text-xs leading-relaxed text-text-low">
-          Every row carries a live verdict for{" "}
-          {state.profile ? state.profile.name + "'s exact age" : "your baby once set up"}.
-        </p>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-text-low" aria-hidden />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search recipes or foods — try “lentil”, “salmon”, “no cook”…"
-          className="w-full rounded-xl border border-line bg-ink-1 py-3.5 pl-11 pr-4 text-sm font-medium text-text-hi placeholder:text-text-low/60 focus:border-lime/50 outline-none transition-colors"
-          aria-label="Search recipes"
-        />
-      </div>
-
-      {/* Filter rail */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <FilterPill active={stage === null} onClick={() => setStage(null)}>All stages</FilterPill>
-        {STAGES.map((s) => (
-          <FilterPill key={s.id} active={stage === s.id} onClick={() => setStage(s.id)}>
-            {s.minAgeMonths}+ mo
-          </FilterPill>
-        ))}
-        <span className="mx-1.5 hidden h-4 w-px bg-line sm:block" />
-        {TAG_FILTERS.map((t) => (
-          <FilterPill key={t.id} active={tag === t.id} onClick={() => setTag(tag === t.id ? null : t.id)}>
-            {t.label}
-          </FilterPill>
-        ))}
-      </div>
-
-      {state.profile && (
-        <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-text-mid">
+      <div className="space-y-3">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
           <input
-            type="checkbox"
-            checked={onlySafe}
-            onChange={(e) => setOnlySafe(e.target.checked)}
-            className="h-4 w-4 accent-[var(--color-lime)]"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search recipes or foods — try “lentil”, “salmon”, “no cook”…"
+            className="field pl-11 font-semibold"
+            aria-label="Search recipes"
           />
-          Hide recipes blocked for {state.profile.name}
-        </label>
-      )}
-
-      {/* Index table */}
-      <div className="overflow-hidden rounded-2xl border border-line">
-        <div className="hidden grid-cols-[92px_1fr_130px_110px_90px] gap-4 border-b border-line bg-white/[0.02] px-5 py-3 md:grid">
-          <span className="hud text-text-low">Age</span>
-          <span className="hud text-text-low">Dish</span>
-          <span className="hud text-text-low">Texture</span>
-          <span className="hud text-text-low">Iron</span>
-          <span className="hud text-text-low text-right">Verdict</span>
         </div>
-        {rows.map(({ recipe, verdict }, i) => (
-          <RecipeRow
+        <div className="flex flex-wrap items-center gap-1.5">
+          <FilterPill active={stage === null} onClick={() => setStage(null)}>All stages</FilterPill>
+          {STAGES.map((s) => (
+            <FilterPill key={s.id} active={stage === s.id} onClick={() => setStage(s.id)}>
+              {s.minAgeMonths}+ mo
+            </FilterPill>
+          ))}
+          <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
+          {TAG_FILTERS.map((t) => (
+            <FilterPill key={t.id} active={tag === t.id} onClick={() => setTag(tag === t.id ? null : t.id)}>
+              {t.label}
+            </FilterPill>
+          ))}
+        </div>
+        {state.profile && (
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-ink-soft">
+            <input
+              type="checkbox"
+              checked={onlySafe}
+              onChange={(e) => setOnlySafe(e.target.checked)}
+              className="h-4 w-4 accent-[var(--color-sage-deep)]"
+            />
+            Hide recipes not yet right for {state.profile.name}
+          </label>
+        )}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map(({ recipe, verdict }) => (
+          <RecipeTile
             key={recipe.id}
             recipe={recipe}
             verdict={verdict}
             blocked={verdict?.blocked ?? false}
-            zebra={i % 2 === 0}
             saved={state.savedRecipeIds.includes(recipe.id)}
             onSave={() => toggleSavedRecipe(recipe.id)}
             hydrated={hydrated}
-            foods={foods}
           />
         ))}
       </div>
       {rows.length === 0 && (
-        <p className="panel rounded-2xl px-6 py-12 text-center text-sm text-text-low">
+        <p className="card px-6 py-12 text-center text-sm text-ink-faint">
           Nothing matches those filters — try clearing a few.
         </p>
       )}
@@ -148,25 +136,15 @@ export default function RecipesPage() {
   );
 }
 
-function FilterPill({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
+function FilterPill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
       className={
-        "rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all " +
-        (active
-          ? "border-lime/60 bg-lime/10 text-lime"
-          : "border-line bg-white/[0.02] text-text-mid hover:border-line-strong hover:text-text-hi")
+        "rounded-full border-2 px-3.5 py-1.5 text-xs font-bold transition-all " +
+        (active ? "border-sage-deep bg-sage-deep text-white" : "border-line bg-card text-ink-soft hover:border-line-strong")
       }
     >
       {children}
@@ -174,102 +152,79 @@ function FilterPill({
   );
 }
 
-function RecipeRow({
+function RecipeTile({
   recipe,
   verdict,
   blocked,
-  zebra,
   saved,
   onSave,
   hydrated,
-  foods,
 }: {
   recipe: Recipe;
   verdict: { warnings: string[] } | null;
   blocked: boolean;
-  zebra: boolean;
   saved: boolean;
   onSave: () => void;
   hydrated: boolean;
-  foods: Map<string, { allergenGroup: string | null; name: string }>;
 }) {
+  const foods = foodIndex();
   const allergens = [...new Set(recipe.ingredients.map((i) => foods.get(i.foodId)?.allergenGroup).filter(Boolean))];
   const iron = recipe.nutritionPerServing.ironMg ?? 0;
+  const emoji = recipe.mealSlots.includes("breakfast") ? "🌅" : recipe.mealSlots.includes("snack") ? "🫧" : recipe.tags.includes("omega-3") ? "🐟" : recipe.tags.includes("vegetarian") ? "🌿" : "🥣";
 
   return (
-    <div
-      className={
-        "group grid grid-cols-[64px_1fr_auto] items-center gap-4 px-5 py-4 transition-colors md:grid-cols-[92px_1fr_130px_110px_90px] " +
-        (zebra ? "bg-white/[0.015]" : "") +
-        (blocked ? " opacity-45" : " hover:bg-lime/[0.04]")
-      }
-    >
-      {/* Age */}
-      <span className="font-mono text-[11px] font-medium text-text-mid">
-        {String(recipe.minAgeMonths).padStart(2, "0")}–{String(recipe.maxAgeMonths).padStart(2, "0")}
-      </span>
-
-      {/* Dish */}
-      <div className="min-w-0">
-        <div className="flex items-center gap-2.5">
-          <Link
-            href={"/recipes/" + recipe.id}
-            className="truncate font-display text-lg text-text-hi group-hover:text-lime transition-colors"
-          >
-            {recipe.name}
-          </Link>
+    <div className={"card-lift card relative flex flex-col p-5 " + (blocked ? "opacity-60 saturate-50" : "")}>
+      <div className="flex items-start justify-between gap-2">
+        <span className="rounded-full bg-bg-warm px-3 py-1 text-[11px] font-bold text-ink-soft">
+          {recipe.minAgeMonths}–{recipe.maxAgeMonths} mo
+        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-xl" aria-hidden>{emoji}</span>
           {hydrated && (
             <button
               type="button"
               onClick={onSave}
               aria-label={saved ? "Unsave recipe" : "Save recipe"}
-              className={
-                "shrink-0 font-mono text-sm transition-all hover:scale-125 " +
-                (saved ? "text-apricot" : "text-text-low/40")
-              }
+              className={"text-xl transition-transform hover:scale-125 " + (saved ? "text-rose" : "text-ink-faint/40")}
             >
               {saved ? "♥" : "♡"}
             </button>
           )}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          {recipe.cookMin === 0 && (
-            <span className="hud rounded border border-line px-1.5 py-0.5 text-text-low">NO COOK</span>
-          )}
-          {allergens.slice(0, 3).map((g) => (
-            <span key={g} className="hud rounded border border-berry/30 bg-berry/10 px-1.5 py-0.5 text-berry">
-              {ALLERGEN_LABELS[g as keyof typeof ALLERGEN_LABELS].toUpperCase()}
-            </span>
-          ))}
-          {recipe.approach.includes("blw") && (
-            <span className="hud rounded border border-line px-1.5 py-0.5 text-text-mid">BLW</span>
-          )}
-        </div>
-        {verdict && verdict.warnings.length > 0 && !blocked && (
-          <p className="mt-1.5 hidden text-[11px] text-apricot/80 md:block">{verdict.warnings[0]}</p>
+      </div>
+      <Link href={"/recipes/" + recipe.id} className="mt-2 block">
+        <h2 className="font-display text-lg font-bold leading-snug text-ink hover:text-peach-deep transition-colors">
+          {recipe.name}
+        </h2>
+      </Link>
+      <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-bold">
+        <span className="inline-flex items-center gap-1 rounded-full bg-bg-warm px-2 py-0.5 text-ink-soft">
+          {recipe.cookMin === 0 ? "no cook" : recipe.prepMin + recipe.cookMin + " min"}
+        </span>
+        <span className="rounded-full bg-sage-soft px-2 py-0.5 text-sage-deep">
+          {TEXTURE_LABELS[recipe.texture]}
+        </span>
+        {iron >= 1.5 && (
+          <span className="rounded-full bg-peach-soft px-2 py-0.5 text-peach-deep">🔥 iron</span>
         )}
+        {allergens.slice(0, 2).map((g) => (
+          <span key={g} className="rounded-full bg-rose-soft px-2 py-0.5 text-rose">
+            {ALLERGEN_LABELS[g as keyof typeof ALLERGEN_LABELS]}
+          </span>
+        ))}
       </div>
 
-      {/* Texture */}
-      <span className="hidden text-xs text-text-mid md:block">{TEXTURE_LABELS[recipe.texture]}</span>
-
-      {/* Iron */}
-      <span className="hidden md:block">
-        {iron >= 1.5 ? (
-          <span className="font-mono text-xs font-semibold text-lime">{iron.toFixed(1)} MG</span>
-        ) : (
-          <span className="font-mono text-xs text-text-low">—</span>
-        )}
-      </span>
-
-      {/* Verdict */}
-      <span className="justify-self-end">
-        {blocked ? (
-          <span className="hud rounded-md border border-berry/40 bg-berry/10 px-2 py-1 text-berry">BLOCKED</span>
-        ) : (
-          <span className="hud rounded-md border border-mint/40 bg-mint/10 px-2 py-1 text-mint">SAFE</span>
-        )}
-      </span>
+      {blocked ? (
+        <p className="mt-3 rounded-xl bg-rose-soft px-3 py-2 text-[11px] font-semibold leading-relaxed text-rose">
+          Not for your baby yet — open to see why.
+        </p>
+      ) : (
+        verdict && verdict.warnings.length > 0 && (
+          <p className="mt-3 rounded-xl bg-honey-soft/70 px-3 py-2 text-[11px] font-semibold leading-relaxed text-honey-deep">
+            {verdict.warnings[0]}
+          </p>
+        )
+      )}
     </div>
   );
 }

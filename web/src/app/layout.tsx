@@ -1,57 +1,49 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Nunito, Quicksand } from "next/font/google";
 import { AppStateProvider } from "@/lib/app-state";
 import "./globals.css";
 
-const instrument = Instrument_Serif({
+const quicksand = Quicksand({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument",
+  variable: "--font-quicksand",
 });
 
-const geist = Geist({
+const nunito = Nunito({
   subsets: ["latin"],
-  variable: "--font-geist",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
+  variable: "--font-nunito",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "TinyTable — meal plans for your baby's first foods, screened and cited",
+    default: "TinyTable — daily meal plans for your baby's first foods",
     template: "%s · TinyTable",
   },
   description:
-    'An AI meal-planning sidekick for starting solids: safety-screened daily plans, allergen scheduling, and pantry-first recipes. Grounded in AAP, NHS and FDA guidance.',
+    "A warm meal-planning companion for starting solids: safety-screened daily plans, allergen scheduling, and pantry-first recipes. Grounded in AAP, NHS and FDA guidance.",
   keywords: [
-    'baby food',
-    'starting solids',
-    'baby led weaning',
-    'meal plan',
-    'baby recipes',
-    'allergen introduction',
+    "baby food",
+    "starting solids",
+    "baby led weaning",
+    "meal plan",
+    "baby recipes",
+    "allergen introduction",
   ],
   openGraph: {
     title: "TinyTable — your baby's first foods, planned",
     description:
-      'Safety-screened daily meal plans, allergen scheduling, and pantry-first recipes for 6–24 months.',
-    type: 'website',
+      "Safety-screened daily meal plans, allergen scheduling, and pantry-first recipes for 6–24 months.",
+    type: "website",
   },
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const fontClasses = [instrument.variable, geist.variable, geistMono.variable].join(" ");
+  const fontClasses = quicksand.variable + " " + nunito.variable;
   return (
     <html lang="en" className={fontClasses}>
-      <body className="min-h-dvh flex flex-col">
-        <div className="aurora" aria-hidden="true" />
-        <div className="grid-void" aria-hidden="true" />
+      <body className="grain min-h-dvh flex flex-col">
+        <div className="sunlight" aria-hidden="true" />
         <AppStateProvider>{children}</AppStateProvider>
       </body>
     </html>

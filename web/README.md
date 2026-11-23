@@ -8,14 +8,15 @@ US / UK / EU / AU families, rebuilt from scratch end-to-end — market research,
 PRD, user stories, product, and tests. Product docs live in
 [`docs/product/`](../docs/product/).
 
-## Design language: Lunar Kitchen
+## Design language: Sunlit Nursery
 
-The UI deliberately inverts baby-product convention (pastel, soft, light) into
-a **dark mission-control for the 2AM feeding shift**: near-black moss surfaces
-under a drifting lime/mint aurora, Instrument Serif display type against
-Geist Mono HUD labels, timeline-rail meal planning, an animated agent
-terminal on the landing page, and a Big-9 allergen **orbit map**. Think
-premium health tech (Whoop/Linear lineage), not nursery pastel.
+The UI lives inside the maternal-baby theme rather than against it: a warm
+daylight palette (oat milk, peach, sage, honey, clay), rounded storybook
+type (Quicksand display + Nunito body), soft breathing motion, and tactile
+"3D-press" buttons. The Big-9 allergen tracker is a **garden** — nine little
+pots where tolerance literally grows (seed → sprout → bloom). Modern craft in
+service of warmth: the trust system (AAP/NHS/FDA/LEAP badges, two-pass
+screening) is still explicit and visible, just wrapped gently.
 
 ## Why it can win (see the research)
 

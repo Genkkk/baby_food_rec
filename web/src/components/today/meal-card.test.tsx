@@ -41,7 +41,7 @@ describe("MealCard", () => {
         units="us"
       />,
     );
-    expect(screen.getByText("Lunch")).toBeInTheDocument();
+    expect(screen.getByText(/Lunch/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Test broccoli purée/i })).toHaveAttribute(
       "href",
       "/recipes/test-puree",
@@ -68,7 +68,7 @@ describe("MealCard", () => {
         units="metric"
       />,
     );
-    expect(screen.getByText(/Searching candidates/i)).toBeInTheDocument();
+    expect(screen.getByText(/Finding something lovely/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Swapping/i })).toBeDisabled();
   });
 

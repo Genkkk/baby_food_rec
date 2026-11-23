@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Crown, RotateCcw } from "lucide-react";
+import { Heart, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
@@ -25,11 +25,10 @@ export default function SettingsPage() {
 
   if (!hydrated || !profile) {
     return (
-      <div className="mx-auto max-w-lg pt-20 text-center">
-        <p className="hud text-text-low">system</p>
-        <h1 className="mt-3 font-display text-4xl text-text-hi">Settings</h1>
-        <p className="mt-4 text-sm text-text-mid">No profile yet — set one up first.</p>
-        <Link href="/onboarding" className="mt-8 inline-block"><Button>Start setup</Button></Link>
+      <div className="mx-auto max-w-lg pt-16 text-center">
+        <h1 className="font-display text-3xl font-bold text-ink">Settings</h1>
+        <p className="mt-3 text-ink-soft">No profile yet — set one up first.</p>
+        <Link href="/onboarding" className="mt-6 inline-block"><Button>Start setup</Button></Link>
       </div>
     );
   }
@@ -52,103 +51,68 @@ export default function SettingsPage() {
   }
 
   const age = ageInMonths(profile.birthDate);
+  const choice = (on: boolean) =>
+    "rounded-full border-2 px-4 py-2 text-xs font-bold transition-all " +
+    (on ? "border-sage-deep bg-sage-deep text-white" : "border-line bg-card text-ink-soft hover:border-line-strong");
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-5">
       <header className="flex items-center justify-between">
-        <div>
-          <p className="hud text-text-low">system · local device</p>
-          <h1 className="mt-2 font-display text-4xl tracking-tight text-text-hi">Settings</h1>
-        </div>
-        {saved && <span className="hud rounded-md border border-mint/40 bg-mint/10 px-3 py-1.5 text-mint">SAVED</span>}
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Settings</h1>
+        {saved && <span className="label rounded-full bg-sage-soft px-3 py-1 text-sage-deep">saved ✓</span>}
       </header>
 
-      <section className="panel-raised rounded-2xl p-6">
-        <p className="hud text-text-low mb-5">Subject</p>
-        <div className="space-y-5">
+      <section className="card p-5">
+        <h2 className="font-display text-lg font-bold text-ink">Baby</h2>
+        <div className="mt-4 space-y-5">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="hud w-24 text-text-low">Name</span>
+            <span className="label w-28 text-ink-soft">Name</span>
             <input
               value={profile.name}
               maxLength={24}
               onChange={(e) => patch({ name: e.target.value })}
-              className="flex-1 rounded-xl border border-line bg-ink-1 px-4 py-2.5 text-sm font-medium text-text-hi focus:border-lime/50 outline-none transition-colors"
+              className="field flex-1 py-2.5"
               aria-label="Baby name"
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="hud w-24 text-text-low">Birthday</span>
+            <span className="label w-28 text-ink-soft">Birthday</span>
             <input
               type="date"
               value={profile.birthDate}
               max={new Date().toISOString().slice(0, 10)}
               onChange={(e) => patch({ birthDate: e.target.value })}
-              className="rounded-xl border border-line bg-ink-1 px-4 py-2.5 text-sm font-medium text-text-hi focus:border-lime/50 outline-none [color-scheme:dark] transition-colors"
+              className="field py-2.5 [color-scheme:light]"
               aria-label="Birth date"
             />
-            <span className="hud rounded-md border border-lime/30 bg-lime/10 px-2.5 py-1 text-lime">
-              {String(age).padStart(2, "0")} MO
-            </span>
+            <span className="label rounded-full bg-sage-soft px-3 py-1.5 text-sage-deep">{age} months</span>
           </div>
           <div>
-            <p className="hud text-text-low mb-2.5">Feeding approach</p>
+            <p className="label mb-2 text-ink-soft">Feeding approach</p>
             <div className="flex flex-wrap gap-2">
               {(["puree", "blw", "mixed"] as FeedingApproach[]).map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  aria-pressed={profile.feedingApproach === a}
-                  onClick={() => patch({ feedingApproach: a })}
-                  className={
-                    "rounded-lg border px-4 py-2.5 text-xs font-semibold uppercase tracking-wide transition-all " +
-                    (profile.feedingApproach === a
-                      ? "border-lime/60 bg-lime/10 text-lime"
-                      : "border-line bg-white/[0.02] text-text-mid hover:border-line-strong")
-                  }
-                >
+                <button key={a} type="button" aria-pressed={profile.feedingApproach === a} onClick={() => patch({ feedingApproach: a })} className={choice(profile.feedingApproach === a)}>
                   {a === "blw" ? "baby-led" : a}
                 </button>
               ))}
             </div>
           </div>
           <div>
-            <p className="hud text-text-low mb-2.5">Diet style</p>
+            <p className="label mb-2 text-ink-soft">Diet style</p>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(DIET_STYLE_LABELS) as DietStyle[]).map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={profile.dietStyle === d}
-                  onClick={() => patch({ dietStyle: d })}
-                  className={
-                    "rounded-lg border px-4 py-2.5 text-xs font-semibold transition-all " +
-                    (profile.dietStyle === d
-                      ? "border-lime/60 bg-lime/10 text-lime"
-                      : "border-line bg-white/[0.02] text-text-mid hover:border-line-strong")
-                  }
-                >
+                <button key={d} type="button" aria-pressed={profile.dietStyle === d} onClick={() => patch({ dietStyle: d })} className={choice(profile.dietStyle === d)}>
                   {DIET_STYLE_LABELS[d]}
                 </button>
               ))}
             </div>
           </div>
           <div>
-            <p className="hud text-text-low mb-2.5">Units</p>
+            <p className="label mb-2 text-ink-soft">Units</p>
             <div className="flex gap-2">
               {(["us", "metric"] as const).map((u) => (
-                <button
-                  key={u}
-                  type="button"
-                  aria-pressed={profile.units === u}
-                  onClick={() => patch({ units: u })}
-                  className={
-                    "rounded-lg border px-4 py-2.5 font-mono text-xs font-medium tracking-wide transition-all " +
-                    (profile.units === u
-                      ? "border-apricot/60 bg-apricot/10 text-apricot"
-                      : "border-line bg-white/[0.02] text-text-mid hover:border-line-strong")
-                  }
-                >
-                  {u === "us" ? "CUPS & OZ" : "GRAMS & ML"}
+                <button key={u} type="button" aria-pressed={profile.units === u} onClick={() => patch({ units: u })} className={choice(profile.units === u)}>
+                  {u === "us" ? "Cups & oz" : "Grams & ml"}
                 </button>
               ))}
             </div>
@@ -156,12 +120,9 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="panel-raised rounded-2xl p-6">
-        <p className="hud text-berry mb-2">Hard blocks — allergies</p>
-        <p className="mb-4 text-xs text-text-low">
-          Selected groups are excluded everywhere, permanently, until you change this.
-        </p>
-        <div className="flex flex-wrap gap-2">
+      <section className="card p-5">
+        <h2 className="font-display text-lg font-bold text-ink">Allergies — hard-blocked everywhere</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
           {ALLERGEN_GROUPS.map((g) => {
             const on = profile.allergenAvoid.includes(g);
             return (
@@ -169,18 +130,10 @@ export default function SettingsPage() {
                 key={g}
                 type="button"
                 aria-pressed={on}
-                onClick={() =>
-                  patch({
-                    allergenAvoid: on
-                      ? profile.allergenAvoid.filter((x) => x !== g)
-                      : [...profile.allergenAvoid, g],
-                  })
-                }
+                onClick={() => patch({ allergenAvoid: on ? profile.allergenAvoid.filter((x) => x !== g) : [...profile.allergenAvoid, g] })}
                 className={
-                  "rounded-lg border px-4 py-2.5 text-xs font-semibold transition-all " +
-                  (on
-                    ? "border-berry/60 bg-berry/10 text-berry"
-                    : "border-line bg-white/[0.02] text-text-mid hover:border-line-strong")
+                  "rounded-full border-2 px-4 py-2 text-xs font-bold transition-all " +
+                  (on ? "border-rose bg-rose-soft text-rose" : "border-line bg-card text-ink-soft hover:border-line-strong")
                 }
               >
                 {ALLERGEN_LABELS[g as AllergenGroup]}
@@ -190,48 +143,45 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="panel-raised rounded-2xl p-6">
-        <p className="hud text-text-low mb-4">Membership</p>
-        <div className="flex flex-wrap items-center gap-4">
+      <section className="card p-5">
+        <h2 className="font-display text-lg font-bold text-ink">Membership</h2>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           {isPro ? (
             <>
-              <span className="hud inline-flex items-center gap-2 rounded-lg border border-apricot/40 bg-apricot/10 px-3.5 py-2 text-apricot">
-                <Crown className="h-3.5 w-3.5" aria-hidden /> PRO · {state.entitlement.plan}
+              <span className="label inline-flex items-center gap-1.5 rounded-full bg-honey px-3.5 py-1.5 text-ink">
+                <Heart className="h-3.5 w-3.5 fill-current" aria-hidden /> Pro · {state.entitlement.plan}
               </span>
-              <span className="hud text-text-low">RENEWS {state.entitlement.expiresAt}</span>
-              <Button variant="danger" size="sm" onClick={app.downgrade}>Cancel (demo)</Button>
+              <span className="text-xs text-ink-soft">renews {state.entitlement.expiresAt}</span>
+              <Button variant="ghost" size="sm" onClick={app.downgrade}>Cancel (demo)</Button>
             </>
           ) : (
             <>
-              <span className="hud rounded-lg border border-line px-3.5 py-2 text-text-mid">TIER 0 · FREE</span>
+              <span className="label rounded-full bg-bg-warm px-3.5 py-1.5 text-ink-soft">Free plan</span>
               <Link href="/pricing"><Button size="sm">Upgrade</Button></Link>
             </>
           )}
         </div>
       </section>
 
-      <section className="panel rounded-2xl border-berry/25 p-6">
-        <p className="hud text-berry mb-2">Danger zone</p>
-        <p className="text-xs text-text-low">
-          Wipes profile, plans, allergen log and pantry from this device —
-          instantly, unrecoverably.
-        </p>
+      <section className="card border-rose/40 p-5">
+        <h2 className="font-display text-lg font-bold text-rose">Danger zone</h2>
+        <p className="mt-1 text-xs text-ink-soft">Wipes profile, plans, allergen log and pantry from this device.</p>
         {confirmReset ? (
-          <div className="mt-4 flex flex-wrap gap-2.5">
+          <div className="mt-3 flex gap-2">
             <Button variant="danger" size="sm" onClick={() => { app.reset(); setConfirmReset(false); }}>
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Yes, erase everything
+              Yes, erase everything
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setConfirmReset(false)}>Never mind</Button>
           </div>
         ) : (
-          <Button variant="danger" size="sm" className="mt-4" onClick={() => setConfirmReset(true)}>
+          <Button variant="danger" size="sm" className="mt-3" onClick={() => setConfirmReset(true)}>
             <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reset all data
           </Button>
         )}
       </section>
 
-      <p className="pb-4 text-center font-mono text-[10px] tracking-widest text-text-low/60">
-        DEVICE {state.deviceId.slice(0, 8).toUpperCase()} · DATA STORED LOCALLY IN THIS BROWSER
+      <p className="pb-4 text-center text-[10px] font-semibold text-ink-faint">
+        Device {state.deviceId.slice(0, 8)} · data stored locally in this browser
       </p>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Search, ShoppingBasket, Lock } from "lucide-react";
+import { Search } from "lucide-react";
 import { FOODS, foodIndex } from "@/data/foods";
 import { RECIPES } from "@/data/recipes";
 import { checkRecipe } from "@/lib/domain/safety";
@@ -47,33 +47,27 @@ export default function PantryPage() {
 
   const selectable = useMemo(() => {
     const query = q.trim().toLowerCase();
-    const pool = query
-      ? FOODS.filter((f) => f.name.toLowerCase().includes(query))
-      : COMMON_PANTRY;
+    const pool = query ? FOODS.filter((f) => f.name.toLowerCase().includes(query)) : COMMON_PANTRY;
     const byCat = new Map<FoodCategory, typeof FOODS>();
-    for (const f of pool) {
-      byCat.set(f.category, [...(byCat.get(f.category) ?? []), f]);
-    }
+    for (const f of pool) byCat.set(f.category, [...(byCat.get(f.category) ?? []), f]);
     return [...byCat.entries()];
   }, [q]);
 
   if (!hydrated) {
     return (
       <div className="flex justify-center pt-24">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-lime" aria-label="Loading" />
+        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-sage-soft border-t-sage-deep" aria-label="Loading" />
       </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-lg pt-20 text-center">
-        <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-lime/30 bg-lime/10">
-          <ShoppingBasket className="h-8 w-8 text-lime" aria-hidden />
-        </span>
-        <h1 className="mt-7 font-display text-4xl tracking-tight text-text-hi">Pantry-first planning</h1>
-        <p className="mt-4 text-sm text-text-mid">Set up your baby first, then tell us what&apos;s in the fridge.</p>
-        <Link href="/onboarding" className="mt-8 inline-block"><Button size="lg">Start setup</Button></Link>
+      <div className="mx-auto max-w-lg pt-16 text-center">
+        <span className="text-6xl">🧺</span>
+        <h1 className="mt-5 font-display text-3xl font-bold text-ink">Cook what you have</h1>
+        <p className="mt-3 text-ink-soft">Set up your baby first, then tell us what&apos;s in the fridge.</p>
+        <Link href="/onboarding" className="mt-6 inline-block"><Button size="lg">Start setup</Button></Link>
       </div>
     );
   }
@@ -81,41 +75,38 @@ export default function PantryPage() {
   const pantryCount = state.pantryFoodIds.length;
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="hud text-text-low">Inventory · feeds the planner</p>
-          <h1 className="mt-2 font-display text-4xl tracking-tight text-text-hi sm:text-5xl">
-            The pantry <em className="text-lime">scan.</em>
+          <p className="label text-peach-deep">Your pantry</p>
+          <h1 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            What&apos;s in the fridge?
           </h1>
+          <p className="mt-1.5 text-sm text-ink-soft">
+            Tap what&apos;s on hand — plans favor what you already have.
+            {pantryCount > 0 ? " " + pantryCount + " items selected." : ""}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="panel rounded-xl px-4 py-3 text-center">
-            <p className="font-mono text-xl text-lime">{String(pantryCount).padStart(2, "0")}</p>
-            <p className="hud mt-0.5 text-text-low">in stock</p>
-          </div>
-          {pantryCount > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => app.setPantry([])}>Clear</Button>
-          )}
-        </div>
+        {pantryCount > 0 && (
+          <Button variant="ghost" size="sm" onClick={() => app.setPantry([])}>Clear all</Button>
+        )}
       </header>
 
-      {/* Picker */}
-      <section className="panel-raised rounded-2xl p-6">
+      <section className="card p-5">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-text-low" aria-hidden />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search all foods…"
-            className="w-full rounded-xl border border-line bg-ink-1 py-3 pl-11 pr-4 text-sm font-medium text-text-hi placeholder:text-text-low/60 focus:border-lime/50 outline-none transition-colors"
+            className="field pl-11 font-semibold"
             aria-label="Search foods"
           />
         </div>
-        <div className="mt-6 space-y-5">
+        <div className="mt-5 space-y-4">
           {selectable.map(([cat, list]) => (
             <div key={cat}>
-              <p className="hud mb-2 text-text-low">{CATEGORY_LABELS[cat]}</p>
+              <p className="label mb-1.5 text-ink-faint">{CATEGORY_LABELS[cat]}</p>
               <div className="flex flex-wrap gap-1.5">
                 {list.map((f) => {
                   const on = state.pantryFoodIds.includes(f.id);
@@ -127,10 +118,10 @@ export default function PantryPage() {
                       aria-pressed={on}
                       title={f.notes}
                       className={
-                        "rounded-lg border px-3 py-2 text-xs font-semibold transition-all " +
+                        "rounded-full border-2 px-3.5 py-1.5 text-xs font-bold transition-all " +
                         (on
-                          ? "border-lime/60 bg-lime/10 text-lime"
-                          : "border-line bg-white/[0.02] text-text-mid hover:border-line-strong hover:text-text-hi")
+                          ? "border-sage-deep bg-sage-deep text-white -rotate-1"
+                          : "border-line bg-card text-ink-soft hover:border-line-strong")
                       }
                     >
                       {f.name}
@@ -143,60 +134,49 @@ export default function PantryPage() {
         </div>
       </section>
 
-      {/* Matches */}
       <section>
-        <p className="hud text-text-low mb-4">Tonight&apos;s best pantry matches</p>
+        <h2 className="font-display text-2xl font-bold text-ink">Tonight&apos;s best matches</h2>
         {pantryCount === 0 ? (
-          <p className="panel rounded-2xl px-6 py-10 text-center text-sm text-text-low">
-            Pick a few foods above — coverage bars appear here.
-          </p>
+          <p className="card mt-3 px-6 py-10 text-center text-sm text-ink-faint">Pick a few foods above to see matches.</p>
         ) : isPro ? (
-          <div className="space-y-2.5">
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {matches.slice(0, 8).map(({ recipe, coverage, missing }) => (
-              <div key={recipe.id} className="panel flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl px-5 py-4">
-                <span className="min-w-0 flex-1">
+              <div key={recipe.id} className={"card-lift card " + (coverage === 1 ? "border-sage/50 bg-sage-soft/40" : "")}>
+                <div className="flex items-start justify-between gap-2">
                   <Link
                     href={"/recipes/" + recipe.id}
-                    className="font-display text-lg text-text-hi hover:text-lime transition-colors"
+                    className="font-display text-lg font-bold leading-snug text-ink hover:text-peach-deep transition-colors"
                   >
                     {recipe.name}
                   </Link>
-                  <p className="hud mt-1 text-text-low">
-                    {String(recipe.minAgeMonths).padStart(2, "0")}–{String(recipe.maxAgeMonths).padStart(2, "0")} MO · {TEXTURE_LABELS[recipe.texture].toUpperCase()}
-                  </p>
-                </span>
-                {/* coverage bar */}
-                <span className="w-40">
-                  <span className="block h-1.5 overflow-hidden rounded-full bg-white/8">
-                    <span
-                      className={"block h-full rounded-full " + (coverage === 1 ? "bg-mint" : "bg-lime/70")}
-                      style={{ width: Math.round(coverage * 100) + "%" }}
-                    />
+                  <span className={
+                    "label shrink-0 rounded-full px-2.5 py-1 " +
+                    (coverage === 1 ? "bg-sage-deep text-white" : "bg-honey-soft text-honey-deep")
+                  }>
+                    {coverage === 1 ? "cook now" : Math.round(coverage * 100) + "%"}
                   </span>
-                  <span className={"hud mt-1.5 block " + (coverage === 1 ? 'text-mint' : 'text-text-low')}>
-                    {coverage === 1 ? "COOK NOW" : Math.round(coverage * 100) + "% MATCH"}
-                  </span>
-                </span>
+                </div>
+                <p className="mt-1 text-[11px] font-bold text-ink-soft">
+                  {recipe.minAgeMonths}–{recipe.maxAgeMonths} mo · {TEXTURE_LABELS[recipe.texture]}
+                </p>
                 {missing.length > 0 && (
-                  <span className="w-full max-w-xs text-[11px] leading-relaxed text-text-low sm:w-auto">
-                    <span className="text-apricot">need:</span> {missing.join(", ")}
-                  </span>
+                  <p className="mt-2 text-xs leading-relaxed text-ink-soft">
+                    <strong className="text-ink">Need:</strong> {missing.join(", ")}
+                  </p>
                 )}
               </div>
             ))}
           </div>
         ) : (
-          <div className="panel-raised rounded-2xl border-apricot/30 p-7">
-            <div className="flex flex-wrap items-center justify-between gap-5">
+          <div className="card mt-4 border-peach/50 bg-peach-soft/50 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-apricot/40 bg-apricot/10">
-                  <Lock className="h-5 w-5 text-apricot" aria-hidden />
-                </span>
+                <span className="text-3xl">✨</span>
                 <div>
-                  <p className="font-display text-xl text-text-hi">Ranked pantry matching is Pro</p>
-                  <p className="mt-1.5 max-w-md text-sm leading-relaxed text-text-mid">
+                  <p className="font-display text-lg font-bold text-ink">Pantry matching is a Pro feature</p>
+                  <p className="mt-1 max-w-md text-sm leading-relaxed text-ink-soft">
                     Your pantry is saved ({pantryCount} items) and flows into
-                    daily plans. Coverage bars with shopping gaps unlock with
+                    daily plans. Ranked matches with shopping gaps are part of
                     Pro — 7 days free.
                   </p>
                 </div>

@@ -38,8 +38,8 @@ async function runDesktop() {
   // Step 1: baby basics
   await page.locator("#baby-name").fill("Luna");
   await page.locator("#birth-date").fill("2026-05-14"); // ~6m
-  const monthsEcho = await page.getByText(/MO/).first().textContent().catch(() => "");
-  log("onboarding: age echo", /AGE = 6 MO/.test(monthsEcho ?? ""), monthsEcho);
+  const monthsEcho = await page.getByText(/months old/i).first().textContent().catch(() => "");
+  log("onboarding: age echo", /6 months old/i.test(monthsEcho ?? ""), monthsEcho);
   await page.screenshot({ path: OUT + "/02-onboarding-step1.png" });
   await page.getByRole("button", { name: /Continue/i }).click();
 
@@ -80,15 +80,15 @@ async function runDesktop() {
   await page.screenshot({ path: OUT + "/06-today-swapped.png" });
 
   // Allergens
-  await page.getByRole("link", { name: "Big-9" }).first().click();
+  await page.getByRole("link", { name: "Allergens" }).first().click();
   await page.waitForURL("**/allergens");
-  await page.getByText(/The Big-9 schedule/i).first().waitFor();
+  await page.getByText(/The allergen garden/i).first().waitFor();
   const tiles = await page.locator("[data-testid^=allergen-]").count();
   log("allergens: 9 tiles", tiles === 9, "tiles=" + tiles);
   await page.screenshot({ path: OUT + "/07-allergens.png", fullPage: true });
 
   // Recipes browse
-  await page.getByRole("link", { name: "Library" }).first().click();
+  await page.getByRole("link", { name: "Recipes" }).first().click();
   await page.waitForURL("**/recipes");
   await page.waitForTimeout(600);
   await page.screenshot({ path: OUT + "/08-recipes.png", fullPage: true });
@@ -109,7 +109,7 @@ async function runDesktop() {
   await page.getByRole("button", { name: /Sweet potato/i }).first().click();
   await page.waitForTimeout(400);
   await page.screenshot({ path: OUT + "/10-pantry.png", fullPage: true });
-  log("pantry: pro gate visible", await page.getByText(/is Pro/i).isVisible());
+  log("pantry: pro gate visible", await page.getByText(/is a Pro feature/i).isVisible());
 
   // Pricing + checkout
   await page.getByRole("link", { name: "Pro" }).first().click();
@@ -124,7 +124,7 @@ async function runDesktop() {
   await page.getByRole("link", { name: "Pantry" }).first().click();
   await page.waitForURL("**/pantry");
   await page.waitForTimeout(500);
-  log("pantry: matches unlocked for pro", !(await page.getByText(/is Pro/i).isVisible().catch(() => false)));
+  log("pantry: matches unlocked for pro", !(await page.getByText(/is a Pro feature/i).isVisible().catch(() => false)));
   await page.screenshot({ path: OUT + "/13-pantry-pro.png", fullPage: true });
 
   log("console errors: none", errors.length === 0, errors.slice(0, 3).join("; "));
