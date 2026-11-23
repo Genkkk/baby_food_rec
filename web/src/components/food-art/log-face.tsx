@@ -1,0 +1,1 @@
+export { LogFace } from "./icons";

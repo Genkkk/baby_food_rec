@@ -1,0 +1,1 @@
+export { MealSlotIcon } from "./icons";
