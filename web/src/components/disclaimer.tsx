@@ -3,7 +3,7 @@ import { SourceBadge } from "./source-badge";
 export function MedicalDisclaimer({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
-      <p className="text-[11px] leading-relaxed text-ink-faint">
+      <p className="text-xs leading-relaxed text-ink-faint">
         Educational guidance, not medical advice. Always check with your
         pediatrician about your baby&apos;s specific needs — especially around
         allergies. In an emergency, call 911 (US) or 999 (UK).

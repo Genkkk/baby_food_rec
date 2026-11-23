@@ -7,7 +7,9 @@ import { MedicalDisclaimer } from "@/components/disclaimer";
 import { SourceBadge, SourceLine } from "@/components/source-badge";
 import { RecipeSafetyPanel } from "@/components/recipes/safety-panel";
 import { SaveButton } from "@/components/recipes/save-button";
+import { UnitToggle } from "@/components/recipes/unit-toggle";
 import { PrintButton } from "@/components/recipes/print-button";
+import { Amount } from "@/components/recipes/amount";
 import { stageById } from "@/lib/domain/stages";
 import { ALLERGEN_LABELS, MEAL_SLOT_LABELS, TEXTURE_LABELS } from "@/lib/domain/types";
 import { ArrowLeft } from "lucide-react";
@@ -41,23 +43,23 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-10">
-      <Link href="/recipes" className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-soft hover:text-ink">
+      <Link href="/recipes" className="inline-flex min-h-9 items-center gap-1.5 py-1 text-sm font-bold text-ink-soft hover:text-ink">
         <ArrowLeft className="h-4 w-4" aria-hidden /> All recipes
       </Link>
 
       <header>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-honey-soft px-3 py-1 text-[11px] font-bold text-honey-deep">
+          <span className="rounded-full bg-honey-soft px-3 py-1 text-xs font-bold text-honey-deep">
             Stage {recipe.stage} · {stage.name}
           </span>
-          <span className="rounded-full bg-sage-soft px-3 py-1 text-[11px] font-bold text-sage-deep">
+          <span className="rounded-full bg-sage-soft px-3 py-1 text-xs font-bold text-sage-deep">
             {TEXTURE_LABELS[recipe.texture]}
           </span>
-          <span className="rounded-full bg-bg-warm px-3 py-1 text-[11px] font-bold text-ink-soft">
+          <span className="rounded-full bg-bg-warm px-3 py-1 text-xs font-bold text-ink-soft">
             {recipe.cookMin === 0 ? "no cook" : recipe.prepMin + " prep · " + recipe.cookMin + " cook"}
           </span>
           {recipe.servingsPerBatch && recipe.servingsPerBatch > 1 && (
-            <span className="rounded-full bg-sky-soft px-3 py-1 text-[11px] font-bold text-sky-deep">
+            <span className="rounded-full bg-sky-soft px-3 py-1 text-xs font-bold text-sky-deep">
               makes {recipe.servingsPerBatch}
             </span>
           )}
@@ -68,8 +70,9 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
           {recipe.mealSlots.map((s) => MEAL_SLOT_LABELS[s].toLowerCase()).join(", ")}
           {recipe.approach.includes("blw") ? " · baby-led friendly" : ""}
         </p>
-        <div className="mt-4 flex items-center gap-3 no-print">
+        <div className="mt-4 flex flex-wrap items-center gap-2 no-print">
           <SaveButton recipeId={recipe.id} />
+          <UnitToggle />
           <PrintButton />
         </div>
       </header>
@@ -86,16 +89,12 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
                   <span className="text-sm font-bold text-ink">
                     {food?.name ?? foodId}
                     {food?.allergenGroup && (
-                      <span className="ml-2 inline-flex rounded-full bg-rose-soft px-2 py-0.5 text-[10px] font-bold text-rose align-middle">
+                      <span className="ml-2 inline-flex rounded-full bg-rose-soft px-2 py-0.5 text-[11px] font-bold text-rose align-middle">
                         {ALLERGEN_LABELS[food.allergenGroup]}
                       </span>
                     )}
                   </span>
-                  <span className="shrink-0 text-right text-xs font-semibold text-ink-soft">
-                    {amountUs}
-                    <br />
-                    <span className="text-ink-faint">{amountMetric}</span>
-                  </span>
+                  <Amount us={amountUs} metric={amountMetric} />
                 </li>
               ))}
             </ul>

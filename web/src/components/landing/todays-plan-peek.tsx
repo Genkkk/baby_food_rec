@@ -51,11 +51,11 @@ export function TodaysPlanPeek() {
   const hasProfile = hydrated && state.profile != null;
 
   return (
-    <div className="relative">
+    <div className="relative overflow-visible sm:overflow-visible">
       {/* soft blob behind */}
       <div
         aria-hidden
-        className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-honey-soft via-peach-soft to-sage-soft opacity-70 blur-2xl"
+        className="absolute -inset-4 sm:-inset-6 rounded-[3rem] bg-gradient-to-br from-honey-soft via-peach-soft to-sage-soft opacity-70 blur-2xl"
       />
 
       <div className="card-lift relative rotate-1 rounded-[2rem] border-[1.5px] border-line bg-card p-5 shadow-lift sm:rotate-2">
@@ -88,7 +88,7 @@ export function TodaysPlanPeek() {
                     {EMOJI[slot]} {MEAL_SLOT_LABELS[slot]}
                   </p>
                   {isIntro && (
-                    <span className="label rounded-full bg-peach px-2.5 py-0.5 text-white">
+                    <span className="label rounded-full bg-peach-deep px-2.5 py-1 text-white">
                       new taste
                     </span>
                   )}
@@ -98,17 +98,17 @@ export function TodaysPlanPeek() {
                 </p>
                 <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{pick.reason}</p>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-bg-warm px-2.5 py-1 text-[11px] font-bold text-ink-soft">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-bg-warm px-2.5 py-1 text-xs font-bold text-ink-soft">
                     <Clock className="h-3 w-3" aria-hidden />
                     {recipe.prepMin + recipe.cookMin} min
                   </span>
                   {iron >= 1.5 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-peach-soft px-2.5 py-1 text-[11px] font-bold text-peach-deep">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-peach-soft px-2.5 py-1 text-xs font-bold text-peach-deep">
                       <Flame className="h-3 w-3" aria-hidden />
                       iron {iron.toFixed(1)} mg
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1 rounded-full bg-bg-warm px-2.5 py-1 text-[11px] font-bold text-ink-soft">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-bg-warm px-2.5 py-1 text-xs font-bold text-ink-soft">
                     <Check className="h-3 w-3 text-sage-deep" aria-hidden />
                     screened
                   </span>
@@ -118,7 +118,7 @@ export function TodaysPlanPeek() {
           })}
         </div>
 
-        <p className="mt-4 flex items-center gap-2 text-center text-[11px] font-semibold text-ink-faint">
+        <p className="mt-4 flex items-center gap-2 text-center text-xs font-semibold text-ink-faint">
           <Heart className="h-3.5 w-3.5 fill-current text-peach" aria-hidden />
           Every recipe checked twice — before planning, and again before serving.
         </p>
@@ -127,13 +127,13 @@ export function TodaysPlanPeek() {
       {/* little floating accents */}
       <div
         aria-hidden
-        className="absolute -left-3 -top-4 hidden -rotate-6 rounded-xl border border-line bg-card px-3 py-1.5 text-[11px] font-bold text-ink-soft shadow-soft sm:block animate-float"
+        className="absolute -left-3 -top-4 hidden -rotate-6 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-bold text-ink-soft shadow-soft sm:block animate-float"
       >
         🥜 peanut · day 1
       </div>
       <div
         aria-hidden
-        className="absolute -right-2 bottom-16 hidden rotate-6 rounded-xl border border-line bg-card px-3 py-1.5 text-[11px] font-bold text-ink-soft shadow-soft sm:block animate-sway"
+        className="absolute -right-2 bottom-16 hidden rotate-6 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-bold text-ink-soft shadow-soft sm:block animate-sway"
       >
         🥕 iron ×2 today
       </div>

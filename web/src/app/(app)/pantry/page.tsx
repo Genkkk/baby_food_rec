@@ -10,6 +10,7 @@ import { ageInMonths } from "@/lib/domain/stages";
 import { useApp } from "@/lib/app-state";
 import { Button } from "@/components/ui";
 import { CATEGORY_LABELS, TEXTURE_LABELS, type FoodCategory } from "@/lib/domain/types";
+import { Wand2, ShoppingCart } from "lucide-react";
 
 const COMMON_PANTRY = FOODS.filter((f) =>
   ["sweet-potato", "banana", "avocado", "oatmeal-infant", "egg", "yogurt-whole", "broccoli", "carrot", "peanut-butter", "lentils", "apple", "spinach", "butternut-squash", "cheese-cheddar", "pasta-small", "tofu", "salmon", "chicken"].includes(f.id),
@@ -44,6 +45,25 @@ export default function PantryPage() {
       .filter((m) => !m.blocked)
       .sort((a, b) => b.coverage - a.coverage);
   }, [profile, ageMonths, state.pantryFoodIds, state.exposures, foods]);
+
+  // US-30: consolidated, deduplicated shopping gaps for the top matches.
+  const shoppingGaps = useMemo(() => {
+    const seen = new Map<string, { name: string; amount: string; count: number }>();
+    for (const m of matches.slice(0, 8)) {
+      for (const ing of m.recipe.ingredients) {
+        if (state.pantryFoodIds.includes(ing.foodId)) continue;
+        const food = foods.get(ing.foodId);
+        if (!food) continue;
+        const prev = seen.get(ing.foodId);
+        seen.set(ing.foodId, {
+          name: food.name,
+          amount: profile?.units === "metric" ? ing.amountMetric : ing.amountUs,
+          count: (prev?.count ?? 0) + 1,
+        });
+      }
+    }
+    return [...seen.values()].sort((a, b) => b.count - a.count);
+  }, [matches, state.pantryFoodIds, foods, profile?.units]);
 
   const selectable = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -87,9 +107,16 @@ export default function PantryPage() {
             {pantryCount > 0 ? " " + pantryCount + " items selected." : ""}
           </p>
         </div>
-        {pantryCount > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => app.setPantry([])}>Clear all</Button>
-        )}
+        <div className="flex items-center gap-2">
+          {isPro && pantryCount > 0 && (
+            <Link href="/today">
+              <Button size="sm"><Wand2 className="h-4 w-4" aria-hidden /> Plan with these</Button>
+            </Link>
+          )}
+          {pantryCount > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => app.setPantry([])}>Clear all</Button>
+          )}
+        </div>
       </header>
 
       <section className="card p-5">
@@ -118,7 +145,7 @@ export default function PantryPage() {
                       aria-pressed={on}
                       title={f.notes}
                       className={
-                        "rounded-full border-2 px-3.5 py-1.5 text-xs font-bold transition-all " +
+                        "rounded-full border-2 px-4 py-2.5 text-xs font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] " +
                         (on
                           ? "border-sage-deep bg-sage-deep text-white -rotate-1"
                           : "border-line bg-card text-ink-soft hover:border-line-strong")
@@ -156,7 +183,7 @@ export default function PantryPage() {
                     {coverage === 1 ? "cook now" : Math.round(coverage * 100) + "%"}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] font-bold text-ink-soft">
+                <p className="mt-1 text-xs font-bold text-ink-soft">
                   {recipe.minAgeMonths}–{recipe.maxAgeMonths} mo · {TEXTURE_LABELS[recipe.texture]}
                 </p>
                 {missing.length > 0 && (
@@ -186,6 +213,24 @@ export default function PantryPage() {
           </div>
         )}
       </section>
+
+      {/* US-30: one store run */}
+      {isPro && pantryCount > 0 && shoppingGaps.length > 0 && (
+        <section className="card border-sky/40 bg-sky-soft/40 p-5">
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold text-sky-deep">
+            <ShoppingCart className="h-[18px] w-[18px]" aria-hidden /> Shopping gaps for these meals
+          </h2>
+          <p className="mt-0.5 text-xs text-ink-soft">Everything the top matches need that isn&apos;t in your pantry, in {profile.units === "metric" ? "grams & ml" : "cups & oz"}.</p>
+          <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+            {shoppingGaps.map((g) => (
+              <li key={g.name} className="flex items-center justify-between rounded-xl bg-card px-3 py-2 text-sm">
+                <span className="font-semibold text-ink">{g.name}</span>
+                <span className="text-xs text-ink-soft tabular-nums">{g.amount}{g.count > 1 ? " · in " + g.count + " meals" : ""}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

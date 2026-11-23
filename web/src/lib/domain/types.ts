@@ -224,6 +224,10 @@ export interface AllergenExposure {
   /** ISO date of first introduction */
   firstTriedDate: string;
   status: Exclude<ExposureStatus, "untried">;
+  /** Free-text note from the parent (US-23), e.g. "hives on cheeks 20 min after". */
+  note?: string;
+  /** ISO date the status was last changed (reaction / cleared). */
+  resolvedAt?: string;
 }
 
 /** A rule-engine verdict for one candidate recipe. */
@@ -254,6 +258,11 @@ export interface DayPlan {
   summary: string;
   /** Stage the plan was generated for. */
   stageId: StageId;
+  /**
+   * Plain-English reason per empty slot (US-13): which filter left no safe
+   * candidate, e.g. "vegan" or "no recipe for snack at 7 months".
+   */
+  slotNotes?: Partial<Record<MealSlot, string>>;
 }
 
 export interface PlanHistoryEntry {

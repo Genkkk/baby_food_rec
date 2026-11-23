@@ -46,6 +46,10 @@ export interface TinyTableState {
   entitlement: Entitlement;
   /** Free-tier usage: { date, count }. */
   usage: { date: string; count: number } | null;
+  /** ISO date the 7-day trial started (US-37). */
+  trialStartedAt: string | null;
+  /** Per-slot rejection for the current plan (US-11): { date, slots }. */
+  rejected: { date: string; slots: MealSlot[] } | null;
 }
 
 function makeId(): string {
@@ -67,6 +71,8 @@ export function initialState(): TinyTableState {
     pantryFoodIds: [],
     entitlement: FREE_ENTITLEMENT,
     usage: null,
+    trialStartedAt: null,
+    rejected: null,
   };
 }
 
@@ -100,12 +106,18 @@ interface AppStateCtx {
   markServed: (slot: string) => void;
   rejectMeal: (slot: string) => void;
   introduceAllergen: (group: AllergenGroup, date?: string) => void;
-  resolveAllergen: (group: AllergenGroup, status: "cleared" | "reacted" | "observing") => void;
+  resolveAllergen: (group: AllergenGroup, status: "cleared" | "reacted" | "observing", note?: string) => void;
   toggleSavedRecipe: (id: string) => void;
   togglePantryFood: (id: string) => void;
   setPantry: (ids: string[]) => void;
-  grantEntitlement: (e: Entitlement) => void;
+  grantEntitlement: (e: Entitlement, trial?: boolean) => void;
   downgrade: () => void;
+  /** Days left in the 7-day trial (null if not trialing). */
+  trialDaysLeft: number | null;
+  /** Slots rejected on today's plan. */
+  rejectedToday: MealSlot[];
+  isRejected: (slot: MealSlot) => boolean;
+  undoReject: (slot: MealSlot) => void;
   incrementUsage: () => void;
   usageLeftToday: number;
   isPro: boolean;
@@ -206,21 +218,29 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             recipeId: pick.recipeId,
             action: "rejected",
           };
-          return { ...s, plan: s.plan, history: [entry, ...s.history].slice(0, 200) };
+          const rejected =
+            s.rejected?.date === s.plan.date
+              ? { date: s.plan.date, slots: [...new Set([...s.rejected.slots, slot as MealSlot])] }
+              : { date: s.plan.date, slots: [slot as MealSlot] };
+          return { ...s, plan: s.plan, history: [entry, ...s.history].slice(0, 200), rejected };
         }),
       introduceAllergen: (group, date = today) =>
         patch((s) => {
           const existing = s.exposures.find((e) => e.group === group);
-          if (existing && existing.status !== "cleared") return s;
+          if (existing && existing.status === "observing") return s;
           const next = existing
-            ? s.exposures.map((e) => (e.group === group ? { ...e, status: "observing" as const, firstTriedDate: date } : e))
+            ? s.exposures.map((e) => (e.group === group ? { group, firstTriedDate: date, status: "observing" as const } : e))
             : [...s.exposures, { group, firstTriedDate: date, status: "observing" as const }];
           return { ...s, exposures: next };
         }),
-      resolveAllergen: (group, status) =>
+      resolveAllergen: (group, status, note) =>
         patch((s) => ({
           ...s,
-          exposures: s.exposures.map((e) => (e.group === group ? { ...e, status } : e)),
+          exposures: s.exposures.map((e) =>
+            e.group === group
+              ? { ...e, status, resolvedAt: today, ...(note !== undefined ? { note } : {}) }
+              : e,
+          ),
         })),
       toggleSavedRecipe: (id) =>
         patch((s) => ({
@@ -237,14 +257,31 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             : [...s.pantryFoodIds, id],
         })),
       setPantry: (ids) => patch((s) => ({ ...s, pantryFoodIds: ids })),
-      grantEntitlement: (e) => patch((s) => ({ ...s, entitlement: e })),
-      downgrade: () => patch((s) => ({ ...s, entitlement: FREE_ENTITLEMENT })),
+      grantEntitlement: (e, trial = false) =>
+        patch((s) => ({ ...s, entitlement: e, trialStartedAt: trial ? today : s.trialStartedAt })),
+      downgrade: () => patch((s) => ({ ...s, entitlement: FREE_ENTITLEMENT, trialStartedAt: null })),
       incrementUsage: () =>
         patch((s) => ({
           ...s,
           usage: { date: today, count: (s.usage?.date === today ? s.usage.count : 0) + 1 },
         })),
       usageLeftToday: pro ? Infinity : Math.max(0, FREE_DAILY_PLANS - usageCount),
+      trialDaysLeft: (() => {
+        if (!pro || !state.trialStartedAt) return null;
+        const elapsed = Math.floor((Date.parse(today) - Date.parse(state.trialStartedAt)) / 86400000);
+        return Math.max(0, 7 - elapsed);
+      })(),
+      rejectedToday: state.rejected?.date === today ? state.rejected.slots : [],
+      isRejected: (slot: MealSlot) => state.rejected?.date === today && state.rejected.slots.includes(slot),
+      undoReject: (slot: MealSlot) =>
+        patch((s) => {
+          if (!s.rejected) return s;
+          const slots = s.rejected.slots.filter((x) => x !== slot);
+          // Also drop the most recent rejection history entry for this slot today.
+          const idx = s.history.findIndex((h) => h.date === today && h.mealSlot === slot && h.action === "rejected");
+          const history = idx >= 0 ? [...s.history.slice(0, idx), ...s.history.slice(idx + 1)] : s.history;
+          return { ...s, rejected: slots.length > 0 ? { ...s.rejected, slots } : null, history };
+        }),
       isPro: pro,
       reset: () => setState(initialState()),
     };

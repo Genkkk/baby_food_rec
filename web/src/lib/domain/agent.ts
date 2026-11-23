@@ -1,6 +1,6 @@
 import { FOODS, foodIndex } from "@/data/foods";
 import { RECIPES } from "@/data/recipes";
-import { checkRecipe, introducedAllergens } from "./safety";
+import { checkRecipe, introducedAllergens, type SafetyContext } from "./safety";
 
 /** Injectable data sources — tests pass fixtures; prod uses the defaults. */
 export interface AgentDeps {
@@ -335,6 +335,7 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
   const pickedToday = new Set<string>();
   let newAllergenToday: AllergenGroup | null = null;
   const meals: DayPlan["meals"] = {};
+  const slotNotes: Partial<Record<MealSlot, string>> = {};
   const guardrailNotes: string[] = [];
   const introducedToday: { slot: MealSlot; group: AllergenGroup }[] = [];
 
@@ -357,13 +358,24 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
     const usable = pool.length > 0 ? pool : basePool;
 
     if (usable.length === 0) {
+      // US-13: explain the silence. Relax filters one at a time to find the
+      // binding constraint, so the parent knows what to loosen.
       meals[slot] = null;
-      guardrailNotes.push(`No safe candidate for ${slot} (age ${ageMonths}m, filters too strict).`);
+      const note = diagnoseEmptySlot(slot, RECIPE_POOL, {
+        exclude,
+        profile,
+        foods,
+        safetyCtx,
+        observingNow,
+        ageMonths,
+      });
+      guardrailNotes.push(note);
+      slotNotes[slot] = note;
       continue;
     }
 
     // 2. Score + pick
-    const scored = scoreCandidates(pool, {
+    const scored = scoreCandidates(usable, {
       slot,
       profile,
       ageMonths,
@@ -437,8 +449,57 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
     meals,
     summary: summaryBits.join(" · ") + ".",
     stageId: stage?.id ?? 1,
+    ...(Object.keys(slotNotes).length > 0 ? { slotNotes } : {}),
   };
   return { plan, guardrailNotes };
+}
+
+/**
+ * Explain why a slot has no safe candidate by relaxing one filter at a time
+ * and reporting the first one that, when removed, yields candidates. That is
+ * the "binding" constraint the parent can act on. Plain English, no jargon.
+ */
+function diagnoseEmptySlot(
+  slot: MealSlot,
+  recipes: Recipe[],
+  ctx: {
+    exclude: Set<string>;
+    profile: BabyProfile;
+    foods: Map<string, Food>;
+    safetyCtx: SafetyContext;
+    observingNow: boolean;
+    ageMonths: number;
+  },
+): string {
+  const inSlot = recipes.filter((r) => r.mealSlots.includes(slot) && !ctx.exclude.has(r.id));
+  if (inSlot.length === 0) {
+    return `No ${slot} recipes exist yet for this slot — the library is still growing.`;
+  }
+  const byApproach = inSlot.filter((r) => r.approach.includes(ctx.profile.feedingApproach));
+  if (byApproach.length === 0) {
+    const have = [...new Set(inSlot.flatMap((r) => r.approach))].join(" or ");
+    return `Every ${slot} recipe is ${have}-only, and you chose ${ctx.profile.feedingApproach}. Try “A bit of both” in Settings.`;
+  }
+  const byDiet = byApproach.filter((r) => !violatesDietStyle(r, ctx.foods, ctx.profile.dietStyle));
+  if (byDiet.length === 0) {
+    return `Your ${ctx.profile.dietStyle.replace("_", "-")} rule leaves no ${slot} options at ${ctx.ageMonths} months. The library is adding more.`;
+  }
+  const bySafety = byDiet.filter((r) => !checkRecipe(r, ctx.foods, ctx.safetyCtx).blocked);
+  if (bySafety.length === 0) {
+    const codes = new Set(byDiet.flatMap((r) => checkRecipe(r, ctx.foods, ctx.safetyCtx).codes));
+    const why =
+      codes.has("allergen_match") ? "they all contain an allergen on your avoid list"
+      : codes.has("recipe_age_out_of_range") || codes.has("food_under_min_age") ? `none suit ${ctx.ageMonths} months yet`
+      : "they're all blocked by safety rules";
+    return `Every ${slot} option is blocked — ${why}.`;
+  }
+  const byObs = ctx.observingNow
+    ? bySafety.filter((r) => introducedAllergens(r, ctx.foods, ctx.safetyCtx.exposures, ctx.profile.allergenAvoid).length === 0)
+    : bySafety;
+  if (byObs.length === 0) {
+    return `Every remaining ${slot} option introduces a new allergen, and one is already being watched today. Back to normal tomorrow.`;
+  }
+  return `No safe ${slot} at ${ctx.ageMonths} months with the current filters.`;
 }
 
 /** Swap one slot: same pipeline, single slot, excluding the old pick. */

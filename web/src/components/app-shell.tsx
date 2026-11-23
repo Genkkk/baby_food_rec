@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={href}
                   href={href}
                   className={
-                    "rounded-full px-4 py-2 text-sm font-bold transition-all " +
+                    "rounded-full px-4 py-2 text-sm font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] " +
                     (active
                       ? "bg-sage-soft text-sage-deep"
                       : "text-ink-soft hover:text-ink hover:bg-bg-warm")
@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             ) : (
               <Link
                 href="/pricing"
-                className="label inline-flex items-center gap-1.5 rounded-full bg-peach px-3.5 py-1.5 text-white transition-transform hover:scale-105"
+                className="label inline-flex items-center gap-1.5 rounded-full bg-peach-deep px-4 py-2.5 text-white transition-[transform,box-shadow] hover:scale-105"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
                 Go Pro
@@ -68,7 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               href="/settings"
               aria-label="Settings"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-card text-ink-soft transition-colors hover:text-ink hover:border-line-strong"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card text-ink-soft transition-colors hover:text-ink hover:border-line-strong"
             >
               {state.profile ? (
                 <span className="font-display text-sm font-bold text-sage-deep">
@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-28 sm:px-6 md:pb-12">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-28 sm:px-6 md:pb-12">
         {children}
       </main>
 
@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={href}
                 href={href}
                 className={
-                  "flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-bold " +
+                  "flex flex-col items-center gap-0.5 py-2.5 text-xs font-bold " +
                   (active ? "text-sage-deep" : "text-ink-faint")
                 }
               >
@@ -116,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
           <Link
             href="/pricing"
-            className="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-bold text-peach-deep"
+            className="flex flex-col items-center gap-0.5 py-2.5 text-xs font-bold text-peach-deep"
           >
             <span className="flex h-8 w-12 items-center justify-center rounded-full">
               <Sparkles className="h-[18px] w-[18px]" aria-hidden />

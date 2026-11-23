@@ -66,6 +66,66 @@ breathing motion, tactile buttons, allergen garden metaphor. All suites
 re-run green: 64/64 unit + component tests, tsc clean, production build,
 **22/22 E2E**. Domain engine, data, API and safety behavior untouched.
 
+## v1.3 — User-story polish pass (US-01..39 audit)
+
+Every story was re-checked against the live build; gaps were implemented and
+verified in a real browser (not just by assertion):
+
+**Implemented in this pass**
+- US-10/13 — empty slots now carry a plain-English reason from the agent
+  (`slotNotes`): the binding filter is found by relaxing constraints one at a
+  time (approach → diet → safety → observation). Swap with no alternative
+  keeps the original pick and explains why.
+- US-11 — "Rejected" button per meal + Undo; rejection persists per plan day
+  and feeds the 10-day cooldown.
+- US-22 — observation window elapsed → banner asks for a verdict (cleared /
+  reaction).
+- US-23/24 — reaction log with a parent note + emergency-symptom copy; note
+  shown on the tile and in the pediatrician summary; reacted groups are
+  hard-blocked everywhere (existing engine behavior, now surfaced).
+- US-15/19 — diet-style blocks shown distinctly from safety blocks with the
+  exact reason ("it contains pork"); verbatim `shapeRule` sentences on recipe
+  detail.
+- US-18 — free "Can baby eat…?" lookup on the landing page (age band, allergen
+  group, choking cut, note) — works without a profile.
+- US-26 — Pro two-week scheduler (one new allergen every other day + cleared
+  groups in maintenance rotation); free tier sees a blurred preview.
+- US-29/30 — "Plan with these" CTA from pantry; consolidated, deduplicated
+  shopping-gap list in the chosen unit system.
+- US-33/34 — `Amount` renders preferred unit first and flips live; one-tap
+  unit switcher on every recipe (no reload).
+- US-35/36 — always-visible free quota chip; server returns **429** with
+  `X-RateLimit-Reset` + `resetAt`; the upsell sheet names the reset time.
+- US-37 — trial start stored; "N trial days left" in Settings.
+- US-38 — "♥ Saved" filter on the library.
+- US-39 — Print plan (one page, meals + reasons + safety notes) and
+  pediatrician summary (profile, exposure history with dates/statuses/notes,
+  avoided groups) as print-friendly windows.
+
+**Bugs found by the audit and fixed**
+- `/api/plan` date validation regex was missing `\d` escapes (never matched).
+- Agent could call `scoreCandidates` with an empty pool when only same-day
+  repeats remained (crash path) — now uses the non-empty fallback pool.
+- Meal-card heading level h3 under h1 (heading-order skip) → h2.
+
+**Accessibility / Web Interface Guidelines audit** (real browser, 15
+page-viewport combos: 10 desktop + 5 mobile) — all clean:
+- Palette retuned to WCAG AA: peach-deep 2.5→4.6:1, honey-deep, sage-deep,
+  sky-deep, rose, ink-faint all ≥ 4.5:1 on their backgrounds; no
+  white-on-light-peach text remains.
+- Touch targets ≥ 36–40px: nav pills, Go Pro, filter pills, pantry chips,
+  heart buttons, recipe title links, settings avatar.
+- 13× `transition: all` → explicit property lists; `autoFocus` removed from
+  modals (kept on the onboarding primary input); skip link added; dialog
+  `overscroll-behavior`; `touch-action: manipulation`;
+  `text-wrap: balance/pretty`; `tabular-nums` on amounts; inputs get
+  `name`/`autoComplete`/`spellCheck`; `themeColor` metadata.
+- Smallest text raised to 12px (labels) / 11px (source badges).
+- No horizontal document scroll at 390px on any page.
+
+**Results:** 71/71 unit + component tests · **27/27 E2E** (incl. lookup,
+reject/undo, unit toggle, print window, 429 mapping) · tsc clean · build clean.
+
 ## Known limitations (documented, by design in v1)
 - Server quota counter is in-memory (per-process); client-side usage is the primary meter, server is the backstop
 - Checkout is simulated (Stripe-ready boundary in /api/checkout)

@@ -40,7 +40,7 @@ export default function PricingPage() {
       });
       if (!res.ok) throw new Error("checkout_failed");
       const data = (await res.json()) as { entitlement: Entitlement; trialEndsAt: string };
-      app.grantEntitlement(data.entitlement);
+      app.grantEntitlement(data.entitlement, true);
       setDone(true);
     } catch {
       setDone(false);
@@ -101,7 +101,7 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 rounded-xl bg-bg-warm px-3 py-2.5 text-[11px] font-semibold text-ink-soft">
+            <p className="mt-5 rounded-xl bg-bg-warm px-3 py-2.5 text-xs font-semibold text-ink-soft">
               <ShieldCheck className="mr-1 inline h-3.5 w-3.5 text-sage-deep" aria-hidden />
               Safety never paywalls: trackers, redline screens and reaction
               logging are free for every family.
@@ -110,7 +110,7 @@ export default function PricingPage() {
 
           <div className="relative">
             <div className="absolute -top-3 right-5 z-10">
-              <span className="label rotate-2 rounded-xl bg-peach px-3 py-1.5 text-white shadow-[0_3px_0_0_rgba(59,49,41,0.15)]">
+              <span className="label rotate-2 rounded-xl bg-peach-deep px-3 py-2 text-white shadow-[0_3px_0_0_rgba(59,49,41,0.15)]">
                 7-day free trial
               </span>
             </div>
@@ -134,7 +134,7 @@ export default function PricingPage() {
                     aria-checked={selected === id}
                     onClick={() => setSelected(id)}
                     className={
-                      "rounded-full border-2 px-3 py-2 text-xs font-bold transition-all " +
+                      "rounded-full border-2 px-3 py-2 text-xs font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] " +
                       (selected === id
                         ? "border-sage-deep bg-sage-deep text-white"
                         : "border-line bg-card text-ink-soft hover:border-line-strong")
@@ -155,7 +155,7 @@ export default function PricingPage() {
                 <Sparkles className="h-4 w-4" aria-hidden />
                 {checkingOut ? "Talking to checkout…" : "Start 7-day free trial"}
               </Button>
-              <p className="mt-2 text-center text-[10px] font-semibold text-ink-faint">
+              <p className="mt-2 text-center text-[11px] font-semibold text-ink-faint">
                 Demo checkout — simulated payment, no card required. Production swaps in Stripe.
               </p>
             </div>

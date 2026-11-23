@@ -4,6 +4,7 @@ import { Button, Chip, Tag } from "@/components/ui";
 import { MedicalDisclaimer } from "@/components/disclaimer";
 import { SourceBadge } from "@/components/source-badge";
 import { TodaysPlanPeek } from "@/components/landing/todays-plan-peek";
+import { FoodLookup } from "@/components/landing/food-lookup";
 import { formatPrice, PLANS } from "@/lib/domain/billing";
 import { ArrowRight, Check, Heart, ShieldCheck, Sparkles } from "lucide-react";
 
@@ -35,11 +36,12 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-line/80 bg-bg/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo />
-          <nav className="hidden items-center gap-6 text-sm font-bold text-ink-soft md:flex">
-            <a href="#how" className="hover:text-ink transition-colors">How it works</a>
-            <a href="#safety" className="hover:text-ink transition-colors">Safety</a>
-            <a href="#pricing" className="hover:text-ink transition-colors">Pricing</a>
-            <a href="#faq" className="hover:text-ink transition-colors">FAQ</a>
+          <nav className="hidden items-center gap-1 text-sm font-bold text-ink-soft md:flex">
+            <a href="#lookup" className="rounded-full px-3 py-2.5 hover:bg-bg-warm hover:text-ink transition-colors">Can baby eat…?</a>
+            <a href="#how" className="rounded-full px-3 py-2.5 hover:bg-bg-warm hover:text-ink transition-colors">How it works</a>
+            <a href="#safety" className="rounded-full px-3 py-2.5 hover:bg-bg-warm hover:text-ink transition-colors">Safety</a>
+            <a href="#pricing" className="rounded-full px-3 py-2.5 hover:bg-bg-warm hover:text-ink transition-colors">Pricing</a>
+            <a href="#faq" className="rounded-full px-3 py-2.5 hover:bg-bg-warm hover:text-ink transition-colors">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
             <Link href="/onboarding" className="hidden sm:block">
@@ -54,9 +56,9 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         {/* Hero */}
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:py-20">
+        <section className="mx-auto grid max-w-6xl items-center gap-12 overflow-x-clip px-4 py-14 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:py-20">
           <div className="stagger">
             <div className="mb-5 flex flex-wrap items-center gap-2">
               <Tag tone="peach" rotate="-rotate-2">Starting solids, gently</Tag>
@@ -127,6 +129,8 @@ export default function LandingPage() {
             </div>
           ))}
         </section>
+
+        <FoodLookup />
 
         {/* How it works */}
         <section id="how" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">

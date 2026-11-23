@@ -18,7 +18,7 @@ import {
 
 export default function SettingsPage() {
   const app = useApp();
-  const { state, hydrated, isPro } = app;
+  const { state, hydrated, isPro, trialDaysLeft } = app;
   const profile = state.profile;
   const [confirmReset, setConfirmReset] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -52,7 +52,7 @@ export default function SettingsPage() {
 
   const age = ageInMonths(profile.birthDate);
   const choice = (on: boolean) =>
-    "rounded-full border-2 px-4 py-2 text-xs font-bold transition-all " +
+    "rounded-full border-2 px-4 py-2 text-xs font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] " +
     (on ? "border-sage-deep bg-sage-deep text-white" : "border-line bg-card text-ink-soft hover:border-line-strong");
 
   return (
@@ -132,7 +132,7 @@ export default function SettingsPage() {
                 aria-pressed={on}
                 onClick={() => patch({ allergenAvoid: on ? profile.allergenAvoid.filter((x) => x !== g) : [...profile.allergenAvoid, g] })}
                 className={
-                  "rounded-full border-2 px-4 py-2 text-xs font-bold transition-all " +
+                  "rounded-full border-2 px-4 py-2 text-xs font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] " +
                   (on ? "border-rose bg-rose-soft text-rose" : "border-line bg-card text-ink-soft hover:border-line-strong")
                 }
               >
@@ -151,7 +151,10 @@ export default function SettingsPage() {
               <span className="label inline-flex items-center gap-1.5 rounded-full bg-honey px-3.5 py-1.5 text-ink">
                 <Heart className="h-3.5 w-3.5 fill-current" aria-hidden /> Pro · {state.entitlement.plan}
               </span>
-              <span className="text-xs text-ink-soft">renews {state.entitlement.expiresAt}</span>
+              <span className="text-xs text-ink-soft">
+                {trialDaysLeft !== null ? trialDaysLeft + " trial day" + (trialDaysLeft === 1 ? "" : "s") + " left · " : ""}
+                renews {state.entitlement.expiresAt}
+              </span>
               <Button variant="ghost" size="sm" onClick={app.downgrade}>Cancel (demo)</Button>
             </>
           ) : (
@@ -180,7 +183,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <p className="pb-4 text-center text-[10px] font-semibold text-ink-faint">
+      <p className="pb-4 text-center text-[11px] font-semibold text-ink-faint">
         Device {state.deviceId.slice(0, 8)} · data stored locally in this browser
       </p>
     </div>

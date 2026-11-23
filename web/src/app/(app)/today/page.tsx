@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Button, Card, Chip } from "@/components/ui";
 import { SourceBadge } from "@/components/source-badge";
 import { MealCard } from "@/components/today/meal-card";
+import { PrintPlanButton } from "@/components/print-documents";
 import { useApp } from "@/lib/app-state";
 import { RECIPES } from "@/data/recipes";
 import { ALL_MEAL_SLOTS } from "@/lib/domain/agent";
@@ -15,11 +16,13 @@ import { Wand2, Lock, Sparkles, Sun } from "lucide-react";
 
 export default function TodayPage() {
   const app = useApp();
-  const { state, hydrated, isPro } = app;
+  const { state, hydrated, isPro, usageLeftToday, isRejected } = app;
   const [loading, setLoading] = useState(false);
   const [swappingSlot, setSwappingSlot] = useState<MealSlot | null>(null);
+  const [swapFailedSlot, setSwapFailedSlot] = useState<MealSlot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [upsell, setUpsell] = useState(false);
+  const [resetAt, setResetAt] = useState<string | null>(null);
 
   const profile = state.profile;
   const today = isoDate();
@@ -34,6 +37,7 @@ export default function TodayPage() {
       if (!profile) return;
       setLoading(true);
       setError(null);
+      setSwapFailedSlot(null);
       setSwappingSlot(slotFocus ?? null);
       try {
         const res = await fetch("/api/plan", {
@@ -50,20 +54,28 @@ export default function TodayPage() {
             pro: isPro,
           }),
         });
-        if (res.status === 402) {
+        if (res.status === 429 || res.status === 402) {
+          const data = (await res.json().catch(() => null)) as { resetAt?: string } | null;
+          setResetAt(data?.resetAt ?? null);
           setUpsell(true);
           return;
         }
         if (!res.ok) throw new Error("plan_failed");
         const data = (await res.json()) as { plan: DayPlan };
         if (slotFocus) {
-          app.swapMealInPlan(slotFocus, data.plan.meals[slotFocus] ?? null);
+          const pick = data.plan.meals[slotFocus] ?? null;
+          if (pick) {
+            app.swapMealInPlan(slotFocus, pick);
+          } else {
+            // US-10: honest "no safe swap" — keep the original pick intact.
+            setSwapFailedSlot(slotFocus);
+          }
         } else {
           app.setPlan(data.plan);
           app.incrementUsage();
         }
       } catch {
-        setError("Something went wrong building the plan. Take a breath and try again.");
+        setError("We couldn't reach the planner — check your connection and try again. Your saved plan is safe.");
       } finally {
         setLoading(false);
         setSwappingSlot(null);
@@ -138,7 +150,7 @@ export default function TodayPage() {
     );
   }
 
-  const quotaGated = !isPro && app.usageLeftToday <= 0 && !planFresh;
+  const quotaGated = !isPro && usageLeftToday <= 0 && !planFresh;
 
   return (
     <div className="space-y-6">
@@ -160,16 +172,27 @@ export default function TodayPage() {
             {stage && <Chip tone="honey">Stage {stage.id} · {stage.name}</Chip>}
             {profile.feedingApproach === "blw" && <Chip tone="peach">baby-led</Chip>}
             {profile.dietStyle !== "none" && <Chip tone="sky">{profile.dietStyle.replace("_", " ")}</Chip>}
+            {/* US-35: always-visible quota */}
+            {!isPro && (
+              <Chip tone={usageLeftToday > 0 ? "neutral" : "peach"}>
+                {usageLeftToday > 0
+                  ? usageLeftToday + " of 1 free plan left today"
+                  : "Free plan used · resets at midnight UTC"}
+              </Chip>
+            )}
           </div>
         </div>
 
         {planFresh ? (
-          isPro ? (
-            <Button variant="secondary" onClick={() => callPlan()} disabled={loading}>
-              <Sparkles className="h-4 w-4" aria-hidden />
-              {loading ? "Re-planning…" : "Regenerate day"}
-            </Button>
-          ) : null
+          <div className="flex flex-wrap items-center gap-2">
+            {isPro && (
+              <Button variant="secondary" onClick={() => callPlan()} disabled={loading}>
+                <Sparkles className="h-4 w-4" aria-hidden />
+                {loading ? "Re-planning…" : "Regenerate day"}
+              </Button>
+            )}
+            <PrintPlanButton />
+          </div>
         ) : (
           <Button size="lg" onClick={() => callPlan()} disabled={loading || quotaGated}>
             {quotaGated ? (
@@ -184,7 +207,6 @@ export default function TodayPage() {
         )}
       </div>
 
-      {/* Allergen nudge */}
       {nextAllergen && canIntroduce && (
         <Card className="border-peach/50 bg-peach-soft/50">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -209,14 +231,13 @@ export default function TodayPage() {
         </p>
       )}
 
-      {/* Gentle day summary */}
       {planFresh && state.plan && (
         <div className="rounded-2xl border-[1.5px] border-sage/40 bg-sage-soft/50 px-4 py-3">
           <p className="text-sm font-semibold text-sage-deep">
             <Sparkles className="mr-1.5 inline h-4 w-4" aria-hidden />
             {state.plan.summary}
           </p>
-          <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-bold text-ink-soft">
+          <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold text-ink-soft">
             <span className="rounded-full bg-card px-2.5 py-1">{meters.total} meals</span>
             <span className="rounded-full bg-card px-2.5 py-1">🔥 {meters.ironCount} iron-rich</span>
             {meters.intros > 0 && <span className="rounded-full bg-card px-2.5 py-1">✨ {meters.intros} new taste</span>}
@@ -224,7 +245,6 @@ export default function TodayPage() {
         </div>
       )}
 
-      {/* Meals */}
       {planFresh && state.plan ? (
         <div className="stagger grid gap-4 sm:grid-cols-2">
           {ALL_MEAL_SLOTS.map((slot) => {
@@ -237,10 +257,15 @@ export default function TodayPage() {
                 pick={pick}
                 recipe={recipe}
                 swapping={swappingSlot === slot}
+                swapFailed={swapFailedSlot === slot}
+                emptyReason={state.plan?.slotNotes?.[slot] ?? null}
                 onSwap={() => {
                   const old = state.plan?.meals[slot];
                   void callPlan(slot, old ? [old.recipeId] : undefined);
                 }}
+                onReject={() => app.rejectMeal(slot)}
+                onUndoReject={() => app.undoReject(slot)}
+                rejected={isRejected(slot)}
                 units={profile.units}
                 onMarkAllergenTried={
                   pick?.introducesAllergen
@@ -279,7 +304,6 @@ export default function TodayPage() {
         </div>
       )}
 
-      {/* Stage strip */}
       {stage && (
         <Card className="bg-card-soft">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -308,20 +332,21 @@ export default function TodayPage() {
         </Card>
       )}
 
-      {/* Upsell */}
       {upsell && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="upsell-title"
           onClick={() => setUpsell(false)}
         >
           <div className="card animate-pop w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
             <span className="text-3xl">💛</span>
-            <h2 className="mt-3 font-display text-2xl font-bold text-ink">That&apos;s today&apos;s free plan</h2>
+            <h2 id="upsell-title" className="mt-3 font-display text-2xl font-bold text-ink">That&apos;s today&apos;s free plan</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              Come back tomorrow, or go Pro: unlimited plans &amp; swaps, the
-              pantry planner, printable menus. First 7 days free.
+              Your plan for today stays right here. Come back
+              {resetAt ? " after " + new Date(resetAt).toLocaleTimeString("en-US", { hour: "numeric", timeZone: "UTC", timeZoneName: "short" }) : " tomorrow"}
+              , or go Pro for unlimited plans &amp; swaps, the pantry planner, and printable menus. First 7 days free.
             </p>
             <div className="mt-5 flex gap-2">
               <Link href="/pricing" className="flex-1">

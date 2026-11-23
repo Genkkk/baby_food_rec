@@ -7,6 +7,8 @@ import { SourceBadge } from "@/components/source-badge";
 import { useApp } from "@/lib/app-state";
 import { RECIPES } from "@/data/recipes";
 import {
+  awaitingVerdict,
+  buildScheduler,
   canIntroduceNewToday,
   groupStates,
   nextToIntroduce,
@@ -14,6 +16,8 @@ import {
 } from "@/lib/domain/allergens";
 import { isoDate } from "@/lib/domain/stages";
 import { ALLERGEN_LABELS, type AllergenGroup } from "@/lib/domain/types";
+import { PrintSummaryButton } from "@/components/print-documents";
+import { useApp as _useApp } from "@/lib/app-state";
 import { Check, Heart, Sparkles } from "lucide-react";
 
 /**
@@ -44,8 +48,10 @@ const STAGE_EMOJI = {
 
 export default function AllergensPage() {
   const app = useApp();
-  const { state, hydrated } = app;
+  const { state, hydrated, isPro } = app;
   const [confirmGroup, setConfirmGroup] = useState<AllergenGroup | null>(null);
+  const [reactGroup, setReactGroup] = useState<AllergenGroup | null>(null);
+  const [reactNote, setReactNote] = useState("");
 
   if (!hydrated) {
     return (
@@ -63,6 +69,8 @@ export default function AllergensPage() {
   const observing = groups.filter((g) => g.status === "observing");
   const cleared = groups.filter((g) => g.status === "cleared").length;
   const progress = Math.round((cleared / 9) * 100);
+  const awaiting = profile ? awaitingVerdict(state.exposures) : [];
+  const schedule = profile ? buildScheduler(state.exposures, profile.allergenAvoid, isoDate(), 14) : [];
 
   if (!profile) {
     return (
@@ -83,6 +91,7 @@ export default function AllergensPage() {
       <header>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="label rounded-full bg-sage-soft px-3 py-1 text-sage-deep">Always free — safety is never a paywall</span>
+          <PrintSummaryButton />
         </div>
         <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           The allergen garden
@@ -97,7 +106,7 @@ export default function AllergensPage() {
         {/* progress bar */}
         <div className="mt-4 flex items-center gap-3">
           <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-bg-warm">
-            <div className="h-full rounded-full bg-gradient-to-r from-sage to-honey transition-all duration-700" style={{ width: progress + "%" }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-sage to-honey transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-700" style={{ width: progress + "%" }} />
           </div>
           <span className="text-sm font-bold text-sage-deep">{cleared}/9 blooming</span>
         </div>
@@ -167,7 +176,7 @@ export default function AllergensPage() {
                 <span className="text-3xl" aria-hidden>
                   {g.status === "untried" && !isNext ? POT[g.group].emoji : STAGE_EMOJI[g.status]}
                 </span>
-                {isNext && <span className="label rounded-full bg-peach px-2 py-0.5 text-white">next</span>}
+                {isNext && <span className="label rounded-full bg-peach-deep px-2.5 py-1 text-white">next</span>}
                 {g.status === "cleared" && <Heart className="h-4 w-4 fill-current text-rose" aria-hidden />}
               </div>
               <p className="mt-2 font-display text-base font-bold leading-snug text-ink">
@@ -198,20 +207,84 @@ export default function AllergensPage() {
                   <Button size="sm" variant="secondary" onClick={() => app.resolveAllergen(g.group, "cleared")}>
                     <Check className="h-3.5 w-3.5" aria-hidden /> All clear
                   </Button>
-                  <Button size="sm" variant="danger" onClick={() => app.resolveAllergen(g.group, "reacted")}>
+                  <Button size="sm" variant="danger" onClick={() => { setReactGroup(g.group); setReactNote(""); }}>
                     Reaction
                   </Button>
                 </div>
               )}
               {g.status === "reacted" && (
-                <p className="mt-2 text-[11px] font-semibold leading-relaxed text-rose">
-                  Blocked from every plan. Talk with your pediatrician.
+                <p className="mt-2 text-xs font-semibold leading-relaxed text-rose">
+                  {exposure?.note ? "“" + exposure.note + "”" : "Blocked from every plan. Talk with your pediatrician."}
                 </p>
               )}
             </div>
           );
         })}
       </div>
+
+      {/* US-22: observation window elapsed → ask for a verdict */}
+      {awaiting.length > 0 && (
+        <Card className="border-honey/60 bg-honey-soft/50" role="status" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="label text-honey-deep">Observation window finished</p>
+              <p className="mt-1 font-display text-lg font-bold text-ink">
+                How did {ALLERGEN_LABELS[awaiting[0].group].toLowerCase()} go?
+              </p>
+              <p className="mt-0.5 text-sm text-ink-soft">No reaction for {awaiting.length > 0 ? "" : ""}the watching period — confirm to keep it in rotation.</p>
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" onClick={() => app.resolveAllergen(awaiting[0].group, "cleared")}>
+                <Check className="h-3.5 w-3.5" aria-hidden /> All clear
+              </Button>
+              <Button size="sm" variant="danger" onClick={() => setReactGroup(awaiting[0].group)}>
+                There was a reaction
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* US-26: Pro two-week scheduler (free sees a preview + paywall) */}
+      <Card className={isPro ? "" : "relative overflow-hidden"}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-bold text-ink">The next two weeks</h2>
+            <p className="mt-0.5 text-sm text-ink-soft">One new allergen every other day, cleared ones kept in rotation.</p>
+          </div>
+          {!isPro && <span className="label rounded-full bg-honey px-3 py-1 text-ink">Pro</span>}
+        </div>
+        <div className={"mt-4 grid gap-2 " + (isPro ? "" : "max-h-28 overflow-hidden")}>
+          {schedule.map((d, i) => (
+            <div key={d.date} className="flex items-center gap-3 rounded-xl border border-line bg-card-soft px-3 py-2 text-xs">
+              <span className="w-20 font-bold text-ink-soft">
+                {new Date(d.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+              </span>
+              {d.introduce ? (
+                <span className="rounded-full bg-peach-deep px-2.5 py-1 font-bold text-white">
+                  ✨ introduce {ALLERGEN_LABELS[d.introduce].toLowerCase()}
+                </span>
+              ) : (
+                <span className="rounded-full bg-bg-warm px-2.5 py-1 font-semibold text-ink-soft">observe / rest</span>
+              )}
+              {d.maintenance.length > 0 && (
+                <span className="ml-auto text-xs font-semibold text-sage-deep">
+                  ↻ keep serving {d.maintenance.map((g) => ALLERGEN_LABELS[g].toLowerCase()).join(", ")}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+        {!isPro && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-card to-transparent" aria-hidden />
+        )}
+        {!isPro && (
+          <div className="relative mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-ink-soft">Tracking is free forever. The full two-week timeline is part of Pro.</p>
+            <Link href="/pricing"><Button size="sm"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Unlock with Pro</Button></Link>
+          </div>
+        )}
+      </Card>
 
       {/* How it works */}
       <Card>
@@ -237,6 +310,55 @@ export default function AllergensPage() {
           for an app.
         </p>
       </Card>
+
+      {/* US-23: reaction log with note + emergency copy */}
+      {reactGroup && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="react-title"
+          onClick={() => setReactGroup(null)}
+        >
+          <div className="card animate-pop w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+            <p className="label text-rose">Log a reaction</p>
+            <h2 id="react-title" className="mt-2 font-display text-2xl font-bold text-ink">
+              {ALLERGEN_LABELS[reactGroup]} didn&apos;t agree with {profile.name}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              This is saved to the allergen history and {ALLERGEN_LABELS[reactGroup].toLowerCase()} is
+              blocked from every plan until you change it. Add a short note for the pediatrician.
+            </p>
+            <label className="mt-4 block">
+              <span className="label text-ink-soft">What happened, and when?</span>
+              <textarea
+                value={reactNote}
+                onChange={(e) => setReactNote(e.target.value)}
+                rows={3}
+                placeholder="e.g. Hives on cheeks ~20 min after; gone by evening."
+                className="field mt-1.5 resize-none text-sm"
+              />
+            </label>
+            <p className="mt-3 rounded-xl border border-rose/30 bg-rose-soft px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-rose">
+              🚨 Breathing trouble, swelling of lips or tongue, or widespread hives are emergency
+              symptoms — call 911 (US) / 999 (UK) now, not this app. Then call your pediatrician.
+            </p>
+            <div className="mt-5 flex gap-2">
+              <Button
+                variant="danger"
+                className="flex-1"
+                onClick={() => {
+                  app.resolveAllergen(reactGroup, "reacted", reactNote.trim() || undefined);
+                  setReactGroup(null);
+                }}
+              >
+                Save reaction
+              </Button>
+              <Button variant="ghost" onClick={() => setReactGroup(null)}>Cancel</Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Confirm modal */}
       {confirmGroup && (

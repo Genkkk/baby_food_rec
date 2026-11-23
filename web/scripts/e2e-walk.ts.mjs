@@ -93,13 +93,21 @@ async function runDesktop() {
   await page.waitForTimeout(600);
   await page.screenshot({ path: OUT + "/08-recipes.png", fullPage: true });
 
-  // Recipe detail
-  const firstRecipe = page.locator("main a[href^='/recipes/']").first();
-  await firstRecipe.click();
+  // Recipe detail — open a specific recipe (avoids matching the back-link)
+  await page.locator("main a[href='/recipes/sweet-potato-puree'], main a[href='/recipes/avocado-banana-smash']").first().click();
   await page.waitForURL("**/recipes/**");
-  await page.getByText("Ingredients").first().waitFor();
+  await page.getByRole("heading", { name: "Ingredients" }).first().waitFor();
   const safety = await page.locator("[data-testid^=safety-]").first().getAttribute("data-testid");
   log("recipe: safety panel verdict", safety === "safety-ok" || safety === "safety-blocked", safety ?? "");
+  // US-34: unit toggle flips amounts live (no reload)
+  // Onboarding chose metric, so the toggle offers "cups". Flip to US, verify, flip back.
+  const toUs = page.getByRole("button", { name: /Switch to cups/i });
+  await toUs.waitFor({ state: "visible", timeout: 10000 });
+  await toUs.click();
+  await page.waitForTimeout(300);
+  log("recipe: unit toggle flips to US live", await page.getByRole("button", { name: /Switch to grams/i }).isVisible());
+  await page.getByRole("button", { name: /Switch to grams/i }).click();
+  await page.waitForTimeout(200);
   await page.screenshot({ path: OUT + "/09-recipe-detail.png", fullPage: true });
 
   // Pantry
@@ -110,6 +118,42 @@ async function runDesktop() {
   await page.waitForTimeout(400);
   await page.screenshot({ path: OUT + "/10-pantry.png", fullPage: true });
   log("pantry: pro gate visible", await page.getByText(/is a Pro feature/i).isVisible());
+
+  // US-18: free food lookup from landing
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.getByLabel("Look up a food").fill("grape");
+  await page.getByText(/Grapes/).first().waitFor({ timeout: 5000 });
+  const shapeRule = await page.getByText(/Quarter them|quarter grapes|lengthwise/i).first().textContent().catch(() => "");
+  log("landing: grape lookup shows shape rule", /lengthwise|quarter/i.test(shapeRule ?? ""), (shapeRule ?? "").slice(0, 60));
+
+  // Back to today — reject + undo (US-11)
+  await page.goto(BASE + "/today", { waitUntil: "networkidle" });
+  await page.waitForTimeout(500);
+  const rejectBtn = page.getByRole("button", { name: /^Reject /i }).first();
+  if (await rejectBtn.isVisible().catch(() => false)) {
+    await rejectBtn.click();
+    await page.getByText(/Marked as rejected/i).first().waitFor({ timeout: 5000 });
+    log("today: reject marks slot", true);
+    await page.getByRole("button", { name: "Undo" }).first().click();
+    await page.waitForTimeout(300);
+    log("today: undo reject restores slot", !(await page.getByText(/Marked as rejected/i).isVisible().catch(() => false)));
+  } else {
+    log("today: reject marks slot", false, "no reject button visible");
+  }
+
+  // US-39: print plan opens a window
+  const [printWin] = await Promise.all([
+    page.waitForEvent("popup", { timeout: 5000 }).catch(() => null),
+    page.getByRole("button", { name: /Print plan/i }).click(),
+  ]);
+  let printOk = false;
+  if (printWin) {
+    await printWin.waitForLoadState("domcontentloaded").catch(() => {});
+    const txt = await printWin.evaluate(() => document.body.innerText).catch(() => "");
+    printOk = /meal plan/i.test(txt) && /Breakfast/i.test(txt) && /Educational guidance/i.test(txt);
+    await printWin.close();
+  }
+  log("today: print plan opens printable window", printOk);
 
   // Pricing + checkout
   await page.getByRole("link", { name: "Pro" }).first().click();
@@ -197,7 +241,7 @@ async function runApiChecks() {
   const today = new Date().toISOString().slice(0, 10);
 
   // 1. Under-4-months refusal (US-04, server-enforced)
-  const tooYoung = await api({ profile: mkProfile("2026-10-01"), date: today }, "e2e-young");
+  const tooYoung = await api({ profile: mkProfile("2026-10-01"), date: today }, "e2e-young-" + Date.now());
   log("api: <4m refused with 422", tooYoung.status === 422 && tooYoung.data?.error === "too_young_for_solids", JSON.stringify(tooYoung.data).slice(0, 80));
 
   // 2. Free quota: first plan 200, second same-device full plan 402
@@ -210,13 +254,13 @@ async function runApiChecks() {
     Object.values(first.data.plan.meals).filter(Boolean).length >= 3;
   log("api: plan generated server-side", okPlan);
   const second = await api({ profile: mkProfile("2026-05-14"), date: today }, dev);
-  log("api: free quota 402 after 1 plan", second.status === 402 && second.data?.error === "quota_exhausted");
+  log("api: free quota 429 after 1 plan + reset header", second.status === 429 && second.data?.error === "quota_exhausted" && typeof second.data?.resetAt === "string");
   // Swaps never count against quota
   const swap = await api({ profile: mkProfile("2026-05-14"), date: today, slotFocus: "lunch", excludeRecipeIds: [first.data.plan.meals.lunch?.recipeId].filter(Boolean) }, dev);
   log("api: swap exempt from quota", swap.status === 200 && swap.data?.plan?.meals?.lunch != null);
 
   // 3. Allergen hard-block: peanut-avoiding baby never gets a peanut recipe
-  const avoidApi = await api({ profile: { ...mkProfile("2026-05-14"), allergenAvoid: ["peanut", "egg", "milk", "wheat", "soy", "sesame", "fish", "shellfish", "tree_nut"] }, date: today }, "e2e-avoid");
+  const avoidApi = await api({ profile: { ...mkProfile("2026-05-14"), allergenAvoid: ["peanut", "egg", "milk", "wheat", "soy", "sesame", "fish", "shellfish", "tree_nut"] }, date: today }, "e2e-avoid-" + Date.now());
   const pickedIds = Object.values(avoidApi.data?.plan?.meals ?? {}).filter(Boolean).map((p) => p.recipeId);
   const recipeDetail = await page.evaluate(async (ids) => {
     const res = await fetch("/api/checkout", { method: "OPTIONS" }).catch(() => null);

@@ -40,7 +40,7 @@ export function Button({
   return (
     <button
       className={
-        "inline-flex items-center justify-center gap-2 font-bold border-2 transition-all duration-150 disabled:opacity-40 disabled:pointer-events-none " +
+        "inline-flex items-center justify-center gap-2 font-bold border-2 transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-150 disabled:opacity-40 disabled:pointer-events-none " +
         sizeCls +
         " " +
         variantClasses[variant] +
@@ -115,11 +115,11 @@ export function Tag({
   children: ReactNode;
 }) {
   const fills: Record<Tone, string> = {
-    sage: "bg-sage text-white",
-    peach: "bg-peach text-white",
+    sage: "bg-sage-deep text-white",
+    peach: "bg-peach-deep text-white",
     honey: "bg-honey text-ink",
     rose: "bg-rose text-white",
-    sky: "bg-sky text-white",
+    sky: "bg-sky-deep text-white",
     neutral: "bg-bg-warm text-ink-soft",
   };
   return (

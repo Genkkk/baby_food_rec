@@ -18,25 +18,27 @@
 
   /* ink — warm charcoal-brown, not black */
   --color-ink: #3b3129;
-  --color-ink-soft: #7a6b5d;
-  --color-ink-faint: #a99a89;
+  --color-ink-soft: #635648;
+  --color-ink-faint: #7d6f60;
 
-  /* accents — a nursery windowsill */
+  /* accents — a nursery windowsill.
+     "-deep" tones are tuned to clear WCAG AA (≥4.5:1) on cream and on
+     their own soft tints, so labels and body text stay readable. */
   --color-sage: #8fae8b;
-  --color-sage-deep: #5f8260;
+  --color-sage-deep: #3f6341;
   --color-sage-soft: #e4eee1;
   --color-peach: #f0b394;
-  --color-peach-deep: #d98a66;
+  --color-peach-deep: #a8532f;
   --color-peach-soft: #fbe9df;
   --color-honey: #e9c274;
-  --color-honey-deep: #c99a3a;
+  --color-honey-deep: #7d5a12;
   --color-honey-soft: #faefd2;
-  --color-clay: #c9674a;
+  --color-clay: #b4512f;
   --color-clay-soft: #f8e1d7;
-  --color-rose: #d4707f;
+  --color-rose: #ad3f51;
   --color-rose-soft: #f9e2e5;
   --color-sky: #8fb3c9;
-  --color-sky-deep: #5e88a3;
+  --color-sky-deep: #2f5d77;
   --color-sky-soft: #e3eef4;
 
   /* lines */
@@ -106,6 +108,40 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Headings never leave a single word on the last line */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Numeric columns line up */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Skip link — first tab stop */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--color-sage-deep);
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 1rem;
 }
 
 ::selection {
@@ -186,9 +222,9 @@ body {
 /* Pill label */
 .label {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -240,6 +276,14 @@ body {
   outline: 3px solid var(--color-peach-deep);
   outline-offset: 3px;
   border-radius: 8px;
+}
+
+/* Dialogs contain their own scroll */
+[role="dialog"] {
+  overscroll-behavior: contain;
+}
+[role="dialog"] > div {
+  overscroll-behavior: contain;
 }
 
 /* Inputs */

@@ -69,7 +69,8 @@ describe("MealCard", () => {
       />,
     );
     expect(screen.getByText(/Finding something lovely/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Swapping/i })).toBeDisabled();
+    // While swapping, no "Try again" button is offered (the retry appears after)
+    expect(screen.queryByRole("button", { name: /Try again/i })).toBeNull();
   });
 
   it("shows iron badge for iron-rich recipes", () => {

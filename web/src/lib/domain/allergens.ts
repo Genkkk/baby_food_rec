@@ -66,6 +66,54 @@ export function canIntroduceNewToday(exposures: AllergenExposure[]): boolean {
   return !exposures.some((e) => e.status === "observing");
 }
 
+/** US-22: observing groups whose window has elapsed and await a verdict. */
+export function awaitingVerdict(exposures: AllergenExposure[], today = new Date()): AllergenExposure[] {
+  return exposures.filter((e) => e.status === "observing" && daysSince(e.firstTriedDate, today) >= OBSERVATION_DAYS);
+}
+
+/**
+ * US-26: Pro week-by-week introduction timeline. One new group per available
+ * day (skipping observing days), in priority order, plus maintenance
+ * servings for cleared groups at ~2–3×/week cadence.
+ */
+export interface SchedulerDay {
+  date: string;
+  introduce: AllergenGroup | null;
+  maintenance: AllergenGroup[];
+}
+
+export function buildScheduler(
+  exposures: AllergenExposure[],
+  avoid: AllergenGroup[],
+  startDate: string,
+  days = 14,
+): SchedulerDay[] {
+  const cleared = PRIORITY_ORDER.filter((g) => exposures.some((e) => e.group === g && e.status === "cleared") && !avoid.includes(g));
+  const pending = PRIORITY_ORDER.filter(
+    (g) => !exposures.some((e) => e.group === g && e.status !== "reacted") && !avoid.includes(g),
+  );
+  const observingToday = exposures.some((e) => e.status === "observing");
+  const out: SchedulerDay[] = [];
+  // Maintenance: rotate cleared groups so each appears ~every 3 days.
+  let maintIdx = 0;
+  for (let d = 0; d < days; d++) {
+    const dt = new Date(startDate + "T00:00:00Z");
+    dt.setUTCDate(dt.getUTCDate() + d);
+    const date = dt.toISOString().slice(0, 10);
+    // A new introduction every other day (observe day 1, verdict day 2).
+    const canIntro = (d === 0 ? !observingToday : true) && d % 2 === (observingToday ? 1 : 0) && pending.length > 0;
+    const introduce = canIntro ? (pending.shift() ?? null) : null;
+    const maintenance: AllergenGroup[] = [];
+    if (cleared.length > 0 && d % 3 !== 2) {
+      maintenance.push(cleared[maintIdx % cleared.length]);
+      if (cleared.length > 1 && d % 2 === 0) maintenance.push(cleared[(maintIdx + 1) % cleared.length]);
+      maintIdx++;
+    }
+    out.push({ date, introduce, maintenance });
+  }
+  return out;
+}
+
 /** The recommended next allergen to introduce (null = none possible). */
 export function nextToIntroduce(
   exposures: AllergenExposure[],

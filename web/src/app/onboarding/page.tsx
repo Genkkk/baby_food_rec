@@ -135,10 +135,13 @@ export default function OnboardingPage() {
               </label>
               <input
                 id="baby-name"
+                name="baby-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Luna"
+                placeholder="e.g. Luna…"
                 maxLength={24}
+                autoComplete="off"
+                spellCheck={false}
                 className="field mt-2 text-lg"
                 autoFocus
               />
@@ -149,6 +152,7 @@ export default function OnboardingPage() {
               </label>
               <input
                 id="birth-date"
+                name="birth-date"
                 type="date"
                 value={birthDate}
                 max={new Date().toISOString().slice(0, 10)}
@@ -200,7 +204,7 @@ export default function OnboardingPage() {
                     onClick={() => setApproach(id)}
                     aria-pressed={active}
                     className={
-                      "rounded-3xl border-2 p-5 text-left transition-all " +
+                      "rounded-3xl border-2 p-5 text-left transition-[color,background-color,border-color,box-shadow,transform,opacity] " +
                       (active
                         ? "border-sage bg-sage-soft/60 shadow-lift -rotate-1"
                         : "border-line bg-card hover:border-line-strong")
@@ -210,7 +214,7 @@ export default function OnboardingPage() {
                     <p className="mt-3 font-display text-lg font-bold text-ink">{title}</p>
                     <p className="mt-1 text-xs leading-relaxed text-ink-soft">{body}</p>
                     {active && (
-                      <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-sage-deep px-2.5 py-1 text-[10px] font-bold text-white">
+                      <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-sage-deep px-2.5 py-1 text-[11px] font-bold text-white">
                         <Check className="h-3 w-3" aria-hidden /> chosen
                       </span>
                     )}
@@ -239,7 +243,7 @@ export default function OnboardingPage() {
                     onClick={() => setDiet(d.id)}
                     aria-pressed={active}
                     className={
-                      "rounded-full border-2 px-5 py-2.5 text-sm font-bold transition-all " +
+                      "rounded-full border-2 px-5 py-2.5 text-sm font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] " +
                       (active
                         ? "border-sage-deep bg-sage-deep text-white"
                         : "border-line bg-card text-ink-soft hover:border-line-strong")
@@ -270,7 +274,7 @@ export default function OnboardingPage() {
                     onClick={() => setUnits(id)}
                     aria-pressed={units === id}
                     className={
-                      "rounded-full border-2 px-5 py-2.5 text-sm font-bold transition-all " +
+                      "rounded-full border-2 px-5 py-2.5 text-sm font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] " +
                       (units === id
                         ? "border-peach-deep bg-peach-soft text-peach-deep"
                         : "border-line bg-card text-ink-soft hover:border-line-strong")
@@ -300,7 +304,7 @@ export default function OnboardingPage() {
                     onClick={() => setAvoid((a) => (active ? a.filter((x) => x !== g) : [...a, g]))}
                     aria-pressed={active}
                     className={
-                      "flex items-center justify-between rounded-2xl border-2 px-4 py-3 text-sm font-bold transition-all " +
+                      "flex items-center justify-between rounded-2xl border-2 px-4 py-3 text-sm font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] " +
                       (active
                         ? "border-rose bg-rose-soft text-rose"
                         : "border-line bg-card text-ink hover:border-line-strong")

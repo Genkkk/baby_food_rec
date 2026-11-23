@@ -69,20 +69,25 @@ export async function POST(req: Request) {
   }
 
   const deviceId = req.headers.get("x-device-id") ?? "anonymous";
-  const date = body.date && /^d{4}-d{2}-d{2}$/.test(body.date) ? body.date : isoDate();
+  const date = body.date && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : isoDate();
 
   // Swap calls (slotFocus) are cheap personalization, not new generations —
   // they only count against the free quota when the day's plan is missing.
   const isSwap = body.slotFocus != null;
   if (!isSwap && !body.pro && remaining(deviceId) <= 0) {
+    // US-36: graceful quota wall with a reset hint (UTC day boundary).
+    const resetAt = new Date();
+    resetAt.setUTCDate(resetAt.getUTCDate() + 1);
+    resetAt.setUTCHours(0, 0, 0, 0);
     return NextResponse.json(
       {
         error: "quota_exhausted",
         message: "Free plan generations are used up for today.",
         upgradeUrl: "/pricing",
         remainingToday: 0,
+        resetAt: resetAt.toISOString(),
       },
-      { status: 402 },
+      { status: 429, headers: { "X-RateLimit-Reset": String(Math.floor(resetAt.getTime() / 1000)) } },
     );
   }
 

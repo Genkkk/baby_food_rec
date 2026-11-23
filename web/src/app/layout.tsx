@@ -34,6 +34,7 @@ export const metadata: Metadata = {
       "Safety-screened daily meal plans, allergen scheduling, and pantry-first recipes for 6–24 months.",
     type: "website",
   },
+  themeColor: "#fbf7f0",
 };
 
 export default function RootLayout({
@@ -44,7 +45,10 @@ export default function RootLayout({
     <html lang="en" className={fontClasses}>
       <body className="grain min-h-dvh flex flex-col">
         <div className="sunlight" aria-hidden="true" />
-        <AppStateProvider>{children}</AppStateProvider>
+        <AppStateProvider>
+          <a href="#main" className="skip-link no-print">Skip to content</a>
+          {children}
+        </AppStateProvider>
       </body>
     </html>
   );

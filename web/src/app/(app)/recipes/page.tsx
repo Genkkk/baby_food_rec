@@ -8,6 +8,7 @@ import { foodIndex } from "@/data/foods";
 import { checkRecipe } from "@/lib/domain/safety";
 import { ageInMonths, STAGES } from "@/lib/domain/stages";
 import { useApp } from "@/lib/app-state";
+import { Button } from "@/components/ui";
 import { ALLERGEN_LABELS, TEXTURE_LABELS, type Recipe } from "@/lib/domain/types";
 
 const TAG_FILTERS = [
@@ -27,6 +28,9 @@ export default function RecipesPage() {
   const [q, setQ] = useState("");
   const [stage, setStage] = useState<number | null>(null);
   const [tag, setTag] = useState<string | null>(null);
+  const [texture, setTexture] = useState<string | null>(null);
+  const [maxMin, setMaxMin] = useState<number | null>(null);
+  const [savedOnly, setSavedOnly] = useState(false);
   const [onlySafe, setOnlySafe] = useState(false);
 
   const foods = useMemo(() => foodIndex(), []);
@@ -48,6 +52,9 @@ export default function RecipesPage() {
       .filter(({ recipe }) => {
         if (stage !== null && recipe.stage !== stage) return false;
         if (tag && !recipe.tags.includes(tag)) return false;
+        if (texture && recipe.texture !== texture) return false;
+        if (maxMin !== null && recipe.prepMin + recipe.cookMin > maxMin) return false;
+        if (savedOnly && !state.savedRecipeIds.includes(recipe.id)) return false;
         if (query) {
           const hay = (
             recipe.name + " " + recipe.tags.join(" ") + " " +
@@ -59,7 +66,7 @@ export default function RecipesPage() {
       })
       .filter(({ verdict }) => !onlySafe || verdict == null || !verdict.blocked)
       .sort((a, b) => a.recipe.stage - b.recipe.stage || a.recipe.name.localeCompare(b.recipe.name));
-  }, [q, stage, tag, onlySafe, foods, state.profile, state.exposures, ageMonths]);
+  }, [q, stage, tag, texture, maxMin, savedOnly, onlySafe, foods, state.profile, state.exposures, ageMonths, state.savedRecipeIds]);
 
   return (
     <div className="space-y-5">
@@ -100,14 +107,25 @@ export default function RecipesPage() {
               {t.label}
             </FilterPill>
           ))}
+          <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
+          {(["puree", "mash", "soft_pieces", "chunks", "finger_food"] as const).map((tx) => (
+            <FilterPill key={tx} active={texture === tx} onClick={() => setTexture(texture === tx ? null : tx)}>
+              {TEXTURE_LABELS[tx]}
+            </FilterPill>
+          ))}
+          <FilterPill active={maxMin === 15} onClick={() => setMaxMin(maxMin === 15 ? null : 15)}>≤ 15 min</FilterPill>
+          <FilterPill active={maxMin === 30} onClick={() => setMaxMin(maxMin === 30 ? null : 30)}>≤ 30 min</FilterPill>
+          {hydrated && state.savedRecipeIds.length > 0 && (
+            <FilterPill active={savedOnly} onClick={() => setSavedOnly(!savedOnly)}>♥ Saved ({state.savedRecipeIds.length})</FilterPill>
+          )}
         </div>
         {state.profile && (
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-ink-soft">
+          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-2 text-xs font-bold text-ink-soft">
             <input
               type="checkbox"
               checked={onlySafe}
               onChange={(e) => setOnlySafe(e.target.checked)}
-              className="h-4 w-4 accent-[var(--color-sage-deep)]"
+              className="h-5 w-5 accent-[var(--color-sage-deep)]"
             />
             Hide recipes not yet right for {state.profile.name}
           </label>
@@ -128,9 +146,20 @@ export default function RecipesPage() {
         ))}
       </div>
       {rows.length === 0 && (
-        <p className="card px-6 py-12 text-center text-sm text-ink-faint">
-          Nothing matches those filters — try clearing a few.
-        </p>
+        <div className="card px-6 py-12 text-center">
+          <p className="font-display text-xl font-bold text-ink">Nothing matches all of that</p>
+          <p className="mt-1.5 text-sm text-ink-soft">Too many filters at once — here&apos;s the fastest fix:</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {texture && <Button variant="secondary" size="sm" onClick={() => setTexture(null)}>Drop “{TEXTURE_LABELS[texture as keyof typeof TEXTURE_LABELS]}”</Button>}
+            {maxMin !== null && <Button variant="secondary" size="sm" onClick={() => setMaxMin(null)}>Drop “≤ {maxMin} min”</Button>}
+            {tag && <Button variant="secondary" size="sm" onClick={() => setTag(null)}>Drop “{TAG_FILTERS.find((t) => t.id === tag)?.label}”</Button>}
+            {stage !== null && <Button variant="secondary" size="sm" onClick={() => setStage(null)}>Drop stage</Button>}
+            {onlySafe && <Button variant="secondary" size="sm" onClick={() => setOnlySafe(false)}>Show blocked too</Button>}
+          </div>
+          <Button variant="ghost" size="sm" className="mt-3" onClick={() => { setQ(""); setStage(null); setTag(null); setTexture(null); setMaxMin(null); setSavedOnly(false); setOnlySafe(false); }}>
+            Clear everything
+          </Button>
+        </div>
       )}
     </div>
   );
@@ -143,7 +172,7 @@ function FilterPill({ active, onClick, children }: { active: boolean; onClick: (
       onClick={onClick}
       aria-pressed={active}
       className={
-        "rounded-full border-2 px-3.5 py-1.5 text-xs font-bold transition-all " +
+        "rounded-full border-2 px-4 py-2.5 text-xs font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] " +
         (active ? "border-sage-deep bg-sage-deep text-white" : "border-line bg-card text-ink-soft hover:border-line-strong")
       }
     >
@@ -175,7 +204,7 @@ function RecipeTile({
   return (
     <div className={"card-lift card relative flex flex-col p-5 " + (blocked ? "opacity-60 saturate-50" : "")}>
       <div className="flex items-start justify-between gap-2">
-        <span className="rounded-full bg-bg-warm px-3 py-1 text-[11px] font-bold text-ink-soft">
+        <span className="rounded-full bg-bg-warm px-3 py-1 text-xs font-bold text-ink-soft">
           {recipe.minAgeMonths}–{recipe.maxAgeMonths} mo
         </span>
         <div className="flex items-center gap-1.5">
@@ -185,7 +214,7 @@ function RecipeTile({
               type="button"
               onClick={onSave}
               aria-label={saved ? "Unsave recipe" : "Save recipe"}
-              className={"text-xl transition-transform hover:scale-125 " + (saved ? "text-rose" : "text-ink-faint/40")}
+              className={"flex h-9 w-9 items-center justify-center rounded-full text-xl transition-[transform,color] hover:scale-125 hover:bg-bg-warm " + (saved ? "text-rose" : "text-ink-faint/60")}
             >
               {saved ? "♥" : "♡"}
             </button>
@@ -193,11 +222,11 @@ function RecipeTile({
         </div>
       </div>
       <Link href={"/recipes/" + recipe.id} className="mt-2 block">
-        <h2 className="font-display text-lg font-bold leading-snug text-ink hover:text-peach-deep transition-colors">
+        <h2 className="flex min-h-9 items-center font-display text-lg font-bold leading-snug text-ink hover:text-peach-deep transition-colors">
           {recipe.name}
         </h2>
       </Link>
-      <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-bold">
+      <div className="mt-2.5 flex flex-wrap gap-1.5 text-xs font-bold">
         <span className="inline-flex items-center gap-1 rounded-full bg-bg-warm px-2 py-0.5 text-ink-soft">
           {recipe.cookMin === 0 ? "no cook" : recipe.prepMin + recipe.cookMin + " min"}
         </span>
@@ -215,12 +244,12 @@ function RecipeTile({
       </div>
 
       {blocked ? (
-        <p className="mt-3 rounded-xl bg-rose-soft px-3 py-2 text-[11px] font-semibold leading-relaxed text-rose">
+        <p className="mt-3 rounded-xl bg-rose-soft px-3 py-2 text-xs font-semibold leading-relaxed text-rose">
           Not for your baby yet — open to see why.
         </p>
       ) : (
         verdict && verdict.warnings.length > 0 && (
-          <p className="mt-3 rounded-xl bg-honey-soft/70 px-3 py-2 text-[11px] font-semibold leading-relaxed text-honey-deep">
+          <p className="mt-3 rounded-xl bg-honey-soft/70 px-3 py-2 text-xs font-semibold leading-relaxed text-honey-deep">
             {verdict.warnings[0]}
           </p>
         )
