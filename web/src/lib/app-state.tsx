@@ -1,0 +1,337 @@
+"use client";
+
+/**
+ * TinyTable client state — one versioned localStorage document
+ * ("tinytable.state.v2"). Everything about the baby stays on the parent's
+ * device (privacy-first); the server only ever sees what a plan or agent
+ * request needs.
+ *
+ * v2 adds: MealLog[] (the journal), learned likes/dislikes, and a small
+ * undo stack for agent actions.
+ */
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { FREE_ENTITLEMENT, isProActive, type Entitlement } from "@/lib/domain/billing";
+import { localIsoDate } from "@/lib/domain/tracking";
+import type {
+  AllergenExposure,
+  AllergenGroup,
+  BabyProfile,
+  DayPlan,
+  MealLog,
+  MealSlot,
+  PlanHistoryEntry,
+} from "@/lib/domain/types";
+
+const STORAGE_KEY = "tinytable.state.v2";
+
+export interface TinyTableState {
+  version: 2;
+  deviceId: string;
+  profile: BabyProfile | null;
+  onboardedAt: string | null;
+  consentAcceptedAt: string | null;
+  plan: DayPlan | null;
+  history: PlanHistoryEntry[];
+  logs: MealLog[];
+  exposures: AllergenExposure[];
+  savedRecipeIds: string[];
+  pantryFoodIds: string[];
+  entitlement: Entitlement;
+  usage: { date: string; count: number } | null;
+  trialStartedAt: string | null;
+  /** Per-slot rejection for the current plan: { date, slots }. */
+  rejected: { date: string; slots: MealSlot[] } | null;
+}
+
+function makeId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+export function initialState(): TinyTableState {
+  return {
+    version: 2,
+    deviceId: makeId(),
+    profile: null,
+    onboardedAt: null,
+    consentAcceptedAt: null,
+    plan: null,
+    history: [],
+    logs: [],
+    exposures: [],
+    savedRecipeIds: [],
+    pantryFoodIds: [],
+    entitlement: FREE_ENTITLEMENT,
+    usage: null,
+    trialStartedAt: null,
+    rejected: null,
+  };
+}
+
+function loadState(): TinyTableState {
+  if (typeof window === "undefined") return initialState();
+  try {
+    // Migrate a v1 document if present (adds the journal fields).
+    const v1 = window.localStorage.getItem("tinytable.state.v1");
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? (v1 ? v1 : null);
+    if (!raw) return initialState();
+    const parsed = JSON.parse(raw) as Partial<TinyTableState>;
+    const base = initialState();
+    const merged: TinyTableState = {
+      ...base,
+      ...parsed,
+      logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+      entitlement: { ...FREE_ENTITLEMENT, ...parsed.entitlement },
+      version: 2,
+    };
+    return merged;
+  } catch {
+    return initialState();
+  }
+}
+
+export interface LogInput {
+  date: string;
+  mealSlot: MealLog["mealSlot"];
+  recipeId: string | null;
+  foodIds: string[];
+  amount: MealLog["amount"];
+  reaction: boolean;
+  reactionNote?: string;
+  note?: string;
+}
+
+interface AppStateCtx {
+  state: TinyTableState;
+  hydrated: boolean;
+  setProfile: (p: BabyProfile) => void;
+  updateProfile: (patch: Partial<BabyProfile>) => void;
+  acceptConsent: () => void;
+  setPlan: (plan: DayPlan) => void;
+  clearPlan: () => void;
+  swapMealInPlan: (slot: MealSlot, pick: DayPlan["meals"][MealSlot]) => void;
+  logHistory: (entries: PlanHistoryEntry[]) => void;
+  logMeal: (input: LogInput) => MealLog;
+  updateLog: (id: string, patch: Partial<MealLog>) => void;
+  removeLog: (id: string) => void;
+  logFor: (date: string, slot: MealLog["mealSlot"]) => MealLog | null;
+  markServed: (slot: MealSlot) => void;
+  rejectMeal: (slot: MealSlot) => void;
+  undoReject: (slot: MealSlot) => void;
+  rejectedToday: MealSlot[];
+  isRejected: (slot: MealSlot) => boolean;
+  introduceAllergen: (group: AllergenGroup, date?: string) => void;
+  resolveAllergen: (group: AllergenGroup, status: "cleared" | "reacted" | "observing", note?: string) => void;
+  toggleSavedRecipe: (id: string) => void;
+  togglePantryFood: (id: string) => void;
+  setPantry: (ids: string[]) => void;
+  grantEntitlement: (e: Entitlement, trial?: boolean) => void;
+  downgrade: () => void;
+  trialDaysLeft: number | null;
+  incrementUsage: () => void;
+  usageLeftToday: number;
+  isPro: boolean;
+  reset: () => void;
+}
+
+const Ctx = createContext<AppStateCtx | null>(null);
+
+export function AppStateProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<TinyTableState>(() => initialState());
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setState(loadState());
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // storage full/blocked — the app still works in-memory
+    }
+  }, [state, hydrated]);
+
+  const today = localIsoDate();
+
+  const patch = useCallback((fn: (s: TinyTableState) => TinyTableState) => {
+    setState((s) => fn(s));
+  }, []);
+
+  const api = useMemo<AppStateCtx>(() => {
+    const usageCount = state.usage?.date === today ? state.usage.count : 0;
+    const pro = isProActive(state.entitlement, today);
+
+    const planHistoryEntries = (plan: DayPlan, action: PlanHistoryEntry["action"] = "served"): PlanHistoryEntry[] =>
+      (Object.keys(plan.meals) as MealSlot[])
+        .filter((slot) => plan.meals[slot] != null)
+        .map((slot) => ({
+          date: plan.date,
+          mealSlot: slot,
+          recipeId: plan.meals[slot]!.recipeId,
+          action,
+        }));
+
+    return {
+      state,
+      hydrated,
+      setProfile: (p) =>
+        patch((s) => ({ ...s, profile: p, onboardedAt: s.onboardedAt ?? today })),
+      updateProfile: (p) => patch((s) => (s.profile ? { ...s, profile: { ...s.profile, ...p } } : s)),
+      acceptConsent: () => patch((s) => ({ ...s, consentAcceptedAt: today })),
+      setPlan: (plan) =>
+        patch((s) => ({
+          ...s,
+          plan,
+          // Refused slots from a previous same-day plan stay refused in history.
+          history: [...planHistoryEntries(plan), ...s.history].slice(0, 400),
+        })),
+      clearPlan: () => patch((s) => ({ ...s, plan: null })),
+      swapMealInPlan: (slot, pick) =>
+        patch((s) => {
+          if (!s.plan) return s;
+          const meals = { ...s.plan.meals, [slot]: pick };
+          const removed = s.plan.meals[slot];
+          const entry: PlanHistoryEntry | null =
+            removed && removed.recipeId !== pick?.recipeId
+              ? { date: s.plan.date, mealSlot: slot, recipeId: removed.recipeId, action: "rejected" as const }
+              : null;
+          return {
+            ...s,
+            plan: { ...s.plan, meals },
+            history: entry ? [entry, ...s.history] : s.history,
+          };
+        }),
+      logHistory: (entries) => patch((s) => ({ ...s, history: [...entries, ...s.history].slice(0, 400) })),
+      logMeal: (input) => {
+        const log: MealLog = {
+          id: makeId(),
+          createdAt: new Date().toISOString(),
+          ...input,
+        };
+        patch((s) => {
+          // One log per (date, slot): a re-log replaces the previous one.
+          const logs = [
+            log,
+            ...s.logs.filter((l) => !(l.date === input.date && l.mealSlot === input.mealSlot && l.id !== log.id)),
+          ].slice(0, 2000);
+          const pick = s.plan?.meals[input.mealSlot as MealSlot];
+          const historyEntry: PlanHistoryEntry | null = pick
+            ? {
+                date: input.date,
+                mealSlot: input.mealSlot as MealSlot,
+                recipeId: pick.recipeId,
+                action: input.amount === "none" ? "rejected" : "served",
+              }
+            : null;
+          return {
+            ...s,
+            logs,
+            history: historyEntry ? [historyEntry, ...s.history].slice(0, 400) : s.history,
+          };
+        });
+        return log;
+      },
+      updateLog: (id, p) =>
+        patch((s) => ({ ...s, logs: s.logs.map((l) => (l.id === id ? { ...l, ...p } : l)) })),
+      removeLog: (id) => patch((s) => ({ ...s, logs: s.logs.filter((l) => l.id !== id) })),
+      logFor: (date, slot) => state.logs.find((l) => l.date === date && l.mealSlot === slot) ?? null,
+      markServed: (slot) =>
+        patch((s) => {
+          const pick = s.plan?.meals[slot];
+          if (!pick || !s.plan) return s;
+          const entry: PlanHistoryEntry = { date: s.plan.date, mealSlot: slot, recipeId: pick.recipeId, action: "served" };
+          return { ...s, history: [entry, ...s.history].slice(0, 400) };
+        }),
+      rejectMeal: (slot) =>
+        patch((s) => {
+          const pick = s.plan?.meals[slot];
+          if (!pick || !s.plan) return s;
+          const entry: PlanHistoryEntry = { date: s.plan.date, mealSlot: slot, recipeId: pick.recipeId, action: "rejected" };
+          const rejected =
+            s.rejected?.date === s.plan.date
+              ? { date: s.plan.date, slots: [...new Set([...s.rejected.slots, slot])] }
+              : { date: s.plan.date, slots: [slot] };
+          return { ...s, history: [entry, ...s.history].slice(0, 400), rejected };
+        }),
+      undoReject: (slot) =>
+        patch((s) => {
+          if (!s.rejected) return s;
+          const slots = s.rejected.slots.filter((x) => x !== slot);
+          const idx = s.history.findIndex(
+            (h) => h.date === today && h.mealSlot === slot && h.action === "rejected",
+          );
+          const history = idx >= 0 ? [...s.history.slice(0, idx), ...s.history.slice(idx + 1)] : s.history;
+          return { ...s, rejected: slots.length > 0 ? { ...s.rejected, slots } : null, history };
+        }),
+      introduceAllergen: (group, date = today) =>
+        patch((s) => {
+          const existing = s.exposures.find((e) => e.group === group);
+          if (existing && existing.status === "observing") return s;
+          const next = existing
+            ? s.exposures.map((e) => (e.group === group ? { ...e, group, firstTriedDate: date, status: "observing" as const } : e))
+            : [...s.exposures, { group, firstTriedDate: date, status: "observing" as const }];
+          return { ...s, exposures: next };
+        }),
+      resolveAllergen: (group, status, note) =>
+        patch((s) => ({
+          ...s,
+          exposures: s.exposures.map((e) =>
+            e.group === group ? { ...e, status, resolvedAt: today, ...(note !== undefined ? { note } : {}) } : e,
+          ),
+        })),
+      toggleSavedRecipe: (id) =>
+        patch((s) => ({
+          ...s,
+          savedRecipeIds: s.savedRecipeIds.includes(id)
+            ? s.savedRecipeIds.filter((x) => x !== id)
+            : [...s.savedRecipeIds, id],
+        })),
+      togglePantryFood: (id) =>
+        patch((s) => ({
+          ...s,
+          pantryFoodIds: s.pantryFoodIds.includes(id)
+            ? s.pantryFoodIds.filter((x) => x !== id)
+            : [...s.pantryFoodIds, id],
+        })),
+      setPantry: (ids) => patch((s) => ({ ...s, pantryFoodIds: ids })),
+      grantEntitlement: (e, trial = false) =>
+        patch((s) => ({ ...s, entitlement: e, trialStartedAt: trial ? today : s.trialStartedAt })),
+      downgrade: () => patch((s) => ({ ...s, entitlement: FREE_ENTITLEMENT, trialStartedAt: null })),
+      incrementUsage: () =>
+        patch((s) => ({
+          ...s,
+          usage: { date: today, count: (s.usage?.date === today ? s.usage.count : 0) + 1 },
+        })),
+      usageLeftToday: pro ? Infinity : Math.max(0, 1 - usageCount),
+      trialDaysLeft: (() => {
+        if (!pro || !state.trialStartedAt) return null;
+        const elapsed = Math.floor((Date.parse(today) - Date.parse(state.trialStartedAt)) / 86400000);
+        return Math.max(0, 7 - elapsed);
+      })(),
+      rejectedToday: state.rejected?.date === today ? state.rejected.slots : [],
+      isRejected: (slot) => state.rejected?.date === today && state.rejected.slots.includes(slot),
+      isPro: pro,
+      reset: () => setState(initialState()),
+    };
+  }, [state, hydrated, patch, today]);
+
+  return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
+}
+
+export function useApp(): AppStateCtx {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useApp must be used inside AppStateProvider");
+  return ctx;
+}

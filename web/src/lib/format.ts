@@ -1,0 +1,105 @@
+/**
+ * Presentation helpers — dates, ages, greetings, amounts, slot labels.
+ * Pure functions; no React.
+ */
+
+import { RECIPES } from "@/data/recipes";
+import {
+  MEAL_SLOT_LABELS,
+  SLOT_ORDER,
+  SLOT_WINDOWS,
+  type LogAmount,
+  type LogSlot,
+  type MealSlot,
+  type RecipeIngredient,
+} from "@/lib/domain/types";
+import { ageInMonths } from "@/lib/domain/stages";
+
+export function greetingFor(hour: number): string {
+  if (hour < 5) return "Still up?";
+  if (hour < 12) return "Morning";
+  if (hour < 17) return "Afternoon";
+  if (hour < 21) return "Evening";
+  return "Night night";
+}
+
+/** "8 months" · "7 months, 12 days" (days shown through the first year). */
+export function formatAge(birthDate: string, today = new Date()): string {
+  const b = new Date(birthDate + "T00:00:00Z");
+  const t = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+  let months = (t.getUTCFullYear() - b.getUTCFullYear()) * 12 + (t.getUTCMonth() - b.getUTCMonth());
+  if (t.getUTCDate() < b.getUTCDate()) months -= 1;
+  months = Math.max(months, 0);
+  if (months < 12) {
+    // completed-month age plus remaining days
+    const anchor = new Date(b);
+    anchor.setUTCMonth(anchor.getUTCMonth() + months);
+    const days = Math.max(0, Math.round((t.getTime() - anchor.getTime()) / 86400000));
+    return days === 0 ? months + (months === 1 ? " month" : " months") : `${months} mo, ${days} d`;
+  }
+  return months + " months";
+}
+
+export function ageLabel(birthDate: string, today = new Date()): string {
+  return ageInMonths(birthDate, today) + " months";
+}
+
+export function formatDateShort(iso: string): string {
+  return new Date(iso + "T12:00:00").toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+export function formatDateLong(iso: string): string {
+  return new Date(iso + "T12:00:00").toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+export function weekdayShort(iso: string): string {
+  return new Date(iso + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" });
+}
+
+export function slotLabel(slot: LogSlot): string {
+  return slot === "extra" ? "Extra" : MEAL_SLOT_LABELS[slot];
+}
+
+/** "7–10am" style window label for a slot. */
+export function slotWindowLabel(slot: MealSlot): string {
+  const w = SLOT_WINDOWS[slot];
+  const short = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    const ampm = h < 12 ? "am" : "pm";
+    const hh = h % 12 === 0 ? 12 : h % 12;
+    return m === 0 ? `${hh}${ampm}` : `${hh}:${String(m).padStart(2, "0")}${ampm}`;
+  };
+  return `${short(w.start)}–${short(w.end)}`;
+}
+
+export function slotOrderIndex(slot: LogSlot): number {
+  return slot === "extra" ? SLOT_ORDER.length : SLOT_ORDER.indexOf(slot as MealSlot);
+}
+
+/** Amount in the profile's units first, the other in parentheses. */
+export function amountFor(ing: RecipeIngredient, units: "us" | "metric"): string {
+  return units === "us" ? `${ing.amountUs} (${ing.amountMetric})` : `${ing.amountMetric} (${ing.amountUs})`;
+}
+
+export function recipeName(id: string | null): string {
+  if (!id) return "";
+  return RECIPES.find((r) => r.id === id)?.name ?? "";
+}
+
+export const LOG_FACE_LABELS: Record<LogAmount, string> = {
+  loved: "Loved it",
+  some: "Tried some",
+  none: "Not today",
+};
+
+export function timeLabel(slot: MealSlot): string {
+  return slotWindowLabel(slot);
+}

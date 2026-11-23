@@ -140,6 +140,20 @@ export const MEAL_SLOT_LABELS: Record<MealSlot, string> = {
   snack: "Snack",
 };
 
+/** Display order of the four plan slots across the day. */
+export const SLOT_ORDER: readonly MealSlot[] = ["breakfast", "lunch", "snack", "dinner"];
+
+/** Typical local clock windows per slot — drive "meal time" nudges and slot states. */
+export const SLOT_WINDOWS: Record<MealSlot, { start: string; end: string }> = {
+  breakfast: { start: "07:00", end: "10:00" },
+  lunch: { start: "11:30", end: "14:00" },
+  snack: { start: "15:30", end: "17:00" },
+  dinner: { start: "17:30", end: "19:30" },
+};
+
+/** Pip the chick's expressions (shared by the mascot component and domain nudges). */
+export type PipMood = "happy" | "wave" | "excited" | "thinking" | "sleepy" | "worried" | "cook";
+
 /** Feeding stages mapped to completed months. */
 export type StageId = 1 | 2 | 3 | 4;
 
@@ -270,4 +284,35 @@ export interface PlanHistoryEntry {
   mealSlot: MealSlot;
   recipeId: string;
   action: "served" | "swapped" | "rejected";
+}
+
+// ---------- Meal logging (the "how did it go?" side of the table) ----------
+
+/** One-tap verdict on a meal. */
+export type LogAmount = "loved" | "some" | "none";
+
+/** Slots a log can sit in: the four plan slots plus ad-hoc "extra" meals. */
+export type LogSlot = MealSlot | "extra";
+
+/**
+ * A meal the baby actually ate (or refused). Logs are the parent's record of
+ * what really happened; the planner and the agent read them to adapt.
+ */
+export interface MealLog {
+  id: string;
+  /** ISO date the meal happened (local date). */
+  date: string;
+  mealSlot: LogSlot;
+  /** Recipe id when the meal came from a plan; null for ad-hoc meals. */
+  recipeId: string | null;
+  /** Foods actually served (recipe ingredients or the parent's picks). */
+  foodIds: string[];
+  amount: LogAmount;
+  /** True when the parent flagged a reaction (rash, vomiting, ...). */
+  reaction: boolean;
+  reactionNote?: string;
+  /** Free-text note ("loved the texture, spat the peas"). */
+  note?: string;
+  /** ISO timestamp of creation. */
+  createdAt: string;
 }
