@@ -92,7 +92,7 @@ export function DaySheet({
                     <p className="truncate font-display text-[16px] font-bold text-cocoa">{recipeName(plan.meals[s]!.recipeId)}</p>
                     <p className="text-[12px] text-cocoa-faint">Planned, not logged yet</p>
                   </div>
-                  <IconButton label={`Log ${slotLabel(s)}`} tone="mint" size={40} onClick={() => onAdd(s)}>
+                  <IconButton label={`Log ${slotLabel(s)}`} tone="mint" onClick={() => onAdd(s)}>
                     <Plus className="h-4 w-4" />
                   </IconButton>
                 </div>
@@ -140,10 +140,10 @@ function LogRow({ log, onEdit, onRemove }: { log: MealLog; onEdit: () => void; o
         ) : null}
       </div>
       <div className="flex shrink-0 flex-col gap-1.5">
-        <IconButton label="Edit entry" size={36} onClick={onEdit}>
+        <IconButton label="Edit entry" onClick={onEdit}>
           <Pencil className="h-4 w-4" />
         </IconButton>
-        <IconButton label="Remove entry" tone="berry" size={36} onClick={onRemove}>
+        <IconButton label="Remove entry" tone="berry" onClick={onRemove}>
           <Trash2 className="h-4 w-4" />
         </IconButton>
       </div>

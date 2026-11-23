@@ -147,7 +147,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
         <div className="flex flex-col gap-2">
           {editing ? (
             <div className="flex gap-2">
-              <Button variant="ghost" size="sm" className="text-berry-deep" onClick={() => { removeLog(editing.id); onClose(); }}>
+              <Button variant="ghost" className="text-berry-deep" onClick={() => { removeLog(editing.id); onClose(); }}>
                 Remove entry
               </Button>
               <Button variant="primary" full onClick={save} disabled={!canSave}>

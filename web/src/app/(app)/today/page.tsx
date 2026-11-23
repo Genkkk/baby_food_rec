@@ -17,7 +17,7 @@ import { SLOT_DOT } from "@/components/today/meal-facts";
 import { SummaryStrip } from "@/components/today/summary-strip";
 import { TodayHeader } from "@/components/today/today-header";
 import { SourceLine } from "@/components/source-badge";
-import { Button, Card, CardTitle, EmptyState, Segmented } from "@/components/ui";
+import { Button, Card, CardTitle, EmptyState, SectionTitle, Segmented } from "@/components/ui";
 import { RECIPES } from "@/data/recipes";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
@@ -193,7 +193,8 @@ export default function TodayPage() {
       ) : null}
 
       {generating ? (
-        <div className="mt-4">
+        <section className="mt-4">
+          <SectionTitle>Today’s table</SectionTitle>
           <PipBubble mood="thinking" tone="butter">
             Setting the table…
           </PipBubble>
@@ -206,13 +207,15 @@ export default function TodayPage() {
               />
             ))}
           </div>
-        </div>
+        </section>
       ) : (
-        <div className="relative mt-4">
-          <div
-            aria-hidden
-            className="absolute bottom-4 left-[7px] top-4 border-l-2 border-dashed border-line-strong"
-          />
+        <section className="mt-4">
+          <SectionTitle>Today’s table</SectionTitle>
+          <div className="relative">
+            <div
+              aria-hidden
+              className="absolute bottom-4 left-[7px] top-4 border-l-2 border-dashed border-line-strong"
+            />
           <ul className="space-y-3">
             {SLOT_ORDER.map((slot) => {
               const pick = hasTodayPlan ? state.plan?.meals[slot] ?? null : null;
@@ -252,8 +255,9 @@ export default function TodayPage() {
                 </li>
               );
             })}
-          </ul>
-        </div>
+            </ul>
+          </div>
+        </section>
       )}
 
       {swapNote ? (

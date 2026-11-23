@@ -9,7 +9,7 @@ safety-first meal-planning web agent for US/UK/EU/AU families.
 
 | Path | What |
 |---|---|
-| **web/** | **TinyTable v1.0** — the new overseas product (Next.js 16 full-stack). Start here: [web/README.md](web/README.md) |
+| **web/** | **TinyTable v3** — the agentic rebuild (Next.js 16 full-stack): Pip the chick plans today, cook mode, journal + agent chat. Start here: [web/README.md](web/README.md) |
 | docs/product/ | End-to-end product docs: [market research](docs/product/01-market-research.md) · [PRD](docs/product/02-prd.md) · [user stories](docs/product/03-user-stories.md) · [test report](docs/product/04-test-report.md) |
 | frontend/, backend/ | The original Chinese-market app (kept for reference; its domain knowledge was ported: safety redlines → web/src/lib/domain/safety.ts, guardrailed agent pipeline → web/src/lib/domain/agent.ts) |
 
@@ -18,6 +18,7 @@ safety-first meal-planning web agent for US/UK/EU/AU families.
 **First foods, minus the fear.** A no-install web agent plans today's meals
 for 6–24-month-olds:
 
+0. **Pip, the agent** — today's menu, cook mode and the journal are one loop: the agent plans, the parent logs (one tap), the agent learns and nudges (at most one note at a time). See the v3 brief: [docs/product/05-agentic-ux-brief.md](docs/product/05-agentic-ux-brief.md).
 1. **Rules run first, AI runs second** — a hard-coded pediatric safety engine
    (honey <12m, no added salt/sugar, choking shapes, FDA mercury list, Big-9
    allergens, arsenic-aware rice rotation) screens every recipe before the

@@ -53,7 +53,7 @@ export function NudgeRail({ className = "" }: { className?: string }) {
   };
 
   return (
-    <section className={"relative rounded-card border-2 border-line bg-paper p-4 pr-12 shadow-card " + className} aria-label="Pip's note">
+    <section className={"relative rounded-card border-2 border-line bg-paper p-4 pr-14 shadow-card " + className} aria-label="Pip's note">
       {nudge ? (
         <div className="flex flex-col gap-3">
           <PipBubble mood={nudge.mood} tone={nudge.tone} size={44}>
@@ -83,7 +83,7 @@ export function NudgeRail({ className = "" }: { className?: string }) {
         <IconButton
           label="Dismiss"
           tone="ghost"
-          size={32}
+          size={44}
           className="absolute right-2 top-2"
           onClick={() => setDismissed(nudge.id)}
         >

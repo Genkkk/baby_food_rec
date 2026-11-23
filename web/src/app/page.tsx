@@ -102,7 +102,10 @@ export default function LandingPage() {
             <p className="mt-1 text-[13px] leading-relaxed text-cocoa-soft">
               Ask Pip anything — ages, allergens, safe shapes, swaps, or what&apos;s for lunch.
               Answers come from the safety engine, not a guess.{" "}
-              <Link href="/explore" className="font-bold text-peach-deep underline decoration-2 underline-offset-2">
+              <Link
+                href="/explore"
+                className="inline-flex min-h-11 items-center font-display text-[14px] font-bold text-peach-deep underline decoration-2 underline-offset-4"
+              >
                 Try the food lookup
               </Link>
               .

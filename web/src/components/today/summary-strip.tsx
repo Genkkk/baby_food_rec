@@ -25,7 +25,9 @@ export function SummaryStrip({ plan }: { plan: DayPlan | null }) {
   const firstTaste = picks.find((p) => p.introducesAllergen)?.introducesAllergen ?? null;
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Today at a glance">
+    <div className="mt-3">
+      <h2 className="sr-only">Today at a glance</h2>
+      <div className="flex flex-wrap items-center gap-2">
       <Chip tone="paper">
         <span className="nums">{picks.length}</span> meals planned
       </Chip>
@@ -36,8 +38,9 @@ export function SummaryStrip({ plan }: { plan: DayPlan | null }) {
       ) : null}
       {firstTaste ? <Sticker tone="lilac">First {shortAllergen(firstTaste)} taste</Sticker> : null}
       {!isPro && usageLeftToday <= 0 ? (
-        <Chip tone="paper">Daily free plan used — resets at midnight</Chip>
-      ) : null}
+          <Chip tone="paper">Daily free plan used — resets at midnight</Chip>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -148,7 +148,7 @@ export function GroupSheet({ group, onClose, onReaction }: { group: AllergenGrou
           {recipe ? (
             <div className="flex items-center gap-3 rounded-2xl border-2 border-line bg-cream p-2">
               <span className="text-[13px] font-bold text-cocoa">{recipe.name}</span>
-              <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" className="ml-auto h-9 px-3 text-[13px]">
+              <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" className="ml-auto px-3 text-[13px]">
                 See recipe
               </ButtonLink>
             </div>

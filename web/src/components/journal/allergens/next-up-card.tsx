@@ -108,7 +108,7 @@ export function NextUpCard({
               <p className="text-[11px] font-bold uppercase tracking-wide text-lilac-deep">First-taste recipe</p>
               <p className="truncate font-display text-[16px] font-bold text-cocoa">{recipe.name}</p>
             </div>
-            <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" className="h-9 px-3 text-[13px]">
+            <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" className="px-3 text-[13px]">
               See recipe
             </ButtonLink>
           </div>

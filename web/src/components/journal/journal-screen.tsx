@@ -83,7 +83,7 @@ export function JournalScreen() {
             {state.profile ? ` · ${state.profile.name}` : ""}
           </p>
         </div>
-        <Button variant="primary" size="sm" onClick={() => addMeal(today)}>
+        <Button variant="primary" onClick={() => addMeal(today)}>
           Add a meal
         </Button>
       </header>

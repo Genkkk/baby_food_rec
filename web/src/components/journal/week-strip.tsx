@@ -64,7 +64,7 @@ export function WeekStrip({
               disabled={future}
               aria-disabled={future}
               aria-label={`${formatDateShort(day.date)} — ${countText}`}
-              className="flex w-full flex-col items-center rounded-2xl px-1 py-1 hover:bg-paper/70 disabled:hover:bg-transparent"
+              className="flex min-h-11 w-full flex-col items-center justify-center rounded-2xl px-1 py-1 hover:bg-paper/70 disabled:hover:bg-transparent"
             >
               <span className="text-[12px] font-bold leading-none text-cocoa-soft">{day.weekdayShort}</span>
               <span className="nums mt-0.5 font-display text-[18px] font-extrabold leading-none text-cocoa">{Number(dd)}</span>
@@ -110,7 +110,11 @@ function SlotCell({ slot, log, future, onClick }: { slot: MealSlot; log: MealLog
       aria-label={label}
       title={label}
       className={
-        "relative flex h-8 w-full items-center justify-center rounded-lg border-2 transition-colors " +
+        // 7 columns can't be 44px wide on a 390px screen (~34px cells), so the
+        // tap target is widened with an invisible ::before overhang; the 4px
+        // column gap and 6px cell gutters keep neighbours from overlapping.
+        "relative flex min-h-11 w-full items-center justify-center rounded-lg border-2 transition-colors " +
+        "before:absolute before:inset-y-0 before:-inset-x-[5px] before:content-[''] " +
         (log
           ? FACE_TONE[log.amount] + " animate-stamp hover:brightness-95"
           : "border-dashed border-line-strong hover:border-peach") +

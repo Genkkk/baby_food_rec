@@ -73,7 +73,6 @@ export function InsightCard({ insight, onVerdict }: { insight: Insight; onVerdic
           {insight.kind === "first_taste" && insight.group && onVerdict ? (
             <Button
               variant={insight.title.startsWith("How") ? "lilac" : "secondary"}
-              size="sm"
               className="mt-2"
               onClick={() => onVerdict(insight.group as AllergenGroup)}
             >

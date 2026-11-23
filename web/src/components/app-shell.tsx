@@ -138,7 +138,7 @@ function TabLink({ href, label, pathname }: { href: string; label: string; pathn
       href={href}
       aria-current={active ? "page" : undefined}
       className={
-        "flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11px] font-bold " +
+        "flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[12px] font-bold " +
         (active ? "text-peach-deep" : "text-cocoa-faint")
       }
     >

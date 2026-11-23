@@ -66,7 +66,7 @@ export function SchedulerTimeline({
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-paper shadow-sticker">
                   <Lock className="h-4 w-4 text-cocoa-soft" />
                 </span>
-                <Button variant="primary" size="sm" onClick={onUnlock}>
+                <Button variant="primary" onClick={onUnlock}>
                   Unlock with Pro
                 </Button>
               </div>

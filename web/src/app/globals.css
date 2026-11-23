@@ -136,8 +136,16 @@ body {
 .skip-link {
   position: fixed;
   left: 12px;
-  top: -48px;
+  top: -64px;
   z-index: 100;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--color-paper);
+  border: 2px solid var(--color-peach);
+  font-weight: 700;
   transition: top 160ms ease;
 }
 .skip-link:focus {
