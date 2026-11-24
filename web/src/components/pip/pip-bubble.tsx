@@ -59,7 +59,7 @@ export function PipBubble({
             <button
               type="button"
               onClick={onAction}
-              className="min-h-9 rounded-full bg-peach px-3.5 font-display text-[13px] font-bold text-white shadow-pop transition-all hover:bg-peach-deep active:translate-y-[3px] active:shadow-none"
+              className="btn-edge-primary min-h-9 rounded-full bg-peach px-3.5 font-display text-[13px] font-bold text-white shadow-pop transition-[transform,box-shadow,background-color] duration-150 ease-out hover:bg-peach-deep active:translate-y-[4px] active:shadow-none"
             >
               {actionLabel}
             </button>

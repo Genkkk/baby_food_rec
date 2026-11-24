@@ -16,7 +16,7 @@ import {
 import { ageInMonths } from "@/lib/domain/stages";
 
 export function greetingFor(hour: number): string {
-  if (hour < 5) return "Still up?";
+  if (hour < 5) return "Up late";
   if (hour < 12) return "Morning";
   if (hour < 17) return "Afternoon";
   if (hour < 21) return "Evening";

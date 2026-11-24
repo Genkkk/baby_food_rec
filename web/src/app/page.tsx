@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
 import { Sticker } from "@/components/ui/chip";
 import { SourceLine } from "@/components/source-badge";
@@ -54,14 +54,10 @@ export default function LandingPage() {
           for babies from 6 to 24 months.
         </p>
         <div className="mt-5 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
-          <Link href="/onboarding">
-            <Button size="lg">Set the table — it takes a minute</Button>
-          </Link>
-          <Link href="/explore">
-            <Button size="lg" variant="secondary">
-              Peek at the recipes
-            </Button>
-          </Link>
+          <ButtonLink href="/onboarding" size="lg">Set the table — it takes a minute</ButtonLink>
+          <ButtonLink href="/explore" size="lg" variant="secondary">
+            Peek at the recipes
+          </ButtonLink>
         </div>
         <div className="mt-4">
           <SourceLine sources={["AAP", "NHS", "WHO"]}>

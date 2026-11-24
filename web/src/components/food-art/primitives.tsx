@@ -1,19 +1,28 @@
+import { useId } from "react";
 import type { ReactNode } from "react";
 
 /**
  * TinyTable art kit — the shared atoms of every bespoke SVG illustration
- * (brief §7.3). Flat kawaii: 2.5px cocoa outline with round joins, palette
- * fills, one white 60% highlight per shape, dot eyes with a white glint,
- * blush at 70%. No gradients, no text, no external assets.
+ * (brief §7.3).
+ *
+ * Two layers live here:
+ *  • The original soft kit (INK / P / ArtSvg / Eye / Blush / Highlight …) —
+ *    still used by the UI icon art (Pip, LogFace, MealSlotIcon, MealArt).
+ *  • The illustration kit used by the food gallery (`C` two-tone palette,
+ *    `paint`, `Shade`, `ArtEye`, `ArtFace`): saturated fills outlined in a
+ *    darker shade of their own colour, a deep crescent on the lower-right and
+ *    one white highlight — no gradients, no text, no external assets.
  *
  * Everything draws inside viewBox 0 0 96 96.
  */
 
-/** Cocoa ink — the single outline colour. */
+/** Cocoa ink — outline colour of the soft kit. */
 export const INK = "#3F2E27";
 export const WHITE = "#FFFFFF";
+/** Pupil / mouth colour of the illustration kit. */
+export const PUPIL = "#4A2F1B";
 
-/** Palette — mirrors the globals.css tokens (brief §7.1). */
+/** Soft palette — mirrors the globals.css tokens (brief §7.1). */
 export const P = {
   peach: "#FF8A5B",
   peachDeep: "#E8602F",
@@ -42,6 +51,149 @@ export const P = {
 } as const;
 
 export type Palette = (typeof P)[keyof typeof P];
+
+/* ------------------------------------------------------------------ */
+/* Illustration kit (food gallery)                                     */
+/* ------------------------------------------------------------------ */
+
+/** A two-tone colour: `base` fills, `deep` outlines and shades. */
+export interface Tone {
+  readonly base: string;
+  readonly deep: string;
+}
+
+/** Saturated illustration palette — art only; the UI keeps the soft tokens. */
+export const C = {
+  peach: { base: "#FF7A45", deep: "#D4531C" },
+  butter: { base: "#FFC93C", deep: "#E09A0B" },
+  mint: { base: "#4ED29A", deep: "#1E9C6A" },
+  green: { base: "#2FC08A", deep: "#15825A" },
+  lime: { base: "#CDEB8A", deep: "#8DB83E" },
+  sky: { base: "#6FC3FF", deep: "#2A7CC7" },
+  berry: { base: "#FF5C78", deep: "#C4234A" },
+  lilac: { base: "#A895FF", deep: "#6B4FE0" },
+  pink: { base: "#FF9DB0", deep: "#D6607C" },
+  salmon: { base: "#FF8E7A", deep: "#D9554A" },
+  cream: { base: "#FFF4DC", deep: "#E8C99A" },
+  tan: { base: "#E9B872", deep: "#B57A3A" },
+  brown: { base: "#C9854A", deep: "#8A5223" },
+  chocolate: { base: "#7A4A2E", deep: "#4F2C18" },
+  white: { base: "#FFFFFF", deep: "#E5E5E5" },
+} as const satisfies Record<string, Tone>;
+
+export type ToneName = keyof typeof C;
+export type AnyTone = (typeof C)[ToneName];
+
+/** Spread onto an SVG element: fill = base, stroke = deep (tone-on-tone outline). */
+export function paint(tone: Tone) {
+  return { fill: tone.base, stroke: tone.deep };
+}
+
+/** Spread onto a stroked-only element (stripes, ribs, stems). */
+export function line(tone: Tone, width = 3) {
+  return { stroke: tone.deep, strokeWidth: width, fill: "none" as const };
+}
+
+export function circlePath(cx: number, cy: number, r: number): string {
+  return `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 ${-r * 2} 0 Z`;
+}
+
+export function ellipsePath(cx: number, cy: number, rx: number, ry: number): string {
+  return `M ${cx - rx} ${cy} a ${rx} ${ry} 0 1 0 ${rx * 2} 0 a ${rx} ${ry} 0 1 0 ${-rx * 2} 0 Z`;
+}
+
+export function roundRectPath(x: number, y: number, w: number, h: number, r: number): string {
+  return (
+    `M ${x + r} ${y} h ${w - r * 2} a ${r} ${r} 0 0 1 ${r} ${r} v ${h - r * 2} a ${r} ${r} 0 0 1 ${-r} ${r} ` +
+    `h ${-(w - r * 2)} a ${r} ${r} 0 0 1 ${-r} ${-r} v ${-(h - r * 2)} a ${r} ${r} 0 0 1 ${r} ${-r} Z`
+  );
+}
+
+/**
+ * The two-tone shading: the part of shape `d` that falls inside a disc
+ * sitting toward the lower-right gets the tone's deep shade. `k` grows
+ * (positive) or shrinks (negative) the disc around the classic crescent.
+ */
+export function Shade({
+  d,
+  cx,
+  cy,
+  r,
+  tone,
+  opacity = 0.38,
+  k = 0.35,
+}: {
+  d: string;
+  cx: number;
+  cy: number;
+  r: number;
+  tone: Tone;
+  opacity?: number;
+  k?: number;
+}) {
+  const id = "tt-shade-" + useId().replace(/[^a-zA-Z0-9]/g, "");
+  return (
+    <>
+      <clipPath id={id}>
+        <path d={d} />
+      </clipPath>
+      <circle cx={cx + r * 0.5} cy={cy + r * 0.5} r={r * (0.7071 + k)} fill={tone.deep} opacity={opacity} stroke="none" clipPath={`url(#${id})`} />
+    </>
+  );
+}
+
+/** Big cartoon eye: a white oval with a dark pupil and a glint. */
+export function ArtEye({ cx, cy, tone, r = 4.4, look = 0 }: { cx: number; cy: number; tone: Tone; r?: number; look?: number }) {
+  const k = r / 4.4;
+  return (
+    <>
+      <ellipse cx={cx} cy={cy} rx={3.6 * k} ry={4.4 * k} fill={WHITE} stroke={tone.deep} strokeWidth={1.5} />
+      <circle cx={cx + look * 1.2} cy={cy} r={2.1 * k} fill={PUPIL} stroke="none" />
+      <circle cx={cx + look * 1.2 - 0.8 * k} cy={cy - 0.9 * k} r={0.8 * k} fill={WHITE} stroke="none" />
+    </>
+  );
+}
+
+export type ArtMouth = "smile" | "open" | "small" | "flat";
+
+/** The one face every food character shares: two big eyes, blush, a tiny smile. */
+export function ArtFace({
+  cx,
+  cy,
+  tone,
+  gap = 13,
+  mouth = "smile",
+  blush = C.pink.base,
+  mouthY = 7,
+}: {
+  cx: number;
+  cy: number;
+  tone: Tone;
+  gap?: number;
+  mouth?: ArtMouth;
+  blush?: string;
+  mouthY?: number;
+}) {
+  const my = cy + mouthY;
+  const lx = cx - gap / 2;
+  const rx = cx + gap / 2;
+  return (
+    <>
+      <ArtEye cx={lx} cy={cy} tone={tone} />
+      <ArtEye cx={rx} cy={cy} tone={tone} />
+      <ellipse cx={lx - 6.5} cy={cy + 5.5} rx={4.4} ry={2.6} fill={blush} opacity={0.8} stroke="none" />
+      <ellipse cx={rx + 6.5} cy={cy + 5.5} rx={4.4} ry={2.6} fill={blush} opacity={0.8} stroke="none" />
+      {mouth === "smile" ? <path d={`M ${cx - 3.5} ${my} Q ${cx} ${my + 4} ${cx + 3.5} ${my}`} fill="none" stroke={PUPIL} strokeWidth={2.4} /> : null}
+      {mouth === "small" ? <path d={`M ${cx - 2.5} ${my} Q ${cx} ${my + 2.5} ${cx + 2.5} ${my}`} fill="none" stroke={PUPIL} strokeWidth={2.4} /> : null}
+      {mouth === "open" ? <path d={`M ${cx - 5} ${my - 1} Q ${cx} ${my + 9} ${cx + 5} ${my - 1} Z`} fill={PUPIL} stroke="none" /> : null}
+      {mouth === "flat" ? <path d={`M ${cx - 3.5} ${my} L ${cx + 3.5} ${my}`} fill="none" stroke={PUPIL} strokeWidth={2.4} /> : null}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Soft kit (shared with the UI icon art)                              */
+/* ------------------------------------------------------------------ */
 
 export interface ArtSvgProps {
   size: number;
@@ -111,7 +263,7 @@ export function Blush({ cx, cy, rx = 4, ry = 2.4, opacity = 0.7 }: { cx: number;
   return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={P.blush} opacity={opacity} stroke="none" />;
 }
 
-/** The one white 60% highlight every shape carries. */
+/** The white highlight blob every shape carries (60%). */
 export function Highlight({ cx, cy, rx = 6, ry = 3, rot = -35 }: { cx: number; cy: number; rx?: number; ry?: number; rot?: number }) {
   return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={WHITE} opacity={0.6} stroke="none" transform={`rotate(${rot} ${cx} ${cy})`} />;
 }
@@ -127,7 +279,7 @@ export function Sparkle({ cx, cy, s = 5, fill = P.butter }: { cx: number; cy: nu
 
 export type Mouth = "smile" | "open" | "small" | "flat" | "wavy" | "o";
 
-/** A tiny face: two dot eyes, optional blush, one mouth. */
+/** Legacy soft face: two dot eyes, optional blush, one mouth. */
 export function Face({
   cx,
   cy,
@@ -185,14 +337,14 @@ export function SteamCurl({ x, y, s = 1, color = P.cocoaFaint }: { x: number; y:
   );
 }
 
-/** A leaf pointing along +x from (x, y), rotated by `rot` degrees. */
+/** A bold two-tone leaf pointing along +x from (x, y), rotated by `rot` degrees. */
 export function Leaf({
   x,
   y,
-  len = 14,
-  w = 8,
+  len = 18,
+  w = 10,
   rot = -40,
-  fill = P.mint,
+  tone = C.green,
   vein = true,
 }: {
   x: number;
@@ -200,16 +352,16 @@ export function Leaf({
   len?: number;
   w?: number;
   rot?: number;
-  fill?: string;
+  tone?: Tone;
   vein?: boolean;
 }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
       <path
         d={`M 0 0 C ${len * 0.3} ${-w * 0.95} ${len * 0.7} ${-w * 0.95} ${len} 0 C ${len * 0.7} ${w * 0.95} ${len * 0.3} ${w * 0.95} 0 0 Z`}
-        fill={fill}
+        {...paint(tone)}
       />
-      {vein ? <path d={`M 2 0 L ${len - 3} 0`} fill="none" strokeWidth={1.3} opacity={0.45} /> : null}
+      {vein ? <path d={`M 3 0 L ${len - 4} 0`} {...line(tone, 2)} opacity={0.5} /> : null}
     </g>
   );
 }

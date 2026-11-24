@@ -131,10 +131,21 @@ export function MealCard({
               <span className="nums">{slotWindowLabel(slot)}</span>
             </Chip>
             <h3 className="mt-2 font-display text-[20px] font-bold leading-tight tracking-tight text-cocoa">
-              {recipe.name}
+              <Link
+                href={cookHref}
+                className="rounded-lg transition-colors hover:text-peach-deep focus-visible:text-peach-deep"
+              >
+                {recipe.name}
+              </Link>
             </h3>
           </div>
-          <MealArt recipeId={recipe.id} size={72} className="shrink-0" />
+          <Link
+            href={cookHref}
+            aria-label={"How to make " + recipe.name}
+            className="shrink-0 rounded-full transition-transform duration-150 ease-spring hover:scale-105 active:scale-95"
+          >
+            <MealArt recipeId={recipe.id} size={72} />
+          </Link>
         </div>
 
         {pick.reason ? (

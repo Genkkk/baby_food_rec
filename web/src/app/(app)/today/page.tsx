@@ -13,7 +13,15 @@ import { Pip } from "@/components/pip/pip";
 import { PipBubble } from "@/components/pip/pip-bubble";
 import { LogSheet } from "@/components/today/log-sheet";
 import { MealCard } from "@/components/today/meal-card";
-import { SLOT_DOT } from "@/components/today/meal-facts";
+import { MealSlotIcon } from "@/components/food-art/icons";
+
+/** Timeline node ring colour per slot (the node itself is a white medallion). */
+const SLOT_RING: Record<(typeof SLOT_ORDER)[number], string> = {
+  breakfast: "border-butter",
+  lunch: "border-peach",
+  snack: "border-mint",
+  dinner: "border-lilac",
+};
 import { SummaryStrip } from "@/components/today/summary-strip";
 import { TodayHeader } from "@/components/today/today-header";
 import { SourceLine } from "@/components/source-badge";
@@ -214,9 +222,9 @@ export default function TodayPage() {
           <div className="relative">
             <div
               aria-hidden
-              className="absolute bottom-4 left-[7px] top-4 border-l-2 border-dashed border-line-strong"
+              className="absolute bottom-6 left-[17px] top-6 border-l-2 border-dashed border-line-strong"
             />
-          <ul className="space-y-3">
+          <ul className="stagger space-y-3">
             {SLOT_ORDER.map((slot) => {
               const pick = hasTodayPlan ? state.plan?.meals[slot] ?? null : null;
               const recipe = pick ? recipesById.get(pick.recipeId) ?? null : null;
@@ -225,10 +233,12 @@ export default function TodayPage() {
                   <span
                     aria-hidden
                     className={
-                      "mt-7 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-white shadow-sticker " +
-                      SLOT_DOT[slot]
+                      "mt-6 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[2.5px] bg-white shadow-sticker " +
+                      SLOT_RING[slot]
                     }
-                  />
+                  >
+                    <MealSlotIcon slot={slot} size={18} />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <MealCard
                       slot={slot}

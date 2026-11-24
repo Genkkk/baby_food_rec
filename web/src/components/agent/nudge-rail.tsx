@@ -53,7 +53,7 @@ export function NudgeRail({ className = "" }: { className?: string }) {
   };
 
   return (
-    <section className={"relative rounded-card border-2 border-line bg-paper p-4 pr-14 shadow-card " + className} aria-label="Pip's note">
+    <section className={"relative animate-pop rounded-card border-2 border-line bg-paper p-4 pr-14 shadow-card " + className} aria-label="Pip's note">
       {nudge ? (
         <div className="flex flex-col gap-3">
           <PipBubble mood={nudge.mood} tone={nudge.tone} size={44}>

@@ -1,4 +1,4 @@
-/** UI primitives — buttons. */
+/** UI primitives — buttons with a Duolingo-style 3D edge in the colour's own darker shade. */
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
@@ -13,12 +13,16 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT: Record<Variant, string> = {
-  primary: "bg-peach text-white shadow-pop hover:bg-peach-deep active:translate-y-[3px] active:shadow-none",
-  secondary: "bg-paper text-cocoa border-2 border-line-strong shadow-pop hover:border-peach active:translate-y-[3px] active:shadow-none",
-  ghost: "bg-transparent text-cocoa-soft hover:bg-cream-deep hover:text-cocoa",
-  mint: "bg-mint text-cocoa shadow-pop hover:bg-mint-deep hover:text-white active:translate-y-[3px] active:shadow-none",
-  berry: "bg-berry text-white shadow-pop hover:bg-berry-deep active:translate-y-[3px] active:shadow-none",
-  lilac: "bg-lilac text-cocoa shadow-pop hover:bg-lilac-deep hover:text-white active:translate-y-[3px] active:shadow-none",
+  primary:
+    "btn-edge-primary bg-peach text-white shadow-pop hover:bg-peach-deep active:translate-y-[4px] active:shadow-none",
+  secondary:
+    "btn-edge-secondary bg-paper text-cocoa border-2 border-line-strong shadow-pop hover:border-peach active:translate-y-[4px] active:shadow-none",
+  ghost: "bg-transparent text-cocoa-soft hover:bg-cream-deep hover:text-cocoa active:scale-[0.97]",
+  mint: "btn-edge-mint bg-mint text-cocoa shadow-pop hover:brightness-95 active:translate-y-[4px] active:shadow-none",
+  berry:
+    "btn-edge-berry bg-berry text-white shadow-pop hover:bg-berry-deep active:translate-y-[4px] active:shadow-none",
+  lilac:
+    "btn-edge-lilac bg-lilac text-cocoa shadow-pop hover:brightness-95 active:translate-y-[4px] active:shadow-none",
 };
 
 const SIZE: Record<Size, string> = {
@@ -41,7 +45,7 @@ export function Button({
     <button
       type={type}
       className={
-        "inline-flex items-center justify-center rounded-full font-display font-bold tracking-tight transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 " +
+        "inline-flex select-none items-center justify-center rounded-full font-display font-bold tracking-tight transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out disabled:pointer-events-none disabled:opacity-50 " +
         VARIANT[variant] +
         " " +
         SIZE[size] +
@@ -79,7 +83,7 @@ export function IconButton({ label, tone = "secondary", size = 44, className = "
       title={label}
       style={{ width: size, height: size }}
       className={
-        "inline-flex items-center justify-center rounded-full transition-colors " +
+        "inline-flex items-center justify-center rounded-full transition-[transform,background-color,color] duration-150 ease-out active:scale-90 " +
         ICON_TONE[tone] +
         (className ? " " + className : "")
       }

@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
-import { P, INK, Highlight, Eye } from "./primitives";
+import { C, WHITE, Highlight, Leaf, Shade, ArtEye, Tone, paint, line, circlePath, ellipsePath, roundRectPath } from "./primitives";
+
+/**
+ * Bold two-tone building blocks shared by the food gallery: tableware,
+ * proteins and produce helpers. Every shape fills ~78–84 of the 96 box,
+ * is outlined in its own deep shade (3px) and carries a crescent shade
+ * plus one white highlight.
+ */
 
 /* ------------------------------------------------------------------ */
 /* Tableware                                                           */
@@ -11,53 +18,53 @@ export interface BowlProps {
   top?: number;
   w?: number;
   h?: number;
-  fill: string;
-  food: string;
-  /** Pattern drawn on the mound (dots, flakes, stars…). */
+  /** Bowl body. */
+  tone: Tone;
+  /** The food heaped in it. */
+  food: Tone;
+  /** Pattern drawn on the mound. */
   children?: ReactNode;
   spoon?: boolean;
 }
 
-/**
- * A bowl seen in three-quarter view: the food fills the rim ellipse and
- * rises in a mound; the body hangs below the front lip.
- */
-export function Bowl({ cx = 48, top = 50, w = 60, h = 28, fill, food, children, spoon }: BowlProps) {
+/** A bowl in three-quarter view: food fills the rim and rises in a mound; the body hangs below the front lip. */
+export function Bowl({ cx = 48, top = 52, w = 78, h = 32, tone, food, children, spoon }: BowlProps) {
   const l = cx - w / 2;
   const r = cx + w / 2;
-  const ry = w * 0.13;
+  const ry = w * 0.14;
   const bottom = top + h;
-  const foodTop = top - h * 0.45;
-  const mound = `M ${l + 2} ${top} C ${l + 10} ${foodTop + 3} ${cx - 14} ${foodTop - 5} ${cx} ${foodTop} C ${cx + 14} ${foodTop - 5} ${r - 10} ${foodTop + 3} ${r - 2} ${top}`;
+  const foodTop = top - h * 0.55;
+  const mound = `M ${l + 2} ${top} C ${l + 14} ${foodTop + 4} ${cx - 18} ${foodTop - 6} ${cx} ${foodTop} C ${cx + 18} ${foodTop - 6} ${r - 14} ${foodTop + 4} ${r - 2} ${top}`;
+  const body = `M ${l} ${top} A ${w / 2} ${ry} 0 0 0 ${r} ${top} C ${r} ${top + h * 0.8} ${cx + w * 0.3} ${bottom} ${cx} ${bottom} C ${cx - w * 0.3} ${bottom} ${l} ${top + h * 0.8} ${l} ${top} Z`;
   return (
     <g>
-      <ellipse cx={cx} cy={top} rx={w / 2} ry={ry} fill={food} stroke="none" />
-      <path d={`${mound} Z`} fill={food} stroke="none" />
+      <path d={ellipsePath(cx, top, w / 2, ry)} fill={food.base} stroke="none" />
+      <path d={`${mound} Z`} fill={food.base} stroke="none" />
+      <Shade d={`${mound} Z`} cx={cx} cy={top - 8} r={w / 2} tone={food} opacity={0.32} k={0.1} />
       {children}
-      <path d={mound} fill="none" />
-      <path
-        d={`M ${l} ${top} A ${w / 2} ${ry} 0 0 0 ${r} ${top} C ${r} ${top + h * 0.78} ${cx + w * 0.3} ${bottom} ${cx} ${bottom} C ${cx - w * 0.3} ${bottom} ${l} ${top + h * 0.78} ${l} ${top} Z`}
-        fill={fill}
-      />
-      <Highlight cx={l + 11} cy={top + 11} rx={4.5} ry={2.6} rot={-50} />
-      {spoon ? <Spoon x={cx + 17} y={top - 7} angle={-62} len={24} /> : null}
+      <path d={mound} fill="none" stroke={food.deep} />
+      <path d={body} {...paint(tone)} />
+      <Shade d={body} cx={cx} cy={top + 6} r={w / 2} tone={tone} opacity={0.42} k={-0.2} />
+      <Highlight cx={l + 15} cy={top + 14} rx={6.5} ry={3.4} rot={-55} />
+      {spoon ? <Spoon x={cx + 21} y={top - 10} angle={-64} len={27} tone={tone} /> : null}
     </g>
   );
 }
 
 /** A spoon resting in a bowl; (x, y) is the centre of its bowl, the handle runs along `angle`. */
-export function Spoon({ x, y, angle = -60, len = 24 }: { x: number; y: number; angle?: number; len?: number }) {
+export function Spoon({ x, y, angle = -60, len = 26, tone = C.white }: { x: number; y: number; angle?: number; len?: number; tone?: Tone }) {
   const rad = (angle * Math.PI) / 180;
-  const hx = x + Math.cos(rad) * 9;
-  const hy = y + Math.sin(rad) * 9;
+  const hx = x + Math.cos(rad) * 10;
+  const hy = y + Math.sin(rad) * 10;
   const ex = x + Math.cos(rad) * len;
   const ey = y + Math.sin(rad) * len;
+  const rot = `rotate(${angle + 90} ${x} ${y})`;
   return (
     <g>
-      <path d={`M ${hx} ${hy} L ${ex} ${ey}`} stroke={INK} strokeWidth={5} />
-      <path d={`M ${hx} ${hy} L ${ex} ${ey}`} stroke={P.paper} strokeWidth={1.6} />
-      <ellipse cx={x} cy={y} rx={5.5} ry={7} transform={`rotate(${angle + 90} ${x} ${y})`} fill={P.paper} />
-      <ellipse cx={x} cy={y} rx={3} ry={4.2} transform={`rotate(${angle + 90} ${x} ${y})`} fill={P.creamDeep} stroke="none" />
+      <path d={`M ${hx} ${hy} L ${ex} ${ey}`} stroke={tone.deep} strokeWidth={7.5} fill="none" strokeLinecap="round" />
+      <path d={`M ${hx} ${hy} L ${ex} ${ey}`} stroke={WHITE} strokeWidth={3} fill="none" strokeLinecap="round" />
+      <ellipse cx={x} cy={y} rx={6.5} ry={8.5} transform={rot} fill={WHITE} stroke={tone.deep} strokeWidth={3} />
+      <ellipse cx={x} cy={y} rx={3.4} ry={5} transform={rot} fill={tone.deep} opacity={0.18} stroke="none" />
     </g>
   );
 }
@@ -67,28 +74,31 @@ export interface JarProps {
   top?: number;
   w?: number;
   h?: number;
-  /** Jar glass / body colour (usually paper). */
-  glass?: string;
-  fill: string;
-  lid: string;
-  label: string;
-  /** Glyph drawn on the label. */
+  /** Lid + outline tone. */
+  tone: Tone;
+  /** Contents. */
+  fill: Tone;
+  /** Glyph drawn on the white label. */
   children?: ReactNode;
 }
 
-/** A pantry jar: lid, glass body, contents, label band. */
-export function Jar({ cx = 48, top = 36, w = 48, h = 44, glass = P.paper, fill, lid, label, children }: JarProps) {
+/** A pantry jar: two-tone lid, glass body, contents, white label band. */
+export function Jar({ cx = 48, top = 34, w = 66, h = 54, tone, fill, children }: JarProps) {
   const l = cx - w / 2;
   const labelY = top + h * 0.34;
-  const labelH = h * 0.3;
+  const labelH = h * 0.36;
+  const glass = roundRectPath(l, top, w, h, 12);
+  const inner = roundRectPath(l + 5, top + 5, w - 10, h - 10, 9);
   return (
     <g>
-      <rect x={l - 3} y={top - 11} width={w + 6} height={14} rx={5} fill={lid} />
-      <rect x={l} y={top} width={w} height={h} rx={10} fill={glass} />
-      <rect x={l + 4} y={top + 4} width={w - 8} height={h - 9} rx={7} fill={fill} stroke="none" />
-      <rect x={l + 4} y={labelY} width={w - 8} height={labelH} rx={5} fill={label} stroke="none" />
+      <rect x={l - 4} y={top - 16} width={w + 8} height={18} rx={7} {...paint(tone)} />
+      <rect x={l - 4} y={top - 9} width={w + 8} height={6} fill={tone.deep} opacity={0.3} stroke="none" />
+      <path d={glass} fill={WHITE} stroke={tone.deep} />
+      <path d={inner} fill={fill.base} stroke="none" />
+      <Shade d={inner} cx={cx} cy={top + h / 2} r={w / 2} tone={fill} opacity={0.3} k={-0.1} />
+      <rect x={l + 8} y={labelY} width={w - 16} height={labelH} rx={6} fill={WHITE} stroke="none" />
       {children}
-      <Highlight cx={l + 9} cy={top + 14} rx={2.5} ry={7} rot={0} />
+      <Highlight cx={l + 12} cy={top - 9} rx={6} ry={2.6} rot={-8} />
     </g>
   );
 }
@@ -98,29 +108,33 @@ export interface BottleProps {
   base?: number;
   w?: number;
   h?: number;
-  fill: string;
-  cap: string;
-  label: string;
+  /** Cap + outline tone. */
+  tone: Tone;
+  fill: Tone;
+  /** Label background. */
+  label?: Tone;
   children?: ReactNode;
 }
 
-/** A milk/oil bottle with a cap and a label. */
-export function Bottle({ cx = 48, base = 82, w = 32, h = 50, fill, cap, label, children }: BottleProps) {
+/** A milk/oil bottle with a two-tone cap and a label. */
+export function Bottle({ cx = 48, base = 86, w = 38, h = 58, tone, fill, label = C.white, children }: BottleProps) {
   const l = cx - w / 2;
   const r = cx + w / 2;
   const top = base - h;
-  const shoulder = top + 24;
+  const shoulder = top + 26;
   const d =
-    `M ${cx - 7} ${top} L ${cx - 7} ${top + 10} C ${cx - 7} ${top + 15} ${l} ${shoulder - 6} ${l} ${shoulder} ` +
-    `L ${l} ${base - 8} Q ${l} ${base} ${l + 8} ${base} L ${r - 8} ${base} Q ${r} ${base} ${r} ${base - 8} ` +
-    `L ${r} ${shoulder} C ${r} ${shoulder - 6} ${cx + 7} ${top + 15} ${cx + 7} ${top + 10} L ${cx + 7} ${top} Z`;
+    `M ${cx - 8} ${top} L ${cx - 8} ${top + 12} C ${cx - 8} ${top + 17} ${l} ${shoulder - 7} ${l} ${shoulder} ` +
+    `L ${l} ${base - 10} Q ${l} ${base} ${l + 10} ${base} L ${r - 10} ${base} Q ${r} ${base} ${r} ${base - 10} ` +
+    `L ${r} ${shoulder} C ${r} ${shoulder - 7} ${cx + 8} ${top + 17} ${cx + 8} ${top + 12} L ${cx + 8} ${top} Z`;
   return (
     <g>
-      <path d={d} fill={fill} />
-      <rect x={cx - 9} y={top - 10} width={18} height={12} rx={3} fill={cap} />
-      <rect x={l + 4} y={shoulder + 10} width={w - 8} height={16} rx={4} fill={label} stroke="none" />
+      <path d={d} {...paint(fill)} />
+      <Shade d={d} cx={cx} cy={shoulder + 14} r={w / 2} tone={fill} opacity={0.32} k={-0.25} />
+      <rect x={cx - 10} y={top - 12} width={20} height={14} rx={3} {...paint(tone)} />
+      <rect x={cx - 10} y={top - 6} width={20} height={4} fill={tone.deep} opacity={0.3} stroke="none" />
+      <rect x={l + 5} y={shoulder + 10} width={w - 10} height={18} rx={5} fill={label.base} stroke="none" />
       {children}
-      <Highlight cx={cx - 2} cy={top + 18} rx={2} ry={5} rot={0} />
+      <Highlight cx={l + 8} cy={shoulder + 2} rx={2.6} ry={7} rot={0} />
     </g>
   );
 }
@@ -130,25 +144,26 @@ export interface CanProps {
   top?: number;
   w?: number;
   h?: number;
-  label: string;
+  tone: Tone;
+  /** Glyph on the white label. */
   children?: ReactNode;
 }
 
-/** A tin can (tuna, coconut milk). */
-export function Can({ cx = 48, top = 28, w = 50, h = 46, label, children }: CanProps) {
+/** A tin can (tuna, coconut milk, stock). */
+export function Can({ cx = 48, top = 26, w = 60, h = 52, tone, children }: CanProps) {
   const l = cx - w / 2;
   const r = cx + w / 2;
   const ry = w * 0.17;
-  const labelY = top + ry + h * 0.22;
-  const labelH = h * 0.5;
+  const body = `M ${l} ${top} L ${l} ${top + h} A ${w / 2} ${ry} 0 0 0 ${r} ${top + h} L ${r} ${top} A ${w / 2} ${ry} 0 0 0 ${l} ${top} Z`;
   return (
     <g>
-      <path d={`M ${l} ${top} L ${l} ${top + h} A ${w / 2} ${ry} 0 0 0 ${r} ${top + h} L ${r} ${top}`} fill={P.skySoft} />
-      <rect x={l + 1} y={labelY} width={w - 2} height={labelH} fill={label} stroke="none" />
+      <path d={body} {...paint(tone)} />
+      <Shade d={body} cx={cx} cy={top + h / 2} r={w / 2} tone={tone} opacity={0.3} k={-0.2} />
+      <rect x={l + 2} y={top + ry + h * 0.16} width={w - 4} height={h * 0.46} fill={WHITE} stroke="none" />
       {children}
-      <ellipse cx={cx} cy={top} rx={w / 2} ry={ry} fill={P.sky} />
-      <ellipse cx={cx} cy={top} rx={w / 2 - 6} ry={ry - 3} fill={P.paper} stroke="none" />
-      <Highlight cx={l + 9} cy={top + h * 0.5} rx={2.5} ry={8} rot={0} />
+      <ellipse cx={cx} cy={top} rx={w / 2} ry={ry} {...paint(tone)} />
+      <ellipse cx={cx} cy={top} rx={w / 2 - 8} ry={ry - 3.5} fill={tone.deep} opacity={0.22} stroke="none" />
+      <Highlight cx={l + 12} cy={top + h * 0.62} rx={3} ry={8} rot={0} />
     </g>
   );
 }
@@ -158,24 +173,26 @@ export interface TubProps {
   top?: number;
   w?: number;
   h?: number;
-  tone: string;
+  tone: Tone;
   children?: ReactNode;
 }
 
 /** A soft-cheese tub (ricotta, cottage cheese, mascarpone…). */
-export function Tub({ cx = 48, top = 34, w = 56, h = 42, tone, children }: TubProps) {
+export function Tub({ cx = 48, top = 32, w = 70, h = 44, tone, children }: TubProps) {
   const l = cx - w / 2;
   const r = cx + w / 2;
-  const ry = w * 0.15;
-  const lidY = top + 6;
+  const ry = w * 0.14;
+  const lidY = top + 8;
+  const body = `M ${l} ${lidY} L ${l + 7} ${top + h} Q ${cx} ${top + h + 8} ${r - 7} ${top + h} L ${r} ${lidY} Z`;
   return (
     <g>
-      <path d={`M ${l} ${lidY} L ${l + 6} ${top + h} Q ${cx} ${top + h + 7} ${r - 6} ${top + h} L ${r} ${lidY} Z`} fill={P.paper} />
-      <rect x={cx - w * 0.3} y={top + h * 0.5} width={w * 0.6} height={h * 0.32} rx={5} fill={tone} stroke="none" />
+      <path d={body} fill={WHITE} stroke={tone.deep} />
+      <Shade d={body} cx={cx} cy={top + h / 2} r={w / 2} tone={tone} opacity={0.2} k={-0.25} />
+      <rect x={cx - w * 0.3} y={top + h * 0.46} width={w * 0.6} height={h * 0.36} rx={6} fill={tone.base} stroke="none" />
       {children}
-      <ellipse cx={cx} cy={lidY} rx={w / 2} ry={ry} fill={tone} />
-      <ellipse cx={cx} cy={lidY} rx={w / 2 - 7} ry={ry - 3} fill={P.paper} opacity={0.45} stroke="none" />
-      <Highlight cx={l + 12} cy={top + h * 0.62} rx={4} ry={2.5} rot={-40} />
+      <ellipse cx={cx} cy={lidY} rx={w / 2} ry={ry} {...paint(tone)} />
+      <ellipse cx={cx} cy={lidY} rx={w / 2 - 8} ry={ry - 3.5} fill={WHITE} opacity={0.4} stroke="none" />
+      <Highlight cx={cx - 20} cy={lidY - 2} rx={7} ry={3} rot={-10} />
     </g>
   );
 }
@@ -187,79 +204,82 @@ export function Tub({ cx = 48, top = 34, w = 56, h = 42, tone, children }: TubPr
 export interface FishProps {
   cx?: number;
   cy?: number;
-  fill: string;
-  fin: string;
+  tone: Tone;
+  fin: Tone;
   children?: ReactNode;
 }
 
-/** A round fish facing right. */
-export function Fish({ cx = 48, cy = 52, fill, fin, children }: FishProps) {
+/** A plump fish facing right. */
+export function Fish({ cx = 50, cy = 54, tone, fin, children }: FishProps) {
+  const body = `M ${cx - 32} ${cy} C ${cx - 32} ${cy - 24} ${cx - 10} ${cy - 34} ${cx + 6} ${cy - 34} C ${cx + 28} ${cy - 34} ${cx + 42} ${cy - 18} ${cx + 42} ${cy} C ${cx + 42} ${cy + 18} ${cx + 28} ${cy + 34} ${cx + 6} ${cy + 34} C ${cx - 10} ${cy + 34} ${cx - 32} ${cy + 24} ${cx - 32} ${cy} Z`;
   return (
     <g>
-      <path d={`M ${cx - 24} ${cy} L ${cx - 40} ${cy - 14} Q ${cx - 36} ${cy} ${cx - 40} ${cy + 14} Z`} fill={fin} />
-      <path d={`M ${cx - 6} ${cy - 26} L ${cx + 2} ${cy - 40} L ${cx + 12} ${cy - 25}`} fill={fin} />
-      <path
-        d={`M ${cx - 28} ${cy} C ${cx - 28} ${cy - 20} ${cx - 10} ${cy - 28} ${cx + 4} ${cy - 28} C ${cx + 24} ${cy - 28} ${cx + 36} ${cy - 14} ${cx + 36} ${cy} C ${cx + 36} ${cy + 14} ${cx + 24} ${cy + 28} ${cx + 4} ${cy + 28} C ${cx - 10} ${cy + 28} ${cx - 28} ${cy + 20} ${cx - 28} ${cy} Z`}
-        fill={fill}
-      />
+      <path d={`M ${cx - 30} ${cy} L ${cx - 47} ${cy - 18} Q ${cx - 41} ${cy} ${cx - 47} ${cy + 18} Z`} {...paint(fin)} />
+      <path d={`M ${cx - 8} ${cy - 31} L ${cx + 2} ${cy - 46} L ${cx + 14} ${cy - 30} Z`} {...paint(fin)} />
+      <path d={body} {...paint(tone)} />
+      <Shade d={body} cx={cx + 4} cy={cy} r={36} tone={tone} opacity={0.34} />
       {children}
-      <path d={`M ${cx + 14} ${cy - 12} Q ${cx + 9} ${cy} ${cx + 14} ${cy + 12}`} fill="none" />
-      <Eye cx={cx + 23} cy={cy - 7} r={2.6} />
-      <Highlight cx={cx - 8} cy={cy - 16} rx={7} ry={3.2} rot={-25} />
+      <path d={`M ${cx + 16} ${cy - 14} Q ${cx + 10} ${cy} ${cx + 16} ${cy + 14}`} {...line(tone, 3)} />
+      <ArtEye cx={cx + 26} cy={cy - 8} tone={tone} r={4.2} />
+      <Highlight cx={cx - 10} cy={cy - 20} rx={10} ry={4.5} rot={-25} />
     </g>
   );
 }
 
-/** A drumstick: meat on the top-left, bone to the bottom-right. */
-export function Drumstick({ meat, skin }: { meat: string; skin: string }) {
+/** A drumstick: meat on the top-left, a white bone to the bottom-right. */
+export function Drumstick({ meat, skin }: { meat: Tone; skin: Tone }) {
+  const body = "M 16 60 C 2 40 16 12 46 14 C 70 16 82 40 68 56 C 56 72 32 80 16 60 Z";
   return (
     <g>
-      <path d="M 60 54 Q 68 58 76 70" stroke={INK} strokeWidth={13} fill="none" />
-      <path d="M 60 54 Q 68 58 76 70" stroke={P.paper} strokeWidth={8} fill="none" />
-      <path d="M 20 60 C 6 42 18 16 44 18 C 66 20 74 42 62 56 C 50 70 32 76 20 60 Z" fill={meat} />
-      <path d="M 24 56 C 14 42 22 26 40 24" stroke={skin} strokeWidth={4} fill="none" opacity={0.8} />
-      <Highlight cx={30} cy={36} rx={7} ry={3.5} rot={-40} />
+      <path d="M 62 56 Q 72 60 82 74" stroke={meat.deep} strokeWidth={18} fill="none" strokeLinecap="round" />
+      <path d="M 62 56 Q 72 60 82 74" stroke={WHITE} strokeWidth={12} fill="none" strokeLinecap="round" />
+      <path d={body} {...paint(meat)} />
+      <Shade d={body} cx={44} cy={46} r={34} tone={meat} opacity={0.34} />
+      <path d="M 22 56 C 14 42 22 26 42 24" stroke={skin.base} strokeWidth={5} fill="none" opacity={0.9} strokeLinecap="round" />
+      <Highlight cx={30} cy={36} rx={8} ry={4} rot={-40} />
     </g>
   );
 }
 
 /** A steak with a fat edge and marbling. */
-export function Steak({ fill, fat = P.paper }: { fill: string; fat?: string }) {
+export function Steak({ tone }: { tone: Tone }) {
+  const body = "M 8 54 C 6 32 28 16 50 18 C 72 20 90 34 86 54 C 82 72 58 82 38 78 C 20 74 10 70 8 54 Z";
   return (
     <g>
-      <path
-        d="M 14 52 C 12 34 32 22 52 24 C 72 26 86 38 82 54 C 78 70 56 78 38 74 C 22 70 16 66 14 52 Z"
-        fill={fill}
-      />
-      <path d="M 18 62 C 30 74 56 78 80 58" stroke={fat} strokeWidth={4} fill="none" />
-      <path d="M 34 44 q 6 -6 12 0 t 12 0" stroke={fat} strokeWidth={2.2} fill="none" />
-      <Highlight cx={34} cy={34} rx={6} ry={3} rot={-30} />
+      <path d={body} {...paint(tone)} />
+      <Shade d={body} cx={48} cy={50} r={40} tone={tone} opacity={0.34} />
+      <path d="M 12 62 C 26 78 56 84 84 60" stroke={C.cream.base} strokeWidth={6} fill="none" strokeLinecap="round" />
+      <path d="M 34 42 q 8 -8 16 0 t 16 0" stroke={WHITE} strokeWidth={3} fill="none" opacity={0.75} strokeLinecap="round" />
+      <Highlight cx={34} cy={34} rx={7} ry={3.5} rot={-30} />
     </g>
   );
 }
 
-/** A chop / fillet with a bone to the right. */
-export function Chop({ fill }: { fill: string }) {
+/** A chop / fillet with a rind and a bone to the right. */
+export function Chop({ tone, rind }: { tone: Tone; rind: Tone }) {
   return (
     <g>
-      <path d="M 62 56 L 82 68" stroke={INK} strokeWidth={12} fill="none" />
-      <path d="M 62 56 L 82 68" stroke={P.paper} strokeWidth={7} fill="none" />
-      <ellipse cx={42} cy={52} rx={27} ry={22} fill={fill} />
-      <path d="M 24 40 C 30 32 42 30 52 34" stroke={P.peach} strokeWidth={3.5} fill="none" opacity={0.8} />
-      <Highlight cx={30} cy={44} rx={6} ry={3} rot={-30} />
+      <path d="M 64 56 L 86 70" stroke={tone.deep} strokeWidth={16} fill="none" strokeLinecap="round" />
+      <path d="M 64 56 L 86 70" stroke={WHITE} strokeWidth={10} fill="none" strokeLinecap="round" />
+      <ellipse cx={40} cy={52} rx={32} ry={26} {...paint(tone)} />
+      <Shade d={ellipsePath(40, 52, 32, 26)} cx={40} cy={52} r={30} tone={tone} opacity={0.34} />
+      <path d="M 12 44 C 16 26 36 18 52 24" stroke={rind.base} strokeWidth={6} fill="none" opacity={0.95} strokeLinecap="round" />
+      <Highlight cx={28} cy={42} rx={7} ry={3.5} rot={-30} />
     </g>
   );
 }
 
 /** A cheese wedge with three holes. */
-export function CheeseWedge({ fill = P.butter }: { fill?: string }) {
+export function CheeseWedge({ tone }: { tone: Tone }) {
+  const body = "M 8 70 Q 8 82 20 82 L 74 82 Q 86 82 86 70 L 86 58 L 28 20 Q 18 14 16 26 Z";
   return (
     <g>
-      <path d="M 14 72 Q 14 80 22 80 L 76 80 Q 84 80 84 72 L 84 62 L 30 30 Q 22 26 20 34 Z" fill={fill} />
-      <circle cx={44} cy={68} r={4} fill={P.butterDeep} opacity={0.35} stroke="none" />
-      <circle cx={64} cy={64} r={3} fill={P.butterDeep} opacity={0.35} stroke="none" />
-      <circle cx={34} cy={52} r={2.5} fill={P.butterDeep} opacity={0.35} stroke="none" />
-      <Highlight cx={28} cy={66} rx={5} ry={2.5} rot={-20} />
+      <path d={body} {...paint(tone)} />
+      <Shade d={body} cx={48} cy={56} r={38} tone={tone} opacity={0.3} />
+      <circle cx={46} cy={68} r={6} fill={tone.deep} opacity={0.45} stroke="none" />
+      <circle cx={68} cy={66} r={5} fill={tone.deep} opacity={0.45} stroke="none" />
+      <circle cx={32} cy={50} r={4.5} fill={tone.deep} opacity={0.45} stroke="none" />
+      <Highlight cx={28} cy={66} rx={6} ry={3} rot={-20} />
     </g>
   );
 }
@@ -269,11 +289,14 @@ export function CheeseWedge({ fill = P.butter }: { fill?: string }) {
 /* ------------------------------------------------------------------ */
 
 /** A kidney bean. */
-export function Bean({ x, y, rot = 0, fill, r = 10 }: { x: number; y: number; rot?: number; fill: string; r?: number }) {
+export function Bean({ x, y, rot = 0, tone }: { x: number; y: number; rot?: number; tone: Tone }) {
+  const body = "M 0 -14 C 12 -16 19 -3 12 10 C 5 19 -12 16 -15 4 C -16 -4 -10 -13 0 -14 Z";
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
-      <path d="M 0 -10 C 9 -12 14 -2 9 7 C 4 14 -9 12 -11 3 C -12 -3 -7 -9 0 -10 Z" fill={fill} />
-      <path d="M 2 -6 C 6 -5 8 -1 6 3" fill="none" strokeWidth={1.4} opacity={0.4} />
+      <path d={body} {...paint(tone)} />
+      <Shade d={body} cx={0} cy={0} r={14} tone={tone} opacity={0.3} />
+      <path d="M 3 -8 C 8 -7 10 -2 8 4" {...line(tone, 2.4)} opacity={0.5} />
+      <Highlight cx={-6} cy={-6} rx={4} ry={2} rot={-35} />
     </g>
   );
 }
@@ -281,63 +304,59 @@ export function Bean({ x, y, rot = 0, fill, r = 10 }: { x: number; y: number; ro
 /** A half-circle fruit slice with rind, pith and flesh. */
 export function HalfSlice({
   rind,
-  pith = P.paper,
+  pith = C.cream,
   flesh,
   seeds = true,
   cx = 48,
-  y = 36,
+  y = 32,
 }: {
-  rind: string;
-  pith?: string;
-  flesh: string;
+  rind: Tone;
+  pith?: Tone;
+  flesh: Tone;
   seeds?: boolean;
   cx?: number;
   y?: number;
 }) {
+  // sweep 0: from the left end of the cut edge the arc runs clockwise-down to the right end, so the slice hangs below y
+  const outer = `M ${cx - 42} ${y} A 42 42 0 0 0 ${cx + 42} ${y} Z`;
+  const inner = `M ${cx - 34} ${y} A 34 34 0 0 0 ${cx + 34} ${y} Z`;
   return (
     <g>
-      <path d={`M ${cx - 36} ${y} A 36 36 0 0 1 ${cx + 36} ${y} Z`} fill={rind} />
-      <path d={`M ${cx - 32} ${y} A 32 32 0 0 1 ${cx + 32} ${y} Z`} fill={pith} stroke="none" />
-      <path d={`M ${cx - 29} ${y} A 29 29 0 0 1 ${cx + 29} ${y} Z`} fill={flesh} stroke="none" />
-      <path d={`M ${cx - 29} ${y} A 29 29 0 0 1 ${cx + 29} ${y}`} fill="none" opacity={0.35} />
+      <path d={outer} {...paint(rind)} />
+      <path d={`M ${cx - 37} ${y} A 37 37 0 0 0 ${cx + 37} ${y} Z`} fill={pith.base} stroke="none" />
+      <path d={inner} fill={flesh.base} stroke="none" />
+      <Shade d={inner} cx={cx} cy={y + 10} r={36} tone={flesh} opacity={0.3} />
+      <path d={inner} fill="none" stroke={flesh.deep} strokeWidth={2.4} />
       {seeds ? (
         <>
-          <ellipse cx={cx - 12} cy={y + 16} rx={1.6} ry={2.4} fill={INK} stroke="none" />
-          <ellipse cx={cx + 4} cy={y + 22} rx={1.6} ry={2.4} fill={INK} stroke="none" />
-          <ellipse cx={cx + 16} cy={y + 12} rx={1.6} ry={2.4} fill={INK} stroke="none" />
+          <ellipse cx={cx - 14} cy={y + 18} rx={2.4} ry={3.6} fill="#4A2F1B" stroke="none" />
+          <ellipse cx={cx + 4} cy={y + 26} rx={2.4} ry={3.6} fill="#4A2F1B" stroke="none" />
+          <ellipse cx={cx + 19} cy={y + 14} rx={2.4} ry={3.6} fill="#4A2F1B" stroke="none" />
         </>
       ) : null}
-      <Highlight cx={cx - 18} cy={y + 8} rx={5} ry={2.5} rot={-30} />
+      <Highlight cx={cx - 22} cy={y + 8} rx={7} ry={3.4} rot={-32} />
     </g>
   );
 }
 
 /** A herb sprig: a stem with leaves along it. */
-export function Sprig({
-  leaves,
-  needle = false,
-}: {
-  leaves: Array<[number, number, number, number]>; // x, y, rot, len
-  needle?: boolean;
-}) {
+export function Sprig({ leaves, needle = false }: { leaves: Array<[number, number, number, number]>; needle?: boolean }) {
   return (
     <g>
-      <path d="M 48 86 Q 46 56 50 24" fill="none" />
+      <path d="M 48 90 Q 46 56 50 16" {...line(C.green, 3.5)} />
       {leaves.map(([x, y, rot, len], i) =>
         needle ? (
-          <path key={i} d={`M ${x} ${y} l ${Math.cos((rot * Math.PI) / 180) * len} ${Math.sin((rot * Math.PI) / 180) * len}`} fill="none" strokeWidth={3.2} stroke={P.mintDeep} />
+          <path
+            key={i}
+            d={`M ${x} ${y} l ${Math.cos((rot * Math.PI) / 180) * len} ${Math.sin((rot * Math.PI) / 180) * len}`}
+            {...line(C.mint, 4.5)}
+          />
         ) : (
-          <LeafShape key={i} x={x} y={y} rot={rot} len={len} w={len * 0.55} />
+          <Leaf key={i} x={x} y={y} rot={rot} len={len} w={len * 0.55} tone={C.mint} vein={false} />
         ),
       )}
     </g>
   );
 }
 
-function LeafShape({ x, y, rot, len, w }: { x: number; y: number; rot: number; len: number; w: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
-      <path d={`M 0 0 C ${len * 0.3} ${-w * 0.95} ${len * 0.7} ${-w * 0.95} ${len} 0 C ${len * 0.7} ${w * 0.95} ${len * 0.3} ${w * 0.95} 0 0 Z`} fill={P.mint} />
-    </g>
-  );
-}
+export { circlePath };

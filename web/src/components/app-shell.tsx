@@ -117,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={openPip}
               aria-label="Pip — ask anything, swap meals, log meals"
-              className="-mt-6 flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-white bg-butter shadow-card transition-transform active:translate-y-0.5"
+              className="-mt-6 flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-white bg-butter shadow-card transition-transform duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0.5 active:scale-95"
             >
               <Pip mood={moodByHour()} size={44} animated />
             </button>

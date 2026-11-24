@@ -32,7 +32,7 @@ export function Segmented<T extends string>({ options, value, onChange, ariaLabe
             onClick={() => onChange(o.value)}
             className={
               "min-h-11 flex-1 rounded-full px-3 font-display text-[14px] font-bold leading-tight transition-colors " +
-              (active ? "bg-peach text-white shadow-pop" : "text-cocoa-soft hover:bg-cream-deep hover:text-cocoa")
+              (active ? "btn-edge-primary bg-peach text-white shadow-pop" : "text-cocoa-soft hover:bg-cream-deep hover:text-cocoa")
             }
           >
             {o.label}
@@ -110,7 +110,7 @@ export function ProgressBar({
       aria-label={label}
       className="h-3 w-full overflow-hidden rounded-full border-2 border-line bg-cream"
     >
-      <div className={"h-full rounded-full transition-all duration-300 " + BAR[tone]} style={{ width: pct + "%" }} />
+      <div className={"h-full rounded-full transition-[width] duration-500 ease-out " + BAR[tone]} style={{ width: pct + "%" }} />
     </div>
   );
 }

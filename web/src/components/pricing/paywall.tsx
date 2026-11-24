@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { PipBubble } from "@/components/pip/pip-bubble";
 import { Button } from "@/components/ui/button";
+import { Confetti } from "@/components/ui/confetti";
 import { Card } from "@/components/ui/card";
 import { Sticker } from "@/components/ui/chip";
 import { useApp } from "@/lib/app-state";
@@ -25,22 +26,6 @@ const PRO_UNLOCKS = [
 const FREE_KEEPS =
   "Free keeps what matters: the daily plan, the whole recipe library, the meal tracker and reaction logging. Safety is never paywalled.";
 
-const CONFETTI_COLORS = ["bg-peach", "bg-butter", "bg-mint", "bg-sky", "bg-berry", "bg-lilac"] as const;
-
-/** Deterministic confetti (SSR-safe — no Math.random at render). */
-function Confetti() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28">
-      {Array.from({ length: 18 }, (_, i) => (
-        <span
-          key={i}
-          className={"absolute top-0 h-2 w-2 rounded-[3px] animate-confetti " + CONFETTI_COLORS[i % CONFETTI_COLORS.length]}
-          style={{ left: ((i * 61) % 97) + "%", animationDelay: ((i % 9) * 70) + "ms" }}
-        />
-      ))}
-    </div>
-  );
-}
 
 interface CheckoutResponse {
   entitlement?: Entitlement;

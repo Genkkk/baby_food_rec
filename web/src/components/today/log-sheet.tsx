@@ -9,12 +9,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MealArt } from "@/components/food-art/meal-art";
 import { LogFace, MealSlotIcon } from "@/components/food-art/icons";
 import { PipBubble } from "@/components/pip/pip-bubble";
 import { SourceLine } from "@/components/source-badge";
-import { Button, Sheet, TextInput, Toggle } from "@/components/ui";
+import { Button, Confetti, Sheet, TextInput, Toggle } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
 import { foodsInRecipe } from "@/lib/domain/tracking";
 import { ALLERGEN_LABELS, type AllergenGroup, type LogAmount, type LogSlot } from "@/lib/domain/types";
@@ -27,29 +27,6 @@ const AMOUNTS: readonly LogAmount[] = ["loved", "some", "none"];
 const EMERGENCY_COPY =
   "If your baby shows signs of a serious reaction — swelling, difficulty breathing, repeated vomiting — call emergency services now.";
 
-/** A handful of confetti dots for a "loved it" save (brief §7.1 motion). */
-function Confetti() {
-  const dots = [
-    { left: "10%", top: "6%", tone: "bg-peach", delay: "0s" },
-    { left: "30%", top: "2%", tone: "bg-mint", delay: "0.12s" },
-    { left: "52%", top: "8%", tone: "bg-butter", delay: "0.05s" },
-    { left: "70%", top: "3%", tone: "bg-lilac", delay: "0.18s" },
-    { left: "88%", top: "10%", tone: "bg-sky", delay: "0.08s" },
-    { left: "20%", top: "16%", tone: "bg-berry", delay: "0.15s" },
-    { left: "62%", top: "18%", tone: "bg-mint", delay: "0.02s" },
-  ];
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 z-10">
-      {dots.map((d, i) => (
-        <span
-          key={i}
-          style={{ left: d.left, top: d.top, animationDelay: d.delay }}
-          className={"absolute h-2 w-2 animate-confetti rounded-full " + d.tone}
-        />
-      ))}
-    </div>
-  );
-}
 
 export interface LogSheetProps {
   open: boolean;
@@ -69,9 +46,13 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
   const [phase, setPhase] = useState<"form" | "saved">("form");
   const [savedFirstTaste, setSavedFirstTaste] = useState<AllergenGroup | null>(null);
 
-  // A re-open resets to the new preset (the sheet component stays mounted).
+  // A re-open (closed -> open) resets to the new preset. We deliberately do
+  // NOT react to presetAmount changes while open: the parent derives it from
+  // the log that this sheet just saved, and resetting then would wipe the
+  // "Logged" celebration before anyone sees it.
+  const wasOpen = useRef(false);
   useEffect(() => {
-    if (open) {
+    if (open && !wasOpen.current) {
       setAmount(presetAmount ?? "some");
       setReaction(false);
       setReactionNote("");
@@ -79,6 +60,7 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
       setPhase("form");
       setSavedFirstTaste(null);
     }
+    wasOpen.current = open;
   }, [open, presetAmount]);
 
   const pick = slot !== "extra" ? app.state.plan?.meals[slot] ?? null : null;

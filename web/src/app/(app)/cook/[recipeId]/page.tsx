@@ -294,11 +294,15 @@ function CookMode() {
                     <span
                       aria-hidden
                       className={
-                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 font-display text-[14px] font-extrabold transition-colors " +
-                        (on ? "border-mint-deep bg-mint text-cocoa" : "border-line-strong bg-paper text-transparent")
+                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 transition-transform duration-150 ease-spring " +
+                        (on ? "border-mint-deep bg-mint animate-hop" : "border-line-strong bg-paper")
                       }
                     >
-                      ✓
+                      {on ? (
+                        <svg viewBox="0 0 16 16" className="draw-check h-4 w-4" fill="none" stroke="#1E7F5C" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M3.5 8.5 L6.5 11.5 L12.5 4.5" />
+                        </svg>
+                      ) : null}
                     </span>
                   </button>
                 </li>

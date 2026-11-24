@@ -222,7 +222,7 @@ export function PipChat() {
             const isLast = i === messages.length - 1;
             if (m.role === "parent") {
               return (
-                <div key={m.id} className="flex justify-end">
+                <div key={m.id} className="flex justify-end animate-pop">
                   <p className="max-w-[85%] rounded-[20px] rounded-br-[6px] bg-peach-soft px-4 py-2.5 text-[15px] leading-relaxed text-cocoa">
                     {m.text}
                   </p>
@@ -231,7 +231,7 @@ export function PipChat() {
             }
             const reply = m.reply;
             return (
-              <div key={m.id} className="flex justify-start">
+              <div key={m.id} className="flex justify-start animate-pop">
                 <div className="flex max-w-[92%] flex-col gap-2">
                   <PipBubble mood="happy" size={40}>
                     {m.text}

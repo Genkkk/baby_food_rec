@@ -3,11 +3,10 @@
 import type { Insight } from "@/lib/domain/tracking";
 import { ALLERGEN_LABELS, type AllergenGroup } from "@/lib/domain/types";
 import { FOODS } from "@/data/foods";
-import { Button, Card, SectionTitle } from "@/components/ui";
+import { Button, Card, Confetti, SectionTitle } from "@/components/ui";
 import { Pip, FoodArt } from "./art";
 
 const FOOD_NAMES = new Map(FOODS.map((f) => [f.id, f.name]));
-const CONFETTI = ["bg-peach", "bg-mint", "bg-sky", "bg-lilac", "bg-butter"];
 
 /**
  * Pip's notes — up to four cards, each with the chick in the mood the
@@ -34,17 +33,7 @@ export function InsightCard({ insight, onVerdict }: { insight: Insight; onVerdic
   const celebrate = insight.kind === "cleared" || insight.kind === "streak";
   return (
     <Card tone={insight.tone} className="relative overflow-hidden p-3" data-kind={insight.kind}>
-      {celebrate ? (
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 flex justify-around">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <span
-              key={i}
-              className={"h-2 w-2 rounded-full animate-confetti " + CONFETTI[i]}
-              style={{ animationDelay: i * 60 + "ms" }}
-            />
-          ))}
-        </span>
-      ) : null}
+      {celebrate ? <Confetti count={12} radius={44} originY={28} /> : null}
       <div className="flex items-start gap-3">
         <div className="shrink-0">
           <Pip mood={insight.mood} size={44} />

@@ -8,6 +8,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Sticker } from "@/components/ui/chip";
 import { Sheet } from "@/components/ui/sheet";
@@ -83,9 +84,7 @@ export function ProCard() {
         always.
       </p>
       <div className="mt-4">
-        <Link href="/pricing">
-          <Button>See what Pro adds</Button>
-        </Link>
+        <ButtonLink href="/pricing">See what Pro adds</ButtonLink>
       </div>
     </Card>
   );

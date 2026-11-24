@@ -1,12 +1,12 @@
 import { RECIPES } from "@/data/recipes";
 import { foodIndex } from "@/data/foods";
-import { ArtSvg, Highlight, P } from "./primitives";
 import { FoodArtGlyph } from "./food-art";
 
 /**
- * MealArt — a peach-rimmed plate holding up to three of the recipe's key
- * ingredient arts (protein takes the centre), plus a steam curl. Unknown
- * recipe ids render an empty-but-cute plate.
+ * MealArt — a proper bowl seen at a slight angle: back rim, the recipe's key
+ * ingredient arts (protein takes the centre, two sides peek out), then the
+ * front half of the bowl drawn over them so the food sits inside. Steam
+ * curls above. Unknown recipe ids render an empty-but-cute bowl.
  */
 
 export interface MealArtProps {
@@ -15,6 +15,9 @@ export interface MealArtProps {
   className?: string;
   title?: string;
 }
+
+const RIM = "#FFB199";
+const INNER = "#FFE4D6";
 
 export function MealArt({ recipeId, size = 96, className = "", title }: MealArtProps) {
   const recipe = RECIPES.find((r) => r.id === recipeId);
@@ -25,34 +28,55 @@ export function MealArt({ recipeId, size = 96, className = "", title }: MealArtP
     .sort((a, b) => {
       const rank = (id: string) => {
         const c = foods.get(id)?.category;
-        return c === "meat" || c === "fish" || c === "egg" || c === "legume" ? 0 : c === "grain" ? 1 : 2;
+        return c === "meat" || c === "fish" || c === "egg" || c === "legume" ? 0 : c === "vegetable" || c === "fruit" ? 1 : 2;
       };
       return rank(a) - rank(b);
     })
     .slice(0, 3);
-
   const [centre, left, right] = keyIds;
 
   return (
-    <ArtSvg size={size} className={className} title={title}>
-      <ellipse cx={48} cy={58} rx={40} ry={26} fill={P.paper} />
-      <ellipse cx={48} cy={55} rx={32} ry={19} fill={P.peachSoft} />
-      <ellipse cx={48} cy={58} rx={40} ry={26} fill="none" stroke={P.peach} strokeWidth={3.2} />
-      <Highlight cx={26} cy={44} rx={7} ry={3} rot={-30} />
-      <path d="M 46 16 c -4 4 4 8 0 12 c -2 3 0 6 2 8" fill="none" strokeWidth={2.2} opacity={0.55} />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 96 96"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      focusable="false"
+      {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
+    >
+      {title ? <title>{title}</title> : null}
+      {/* steam */}
+      <path d="M 40 8 c -4 4 4 7 0 11 c -2 2 0 4 1 6" fill="none" stroke="#C9B6A8" strokeWidth={3} opacity={0.9} />
+      <path d="M 56 5 c -4 4 4 7 0 11 c -2 2 0 4 1 6" fill="none" stroke="#C9B6A8" strokeWidth={3} opacity={0.9} />
 
+      {/* bowl: back half + inside */}
+      <ellipse cx={48} cy={58} rx={42} ry={25} fill="#FFFFFF" stroke={RIM} strokeWidth={3.4} />
+      <ellipse cx={48} cy={57} rx={34} ry={18} fill={INNER} />
+      <path d="M 16 66 A 34 18 0 0 0 80 66" fill="none" stroke="#FFC2A8" strokeWidth={3} opacity={0.7} />
+
+      {/* food sits inside: sides first, hero last */}
       {keyIds.length === 0 ? (
         <>
-          <circle cx={42} cy={54} r={3} fill={P.peach} stroke="none" opacity={0.7} />
-          <circle cx={52} cy={58} r={2.4} fill={P.butter} stroke="none" opacity={0.7} />
+          <circle cx={40} cy={52} r={3.5} fill="#FF7A45" />
+          <circle cx={52} cy={56} r={2.8} fill="#FFC93C" />
+          <circle cx={58} cy={50} r={2.4} fill="#4ED29A" />
         </>
       ) : (
         <>
-          {left ? <g transform="translate(20 34) scale(0.42)"><FoodArtGlyph id={left} strokeWidth={3.4} /></g> : null}
-          {right ? <g transform="translate(58 36) scale(0.42)"><FoodArtGlyph id={right} strokeWidth={3.4} /></g> : null}
-          {centre ? <g transform="translate(16 22) scale(0.66)"><FoodArtGlyph id={centre} strokeWidth={3} /></g> : null}
+          {left ? <g transform="translate(1 15) scale(0.44)"><FoodArtGlyph id={left} /></g> : null}
+          {right ? <g transform="translate(53 17) scale(0.44)"><FoodArtGlyph id={right} /></g> : null}
+          {centre ? <g transform="translate(11 4) scale(0.78)"><FoodArtGlyph id={centre} /></g> : null}
         </>
       )}
-    </ArtSvg>
+
+      {/* bowl front half covers the lower food */}
+      <path d="M 6 58 A 42 25 0 0 0 90 58 Z" fill="#FFFFFF" />
+      <path d="M 6 58 L 90 58" stroke={INNER} strokeWidth={3} />
+      <path d="M 6 58 A 42 25 0 0 0 90 58" fill="none" stroke={RIM} strokeWidth={3.4} />
+      <path d="M 14 70 A 34 12 0 0 0 82 70" fill="none" stroke={INNER} strokeWidth={3} opacity={0.8} />
+    </svg>
   );
 }
