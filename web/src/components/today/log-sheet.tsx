@@ -177,7 +177,7 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
             {AMOUNTS.map((a) => {
               const active = amount === a;
               const t = AMOUNT_TONE[a];
-              const softBg = a === "loved" ? "bg-mint-soft" : a === "some" ? "bg-sky-soft" : "bg-berry-soft";
+              const softBg = a === "loved" ? "bg-berry-soft" : a === "some" ? "bg-butter-soft" : "bg-sky-soft";
               return (
                 <button
                   key={a}
@@ -234,7 +234,7 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
 
           {phase === "saved" ? (
             <div className="mt-3">
-              <PipBubble mood={amount === "loved" ? "excited" : "happy"} tone="mint">
+              <PipBubble mood={amount === "loved" ? "excited" : "happy"} tone={amount === "loved" ? "peach" : "butter"}>
                 Logged — {LOG_FACE_LABELS[amount].toLowerCase()}.
               </PipBubble>
             </div>

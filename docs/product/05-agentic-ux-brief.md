@@ -165,10 +165,10 @@ State v2 keeps `logs` alongside `history`; `history` entries are still written s
 | `--cocoa-soft` | `#6B564D` | secondary text |
 | `--cocoa-faint` | `#9C8A80` | tertiary, placeholders (≥ 4.5:1 on cream) |
 | `--peach` `--peach-deep` `--peach-soft` | `#FF8A5B` `#E8602F` `#FFE4D6` | primary action, lunch, highlights (cocoa text on peach) |
-| `--butter` `--butter-deep` `--butter-soft` | `#FFD66B` `#A86B00` `#FFF1C9` | today, breakfast, observing, Pip's body |
-| `--mint` `--mint-deep` `--mint-soft` | `#8FDDB9` `#1E7F5C` `#DDF6EA` | safe / success / cleared / snack / "loved it" |
-| `--sky` `--sky-deep` `--sky-soft` | `#9ED5FF` `#2563A8` `#E3F2FF` | info, BLW, dinner, "tried some" |
-| `--berry` `--berry-deep` `--berry-soft` | `#FF7A90` `#C4304F` `#FFE3E8` | reaction / danger / "not today" hearts |
+| `--butter` `--butter-deep` `--butter-soft` | `#FFD66B` `#A86B00` `#FFF1C9` | today, breakfast, observing, Pip's body, "tried some" |
+| `--mint` `--mint-deep` `--mint-soft` | `#8FDDB9` `#1E7F5C` `#DDF6EA` | safe / success / cleared / snack |
+| `--sky` `--sky-deep` `--sky-soft` | `#9ED5FF` `#2563A8` `#E3F2FF` | info, BLW, dinner, "not today" |
+| `--berry` `--berry-deep` `--berry-soft` | `#FF7A90` `#C4304F` `#FFE3E8` | reaction / danger, and "loved it" (pink = love) |
 | `--lilac` `--lilac-deep` `--lilac-soft` | `#C9B6FF` `#5B3FC4` `#EEE7FF` | allergens, first taste, dinner alt |
 | `--line` / `--line-strong` | `#F0E2D2` / `#E2CFB8` | hairlines / sticker borders |
 

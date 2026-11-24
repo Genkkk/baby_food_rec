@@ -28,11 +28,11 @@ export const SLOT_DOT: Record<MealSlot, string> = {
   dinner: "bg-lilac",
 };
 
-/** Face accent per log amount, matching the palette roles: loved mint · some sky · none berry. */
+/** Face accent per log amount: loved pink/berry · some butter · none sky. */
 export const AMOUNT_TONE: Record<"loved" | "some" | "none", { chip: ChipTone; border: string; ring: string }> = {
-  loved: { chip: "mint", border: "border-mint", ring: "ring-mint" },
-  some: { chip: "sky", border: "border-sky", ring: "ring-sky" },
-  none: { chip: "berry", border: "border-berry", ring: "ring-berry" },
+  loved: { chip: "berry", border: "border-berry", ring: "ring-berry" },
+  some: { chip: "butter", border: "border-butter", ring: "ring-butter" },
+  none: { chip: "sky", border: "border-sky", ring: "ring-sky" },
 };
 
 /** Iron-rich badge rule, identical to the planner’s day summary: iron ≥ 1.5 mg per serving or the "iron-rich" tag. */

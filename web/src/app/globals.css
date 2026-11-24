@@ -27,22 +27,22 @@
   --color-peach-deep: #e8602f;
   --color-peach-soft: #ffe4d6;
 
-  /* Butter — today, breakfast, observing, Pip */
+  /* Butter — today, breakfast, observing, Pip, "tried some" */
   --color-butter: #ffd66b;
   --color-butter-deep: #a86b00;
   --color-butter-soft: #fff1c9;
 
-  /* Mint — safe / success / cleared / snack / "loved it" */
+  /* Mint — safe / success / cleared / snack */
   --color-mint: #8dddb9;
   --color-mint-deep: #1e7f5c;
   --color-mint-soft: #ddf6ea;
 
-  /* Sky — info, BLW, dinner, "tried some" */
+  /* Sky — info, BLW, dinner, "not today" */
   --color-sky: #9ed5ff;
   --color-sky-deep: #2563a8;
   --color-sky-soft: #e3f2ff;
 
-  /* Berry — reaction / danger / "not today" */
+  /* Berry — reaction / danger, and "loved it" (pink = love) */
   --color-berry: #ff7a90;
   --color-berry-deep: #c4304f;
   --color-berry-soft: #ffe3e8;

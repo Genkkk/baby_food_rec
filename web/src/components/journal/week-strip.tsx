@@ -11,9 +11,9 @@ import { LogFace } from "./art";
  * entry for editing; an empty cell (or the day heading) opens the day.
  */
 const FACE_TONE: Record<MealLog["amount"], string> = {
-  loved: "border-mint bg-mint-soft",
-  some: "border-sky bg-sky-soft",
-  none: "border-berry bg-berry-soft",
+  loved: "border-berry bg-berry-soft",
+  some: "border-butter bg-butter-soft",
+  none: "border-sky bg-sky-soft",
 };
 
 export function WeekStrip({

@@ -208,7 +208,7 @@ export function MealCard({
                   const active = currentLog?.amount === amount;
                   const t = AMOUNT_TONE[amount];
                   const softBg =
-                    amount === "loved" ? "bg-mint-soft" : amount === "some" ? "bg-sky-soft" : "bg-berry-soft";
+                    amount === "loved" ? "bg-berry-soft" : amount === "some" ? "bg-butter-soft" : "bg-sky-soft";
                   return (
                     <button
                       key={amount}

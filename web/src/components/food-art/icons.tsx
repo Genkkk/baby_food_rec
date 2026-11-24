@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { LogAmount, MealSlot } from "@/lib/domain/types";
 
 /**
@@ -73,12 +74,14 @@ export function MealSlotIcon({ slot, size = 20, className = "" }: { slot: MealSl
 }
 
 // ---------------- log faces ----------------
+// loved = pink (love it) · some = butter (mellow) · none = sky (a gentle "not today").
+// Never angry: the parent is logging a refusal, the face stays endearing.
 
 type FaceTone = { base: string; deep: string };
 const TONES: Record<LogAmount, FaceTone> = {
-  loved: { base: "#4ED29A", deep: "#1E9C6A" },
+  loved: { base: "#FF8FA8", deep: "#D6456A" },
   some: { base: "#FFC93C", deep: "#E09A0B" },
-  none: { base: "#6FC3FF", deep: "#2A7CC7" },
+  none: { base: "#8FCCFF", deep: "#2A7CC7" },
 };
 
 function Eyes({ look = 0, r = 4.2 }: { look?: number; r?: number }) {
@@ -94,37 +97,73 @@ function Eyes({ look = 0, r = 4.2 }: { look?: number; r?: number }) {
   );
 }
 
+/** Half-lidded eyes looking away — the soft "meh, not today" gaze. */
+function MehEyes({ uid, base }: { uid: string; base: string }) {
+  const lidY = 39;
+  return (
+    <g>
+      {[37, 59].map((cx) => (
+        <g key={cx}>
+          <clipPath id={uid + "-eye" + cx}>
+            <ellipse cx={cx} cy={43} rx={7.5} ry={9} />
+          </clipPath>
+          <ellipse cx={cx} cy={43} rx={7.5} ry={9} fill={WHITE} stroke={INK} strokeWidth={1.6} />
+          <g clipPath={"url(#" + uid + "-eye" + cx + ")"}>
+            <circle cx={cx - 2.8} cy={46} r={3.6} fill={INK} />
+            <circle cx={cx - 4.2} cy={44.6} r={1.1} fill={WHITE} />
+            <rect x={cx - 8.5} y={32} width={17} height={lidY - 32} fill={base} />
+          </g>
+          <path d={"M " + (cx - 6.6) + " " + lidY + " L " + (cx + 6.6) + " " + lidY} fill="none" stroke={INK} strokeWidth={1.8} strokeLinecap="round" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 export function LogFace({ amount, size = 28, className = "" }: { amount: LogAmount; size?: number; className?: string }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const t = TONES[amount];
   return (
     <Svg size={size} className={className} label={amount === "loved" ? "Loved it" : amount === "some" ? "Tried some" : "Not today"}>
+      <defs>
+        <clipPath id={uid + "-face"}>
+          <circle cx={48} cy={50} r={33} />
+        </clipPath>
+      </defs>
       <circle cx={48} cy={50} r={33} fill={t.base} stroke={t.deep} strokeWidth={3} />
-      <path d="M 18 62 A 33 33 0 0 0 78 62 A 36 20 0 0 1 18 62 Z" fill={t.deep} opacity={0.25} />
-      <ellipse cx={34} cy={30} rx={9} ry={4.5} fill={WHITE} opacity={0.45} transform="rotate(-35 34 30)" />
+      <g clipPath={"url(#" + uid + "-face)"}>
+        <ellipse cx={48} cy={72} rx={40} ry={22} fill={t.deep} opacity={0.22} />
+      </g>
+      <ellipse cx={34} cy={30} rx={9} ry={4.5} fill={WHITE} opacity={0.5} transform="rotate(-35 34 30)" />
 
       {amount === "loved" && (
         <>
-          <Eyes r={4.6} />
-          <path d="M 35 57 Q 48 73 61 57 Z" fill={INK} />
-          <path d="M 42 64 Q 48 69 54 64 Z" fill="#FF7A8A" />
+          {/* happy closed eyes ^^ + a big open smile with a tongue */}
+          <path d="M 30 46 Q 37 37 44 46" fill="none" stroke={INK} strokeWidth={3.2} strokeLinecap="round" />
+          <path d="M 52 46 Q 59 37 66 46" fill="none" stroke={INK} strokeWidth={3.2} strokeLinecap="round" />
+          <path d="M 35 55 Q 48 73 61 55 Z" fill={INK} />
+          <path d="M 42 63 Q 48 69 54 63 Z" fill="#FF6B86" />
+          {/* tiny hearts */}
+          <path d="M 16 22 c -2 -3 -6 -1 -5 2 c 0 2 3 4 5 6 c 2 -2 5 -4 5 -6 c 1 -3 -3 -5 -5 -2 Z" fill="#FF5C78" />
+          <path d="M 79 18 c -1.6 -2.4 -4.8 -0.8 -4 1.6 c 0 1.6 2.4 3.2 4 4.8 c 1.6 -1.6 4 -3.2 4 -4.8 c 0.8 -2.4 -2.4 -4 -4 -1.6 Z" fill="#FF5C78" />
         </>
       )}
       {amount === "some" && (
         <>
-          <Eyes look={2.4} />
-          <path d="M 41 60 Q 48 65 55 60" fill="none" stroke={INK} strokeWidth={3} />
+          <Eyes />
+          <path d="M 41 60 Q 48 66 55 60" fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" />
         </>
       )}
       {amount === "none" && (
         <>
-          <Eyes look={-2.6} r={3.6} />
-          <path d="M 29 33 L 43 37 M 53 37 L 67 33" fill="none" stroke={INK} strokeWidth={2.8} />
-          <path d="M 41 63 L 55 63" fill="none" stroke={INK} strokeWidth={3} />
+          <MehEyes uid={uid} base={t.base} />
+          {/* a little cat-mouth pout */}
+          <path d="M 42 62 Q 45 65.5 48 62 Q 51 65.5 54 62" fill="none" stroke={INK} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}
 
-      <ellipse cx={23} cy={54} rx={5} ry={3} fill="#FF9E8A" opacity={0.85} />
-      <ellipse cx={73} cy={54} rx={5} ry={3} fill="#FF9E8A" opacity={0.85} />
+      <ellipse cx={22} cy={55} rx={5} ry={3} fill="#FF9E8A" opacity={0.9} />
+      <ellipse cx={74} cy={55} rx={5} ry={3} fill="#FF9E8A" opacity={0.9} />
     </Svg>
   );
 }
