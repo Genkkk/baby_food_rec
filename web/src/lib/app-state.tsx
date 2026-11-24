@@ -52,6 +52,10 @@ export interface TinyTableState {
   rejected: { date: string; slots: MealSlot[] } | null;
   /** Praise rewards: the date the day's praise was dismissed, and streak tiers (in days) earned. */
   praise: { dismissedOn: string | null; earned: number[] };
+  /** Tomorrow's table, set the evening before; promoted to `plan` when the day arrives. */
+  tomorrowPlan: DayPlan | null;
+  /** Shopping-list checks for tomorrow's plan: { plan date, checked food ids }. */
+  shopping: { date: string; checked: string[] } | null;
 }
 
 function makeId(): string {
@@ -77,6 +81,8 @@ export function initialState(): TinyTableState {
     trialStartedAt: null,
     rejected: null,
     praise: { dismissedOn: null, earned: [] },
+    tomorrowPlan: null,
+    shopping: null,
   };
 }
 
@@ -94,13 +100,31 @@ function loadState(): TinyTableState {
       ...parsed,
       logs: Array.isArray(parsed.logs) ? parsed.logs : [],
       praise: { dismissedOn: parsed.praise?.dismissedOn ?? null, earned: Array.isArray(parsed.praise?.earned) ? parsed.praise.earned : [] },
+      tomorrowPlan: parsed.tomorrowPlan ?? null,
+      shopping: parsed.shopping && Array.isArray(parsed.shopping.checked) ? parsed.shopping : null,
       entitlement: { ...FREE_ENTITLEMENT, ...parsed.entitlement },
       version: 2,
     };
-    return merged;
+    return promoteIfDue(merged, localIsoDate());
   } catch {
     return initialState();
   }
+}
+
+/** The day arrived while the app was closed: tomorrow's table is today's now. */
+function promoteIfDue(s: TinyTableState, today: string): TinyTableState {
+  const t = s.tomorrowPlan;
+  if (!t || t.date !== today) return s;
+  const entries: PlanHistoryEntry[] = (Object.keys(t.meals) as MealSlot[])
+    .filter((slot) => t.meals[slot] != null)
+    .map((slot) => ({ date: t.date, mealSlot: slot, recipeId: t.meals[slot]!.recipeId, action: "served" as const }));
+  return {
+    ...s,
+    plan: t,
+    tomorrowPlan: null,
+    history: [...entries, ...s.history].slice(0, 400),
+    shopping: s.shopping?.date === today ? null : s.shopping,
+  };
 }
 
 export interface LogInput {
@@ -133,6 +157,17 @@ interface AppStateCtx {
   undoReject: (slot: MealSlot) => void;
   rejectedToday: MealSlot[];
   isRejected: (slot: MealSlot) => boolean;
+  /** Tomorrow's table (set the evening before). */
+  tomorrowPlan: DayPlan | null;
+  setTomorrowPlan: (plan: DayPlan) => void;
+  swapTomorrowMeal: (slot: MealSlot, pick: DayPlan["meals"][MealSlot]) => void;
+  clearTomorrowPlan: () => void;
+  /** Shopping-list checks for tomorrow's plan. */
+  shoppingChecked: string[];
+  toggleShoppingCheck: (foodId: string) => void;
+  shoppingAddToPantry: (foodIds: string[]) => void;
+  /** Free plans left for a given plan date (1/day). */
+  usageLeftFor: (date: string) => number;
   /** Hide today's praise card (it comes back tomorrow). */
   dismissPraise: () => void;
   /** Record streak tiers (in days) that have been celebrated. */
@@ -145,7 +180,7 @@ interface AppStateCtx {
   grantEntitlement: (e: Entitlement, trial?: boolean) => void;
   downgrade: () => void;
   trialDaysLeft: number | null;
-  incrementUsage: () => void;
+  incrementUsage: (date?: string) => void;
   usageLeftToday: number;
   isPro: boolean;
   reset: () => void;
@@ -156,10 +191,18 @@ const Ctx = createContext<AppStateCtx | null>(null);
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<TinyTableState>(() => initialState());
   const [hydrated, setHydrated] = useState(false);
+  const [, setTick] = useState(0);
 
   useEffect(() => {
     setState(loadState());
     setHydrated(true);
+  }, []);
+
+  // Re-render once a minute so a session left open across midnight promotes
+  // tomorrow's plan on time.
+  useEffect(() => {
+    const t = window.setInterval(() => setTick((x) => x + 1), 60_000);
+    return () => window.clearInterval(t);
   }, []);
 
   useEffect(() => {
@@ -177,8 +220,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setState((s) => fn(s));
   }, []);
 
+  // The day arrives: tomorrow's table becomes today's, and its shopping
+  // list is consumed.
+  useEffect(() => {
+    if (!hydrated) return;
+    patch((s) => promoteIfDue(s, today));
+  }, [hydrated, today, patch, state.tomorrowPlan]);
+
   const api = useMemo<AppStateCtx>(() => {
-    const usageCount = state.usage?.date === today ? state.usage.count : 0;
+    const usageCountFor = (date: string) => (state.usage?.date === date ? state.usage.count : 0);
+    const usageCount = usageCountFor(today);
     const pro = isProActive(state.entitlement, today);
 
     const planHistoryEntries = (plan: DayPlan, action: PlanHistoryEntry["action"] = "served"): PlanHistoryEntry[] =>
@@ -317,11 +368,35 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       grantEntitlement: (e, trial = false) =>
         patch((s) => ({ ...s, entitlement: e, trialStartedAt: trial ? today : s.trialStartedAt })),
       downgrade: () => patch((s) => ({ ...s, entitlement: FREE_ENTITLEMENT, trialStartedAt: null })),
-      incrementUsage: () =>
+      incrementUsage: (date = today) =>
         patch((s) => ({
           ...s,
-          usage: { date: today, count: (s.usage?.date === today ? s.usage.count : 0) + 1 },
+          usage: { date, count: (s.usage?.date === date ? s.usage.count : 0) + 1 },
         })),
+      usageLeftFor: (date) => (pro ? Infinity : Math.max(0, 1 - usageCountFor(date))),
+      tomorrowPlan: state.tomorrowPlan,
+      setTomorrowPlan: (plan) => patch((s) => ({ ...s, tomorrowPlan: plan, shopping: { date: plan.date, checked: [] } })),
+      swapTomorrowMeal: (slot, pick) =>
+        patch((s) =>
+          s.tomorrowPlan ? { ...s, tomorrowPlan: { ...s.tomorrowPlan, meals: { ...s.tomorrowPlan.meals, [slot]: pick } } } : s,
+        ),
+      clearTomorrowPlan: () => patch((s) => ({ ...s, tomorrowPlan: null, shopping: null })),
+      shoppingChecked: state.shopping?.checked ?? [],
+      toggleShoppingCheck: (foodId) =>
+        patch((s) =>
+          s.shopping
+            ? {
+                ...s,
+                shopping: {
+                  ...s.shopping,
+                  checked: s.shopping.checked.includes(foodId)
+                    ? s.shopping.checked.filter((x) => x !== foodId)
+                    : [...s.shopping.checked, foodId],
+                },
+              }
+            : s,
+        ),
+      shoppingAddToPantry: (foodIds) => patch((s) => ({ ...s, pantryFoodIds: [...new Set([...s.pantryFoodIds, ...foodIds])] })),
       usageLeftToday: pro ? Infinity : Math.max(0, 1 - usageCount),
       trialDaysLeft: (() => {
         if (!pro || !state.trialStartedAt) return null;

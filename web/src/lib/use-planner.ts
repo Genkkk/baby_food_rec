@@ -20,8 +20,9 @@ interface PlanApiResponse {
 }
 
 export interface Planner {
-  generate: () => Promise<DayPlan | null>;
-  swap: (slot: MealSlot, excludeCurrent?: boolean) => Promise<PlanPick | null>;
+  /** Generate a plan; pass `date` to set tomorrow's table the evening before. */
+  generate: (opts?: { date?: string }) => Promise<DayPlan | null>;
+  swap: (slot: MealSlot, excludeCurrent?: boolean, date?: string) => Promise<PlanPick | null>;
   regenerate: () => Promise<DayPlan | null>;
   loading: boolean;
   swappingSlot: MealSlot | null;
@@ -41,7 +42,7 @@ export function usePlanner(): Planner {
   const [quotaResetAt, setQuotaResetAt] = useState<string | null>(null);
 
   const call = useCallback(
-    async (slotFocus?: MealSlot, excludeRecipeIds?: string[]): Promise<PlanApiResponse | null> => {
+    async (slotFocus?: MealSlot, excludeRecipeIds?: string[], date = localIsoDate()): Promise<PlanApiResponse | null> => {
       const profile = state.profile;
       if (!profile) return null;
       try {
@@ -50,7 +51,7 @@ export function usePlanner(): Planner {
           headers: { "Content-Type": "application/json", "x-device-id": state.deviceId },
           body: JSON.stringify({
             profile,
-            date: localIsoDate(),
+            date,
             history: state.history,
             exposures: state.exposures,
             pantryFoodIds: state.pantryFoodIds.length > 0 ? state.pantryFoodIds : undefined,
@@ -75,34 +76,46 @@ export function usePlanner(): Planner {
     [state.profile, state.history, state.exposures, state.pantryFoodIds, state.deviceId, isPro],
   );
 
-  const generate = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    setQuotaHit(false);
-    try {
-      const data = await call();
-      if (data?.plan) {
-        app.setPlan(data.plan);
-        app.incrementUsage();
-        return data.plan;
+  const generate = useCallback(
+    async (opts?: { date?: string }) => {
+      const date = opts?.date ?? localIsoDate();
+      setLoading(true);
+      setError(null);
+      setQuotaHit(false);
+      try {
+        const data = await call(undefined, undefined, date);
+        if (data?.plan) {
+          if (data.plan.date === localIsoDate()) {
+            app.setPlan(data.plan);
+            app.incrementUsage(data.plan.date);
+          } else {
+            // Tomorrow's table: stored until the day arrives.
+            app.setTomorrowPlan(data.plan);
+            app.incrementUsage(data.plan.date);
+          }
+          return data.plan;
+        }
+        return null;
+      } finally {
+        setLoading(false);
       }
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }, [app, call]);
+    },
+    [app, call],
+  );
 
   const swap = useCallback(
-    async (slot: MealSlot, excludeCurrent = true) => {
-      const old = state.plan?.meals[slot];
+    async (slot: MealSlot, excludeCurrent = true, date?: string) => {
+      const target = date ? state.tomorrowPlan : state.plan;
+      const old = target?.meals[slot];
       setSwappingSlot(slot);
       setError(null);
       try {
-        const data = await call(slot, excludeCurrent && old ? [old.recipeId] : undefined);
+        const data = await call(slot, excludeCurrent && old ? [old.recipeId] : undefined, date);
         if (!data) return null;
         const pick = data.plan?.meals[slot] ?? null;
         if (pick) {
-          app.swapMealInPlan(slot, pick);
+          if (date) app.swapTomorrowMeal(slot, pick);
+          else app.swapMealInPlan(slot, pick);
           return pick;
         }
         // Honest empty swap — keep the original pick; caller surfaces a note.
@@ -111,7 +124,7 @@ export function usePlanner(): Planner {
         setSwappingSlot(null);
       }
     },
-    [app, call, state.plan],
+    [app, call, state.plan, state.tomorrowPlan],
   );
 
   const regenerate = generate;

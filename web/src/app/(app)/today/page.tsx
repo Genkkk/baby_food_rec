@@ -27,6 +27,7 @@ import { TodayHeader } from "@/components/today/today-header";
 import { SourceLine } from "@/components/source-badge";
 import { Button, Card, CardTitle, EmptyState, SectionTitle } from "@/components/ui";
 import { PraiseCard } from "@/components/today/praise-card";
+import { TomorrowCard } from "@/components/today/tomorrow-card";
 import { RECIPES } from "@/data/recipes";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
@@ -177,6 +178,7 @@ export default function TodayPage() {
 
       <div className="no-print mt-3">
         <PraiseCard />
+        <TomorrowCard />
         <NudgeRail />
       </div>
 

@@ -15,19 +15,18 @@ import type { AllergenExposure, BabyProfile, PlanHistoryEntry } from "@/lib/doma
 export const runtime = "nodejs";
 
 const FREE_LIMIT = 1;
-const counters = new Map<string, { date: string; count: number }>();
+// Quota is per PLANNED day, not per request day: planning tomorrow the
+// evening before uses tomorrow's free plan (and the morning after shows the
+// table already set).
+const counters = new Map<string, number>();
 
-function remaining(deviceId: string): number {
-  const today = isoDate();
-  const c = counters.get(deviceId);
-  if (!c || c.date !== today) return FREE_LIMIT;
-  return Math.max(0, FREE_LIMIT - c.count);
+function remaining(deviceId: string, planDate: string): number {
+  return Math.max(0, FREE_LIMIT - (counters.get(deviceId + ":" + planDate) ?? 0));
 }
 
-function bump(deviceId: string): void {
-  const today = isoDate();
-  const c = counters.get(deviceId);
-  counters.set(deviceId, c && c.date === today ? { date: today, count: c.count + 1 } : { date: today, count: 1 });
+function bump(deviceId: string, planDate: string): void {
+  const key = deviceId + ":" + planDate;
+  counters.set(key, (counters.get(key) ?? 0) + 1);
 }
 
 interface PlanBody {
@@ -74,7 +73,7 @@ export async function POST(req: Request) {
   // Swap calls (slotFocus) are cheap personalization, not new generations —
   // they only count against the free quota when the day's plan is missing.
   const isSwap = body.slotFocus != null;
-  if (!isSwap && !body.pro && remaining(deviceId) <= 0) {
+  if (!isSwap && !body.pro && remaining(deviceId, date) <= 0) {
     // US-36: graceful quota wall with a reset hint (UTC day boundary).
     const resetAt = new Date();
     resetAt.setUTCDate(resetAt.getUTCDate() + 1);
@@ -112,11 +111,11 @@ export async function POST(req: Request) {
     });
   }
 
-  if (!isSwap) bump(deviceId);
+  if (!isSwap) bump(deviceId, date);
 
   return NextResponse.json({
     plan,
     guardrailNotes,
-    remainingToday: body.pro ? null : remaining(deviceId),
+    remainingToday: body.pro ? null : remaining(deviceId, date),
   });
 }
