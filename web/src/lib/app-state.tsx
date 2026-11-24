@@ -50,6 +50,8 @@ export interface TinyTableState {
   trialStartedAt: string | null;
   /** Per-slot rejection for the current plan: { date, slots }. */
   rejected: { date: string; slots: MealSlot[] } | null;
+  /** Praise rewards: the date the day's praise was dismissed, and streak tiers (in days) earned. */
+  praise: { dismissedOn: string | null; earned: number[] };
 }
 
 function makeId(): string {
@@ -74,6 +76,7 @@ export function initialState(): TinyTableState {
     usage: null,
     trialStartedAt: null,
     rejected: null,
+    praise: { dismissedOn: null, earned: [] },
   };
 }
 
@@ -90,6 +93,7 @@ function loadState(): TinyTableState {
       ...base,
       ...parsed,
       logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+      praise: { dismissedOn: parsed.praise?.dismissedOn ?? null, earned: Array.isArray(parsed.praise?.earned) ? parsed.praise.earned : [] },
       entitlement: { ...FREE_ENTITLEMENT, ...parsed.entitlement },
       version: 2,
     };
@@ -129,6 +133,10 @@ interface AppStateCtx {
   undoReject: (slot: MealSlot) => void;
   rejectedToday: MealSlot[];
   isRejected: (slot: MealSlot) => boolean;
+  /** Hide today's praise card (it comes back tomorrow). */
+  dismissPraise: () => void;
+  /** Record streak tiers (in days) that have been celebrated. */
+  earnPraise: (tiers: number[]) => void;
   introduceAllergen: (group: AllergenGroup, date?: string) => void;
   resolveAllergen: (group: AllergenGroup, status: "cleared" | "reacted" | "observing", note?: string) => void;
   toggleSavedRecipe: (id: string) => void;
@@ -322,6 +330,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       })(),
       rejectedToday: state.rejected?.date === today ? state.rejected.slots : [],
       isRejected: (slot) => state.rejected?.date === today && state.rejected.slots.includes(slot),
+      dismissPraise: () => patch((s) => ({ ...s, praise: { ...s.praise, dismissedOn: today } })),
+      earnPraise: (tiers) =>
+        patch((s) => ({
+          ...s,
+          praise: { ...s.praise, earned: [...new Set([...s.praise.earned, ...tiers])].sort((a, b) => a - b) },
+        })),
       isPro: pro,
       reset: () => setState(initialState()),
     };

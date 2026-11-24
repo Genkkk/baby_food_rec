@@ -11,6 +11,7 @@ import { formatDateShort } from "@/lib/format";
 import { Button, Card, EmptyState, SectionTitle, Sticker } from "@/components/ui";
 import { WeekStrip } from "./week-strip";
 import { WeekSummaryCard } from "./week-summary-card";
+import { RewardStickers } from "./reward-stickers";
 import { InsightList } from "./insight-list";
 import { AddMealSheet } from "./add-meal-sheet";
 import { DaySheet, defaultSlotFor } from "./day-sheet";
@@ -91,6 +92,8 @@ export function JournalScreen() {
       <WeekStrip days={summary.days} selectedDate={day} onSelect={openDay} />
 
       <WeekSummaryCard summary={summary} />
+
+      <RewardStickers />
 
       {summary.mealsLogged === 0 && !todayLogged ? (
         <EmptyState

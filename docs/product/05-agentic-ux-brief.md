@@ -61,10 +61,12 @@ Safety strings produced by the engine (`SafetyVerdict.messages/warnings`, `slotN
 ### 4.1 Today (`/today`) — "what's on the table?"
 - **Header:** greeting by time of day + baby name + age in months (and days in the first year) + stage sticker. Soft sunrise blob behind it. Pip (mood by time: wave in the morning, happy by day, sleepy after 19:00) sits on the header with a one-line bubble (the day summary in Pip's voice, or the first-run welcome).
 - **Day summary strip:** meals planned · iron-rich count · first taste badge (lilac sticker) · "free plan used" chip for free users.
+- **Praise card (reward):** the moment every planned meal of the day is logged, `<PraiseCard/>` appears above the nudge slot — Pip excited, a confetti burst, and the streak sticker (1 *Full day* · 2 *Two in a row* · 3 *Hat-trick* · 5 *Five streak* · 7 *Golden week* · 14 *Fortnight* · 30 *Monthly star*), plus how many days until the next sticker. Dismissed once per day. The Journal keeps the collected stickers ("Streak stickers" row, with locked ones as goals).
+- **Praise card (reward):** the moment every planned meal of the day is logged, `<PraiseCard/>` appears above the nudge slot — Pip excited, a confetti burst, and the streak sticker (1 *Full day* · 2 *Two in a row* · 3 *Hat-trick* · 5 *Five streak* · 7 *Golden week* · 14 *Fortnight* · 30 *Monthly star*), plus how many days until the next sticker. Dismissed once per day. The Journal keeps the collected stickers ("Streak stickers" row, with locked ones as goals).
 - **Nudge slot:** `<NudgeRail/>` renders at most one note (see §5.2).
 - **Meals as a vertical timeline** in slot order (breakfast, lunch, snack, dinner). Each **MealCard** shows: slot chip (colour + icon) and time window, `<MealArt/>`, recipe name (display font), Pip's one-line reason, badges (first taste sticker, iron-rich, time), and **the log row** (three faces) when the slot's time has arrived or passed: Loved it · Tried some · Not today. Before then the row shows **How to make →** (primary) and a small **Swap** ghost button. Past slots show the stamped face (tap again to change) and a tiny "Reaction?" link when relevant.
 - **Slot states:** upcoming (soft) · next (highlighted, slight lift) · logged (sticker stamped, card slightly muted) · empty (Pip explains the binding filter + "Loosen filters" action) · rejected (swap offered).
-- **Footer actions:** "Ask Pip" (opens chat), units toggle (quick), print/share (Pro).
+- **Footer actions:** "Ask Pip" (opens chat) and print/share (Pro). Units live in Me → Settings only (one place, no duplication).
 - **First run after onboarding:** plan generates automatically; while generating, cards show a gentle skeleton with Pip "thinking". If the free quota is already used server-side, show the quota note with the existing plan untouched.
 - **Under 4 months:** gentle education screen (readiness signs, WHO/AAP badges), no plan; library and "Can baby eat X?" remain.
 
@@ -139,7 +141,7 @@ Contract: the language model **parses intent only** (strict JSON, keyword fallba
 3. Meal time with a plan not logged (by slot window) — "Lunchtime! Sweet potato purée is on the table." [Open cook mode]
 4. Pantry gap for the next meal — "You're missing 1 thing for dinner." [See pantry]
 5. Food at rest — "Broccoli refused twice this week — I'll give it a rest." [Undo]
-6. Streak / allergen cleared celebration — "3 days fully logged — nice!"
+6. Allergen cleared celebration — "egg cleared!" (streaks are celebrated by the Praise card the moment a day is complete, see §4.1)
 7. Quota (free, after the plan exists) — gentle Pro note.
 Max one visible on Today; the rest are available in the chat as "Pip's notes".
 

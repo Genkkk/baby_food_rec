@@ -25,7 +25,8 @@ const SLOT_RING: Record<(typeof SLOT_ORDER)[number], string> = {
 import { SummaryStrip } from "@/components/today/summary-strip";
 import { TodayHeader } from "@/components/today/today-header";
 import { SourceLine } from "@/components/source-badge";
-import { Button, Card, CardTitle, EmptyState, SectionTitle, Segmented } from "@/components/ui";
+import { Button, Card, CardTitle, EmptyState, SectionTitle } from "@/components/ui";
+import { PraiseCard } from "@/components/today/praise-card";
 import { RECIPES } from "@/data/recipes";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
@@ -175,6 +176,7 @@ export default function TodayPage() {
       <SummaryStrip plan={state.plan} />
 
       <div className="no-print mt-3">
+        <PraiseCard />
         <NudgeRail />
       </div>
 
@@ -285,17 +287,6 @@ export default function TodayPage() {
         <Button variant="ghost" size="sm" onClick={openPip}>
           Ask Pip
         </Button>
-        <div className="w-44">
-          <Segmented
-            options={[
-              { value: "us", label: "US" },
-              { value: "metric", label: "Metric" },
-            ]}
-            value={profile.units}
-            onChange={(units) => app.updateProfile({ units })}
-            ariaLabel="Units"
-          />
-        </div>
         {app.isPro ? (
           <Button variant="ghost" size="sm" onClick={() => window.print()}>
             Print today

@@ -172,19 +172,10 @@ export function buildNudges(input: NudgeInput): Nudge[] {
     }
   }
 
-  // 6. Celebration — streak or a cleared allergen this week.
+  // 6. Celebration — a cleared allergen this week. (Streaks are celebrated by
+  // the PraiseCard on Today the moment a day is complete, not here.)
   const summary = weekSummary(logs, plan, exposures, now);
-  if (summary.streak >= 3) {
-    nudges.push({
-      id: "streak",
-      priority: 6,
-      tone: "mint",
-      mood: "excited",
-      title: summary.streak + " days in a row fully logged — nice!",
-      body: "The journal is getting rich; that's what makes tomorrow's plan smarter.",
-      actions: [{ label: "See the journal", kind: "link", href: "/journal" }],
-    });
-  } else if (summary.clearedThisWeek.length > 0) {
+  if (summary.clearedThisWeek.length > 0) {
     const c = summary.clearedThisWeek[0];
     nudges.push({
       id: "cleared-" + c.group,
