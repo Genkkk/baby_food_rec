@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import fs from "node:fs";
+import { kvEnabled, kvList, kvPush } from "@/lib/server/kv";
+import { dataFile } from "@/lib/server/doc-store";
 import path from "node:path";
 
 /**
@@ -11,7 +13,8 @@ import path from "node:path";
 
 export const runtime = "nodejs";
 
-const FILE = process.env.TINYTABLE_EVENTS_FILE ?? path.join(process.cwd(), ".data", "events.jsonl");
+const EVENTS_KEY = "tinytable:events";
+const FILE = process.env.TINYTABLE_EVENTS_FILE ?? dataFile("events.jsonl");
 
 function safeProps(p: unknown): Record<string, string | number | boolean> {
   if (!p || typeof p !== "object") return {};
@@ -37,8 +40,12 @@ export async function POST(req: Request) {
     .filter((e) => typeof e?.name === "string" && e.name.length <= 64)
     .map((e) => JSON.stringify({ d: deviceId, n: e.name, p: safeProps(e.props), t: typeof e.at === "string" ? e.at.slice(0, 30) : new Date().toISOString() }));
   try {
-    fs.mkdirSync(path.dirname(FILE), { recursive: true });
-    fs.appendFileSync(FILE, lines.join("\n") + "\n");
+    if (kvEnabled()) {
+      for (const line of lines) await kvPush(EVENTS_KEY, line);
+    } else {
+      fs.mkdirSync(path.dirname(FILE), { recursive: true });
+      fs.appendFileSync(FILE, lines.join("\n") + "\n");
+    }
   } catch (err) {
     return NextResponse.json({ ok: false, error: "storage_unavailable" }, { status: 507 });
   }
@@ -52,7 +59,7 @@ export async function GET(req: Request) {
   const counts: Record<string, number> = {};
   const byDay: Record<string, Record<string, number>> = {};
   try {
-    const text = fs.readFileSync(FILE, "utf8");
+    const text = kvEnabled() ? (await kvList(EVENTS_KEY)).join("\n") : fs.readFileSync(FILE, "utf8");
     for (const line of text.split("\n")) {
       if (!line) continue;
       try {

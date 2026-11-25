@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomInt } from "node:crypto";
+import { readDoc, writeDoc } from "@/lib/server/doc-store";
+import { kvEnabled } from "@/lib/server/kv";
 import {
   ALLERGEN_GROUPS,
   SLOT_ORDER,
@@ -131,6 +133,50 @@ export function createShare(
 export function getShare(token: string, opts: { file?: string; now?: Date } = {}): ShareRecord | null {
   if (!isValidToken(token)) return null;
   const rec = readShares(opts.file ?? sharesFile()).find((r) => r.token === token);
+  return rec && !isExpired(rec, opts.now ?? new Date()) ? rec : null;
+}
+
+// ---------- serverless variants (Redis when configured, files otherwise) ----------
+
+const SHARES_KEY = "tinytable:shares";
+
+export async function readSharesAsync(file: string = sharesFile()): Promise<ShareRecord[]> {
+  if (!kvEnabled()) return readShares(file);
+  const raw = await readDoc<unknown>(SHARES_KEY, file, []);
+  return Array.isArray(raw) ? raw.filter(isRecord) : [];
+}
+
+export async function writeSharesAsync(records: ShareRecord[], file: string = sharesFile()): Promise<void> {
+  if (!kvEnabled()) {
+    writeShares(records, file);
+    return;
+  }
+  await writeDoc(SHARES_KEY, file, records);
+}
+
+export async function createShareAsync(
+  snapshot: ShareSnapshot,
+  opts: { file?: string; now?: Date } = {},
+): Promise<ShareRecord> {
+  const now = opts.now ?? new Date();
+  const file = opts.file ?? sharesFile();
+  const live = pruneExpired(await readSharesAsync(file), now);
+  const taken = new Set(live.map((r) => r.token));
+  let token = newToken();
+  while (taken.has(token)) token = newToken();
+  const record: ShareRecord = {
+    token,
+    createdAt: now.toISOString(),
+    expiresAt: addDays(now, SHARE_TTL_DAYS).toISOString(),
+    snapshot,
+  };
+  await writeSharesAsync(capRecords([...live, record]), file);
+  return record;
+}
+
+export async function getShareAsync(token: string, opts: { file?: string; now?: Date } = {}): Promise<ShareRecord | null> {
+  if (!isValidToken(token)) return null;
+  const rec = (await readSharesAsync(opts.file ?? sharesFile())).find((r) => r.token === token);
   return rec && !isExpired(rec, opts.now ?? new Date()) ? rec : null;
 }
 

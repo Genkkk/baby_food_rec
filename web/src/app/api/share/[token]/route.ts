@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getShare } from "@/lib/share-store";
+import { getShareAsync } from "@/lib/share-store";
 
 /**
  * GET /api/share/<token> — the snapshot behind a link, or 404 when the link
@@ -13,7 +13,7 @@ const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET(_req: Request, ctx: { params: Promise<{ token: string }> }) {
   const { token } = await ctx.params;
-  const rec = getShare(token);
+  const rec = await getShareAsync(token);
   if (!rec) {
     return NextResponse.json(
       { error: "not_found", message: "This link has expired or never existed." },

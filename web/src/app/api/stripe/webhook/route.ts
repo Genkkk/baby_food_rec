@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
 import { PLANS, type Entitlement } from "@/lib/domain/billing";
+import { readDoc, writeDoc } from "@/lib/server/doc-store";
+import { ENTITLEMENTS_KEY, entitlementsFile } from "@/app/api/entitlement/route";
 
 /**
  * POST /api/stripe/webhook — the only place money turns into an entitlement
@@ -19,7 +21,7 @@ import { PLANS, type Entitlement } from "@/lib/domain/billing";
 
 export const runtime = "nodejs";
 
-const DEFAULT_FILE = path.join(process.cwd(), ".data", "entitlements.json");
+const DEFAULT_FILE = entitlementsFile();
 const TOLERANCE_SECONDS = 300;
 
 /** Resolved per call so tests (and env reloads) can redirect it. */
@@ -34,23 +36,12 @@ interface StoredEntry {
   updatedAt: string;
 }
 
-function loadStore(): Record<string, StoredEntry> {
-  try {
-    return JSON.parse(fs.readFileSync(storeFile(), "utf8")) as Record<string, StoredEntry>;
-  } catch {
-    return {};
-  }
+async function loadStore(): Promise<Record<string, StoredEntry>> {
+  return readDoc<Record<string, StoredEntry>>(ENTITLEMENTS_KEY, storeFile(), {});
 }
 
-function saveStore(store: Record<string, StoredEntry>): boolean {
-  try {
-    const file = storeFile();
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(store, null, 2));
-    return true;
-  } catch {
-    return false;
-  }
+async function saveStore(store: Record<string, StoredEntry>): Promise<boolean> {
+  return writeDoc(ENTITLEMENTS_KEY, storeFile(), store);
 }
 
 function hex(bytes: ArrayBuffer): string {
@@ -179,7 +170,7 @@ export async function POST(req: Request) {
       ? periodEndRaw.toISOString().slice(0, 10)
       : daysFrom(today, periodDays);
 
-  const store = loadStore();
+  const store = await loadStore();
   store[deviceId.slice(0, 64)] = {
     entitlement: {
       tier: "pro",
@@ -193,7 +184,7 @@ export async function POST(req: Request) {
     renewsAt: paidThrough,
     updatedAt: today.toISOString(),
   };
-  const stored = saveStore(store) ? 1 : 0;
+  const stored = (await saveStore(store)) ? 1 : 0;
 
   return NextResponse.json({ received: true, stored });
 }

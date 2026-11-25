@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createShare, validateSnapshot } from "@/lib/share-store";
+import { createShareAsync, validateSnapshot } from "@/lib/share-store";
 
 /**
  * POST /api/share — turn a day (or today + tomorrow) into a read-only link.
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const rec = createShare(result.snapshot);
+    const rec = await createShareAsync(result.snapshot);
     return NextResponse.json(
       { url: "/s/" + rec.token + "?host=1", token: rec.token, expiresAt: rec.expiresAt },
       { headers: NO_STORE },

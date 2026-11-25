@@ -1,25 +1,26 @@
 import { NextResponse } from "next/server";
-import fs from "node:fs";
-import path from "node:path";
 import type { Entitlement } from "@/lib/domain/billing";
+import { dataFile, readDoc } from "@/lib/server/doc-store";
 
 /**
  * GET /api/entitlement?deviceId=… — re-sync a device with what the webhook
- * stored server-side (TT-14 "Restore purchases"). Entitlements are written by
- * /api/stripe/webhook into .data/entitlements.json; nothing about the baby
- * is ever involved — just a device id and a tier.
+ * stored server-side (TT-14 "Restore purchases"). Entitlements live in a
+ * small JSON document (Redis when configured, .data/entitlements.json
+ * locally); nothing about the baby is ever involved — just a device id.
  */
 
 export const runtime = "nodejs";
 
-function storeFile(): string {
-  return process.env.TINYTABLE_ENTITLEMENTS_FILE ?? path.join(process.cwd(), ".data", "entitlements.json");
-}
+export const ENTITLEMENTS_KEY = "tinytable:entitlements";
 
-interface StoredEntry {
+export interface StoredEntry {
   entitlement: Entitlement;
   renewsAt: string;
   updatedAt: string;
+}
+
+export function entitlementsFile(): string {
+  return process.env.TINYTABLE_ENTITLEMENTS_FILE ?? dataFile("entitlements.json");
 }
 
 export async function GET(req: Request) {
@@ -27,15 +28,8 @@ export async function GET(req: Request) {
   if (!deviceId) {
     return NextResponse.json({ error: "missing_deviceId" }, { status: 400 });
   }
-
-  let entry: StoredEntry | undefined;
-  try {
-    const store = JSON.parse(fs.readFileSync(storeFile(), "utf8")) as Record<string, StoredEntry>;
-    entry = store[deviceId.slice(0, 64)];
-  } catch {
-    /* no store yet */
-  }
-
+  const store = await readDoc<Record<string, StoredEntry>>(ENTITLEMENTS_KEY, entitlementsFile(), {});
+  const entry = store[deviceId.slice(0, 64)];
   if (!entry?.entitlement) {
     return NextResponse.json({ entitlement: null });
   }

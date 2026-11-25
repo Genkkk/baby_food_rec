@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import fs from "node:fs";
-import path from "node:path";
+import { dataFile, readDoc, writeDoc } from "@/lib/server/doc-store";
 import { generatePlan, type AgentInput } from "@/lib/domain/agent";
 import { llmConfigured, narratePlan } from "@/lib/domain/llm";
 import { ageInMonths, isoDate } from "@/lib/domain/stages";
@@ -19,29 +18,20 @@ export const runtime = "nodejs";
 
 const FREE_GENERATIONS = 1;
 const FREE_SWAPS = 2;
-const FILE = process.env.TINYTABLE_QUOTA_FILE ?? path.join(process.cwd(), ".data", "quota.json");
+const QUOTA_KEY = "tinytable:quota";
+const QUOTA_FILE = process.env.TINYTABLE_QUOTA_FILE ?? dataFile("quota.json");
 
 interface QuotaDoc {
   gen: Record<string, number>;
   swaps: Record<string, number>;
 }
 
-function readQuota(): QuotaDoc {
-  try {
-    const parsed = JSON.parse(fs.readFileSync(FILE, "utf8")) as Partial<QuotaDoc>;
-    return { gen: parsed.gen ?? {}, swaps: parsed.swaps ?? {} };
-  } catch {
-    return { gen: {}, swaps: {} };
-  }
+function readQuota(): Promise<QuotaDoc> {
+  return readDoc<QuotaDoc>(QUOTA_KEY, QUOTA_FILE, { gen: {}, swaps: {} }).then((d) => ({ gen: d.gen ?? {}, swaps: d.swaps ?? {} }));
 }
 
-function writeQuota(doc: QuotaDoc): void {
-  try {
-    fs.mkdirSync(path.dirname(FILE), { recursive: true });
-    fs.writeFileSync(FILE, JSON.stringify(doc));
-  } catch {
-    /* read-only filesystem: quota stays advisory for this process */
-  }
+async function writeQuota(doc: QuotaDoc): Promise<void> {
+  await writeDoc(QUOTA_KEY, QUOTA_FILE, doc);
 }
 
 interface PlanBody {
@@ -86,7 +76,7 @@ export async function POST(req: Request) {
 
   const deviceId = req.headers.get("x-device-id") ?? "anonymous";
   const date = body.date && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : isoDate();
-  const quota = readQuota();
+  const quota = await readQuota();
   const genKey = deviceId + ":" + date;
   const swapKey = genKey;
   const isSwap = body.slotFocus != null;
@@ -146,10 +136,10 @@ export async function POST(req: Request) {
   }
 
   // Count after a successful generation/swap.
-  const after = readQuota();
+  const after = await readQuota();
   if (!isSwap) after.gen[genKey] = (after.gen[genKey] ?? 0) + 1;
   else after.swaps[swapKey] = (after.swaps[swapKey] ?? 0) + 1;
-  writeQuota(after);
+  await writeQuota(after);
 
   return NextResponse.json({
     plan,

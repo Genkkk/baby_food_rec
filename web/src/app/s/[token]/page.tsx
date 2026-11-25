@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ShareExpired, SharedTable, possessive } from "@/components/share/shared-table";
-import { getShare } from "@/lib/share-store";
+import { getShareAsync } from "@/lib/share-store";
 
 /**
  * /s/<token> — the public, read-only "Tonight's table" (TT-06). Outside the
@@ -19,7 +19,7 @@ type RouteContext = {
 
 export async function generateMetadata({ params }: Pick<RouteContext, "params">): Promise<Metadata> {
   const { token } = await params;
-  const rec = getShare(token);
+  const rec = await getShareAsync(token);
   const name = rec?.snapshot.babyName?.trim();
   return {
     title: name ? possessive(name) + " table" : rec ? rec.snapshot.title : "Shared table",
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Pick<RouteContext, "params">)
 
 export default async function SharedTablePage({ params, searchParams }: RouteContext) {
   const [{ token }, query] = await Promise.all([params, searchParams]);
-  const rec = getShare(token);
+  const rec = await getShareAsync(token);
   if (!rec) return <ShareExpired />;
   return (
     <SharedTable
