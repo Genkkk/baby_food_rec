@@ -684,3 +684,41 @@ Impact 1–5 (5 = moves retention or safety materially) · Effort S ≤ 1 day ·
 > Product docs referenced: [01-market-research.md](01-market-research.md) · [02-prd.md](02-prd.md) · [03-user-stories.md](03-user-stories.md) · [05-agentic-ux-brief.md](05-agentic-ux-brief.md) · [web/README.md](../../web/README.md)
 
 
+
+---
+
+## D. Implementation status (2026-11-25)
+
+Every item TT-01..TT-27 shipped in `d91e304` except where noted. Mount points: Today = PraiseCard → TomorrowCard (Share) → WelcomeBack → HealthMoments → NudgeRail → InstallCard; footer = Ask Pip · Plan the week (/week) · Share today's table · Print. Me = Babies → Time budget → Daycare → Reminders → learned/editors → Backup & restore → Exit survey → Pro (restore purchases) → Pediatrician summary (free) → Privacy.
+
+| ID | Status | Where |
+|---|---|---|
+| TT-01 | shipped | manifest + sw.js + PwaRegister/InstallCard/ReminderSettings |
+| TT-02 | shipped | LogSheet reaction → "Yes, mark {group}" + Undo |
+| TT-03 | shipped | app-state applies learnedFromLogs on save; Journal "Pip learned" |
+| TT-04 | shipped | SourceBadge links + CDC |
+| TT-05 | shipped | lib/track → /api/events (deviceId only, JSONL) |
+| TT-06 | shipped | /api/share, /s/[token], ShareButton |
+| TT-07 | shipped | visits.ts, VisitPrepCard (free one-pager) |
+| TT-08 | shipped | on-device generatePlan fallback (use-planner, week-planner) |
+| TT-09 | shipped | /week (Pro), 7-day strip, consolidated shopping, variety across days |
+| TT-10 | shipped | DaycareSettings + PackNote on lunch |
+| TT-11 | shipped | WelcomeBackCard |
+| TT-12 | shipped | exposures.lastServedDate + maintenance nudge (6.5) |
+| TT-13 | partial | encrypted backup/restore shipped; accounts/sync still a follow-up |
+| TT-14 | partial | Stripe boundary + honest trials + persistent quota; needs live keys + a Stripe CLI smoke test |
+| TT-15 | shipped | allergen order override with Undo |
+| TT-16 | shipped | observation copy + nudge wording |
+| TT-17 | shipped | one-tap log + Undo / Add note |
+| TT-18 | shipped | landing lookup, prices, trust row, FAQ JSON-LD |
+| TT-19 | shipped | /foods/[id] × 119 (SSG from the real engine) |
+| TT-20 | shipped | Stage 4 to 36 mo + graduation card |
+| TT-21 | shipped | sick mode (planner filter + card) |
+| TT-22 | shipped | texture ladder card + planner preference |
+| TT-23 | shipped | batch session + freezer on /week |
+| TT-24 | shipped | travel mode = no-cook/≤10 min picks |
+| TT-25 | shipped | exit survey (7-day absence, 30-day re-ask gate) |
+| TT-26 | shipped | time budget picker → planner filter |
+| TT-27 | shipped | siblings switcher (full state per child) |
+
+Deliberately not done: allergen data on public share links (privacy), real push (needs accounts), a Stripe smoke test (needs keys).
