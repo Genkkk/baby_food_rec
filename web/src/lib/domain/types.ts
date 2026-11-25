@@ -229,7 +229,14 @@ export interface BabyProfile {
   dislikedFoodIds: string[];
   likedFoodIds: string[];
   units: "us" | "metric";
+  /** Texture step on the 9-month ladder (TT-22): 1 mash · 2 soft pieces · 3 finger food. */
+  textureStep?: 1 | 2 | 3;
+  /** Weeknight time budget in minutes (TT-26). */
+  timeBudget?: 10 | 20 | 40;
 }
+
+/** Transient life modes that change what Pip plans (TT-21, TT-24). */
+export type AppMode = "sick" | "travel";
 
 export type ExposureStatus = "untried" | "observing" | "cleared" | "reacted";
 
@@ -242,6 +249,8 @@ export interface AllergenExposure {
   note?: string;
   /** ISO date the status was last changed (reaction / cleared). */
   resolvedAt?: string;
+  /** ISO date a meal containing this group was last served (maintenance, TT-12). */
+  lastServedDate?: string;
 }
 
 /** A rule-engine verdict for one candidate recipe. */

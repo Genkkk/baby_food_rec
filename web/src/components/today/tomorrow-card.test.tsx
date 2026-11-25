@@ -3,12 +3,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppStateProvider, useApp } from "@/lib/app-state";
 import { TomorrowCard } from "./tomorrow-card";
 import { localIsoDate } from "@/lib/domain/tracking";
+import { nextDay } from "@/lib/domain/tomorrow";
 import type { DayPlan } from "@/lib/domain/types";
 
 const KEY = "tinytable.state.v2";
-const today = "2026-11-24";
-const tomorrow = "2026-11-25";
-const NOW = new Date("2026-11-24T20:30:00");
+// Dates are relative to the real clock: app-state promotes a "tomorrow"
+// plan whose date has arrived, so a hard-coded date would break at midnight.
+const today = localIsoDate(new Date());
+const tomorrow = nextDay(today);
+const NOW = new Date(today + "T20:30:00");
 
 const plan: DayPlan = {
   date: today,
@@ -31,7 +34,7 @@ function seed(over: Record<string, unknown> = {}) {
     version: 2, deviceId: "t",
     profile: { name: "Milo", birthDate: "2026-02-24", feedingApproach: "mixed", dietStyle: "none", allergenAvoid: [], dislikedFoodIds: [], likedFoodIds: [], units: "us" },
     onboardedAt: today, consentAcceptedAt: today, plan, history: [], logs, exposures: [],
-    savedRecipeIds: [], pantryFoodIds: ["sweet-potato"], entitlement: { tier: "pro", since: today, plan: "yearly", expiresAt: "2027-11-24" },
+    savedRecipeIds: [], pantryFoodIds: ["sweet-potato"], entitlement: { tier: "pro", since: today, plan: "yearly", expiresAt: nextDay(nextDay(nextDay(nextDay(nextDay(nextDay(nextDay(nextDay(today)))))))) },
     usage: null, trialStartedAt: null, rejected: null, praise: { dismissedOn: today, earned: [1] },
     tomorrowPlan, shopping: { date: tomorrow, checked: [] },
     ...over,

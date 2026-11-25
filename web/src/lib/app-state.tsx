@@ -21,9 +21,13 @@ import {
 } from "react";
 import { FREE_ENTITLEMENT, isProActive, type Entitlement } from "@/lib/domain/billing";
 import { localIsoDate } from "@/lib/domain/tracking";
+import { setTrackDeviceId } from "@/lib/track";
+import { RECIPES } from "@/data/recipes";
+import { foodIndex } from "@/data/foods";
 import type {
   AllergenExposure,
   AllergenGroup,
+  AppMode,
   BabyProfile,
   DayPlan,
   MealLog,
@@ -32,6 +36,8 @@ import type {
 } from "@/lib/domain/types";
 
 const STORAGE_KEY = "tinytable.state.v2";
+/** Siblings: { activeId, docs: { childId: state } }. The active child's state lives in STORAGE_KEY. */
+const CHILDREN_KEY = "tinytable.children";
 
 export interface TinyTableState {
   version: 2;
@@ -56,6 +62,16 @@ export interface TinyTableState {
   tomorrowPlan: DayPlan | null;
   /** Shopping-list checks for tomorrow's plan: { plan date, checked food ids }. */
   shopping: { date: string; checked: string[] } | null;
+  /** Transient life mode that changes what Pip plans (TT-21 sick, TT-24 travel). */
+  mode: { kind: AppMode; since: string } | null;
+  /** Daycare weeks (TT-10): weekday indexes 0=Sun…6=Sat, nut-free classroom, who handles lunch. */
+  daycare: { days: number[]; nutFree: boolean; lunch: "packed" | "daycare" } | null;
+  /** Pediatrician's introduction order override (TT-15); null = evidence priority. */
+  allergenOrder: AllergenGroup[] | null;
+  /** Lapse capture (TT-25). */
+  lapse: { askedAt: string; reason?: string; pausedUntil?: string } | null;
+  /** This child's stable id (siblings are kept per child, see CHILDREN_KEY). */
+  childId: string;
 }
 
 function makeId(): string {
@@ -83,6 +99,11 @@ export function initialState(): TinyTableState {
     praise: { dismissedOn: null, earned: [] },
     tomorrowPlan: null,
     shopping: null,
+    mode: null,
+    daycare: null,
+    allergenOrder: null,
+    lapse: null,
+    childId: makeId(),
   };
 }
 
@@ -102,6 +123,11 @@ function loadState(): TinyTableState {
       praise: { dismissedOn: parsed.praise?.dismissedOn ?? null, earned: Array.isArray(parsed.praise?.earned) ? parsed.praise.earned : [] },
       tomorrowPlan: parsed.tomorrowPlan ?? null,
       shopping: parsed.shopping && Array.isArray(parsed.shopping.checked) ? parsed.shopping : null,
+      mode: parsed.mode && (parsed.mode.kind === "sick" || parsed.mode.kind === "travel") ? parsed.mode : null,
+      daycare: parsed.daycare && Array.isArray(parsed.daycare.days) ? parsed.daycare : null,
+      allergenOrder: Array.isArray(parsed.allergenOrder) ? parsed.allergenOrder : null,
+      lapse: parsed.lapse ?? null,
+      childId: typeof parsed.childId === "string" ? parsed.childId : base.childId,
       entitlement: { ...FREE_ENTITLEMENT, ...parsed.entitlement },
       version: 2,
     };
@@ -170,6 +196,24 @@ interface AppStateCtx {
   usageLeftFor: (date: string) => number;
   /** Hide today's praise card (it comes back tomorrow). */
   dismissPraise: () => void;
+  /** Life modes (sick / travel) that change planning (TT-21, TT-24). */
+  mode: AppMode | null;
+  setMode: (kind: AppMode | null) => void;
+  /** Daycare weeks (TT-10). */
+  daycare: TinyTableState["daycare"];
+  setDaycare: (d: TinyTableState["daycare"]) => void;
+  /** Pediatrician's introduction order override (TT-15). */
+  allergenOrder: AllergenGroup[] | null;
+  setAllergenOrder: (order: AllergenGroup[] | null) => void;
+  /** Lapse capture (TT-25). */
+  lapse: TinyTableState["lapse"];
+  setLapse: (l: TinyTableState["lapse"]) => void;
+  /** Siblings (TT-27): every child kept as its own full state; one is active. */
+  children: { id: string; name: string; birthDate: string; onboarded: boolean }[];
+  currentChildId: string;
+  switchChild: (id: string) => void;
+  startNewChild: () => void;
+  removeChild: (id: string) => void;
   /** Record streak tiers (in days) that have been celebrated. */
   earnPraise: (tiers: number[]) => void;
   introduceAllergen: (group: AllergenGroup, date?: string) => void;
@@ -188,13 +232,47 @@ interface AppStateCtx {
 
 const Ctx = createContext<AppStateCtx | null>(null);
 
+interface ChildrenDoc {
+  activeId: string;
+  docs: Record<string, TinyTableState>;
+}
+
+function loadChildren(): ChildrenDoc {
+  try {
+    const raw = window.localStorage.getItem(CHILDREN_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ChildrenDoc>;
+      return { activeId: parsed.activeId ?? "", docs: parsed.docs ?? {} };
+    }
+  } catch {
+    /* first run */
+  }
+  return { activeId: "", docs: {} };
+}
+
+function saveChildren(doc: ChildrenDoc): void {
+  try {
+    window.localStorage.setItem(CHILDREN_KEY, JSON.stringify(doc));
+  } catch {
+    /* storage full — siblings stay in memory for this session */
+  }
+}
+
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<TinyTableState>(() => initialState());
   const [hydrated, setHydrated] = useState(false);
   const [, setTick] = useState(0);
+  const [childrenDocs, setChildrenDocs] = useState<ChildrenDoc>({ activeId: "", docs: {} });
 
   useEffect(() => {
-    setState(loadState());
+    const loaded = loadState();
+    setTrackDeviceId(loaded.deviceId);
+    const kids = loadChildren();
+    kids.docs[loaded.childId] = loaded;
+    kids.activeId = loaded.childId;
+    saveChildren(kids);
+    setChildrenDocs(kids);
+    setState(loaded);
     setHydrated(true);
   }, []);
 
@@ -209,6 +287,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Keep this child's snapshot in the siblings doc so switching is lossless.
+      const kids = loadChildren();
+      const changed = kids.docs[state.childId] !== state;
+      kids.docs[state.childId] = state;
+      kids.activeId = state.childId;
+      saveChildren(kids);
+      if (changed) setChildrenDocs(kids);
     } catch {
       // storage full/blocked — the app still works in-memory
     }
@@ -294,9 +379,21 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
                 action: input.amount === "none" ? "rejected" : "served",
               }
             : null;
+          // Maintenance (TT-12): remember when each allergen group in this
+          // meal was last served, so Pip can nudge "egg in 9 days?".
+          const recipe = input.recipeId ? RECIPES.find((r) => r.id === input.recipeId) : null;
+          const servedGroups = new Set<AllergenGroup>();
+          for (const id of [...(recipe?.ingredients.map((i) => i.foodId) ?? []), ...input.foodIds]) {
+            const g = foodIndex().get(id)?.allergenGroup;
+            if (g) servedGroups.add(g);
+          }
+          const exposures = servedGroups.size
+            ? s.exposures.map((e) => (servedGroups.has(e.group) && input.amount !== "none" ? { ...e, lastServedDate: input.date } : e))
+            : s.exposures;
           return {
             ...s,
             logs,
+            exposures,
             history: historyEntry ? [historyEntry, ...s.history].slice(0, 400) : s.history,
           };
         });
@@ -406,6 +503,44 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       rejectedToday: state.rejected?.date === today ? state.rejected.slots : [],
       isRejected: (slot) => state.rejected?.date === today && state.rejected.slots.includes(slot),
       dismissPraise: () => patch((s) => ({ ...s, praise: { ...s.praise, dismissedOn: today } })),
+      mode: state.mode?.kind ?? null,
+      setMode: (kind) => patch((s) => ({ ...s, mode: kind ? { kind, since: today } : null })),
+      daycare: state.daycare,
+      setDaycare: (d) => patch((s) => ({ ...s, daycare: d })),
+      allergenOrder: state.allergenOrder,
+      setAllergenOrder: (order) => patch((s) => ({ ...s, allergenOrder: order })),
+      lapse: state.lapse,
+      setLapse: (l) => patch((s) => ({ ...s, lapse: l })),
+      children: Object.values(childrenDocs.docs)
+        .map((d) => ({ id: d.childId, name: d.profile?.name || "New baby", birthDate: d.profile?.birthDate ?? "", onboarded: !!d.profile }))
+        .sort((a, b) => Number(b.onboarded) - Number(a.onboarded)),
+      currentChildId: state.childId,
+      switchChild: (id) => {
+        if (id === state.childId) return;
+        const kids = loadChildren();
+        kids.docs[state.childId] = state;
+        const next = kids.docs[id];
+        if (!next) return;
+        kids.activeId = id;
+        saveChildren(kids);
+        setChildrenDocs(kids);
+        setState(next);
+      },
+      startNewChild: () => {
+        const kids = loadChildren();
+        kids.docs[state.childId] = state;
+        saveChildren(kids);
+        setChildrenDocs(kids);
+        setState(initialState());
+      },
+      removeChild: (id) => {
+        const kids = loadChildren();
+        delete kids.docs[id];
+        if (kids.activeId === id) kids.activeId = Object.keys(kids.docs)[0] ?? "";
+        saveChildren(kids);
+        setChildrenDocs(kids);
+        if (id === state.childId) setState(kids.activeId ? kids.docs[kids.activeId] : initialState());
+      },
       earnPraise: (tiers) =>
         patch((s) => ({
           ...s,

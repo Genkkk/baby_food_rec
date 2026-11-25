@@ -71,6 +71,12 @@ export interface AgentInput {
   slotFocus?: MealSlot | null;
   /** Swap mode: recipe ids to exclude (e.g. the one being swapped away). */
   excludeRecipeIds?: string[];
+  /** Weeknight time budget in minutes (TT-26): meals longer than this are filtered. */
+  timeBudgetMin?: number;
+  /** Texture step on the 9-month ladder (TT-22): 1 mash · 2 soft pieces · 3 finger food. */
+  textureStep?: 1 | 2 | 3;
+  /** Life mode (TT-21 sick, TT-24 travel): gentle / no-cook picks only. */
+  mode?: "sick" | "travel";
 }
 
 export interface AgentOutput {

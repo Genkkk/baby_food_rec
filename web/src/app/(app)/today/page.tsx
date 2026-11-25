@@ -182,6 +182,12 @@ export default function TodayPage() {
         <NudgeRail />
       </div>
 
+      {planner.offline ? (
+        <p className="mt-3 rounded-input border-2 border-sky bg-sky-soft/70 px-3 py-2 text-[13px] font-bold text-sky-deep">
+          Offline plan — Pip planned this on your phone with the same safety rules. It re-syncs when you&apos;re back online.
+        </p>
+      ) : null}
+
       {planner.error ? (
         <p
           role="alert"

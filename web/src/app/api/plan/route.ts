@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import fs from "node:fs";
+import path from "node:path";
 import { generatePlan, type AgentInput } from "@/lib/domain/agent";
 import { llmConfigured, narratePlan } from "@/lib/domain/llm";
 import { ageInMonths, isoDate } from "@/lib/domain/stages";
@@ -7,26 +9,39 @@ import type { AllergenExposure, BabyProfile, PlanHistoryEntry } from "@/lib/doma
 /**
  * POST /api/plan — runs the guardrailed recommendation agent server-side.
  *
- * Quota: in-memory per-device daily counter (v1; durable store in v2). The
- * free tier gets FREE_DAILY_PLANS generations/day, Pro unlimited. Client
- * displays its own copy of usage; the server counter is the backstop.
+ * Quota (free tier): one generation per PLANNED day and two swaps per plan,
+ * counted per device in a small JSON file so it survives deploys (TT-14).
+ * Pro (client-asserted until accounts exist) is unlimited. Swaps are cheap
+ * personalization, not generations, so they have their own counter.
  */
 
 export const runtime = "nodejs";
 
-const FREE_LIMIT = 1;
-// Quota is per PLANNED day, not per request day: planning tomorrow the
-// evening before uses tomorrow's free plan (and the morning after shows the
-// table already set).
-const counters = new Map<string, number>();
+const FREE_GENERATIONS = 1;
+const FREE_SWAPS = 2;
+const FILE = process.env.TINYTABLE_QUOTA_FILE ?? path.join(process.cwd(), ".data", "quota.json");
 
-function remaining(deviceId: string, planDate: string): number {
-  return Math.max(0, FREE_LIMIT - (counters.get(deviceId + ":" + planDate) ?? 0));
+interface QuotaDoc {
+  gen: Record<string, number>;
+  swaps: Record<string, number>;
 }
 
-function bump(deviceId: string, planDate: string): void {
-  const key = deviceId + ":" + planDate;
-  counters.set(key, (counters.get(key) ?? 0) + 1);
+function readQuota(): QuotaDoc {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(FILE, "utf8")) as Partial<QuotaDoc>;
+    return { gen: parsed.gen ?? {}, swaps: parsed.swaps ?? {} };
+  } catch {
+    return { gen: {}, swaps: {} };
+  }
+}
+
+function writeQuota(doc: QuotaDoc): void {
+  try {
+    fs.mkdirSync(path.dirname(FILE), { recursive: true });
+    fs.writeFileSync(FILE, JSON.stringify(doc));
+  } catch {
+    /* read-only filesystem: quota stays advisory for this process */
+  }
 }
 
 interface PlanBody {
@@ -37,6 +52,9 @@ interface PlanBody {
   pantryFoodIds?: string[];
   slotFocus?: AgentInput["slotFocus"];
   excludeRecipeIds?: string[];
+  timeBudgetMin?: number;
+  textureStep?: 1 | 2 | 3;
+  mode?: "sick" | "travel";
   pro?: boolean; // client asserts active entitlement; server re-checks in v2
 }
 
@@ -52,15 +70,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "profile_required" }, { status: 400 });
   }
 
-  // US-04: solids guidance starts ~6 months; under 4 months we refuse to plan
-  // at all — education screen instead (WHO/AAP-aligned), enforced server-side.
+  // Solids guidance starts ~6 months; under 4 months we refuse to plan at
+  // all — education screen instead (WHO/AAP-aligned), enforced server-side.
   const babyAge = ageInMonths(body.profile.birthDate);
   if (babyAge < 4) {
     return NextResponse.json(
       {
         error: "too_young_for_solids",
-        message:
-          "Solids start around 6 months (WHO/AAP). No meal plans before 4 months — showing readiness guidance instead.",
+        message: "Solids start around 6 months (WHO/AAP). No meal plans before 4 months — showing readiness guidance instead.",
         ageMonths: babyAge,
       },
       { status: 422 },
@@ -69,25 +86,39 @@ export async function POST(req: Request) {
 
   const deviceId = req.headers.get("x-device-id") ?? "anonymous";
   const date = body.date && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : isoDate();
-
-  // Swap calls (slotFocus) are cheap personalization, not new generations —
-  // they only count against the free quota when the day's plan is missing.
+  const quota = readQuota();
+  const genKey = deviceId + ":" + date;
+  const swapKey = genKey;
   const isSwap = body.slotFocus != null;
-  if (!isSwap && !body.pro && remaining(deviceId, date) <= 0) {
-    // US-36: graceful quota wall with a reset hint (UTC day boundary).
-    const resetAt = new Date();
-    resetAt.setUTCDate(resetAt.getUTCDate() + 1);
-    resetAt.setUTCHours(0, 0, 0, 0);
-    return NextResponse.json(
-      {
-        error: "quota_exhausted",
-        message: "Free plan generations are used up for today.",
-        upgradeUrl: "/pricing",
-        remainingToday: 0,
-        resetAt: resetAt.toISOString(),
-      },
-      { status: 429, headers: { "X-RateLimit-Reset": String(Math.floor(resetAt.getTime() / 1000)) } },
-    );
+
+  const resetAt = new Date(date + "T00:00:00Z");
+  resetAt.setUTCDate(resetAt.getUTCDate() + 1);
+
+  if (!body.pro) {
+    if (!isSwap && (quota.gen[genKey] ?? 0) >= FREE_GENERATIONS) {
+      return NextResponse.json(
+        {
+          error: "quota_exhausted",
+          message: "Free plan generations are used up for this day.",
+          upgradeUrl: "/pricing",
+          remainingToday: 0,
+          resetAt: resetAt.toISOString(),
+        },
+        { status: 429, headers: { "X-RateLimit-Reset": String(Math.floor(resetAt.getTime() / 1000)) } },
+      );
+    }
+    if (isSwap && (quota.swaps[swapKey] ?? 0) >= FREE_SWAPS) {
+      return NextResponse.json(
+        {
+          error: "swap_quota_exhausted",
+          message: "Free plan swaps are used up for this day (2 per plan).",
+          upgradeUrl: "/pricing",
+          remainingToday: 0,
+          resetAt: resetAt.toISOString(),
+        },
+        { status: 403, headers: { "X-RateLimit-Reset": String(Math.floor(resetAt.getTime() / 1000)) } },
+      );
+    }
   }
 
   const input: AgentInput = {
@@ -98,6 +129,9 @@ export async function POST(req: Request) {
     pantryFoodIds: Array.isArray(body.pantryFoodIds) ? body.pantryFoodIds : undefined,
     slotFocus: body.slotFocus ?? null,
     excludeRecipeIds: body.excludeRecipeIds,
+    timeBudgetMin: typeof body.timeBudgetMin === "number" ? body.timeBudgetMin : undefined,
+    textureStep: body.textureStep ?? body.profile.textureStep,
+    mode: body.mode,
   };
 
   let { plan, guardrailNotes } = generatePlan(input);
@@ -111,11 +145,16 @@ export async function POST(req: Request) {
     });
   }
 
-  if (!isSwap) bump(deviceId, date);
+  // Count after a successful generation/swap.
+  const after = readQuota();
+  if (!isSwap) after.gen[genKey] = (after.gen[genKey] ?? 0) + 1;
+  else after.swaps[swapKey] = (after.swaps[swapKey] ?? 0) + 1;
+  writeQuota(after);
 
   return NextResponse.json({
     plan,
     guardrailNotes,
-    remainingToday: body.pro ? null : remaining(deviceId, date),
+    remainingToday: body.pro ? null : Math.max(0, FREE_GENERATIONS - (after.gen[genKey] ?? 0)),
+    swapsLeft: body.pro ? null : Math.max(0, FREE_SWAPS - (after.swaps[swapKey] ?? 0)),
   });
 }
