@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Me §4.7 — the Pro-gated pediatrician summary. Prints a hidden one-pager
- * built from pediatricianSummary() (pure, @/lib/domain/tracking).
+ * Me §4.7 — the pediatrician summary (free: safety is never paywalled).
+ * Prints a hidden one-pager built from pediatricianSummary() (pure,
+ * @/lib/domain/tracking).
  */
 
 import { useEffect, useState } from "react";
-import { PaywallSheet } from "@/components/pricing/pricing-sheet";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { useApp } from "@/lib/app-state";
@@ -15,8 +15,7 @@ import { ALLERGEN_LABELS } from "@/lib/domain/types";
 import { formatDateLong, slotLabel } from "@/lib/format";
 
 export function PediatricianCard() {
-  const { state, isPro } = useApp();
-  const [paywallOpen, setPaywallOpen] = useState(false);
+  const { state } = useApp();
   const [printing, setPrinting] = useState(false);
   const profile = state.profile;
 
@@ -29,28 +28,6 @@ export function PediatricianCard() {
   }, [printing]);
 
   if (!profile) return null;
-
-  if (!isPro) {
-    return (
-      <Card className="p-5">
-        <CardTitle sub="Pro">Pediatrician summary</CardTitle>
-        <p className="mt-2 text-[13px] leading-relaxed text-cocoa-soft">
-          A one-page feeding record — allergen introductions, flagged reactions and how meals
-          have been going — to hand over at checkups.
-        </p>
-        <div className="mt-4">
-          <Button variant="secondary" size="sm" onClick={() => setPaywallOpen(true)}>
-            Unlock with Pro
-          </Button>
-        </div>
-        <PaywallSheet
-          open={paywallOpen}
-          onClose={() => setPaywallOpen(false)}
-          reason="Printable pediatrician summaries are part of Pro."
-        />
-      </Card>
-    );
-  }
 
   const summary = pediatricianSummary(profile, state.exposures, state.logs, state.history);
 

@@ -91,9 +91,10 @@ export function buildScheduler(
   avoid: AllergenGroup[],
   startDate: string,
   days = 14,
+  order?: readonly AllergenGroup[] | null,
 ): SchedulerDay[] {
   const cleared = PRIORITY_ORDER.filter((g) => exposures.some((e) => e.group === g && e.status === "cleared") && !avoid.includes(g));
-  const pending = PRIORITY_ORDER.filter(
+  const pending = resolveOrder(order).filter(
     (g) => !exposures.some((e) => e.group === g && e.status !== "reacted") && !avoid.includes(g),
   );
   const observingToday = exposures.some((e) => e.status === "observing");
@@ -118,14 +119,67 @@ export function buildScheduler(
   return out;
 }
 
-/** The recommended next allergen to introduce (null = none possible). */
+/**
+ * "Pediatrician said X first?" (TT-15) — the priority order with `group`
+ * moved to the front. The one-new-allergen-per-day rule is untouched; only
+ * the sequence changes.
+ */
+export function orderWithFirst(group: AllergenGroup): AllergenGroup[] {
+  return [group, ...PRIORITY_ORDER.filter((g) => g !== group)];
+}
+
+/** A usable priority list from a stored order: keep its sequence, drop junk, append anything missing. */
+export function resolveOrder(order?: readonly AllergenGroup[] | null): AllergenGroup[] {
+  if (!order || order.length === 0) return PRIORITY_ORDER;
+  const out: AllergenGroup[] = [];
+  for (const g of order) {
+    if (ALLERGEN_GROUPS.includes(g) && !out.includes(g)) out.push(g);
+  }
+  for (const g of PRIORITY_ORDER) if (!out.includes(g)) out.push(g);
+  return out;
+}
+
+/** The recommended next allergen to introduce (null = none possible). `order` overrides the default priority. */
 export function nextToIntroduce(
   exposures: AllergenExposure[],
   avoid: AllergenGroup[],
+  order?: readonly AllergenGroup[] | null,
 ): AllergenGroup | null {
   if (!canIntroduceNewToday(exposures)) return null;
   const done = new Set([...exposures.map((e) => e.group), ...avoid]);
-  return PRIORITY_ORDER.find((g) => !done.has(g)) ?? null;
+  return resolveOrder(order).find((g) => !done.has(g)) ?? null;
+}
+
+/** Foods that carry a Big-9 group — so "we have egg" can widen to the foods the pantry knows. */
+export function foodsForGroup(group: AllergenGroup): string[] {
+  return FOODS.filter((f) => f.allergenGroup === group).map((f) => f.id);
+}
+
+/** Days a cleared group may go unserved before Pip nudges — 2–3× a week means never a full week off. */
+export const MAINTENANCE_INTERVAL_DAYS = 7;
+
+export interface MaintenanceDue {
+  group: AllergenGroup;
+  /** Days since the last serving after clearing (or since it was cleared, if never served since). */
+  daysSince: number;
+  /** Null when the group has not been served since it was cleared. */
+  lastServedDate: string | null;
+}
+
+/**
+ * Maintenance check (TT-12): cleared groups that have gone a week without
+ * being served, or were never served after being cleared. Most overdue first.
+ */
+export function maintenanceDue(exposures: AllergenExposure[], today: Date = new Date()): MaintenanceDue[] {
+  const out: MaintenanceDue[] = [];
+  for (const e of exposures) {
+    if (e.status !== "cleared") continue;
+    const clearedOn = e.resolvedAt ?? e.firstTriedDate;
+    const servedAfter = e.lastServedDate !== undefined && e.lastServedDate >= clearedOn ? e.lastServedDate : null;
+    const since = daysSince(servedAfter ?? clearedOn, today);
+    if (since >= MAINTENANCE_INTERVAL_DAYS) out.push({ group: e.group, daysSince: since, lastServedDate: servedAfter });
+  }
+  return out.sort((x, y) => y.daysSince - x.daysSince);
 }
 
 /** Find a spotlight recipe (tagged allergen-first) that introduces a group. */

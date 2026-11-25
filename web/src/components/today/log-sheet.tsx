@@ -16,6 +16,10 @@ import { PipBubble } from "@/components/pip/pip-bubble";
 import { SourceLine } from "@/components/source-badge";
 import { Button, Confetti, Sheet, TextInput, Toggle } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
+import { useAllergenActions } from "@/components/journal/use-allergen-actions";
+import { foodIndex } from "@/data/foods";
+import { RECIPES } from "@/data/recipes";
+import { track } from "@/lib/track";
 import { foodsInRecipe } from "@/lib/domain/tracking";
 import { ALLERGEN_LABELS, type AllergenGroup, type LogAmount, type LogSlot } from "@/lib/domain/types";
 import { LOG_FACE_LABELS, formatDateShort, recipeName, slotLabel } from "@/lib/format";
@@ -45,6 +49,8 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
   const [note, setNote] = useState("");
   const [phase, setPhase] = useState<"form" | "saved">("form");
   const [savedFirstTaste, setSavedFirstTaste] = useState<AllergenGroup | null>(null);
+  const { markReacted } = useAllergenActions();
+  const [markedGroup, setMarkedGroup] = useState<AllergenGroup | null>(null);
 
   // A re-open (closed -> open) resets to the new preset. We deliberately do
   // NOT react to presetAmount changes while open: the parent derives it from
@@ -71,7 +77,25 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
       ? pick.introducesAllergen
       : null;
 
+  // TT-02: when a reaction is logged, the meal's only plausible allergen
+  // group is offered for one-tap exclusion — the safety promise holds on
+  // the most-traumatic path too.
+  const candidateGroup = (() => {
+    if (firstTaste) return firstTaste;
+    if (!recipeId) return null;
+    const recipe = RECIPES.find((r) => r.id === recipeId);
+    if (!recipe) return null;
+    const groups = new Set<AllergenGroup>();
+    for (const ing of recipe.ingredients) {
+      const g = foodIndex().get(ing.foodId)?.allergenGroup;
+      if (g) groups.add(g);
+    }
+    const untried = [...groups].filter((g) => !app.state.profile?.allergenAvoid.includes(g));
+    return untried.length === 1 ? untried[0] : null;
+  })();
+
   const save = () => {
+    track("meal_logged", { reaction, amount });
     app.logMeal({
       date,
       mealSlot: slot,
@@ -142,6 +166,45 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
               </Link>
             </PipBubble>
           </div>
+          {candidateGroup && markedGroup !== candidateGroup ? (
+            <div className="mt-3 rounded-2xl border-2 border-berry bg-paper p-3">
+              <p className="text-[14px] font-bold text-cocoa">
+                Mark {shortAllergen(candidateGroup)} as reacted? Every plan will skip it until you clear it.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button
+                  variant="berry"
+                  size="sm"
+                  onClick={() => {
+                    track("reaction_marked", { group: candidateGroup });
+                    markReacted(candidateGroup, reactionNote.trim() || undefined);
+                    setMarkedGroup(candidateGroup);
+                  }}
+                >
+                  Yes, mark {shortAllergen(candidateGroup)}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+          {candidateGroup && markedGroup === candidateGroup ? (
+            <PipBubble mood="worried" tone="mint" className="mt-3">
+              <span className="block">
+                Done — {shortAllergen(candidateGroup)} is on the avoid list. Every plan will skip it.
+              </span>
+              <button
+                type="button"
+                className="mt-1.5 inline-flex min-h-11 items-center font-display text-[14px] font-bold text-cocoa-soft underline underline-offset-4"
+                onClick={() => {
+                  app.resolveAllergen(candidateGroup, "observing");
+                  const avoid = app.state.profile?.allergenAvoid ?? [];
+                  app.updateProfile({ allergenAvoid: avoid.filter((g) => g !== candidateGroup) });
+                  setMarkedGroup(null);
+                }}
+              >
+                Undo
+              </button>
+            </PipBubble>
+          ) : null}
           <div className="mt-3">
             <SourceLine sources={["AAP"]}>Severe reaction guidance</SourceLine>
           </div>

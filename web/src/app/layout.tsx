@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
 import { AppStateProvider } from "@/lib/app-state";
+import { PwaRegister } from "@/components/pwa/pwa-register";
 import "./globals.css";
 
 const baloo = Baloo_2({
@@ -41,10 +42,18 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={baloo.variable + " " + nunito.variable}>
+      <head>
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="TinyTable" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+      </head>
       <body className="min-h-dvh flex flex-col font-body">
         <AppStateProvider>
           <a href="#main" className="skip-link">Skip to content</a>
           {children}
+          <PwaRegister />
         </AppStateProvider>
       </body>
     </html>

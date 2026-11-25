@@ -196,23 +196,11 @@ describe("JournalScreen", () => {
     expect(within(dialog()).getByText("Monday, November 23")).toBeInTheDocument();
   });
 
-  it("keeps the pediatrician summary behind Pro, and prints for Pro", async () => {
-    seed({ profile: profile() });
-    render(
-      <AppStateProvider>
-        <JournalScreen />
-      </AppStateProvider>,
-    );
-    await screen.findByRole("heading", { name: "Journal" });
-    fireEvent.click(screen.getByRole("button", { name: /Pediatrician summary/ }));
-    expect(await within(dialog()).findByText("The pediatrician summary is part of Pro")).toBeInTheDocument();
-    expect(within(dialog()).getByRole("link", { name: "See Pro plans" })).toHaveAttribute("href", "/pricing");
-    cleanup();
-    window.localStorage.clear();
-
+  it("opens the pediatrician summary for everyone (safety is never paywalled) and prints", async () => {
     const print = vi.fn();
     window.print = print;
-    seed({ profile: profile({ allergenAvoid: ["milk"] }), entitlement: proEntitlement });
+    // A FREE user: the summary must open, no paywall.
+    seed({ profile: profile({ allergenAvoid: ["milk"] }) });
     render(
       <AppStateProvider>
         <JournalScreen />

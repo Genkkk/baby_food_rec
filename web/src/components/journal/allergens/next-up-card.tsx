@@ -1,8 +1,9 @@
-import type { AllergenExposure, AllergenGroup } from "@/lib/domain/types";
-import { canIntroduceNewToday, spotlightRecipeIdFor, type GroupState } from "@/lib/domain/allergens";
+import { ALLERGEN_GROUPS, ALLERGEN_LABELS, type AllergenExposure, type AllergenGroup } from "@/lib/domain/types";
+import { spotlightRecipeIdFor, type GroupState } from "@/lib/domain/allergens";
 import { RECIPES } from "@/data/recipes";
+import { track } from "@/lib/track";
 import { formatDateShort } from "@/lib/format";
-import { Button, Card, Sticker } from "@/components/ui";
+import { Button, Card, Chip, Select, Sticker } from "@/components/ui";
 import { SourceLine } from "@/components/source-badge";
 import { MealArt } from "../art";
 import { ButtonLink } from "../button-link";
@@ -22,6 +23,9 @@ export function NextUpCard({
   onClear,
   onVerdict,
   onStart,
+  order,
+  onReorder,
+  onResetOrder,
 }: {
   awaiting: AllergenExposure[];
   observing: AllergenExposure[];
@@ -31,6 +35,12 @@ export function NextUpCard({
   onClear: (group: AllergenGroup) => void;
   onVerdict: (group: AllergenGroup, step: "choice" | "reaction") => void;
   onStart: (group: AllergenGroup) => void;
+  /** The stored pediatrician order (TT-15), or null when following the evidence order. */
+  order?: readonly AllergenGroup[] | null;
+  /** Move a group to the front of the order. */
+  onReorder?: (group: AllergenGroup) => void;
+  /** Back to the evidence order. */
+  onResetOrder?: () => void;
 }) {
   const due = awaiting[0];
   const watching = observing[0];
@@ -118,6 +128,38 @@ export function NextUpCard({
             Mark first taste today
           </Button>
         </div>
+        {onReorder ? (
+          <div className="mt-4 border-t-2 border-white/70 pt-3" data-testid="order-override">
+            <Select
+              label="Pediatrician said a different group first?"
+              value={order?.[0] ?? ""}
+              onChange={(e) => {
+                const g = e.target.value as AllergenGroup | "";
+                if (g && g !== order?.[0]) {
+                  track("allergen_order_set", { group: g });
+                  onReorder(g);
+                }
+              }}
+            >
+              <option value="">Follow the evidence order (peanut, egg, milk…)</option>
+              {ALLERGEN_GROUPS.map((g) => (
+                <option key={g} value={g}>
+                  {ALLERGEN_LABELS[g]}
+                </option>
+              ))}
+            </Select>
+            {order && order.length > 0 && onResetOrder ? (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Chip tone="lilac">{label(order[0])} first, per your pediatrician</Chip>
+                <Button variant="ghost" className="h-9 px-3 text-[13px]" onClick={onResetOrder}>
+                  Undo
+                </Button>
+              </div>
+            ) : (
+              <p className="mt-1 text-[12px] text-cocoa-soft">Pip still keeps one new group at a time — only the order changes.</p>
+            )}
+          </div>
+        ) : null}
         <SourceLine sources={["AAP", "LEAP"]}>Introduce allergens early and often — one new group at a time.</SourceLine>
       </Card>
     );

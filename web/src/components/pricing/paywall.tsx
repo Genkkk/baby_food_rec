@@ -14,6 +14,14 @@ import { Card } from "@/components/ui/card";
 import { Sticker } from "@/components/ui/chip";
 import { useApp } from "@/lib/app-state";
 import { PLANS, formatPrice, type Entitlement } from "@/lib/domain/billing";
+import { track } from "@/lib/track";
+
+/** "Trial ends in 7 days, then $79.99/yr unless cancelled." */
+function trialSuffix(planId: "monthly" | "yearly"): string {
+  return planId === "monthly"
+    ? "then " + formatPrice(1299) + "/mo unless cancelled"
+    : "then " + formatPrice(7999) + "/yr unless cancelled";
+}
 
 const PRO_UNLOCKS = [
   "Unlimited plans, swaps and regenerations",
@@ -29,6 +37,9 @@ const FREE_KEEPS =
 
 interface CheckoutResponse {
   entitlement?: Entitlement;
+  /** Stripe Checkout Session URL — redirect there instead of granting locally. */
+  url?: string;
+  renewsAt?: string;
   error?: string;
 }
 
@@ -57,7 +68,16 @@ export function PaywallPanel({
         body: JSON.stringify({ planId }),
       });
       const data = (await res.json()) as CheckoutResponse;
-      if (!res.ok || !data.entitlement) throw new Error("checkout_failed");
+      if (!res.ok) throw new Error("checkout_failed");
+      if (data.url) {
+        // Real Stripe Checkout — the entitlement arrives via the webhook.
+        track("trial_start", { plan: planId, mode: "stripe" });
+        window.location.href = data.url;
+        return;
+      }
+      if (!data.entitlement) throw new Error("checkout_failed");
+      // Demo path: the entitlement IS the 7-day trial (expires at trial end).
+      track("trial_start", { plan: planId, mode: "demo" });
       grantEntitlement(data.entitlement, true);
       setJustBought(true);
     } catch {
@@ -76,6 +96,9 @@ export function PaywallPanel({
         </PipBubble>
         <p className="text-[13px] leading-relaxed text-cocoa-soft">
           Unlimited plans, the pantry planner, the scheduler and printable summaries are on.
+        </p>
+        <p className="nums text-[13px] font-bold text-cocoa">
+          {trialSuffix(planId)}.
         </p>
         <Button full onClick={onDone}>
           Back to the table

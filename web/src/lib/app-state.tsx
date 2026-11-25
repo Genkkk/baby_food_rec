@@ -20,7 +20,7 @@ import {
   type ReactNode,
 } from "react";
 import { FREE_ENTITLEMENT, isProActive, type Entitlement } from "@/lib/domain/billing";
-import { localIsoDate } from "@/lib/domain/tracking";
+import { learnedFromLogs, localIsoDate } from "@/lib/domain/tracking";
 import { setTrackDeviceId } from "@/lib/track";
 import { RECIPES } from "@/data/recipes";
 import { foodIndex } from "@/data/foods";
@@ -57,7 +57,7 @@ export interface TinyTableState {
   /** Per-slot rejection for the current plan: { date, slots }. */
   rejected: { date: string; slots: MealSlot[] } | null;
   /** Praise rewards: the date the day's praise was dismissed, and streak tiers (in days) earned. */
-  praise: { dismissedOn: string | null; earned: number[] };
+  praise: { dismissedOn: string | null; earned: number[]; lastStreak: number };
   /** Tomorrow's table, set the evening before; promoted to `plan` when the day arrives. */
   tomorrowPlan: DayPlan | null;
   /** Shopping-list checks for tomorrow's plan: { plan date, checked food ids }. */
@@ -72,7 +72,15 @@ export interface TinyTableState {
   lapse: { askedAt: string; reason?: string; pausedUntil?: string } | null;
   /** This child's stable id (siblings are kept per child, see CHILDREN_KEY). */
   childId: string;
+  /** What Pip learned from logs (TT-03): each entry is undoable. */
+  learned: { id: string; foodId: string; kind: "like" | "dislike"; date: string }[];
+  /** Food ids the parent removed from learned preferences (never re-learned automatically). */
+  unlearned: string[];
+  /** ISO date of the previous app open (TT-25 exit survey). */
+  lastSeenAt: string | null;
 }
+
+const LAST_SEEN_KEY = "tinytable.lastSeen";
 
 function makeId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -96,7 +104,7 @@ export function initialState(): TinyTableState {
     usage: null,
     trialStartedAt: null,
     rejected: null,
-    praise: { dismissedOn: null, earned: [] },
+    praise: { dismissedOn: null, earned: [], lastStreak: 0 },
     tomorrowPlan: null,
     shopping: null,
     mode: null,
@@ -104,6 +112,9 @@ export function initialState(): TinyTableState {
     allergenOrder: null,
     lapse: null,
     childId: makeId(),
+    learned: [],
+    unlearned: [],
+    lastSeenAt: null,
   };
 }
 
@@ -120,7 +131,7 @@ function loadState(): TinyTableState {
       ...base,
       ...parsed,
       logs: Array.isArray(parsed.logs) ? parsed.logs : [],
-      praise: { dismissedOn: parsed.praise?.dismissedOn ?? null, earned: Array.isArray(parsed.praise?.earned) ? parsed.praise.earned : [] },
+      praise: { dismissedOn: parsed.praise?.dismissedOn ?? null, earned: Array.isArray(parsed.praise?.earned) ? parsed.praise.earned : [], lastStreak: typeof parsed.praise?.lastStreak === "number" ? parsed.praise.lastStreak : 0 },
       tomorrowPlan: parsed.tomorrowPlan ?? null,
       shopping: parsed.shopping && Array.isArray(parsed.shopping.checked) ? parsed.shopping : null,
       mode: parsed.mode && (parsed.mode.kind === "sick" || parsed.mode.kind === "travel") ? parsed.mode : null,
@@ -128,6 +139,8 @@ function loadState(): TinyTableState {
       allergenOrder: Array.isArray(parsed.allergenOrder) ? parsed.allergenOrder : null,
       lapse: parsed.lapse ?? null,
       childId: typeof parsed.childId === "string" ? parsed.childId : base.childId,
+      learned: Array.isArray(parsed.learned) ? parsed.learned : [],
+      unlearned: Array.isArray(parsed.unlearned) ? parsed.unlearned : [],
       entitlement: { ...FREE_ENTITLEMENT, ...parsed.entitlement },
       version: 2,
     };
@@ -208,6 +221,13 @@ interface AppStateCtx {
   /** Lapse capture (TT-25). */
   lapse: TinyTableState["lapse"];
   setLapse: (l: TinyTableState["lapse"]) => void;
+  /** What Pip learned (TT-03). */
+  learned: TinyTableState["learned"];
+  undoLearned: (id: string) => void;
+  /** Previous app open (TT-25). */
+  lastSeenAt: string | null;
+  /** Replace the whole state (backup restore, TT-13). */
+  replaceState: (s: TinyTableState) => void;
   /** Siblings (TT-27): every child kept as its own full state; one is active. */
   children: { id: string; name: string; birthDate: string; onboarded: boolean }[];
   currentChildId: string;
@@ -216,6 +236,8 @@ interface AppStateCtx {
   removeChild: (id: string) => void;
   /** Record streak tiers (in days) that have been celebrated. */
   earnPraise: (tiers: number[]) => void;
+  /** Remember the most recent completed-day streak (TT-11 welcome-back). */
+  setLastStreak: (n: number) => void;
   introduceAllergen: (group: AllergenGroup, date?: string) => void;
   resolveAllergen: (group: AllergenGroup, status: "cleared" | "reacted" | "observing", note?: string) => void;
   toggleSavedRecipe: (id: string) => void;
@@ -264,9 +286,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [, setTick] = useState(0);
   const [childrenDocs, setChildrenDocs] = useState<ChildrenDoc>({ activeId: "", docs: {} });
 
+  const [lastSeenAt, setLastSeenAt] = useState<string | null>(null);
+
   useEffect(() => {
     const loaded = loadState();
     setTrackDeviceId(loaded.deviceId);
+    try {
+      const prev = window.localStorage.getItem(LAST_SEEN_KEY);
+      setLastSeenAt(prev && /^\d{4}-\d{2}-\d{2}$/.test(prev) ? prev : null);
+      window.localStorage.setItem(LAST_SEEN_KEY, localIsoDate());
+    } catch {
+      /* storage unavailable */
+    }
     const kids = loadChildren();
     kids.docs[loaded.childId] = loaded;
     kids.activeId = loaded.childId;
@@ -390,10 +421,31 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           const exposures = servedGroups.size
             ? s.exposures.map((e) => (servedGroups.has(e.group) && input.amount !== "none" ? { ...e, lastServedDate: input.date } : e))
             : s.exposures;
+          // Learning loop (TT-03): loved ≥2 → liked, refused ≥2 → disliked,
+          // applied to the profile right away so the next plan uses it.
+          let profile = s.profile;
+          let learned = s.learned;
+          if (profile) {
+            const result = learnedFromLogs(logs, profile, new Date(input.date + "T12:00:00"));
+            const changes = result.changes.filter((c) => !s.unlearned.includes(c.foodId));
+            if (changes.length > 0) {
+              profile = {
+                ...profile,
+                likedFoodIds: result.likedFoodIds.filter((id) => !s.unlearned.includes(id)),
+                dislikedFoodIds: result.dislikedFoodIds.filter((id) => !s.unlearned.includes(id)),
+              };
+              learned = [
+                ...changes.map((c) => ({ id: makeId(), foodId: c.foodId, kind: c.kind, date: input.date })),
+                ...s.learned,
+              ].slice(0, 100);
+            }
+          }
           return {
             ...s,
             logs,
             exposures,
+            profile,
+            learned,
             history: historyEntry ? [historyEntry, ...s.history].slice(0, 400) : s.history,
           };
         });
@@ -503,6 +555,24 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       rejectedToday: state.rejected?.date === today ? state.rejected.slots : [],
       isRejected: (slot) => state.rejected?.date === today && state.rejected.slots.includes(slot),
       dismissPraise: () => patch((s) => ({ ...s, praise: { ...s.praise, dismissedOn: today } })),
+      setLastStreak: (n) => patch((s) => ({ ...s, praise: { ...s.praise, lastStreak: Math.max(n, s.praise.lastStreak) } })),
+      learned: state.learned,
+      undoLearned: (id) =>
+        patch((s) => {
+          const entry = s.learned.find((l) => l.id === id);
+          if (!entry || !s.profile) return s;
+          return {
+            ...s,
+            learned: s.learned.filter((l) => l.id !== id),
+            unlearned: [...new Set([...s.unlearned, entry.foodId])],
+            profile:
+              entry.kind === "like"
+                ? { ...s.profile, likedFoodIds: s.profile.likedFoodIds.filter((x) => x !== entry.foodId) }
+                : { ...s.profile, dislikedFoodIds: s.profile.dislikedFoodIds.filter((x) => x !== entry.foodId) },
+          };
+        }),
+      lastSeenAt,
+      replaceState: (next) => setState({ ...initialState(), ...next, version: 2 }),
       mode: state.mode?.kind ?? null,
       setMode: (kind) => patch((s) => ({ ...s, mode: kind ? { kind, since: today } : null })),
       daycare: state.daycare,

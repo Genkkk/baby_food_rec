@@ -15,6 +15,17 @@ import { LogSheet } from "@/components/today/log-sheet";
 import { MealCard } from "@/components/today/meal-card";
 import { MealSlotIcon } from "@/components/food-art/icons";
 
+/** Shows the welcome-back card when a streak of 2+ days has collapsed (TT-11). */
+function WelcomeBackMount() {
+  const { state } = useApp();
+  const today = localIsoDate();
+  const streak = weekSummary(state.logs, state.plan, [], new Date(today + "T12:00:00")).streak;
+  const lastLog = state.logs.reduce((m, l) => (l.date > m ? l.date : m), "");
+  const gap = lastLog ? Math.round((Date.parse(today) - Date.parse(lastLog)) / 86400000) : 0;
+  if (state.praise.lastStreak < 2 || streak > 0 || gap < 2) return null;
+  return <WelcomeBackCard lastStreak={state.praise.lastStreak} />;
+}
+
 /** Timeline node ring colour per slot (the node itself is a white medallion). */
 const SLOT_RING: Record<(typeof SLOT_ORDER)[number], string> = {
   breakfast: "border-butter",
@@ -28,10 +39,16 @@ import { SourceLine } from "@/components/source-badge";
 import { Button, Card, CardTitle, EmptyState, SectionTitle } from "@/components/ui";
 import { PraiseCard } from "@/components/today/praise-card";
 import { TomorrowCard } from "@/components/today/tomorrow-card";
+import { InstallCard } from "@/components/pwa/install-card";
+import { WelcomeBackCard } from "@/components/habit/welcome-back-card";
+import { ShareButton } from "@/components/share/share-button";
+import { ButtonLink } from "@/components/ui/button-link";
+import { HealthMoments } from "@/components/health/health-moments";
 import { RECIPES } from "@/data/recipes";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
-import { localIsoDate, slotState } from "@/lib/domain/tracking";
+import { foodsInRecipe, localIsoDate, slotState, weekSummary } from "@/lib/domain/tracking";
+import { track } from "@/lib/track";
 import { SLOT_ORDER, type LogAmount, type LogSlot, type MealSlot } from "@/lib/domain/types";
 import { slotLabel } from "@/lib/format";
 import { openPip } from "@/lib/pip-bus";
@@ -65,6 +82,7 @@ export default function TodayPage() {
   const planner = usePlanner();
   const router = useRouter();
   const [logSheet, setLogSheet] = useState<LogSheetState>({ open: false, slot: "lunch" });
+  const [justLogged, setJustLogged] = useState<{ slot: MealSlot; logId: string } | null>(null);
   const [swapNote, setSwapNote] = useState<string | null>(null);
   const generatedFor = useRef<string | null>(null);
 
@@ -179,7 +197,10 @@ export default function TodayPage() {
       <div className="no-print mt-3">
         <PraiseCard />
         <TomorrowCard />
+        <WelcomeBackMount />
+        <HealthMoments />
         <NudgeRail />
+        <InstallCard />
       </div>
 
       {planner.offline ? (
@@ -262,14 +283,35 @@ export default function TodayPage() {
                       currentLog={app.logFor(today, slot)}
                       emptyReason={hasTodayPlan ? state.plan?.slotNotes?.[slot] ?? null : null}
                       onSwap={() => void handleSwap(slot)}
-                      onLog={(amount) =>
+                      justLogged={justLogged?.slot === slot}
+                      onUndo={() => {
+                        if (justLogged) app.removeLog(justLogged.logId);
+                        setJustLogged(null);
+                      }}
+                      onAddNote={() =>
                         setLogSheet({
                           open: true,
                           slot,
-                          presetAmount: amount,
+                          presetAmount: app.logFor(today, slot)?.amount ?? "some",
                           recipeId: pick?.recipeId ?? null,
                         })
                       }
+                      onLog={(amount) => {
+                        // TT-17: one tap logs; the sheet is only for notes/reactions.
+                        const log = app.logMeal({
+                          date: today,
+                          mealSlot: slot,
+                          recipeId: pick?.recipeId ?? null,
+                          foodIds: pick ? foodsInRecipe(pick.recipeId, []) : [],
+                          amount,
+                          reaction: false,
+                        });
+                        if (pick?.introducesAllergen && !state.exposures.some((e) => e.group === pick.introducesAllergen)) {
+                          app.introduceAllergen(pick.introducesAllergen, today);
+                        }
+                        setJustLogged({ slot, logId: log.id });
+                        track("meal_logged", { slot, amount, quick: 1 });
+                      }}
                     />
                   </div>
                 </li>
@@ -295,6 +337,19 @@ export default function TodayPage() {
         <Button variant="ghost" size="sm" onClick={openPip}>
           Ask Pip
         </Button>
+        <ButtonLink href="/week" variant="ghost" size="sm">
+          Plan the week
+        </ButtonLink>
+        {hasTodayPlan && state.plan ? (
+          <ShareButton
+            title={`Today's table for ${profile.name || "baby"}`}
+            days={[state.plan]}
+            babyName={profile.name || "baby"}
+            date={today}
+            profileUnits={profile.units}
+            label="Share today's table"
+          />
+        ) : null}
         {app.isPro ? (
           <Button variant="ghost" size="sm" onClick={() => window.print()}>
             Print today

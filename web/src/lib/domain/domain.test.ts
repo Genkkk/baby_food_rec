@@ -30,7 +30,8 @@ describe("stages", () => {
 
   it("returns null outside the 6–24m window (education states)", () => {
     expect(stageForAge(3)).toBeNull();
-    expect(stageForAge(30)).toBeNull();
+    expect(stageForAge(30)?.id).toBe(4); // Stage 4 runs through 36 months (TT-20)
+  expect(stageForAge(37)).toBeNull();
   });
 
   it("stages are contiguous with no gaps or overlaps", () => {

@@ -36,7 +36,8 @@ export const STAGES: readonly StageInfo[] = [
     id: 4,
     name: "Toddler Table",
     minAgeMonths: 18,
-    maxAgeMonths: 24,
+    // Runs to 36 months (TT-20): the table keeps being set until the family closes the profile.
+    maxAgeMonths: 36,
     textures: ["chunks", "finger_food"],
     blurb:
       "Basically the family menu, sized and shaped for little hands. Keep added sugar low and variety high.",

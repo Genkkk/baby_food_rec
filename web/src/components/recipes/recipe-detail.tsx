@@ -22,7 +22,7 @@ import {
   sourcesForWarning,
   verdictMessages,
 } from "@/components/explore/lookup-engine";
-import { SourceBadge } from "@/components/source-badge";
+import { SourceBadge, type SourceKey } from "@/components/source-badge";
 import { SafetyChip } from "@/components/safety/safety-chip";
 import { Button, Card, Chip, EmptyState, Row, SectionTitle, Sticker } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
@@ -229,7 +229,7 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
   );
 }
 
-function BadgeRow({ sources }: { sources: ("AAP" | "NHS" | "FDA" | "WHO" | "LEAP" | "USDA")[] }) {
+function BadgeRow({ sources }: { sources: SourceKey[] }) {
   if (sources.length === 0) return null;
   return (
     <span className="ml-1.5 inline-flex gap-1 align-middle">

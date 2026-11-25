@@ -1,4 +1,4 @@
-import { awaitingVerdict } from "./allergens";
+import { awaitingVerdict, maintenanceDue } from "./allergens";
 import { RECIPES } from "@/data/recipes";
 import { foodIndex } from "@/data/foods";
 import { localIsoDate, slotWindowStatus, weekSummary } from "./tracking";
@@ -166,7 +166,7 @@ export function buildNudges(input: NudgeInput): Nudge[] {
         tone: "mint",
         mood: "worried",
         title: r.name + " refused twice",
-        body: "I'll give it a rest for about a week and try it in a new combo later.",
+        body: "I'll rest it for 10 days and try it in a new combo after that.",
         actions: [{ label: "See the journal", kind: "link", href: "/journal" }],
       });
     }
@@ -185,6 +185,22 @@ export function buildNudges(input: NudgeInput): Nudge[] {
       title: ALLERGEN_LABELS[c.group].toLowerCase() + " cleared!",
       body: "Keeping it in rotation 2–3 times a week is what cements tolerance.",
       actions: [{ label: "Open the allergen map", kind: "link", href: "/allergens" }],
+    });
+  }
+
+  // 6b. Maintenance — a cleared group has gone a week without being served (TT-12).
+  const overdue = maintenanceDue(exposures, now);
+  if (overdue.length > 0) {
+    const m = overdue[0];
+    const label = ALLERGEN_LABELS[m.group].toLowerCase().replace(/\s*\([^)]*\)/, "");
+    nudges.push({
+      id: "maintenance-" + m.group,
+      priority: 6.5,
+      tone: "lilac",
+      mood: "thinking",
+      title: label + " in " + m.daysSince + " days?",
+      body: label + " hasn't been served in " + m.daysSince + " days — keep it in rotation 2–3× a week.",
+      actions: [{ label: "We have " + label, kind: "intent", text: "We have " + label }],
     });
   }
 

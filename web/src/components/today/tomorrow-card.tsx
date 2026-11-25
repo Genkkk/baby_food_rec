@@ -6,6 +6,7 @@ import { MealArt } from "@/components/food-art/meal-art";
 import { FoodArt } from "@/components/food-art/food-art";
 import { MealSlotIcon } from "@/components/food-art/icons";
 import { Button, Card, Chip, IconButton } from "@/components/ui";
+import { ShareButton } from "@/components/share/share-button";
 import { useApp } from "@/lib/app-state";
 import { usePlanner } from "@/lib/use-planner";
 import { dayComplete } from "@/lib/domain/praise";
@@ -105,6 +106,15 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
             Set tonight, so the morning just happens. Tap a meal to see how to make it.
           </p>
         </div>
+        <ShareButton
+          title={`Tomorrow's table for ${profile.name || "baby"}`}
+          days={[tomorrowPlan]}
+          babyName={profile.name || "baby"}
+          date={tomorrow}
+          profileUnits={profile.units}
+          label="Share"
+          className="shrink-0"
+        />
         {isPro ? (
           <IconButton label="Re-plan tomorrow" tone="secondary" onClick={() => void planner.generate({ date: tomorrow })} disabled={planner.loading}>
             <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>

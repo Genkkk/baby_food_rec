@@ -17,15 +17,18 @@ export function SchedulerTimeline({
   exposures,
   avoid,
   isPro,
+  order = null,
   onUnlock,
 }: {
   exposures: AllergenExposure[];
   avoid: AllergenGroup[];
   isPro: boolean;
+  /** The stored pediatrician order (TT-15), so the timeline introduces that group first. */
+  order?: readonly AllergenGroup[] | null;
   onUnlock: () => void;
 }) {
   const today = localIsoDate();
-  const days = buildScheduler(exposures, avoid, today, 14);
+  const days = buildScheduler(exposures, avoid, today, 14, order);
   const hasPending = nextToIntroduce(exposures, avoid) !== null;
   const visible = isPro ? days : days.slice(0, 3);
 

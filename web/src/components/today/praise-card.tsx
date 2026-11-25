@@ -24,6 +24,7 @@ export function PraiseCard() {
     if (!complete || celebrated.current || !profile) return;
     const tiers = earnedTiers(streak).map((t) => t.days);
     if (tiers.some((d) => !praise.earned.includes(d))) app.earnPraise(tiers);
+    app.setLastStreak(streak);
     celebrated.current = true;
   }, [complete, streak, profile, praise.earned, app]);
 

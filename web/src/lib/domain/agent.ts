@@ -24,6 +24,7 @@ import {
   type PlanHistoryEntry,
   type PlanPick,
   type Recipe,
+  type Texture,
 } from "./types";
 
 /**
@@ -140,6 +141,48 @@ function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 }
 
+/** Total minutes from the counter to the table. */
+export const totalMinutes = (r: Recipe): number => r.prepMin + r.cookMin;
+const isQuickTag = (r: Recipe): boolean => r.tags.includes("no-cook") || r.tags.includes("5-minute");
+
+/** Textures each rung of the 9-month ladder prefers (TT-22) — a nudge, never a block. */
+export const TEXTURE_STEP_TEXTURES: Record<1 | 2 | 3, readonly Texture[]> = {
+  1: ["puree", "mash"],
+  2: ["mash", "soft_pieces"],
+  3: ["soft_pieces", "finger_food", "chunks"],
+};
+
+/**
+ * Life modes (TT-21 sick · TT-24 travel) as hard filters: gentle, quick
+ * food only, and never a brand-new allergen while the week is already hard.
+ */
+export function fitsMode(
+  r: Recipe,
+  mode: AgentInput["mode"],
+  foods: Map<string, Food>,
+  exposures: AllergenExposure[],
+  avoid: AllergenGroup[],
+): boolean {
+  if (!mode) return true;
+  if (introducedAllergens(r, foods, exposures, avoid).length > 0) return false;
+  if (mode === "sick") return totalMinutes(r) <= 15 && (r.texture === "puree" || r.texture === "mash");
+  // "10-minute-prep" is a tag on some recipes; a recipe that simply takes
+  // ≤10 minutes altogether is the same thing to a parent in a hotel room.
+  // "Away" means no cooking at all: quick / no-cook picks only (a freezer-
+  // friendly recipe usually still needs an oven tonight).
+  return isQuickTag(r) || r.tags.includes("10-minute-prep") || totalMinutes(r) <= 10;
+}
+
+/** What to say when a mode leaves a slot empty (plain English, with the way out). */
+export function modeEmptyNote(mode: NonNullable<AgentInput["mode"]>, slot: MealSlot): string {
+  return mode === "sick"
+    ? `Sick-week mode keeps meals to 15-minute purées and mashes — nothing fits ${slot} right now. Turn the mode off to see everything.`
+    : `Away mode keeps meals to no-cook and 10-minute picks — nothing fits ${slot} right now. Turn the mode off to see everything.`;
+}
+
+/** Window extension for 25–36-month-olds (TT-20): stage-4 recipes stay on the table. */
+const BIG_KID_MAX_AGE = 36;
+
 interface ScoredCandidate {
   recipe: Recipe;
   score: number;
@@ -161,6 +204,12 @@ function scoreCandidates(
     pickedToday: Set<string>;
     newAllergenToday: AllergenGroup | null;
     foods: Map<string, Food>;
+    /** Weeknight time budget (TT-26) and whether the slot fell back to slower picks. */
+    timeBudgetMin?: number;
+    budgetRelaxed?: boolean;
+    /** Texture ladder rung (TT-22) and life mode (TT-21/24). */
+    textureStep?: 1 | 2 | 3;
+    mode?: "sick" | "travel";
   },
 ): ScoredCandidate[] {
   const scored: ScoredCandidate[] = [];
@@ -242,8 +291,22 @@ function scoreCandidates(
 
     // Weeknight speed at dinner.
     if (ctx.slot === "dinner" || ctx.slot === "lunch") {
-      if (recipe.prepMin + recipe.cookMin <= 15) score += 1.5;
+      if (totalMinutes(recipe) <= 15) score += 1.5;
     }
+
+    // Time budget (TT-26): within budget is a plus; when nothing fitted and the
+    // slot fell back, the quickest safe pick wins.
+    if (ctx.timeBudgetMin !== undefined && totalMinutes(recipe) <= ctx.timeBudgetMin) score += 4;
+    if (ctx.budgetRelaxed) score += Math.max(0, 40 - totalMinutes(recipe)) / 8;
+
+    // Texture ladder (TT-22): lunch and dinner prefer the rung's texture — never blocking.
+    if (ctx.textureStep !== undefined && (ctx.slot === "lunch" || ctx.slot === "dinner") &&
+        TEXTURE_STEP_TEXTURES[ctx.textureStep].includes(recipe.texture)) {
+      score += 6;
+    }
+
+    // Sick week (TT-21): the gentlest, quickest food rises to the top.
+    if (ctx.mode === "sick" && isQuickTag(recipe)) score += 3;
 
     // Deterministic variety jitter so the same picks don't repeat daily.
     score += (hash(recipe.id + ctx.date + ctx.slot) % 100) / 100;
@@ -338,6 +401,21 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
   // recipe introducing a brand-new allergen is even a candidate.
   const observingNow = input.exposures.filter((e) => e.status === "observing").length > 0;
 
+  // 25–36 months (TT-20): a stage-4 recipe's window is treated as running to 36,
+  // so a toddler keeps getting a table instead of "none suit 25 months yet".
+  const extendsStage4 = ageMonths > 24 && ageMonths <= BIG_KID_MAX_AGE;
+  // Sick week (TT-21): gentle food is gentle at any age, so a purée's upper
+  // age bound (developmental, not a redline) is relaxed — its minimum never is.
+  const gentleForSick = input.mode === "sick";
+  const allowedBySafety = (r: Recipe): boolean => {
+    const v = checkRecipe(r, foods, safetyCtx);
+    if (!v.blocked) return true;
+    const onlyWindow = v.codes.every((c) => c === "recipe_age_out_of_range");
+    if (!onlyWindow) return false;
+    if (extendsStage4 && r.stage === 4) return true;
+    return gentleForSick && ageMonths >= r.minAgeMonths;
+  };
+
   const pickedToday = new Set<string>();
   let newAllergenToday: AllergenGroup | null = null;
   const meals: DayPlan["meals"] = {};
@@ -354,27 +432,40 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
       if (exclude.has(r.id)) return false;
       if (!r.approach.includes(profile.feedingApproach)) return false;
       if (violatesDietStyle(r, foods, profile.dietStyle)) return false;
-      if (checkRecipe(r, foods, safetyCtx).blocked) return false;
+      if (!allowedBySafety(r)) return false;
       if (observingNow && introducedAllergens(r, foods, input.exposures, profile.allergenAvoid).length > 0) {
         return false;
       }
+      if (!fitsMode(r, input.mode, foods, input.exposures, profile.allergenAvoid)) return false;
       return true;
     });
-    const pool = basePool.filter((r) => !pickedToday.has(r.id));
-    const usable = pool.length > 0 ? pool : basePool;
+    const fresh = basePool.filter((r) => !pickedToday.has(r.id));
+    const byBudget = (rs: Recipe[]) =>
+      input.timeBudgetMin === undefined ? rs : rs.filter((r) => totalMinutes(r) <= input.timeBudgetMin!);
+    let usable = byBudget(fresh);
+    if (usable.length === 0) usable = byBudget(basePool);
+    let budgetRelaxed = false;
+    if (usable.length === 0) {
+      // The time budget never empties a slot (TT-26): fall back and say so below.
+      budgetRelaxed = input.timeBudgetMin !== undefined;
+      usable = fresh.length > 0 ? fresh : basePool;
+    }
 
     if (usable.length === 0) {
       // US-13: explain the silence. Relax filters one at a time to find the
       // binding constraint, so the parent knows what to loosen.
       meals[slot] = null;
-      const note = diagnoseEmptySlot(slot, RECIPE_POOL, {
-        exclude,
-        profile,
-        foods,
-        safetyCtx,
-        observingNow,
-        ageMonths,
-      });
+      const note = input.mode
+        ? modeEmptyNote(input.mode, slot)
+        : diagnoseEmptySlot(slot, RECIPE_POOL, {
+            exclude,
+            profile,
+            foods,
+            safetyCtx,
+            observingNow,
+            ageMonths,
+            allowed: allowedBySafety,
+          });
       guardrailNotes.push(note);
       slotNotes[slot] = note;
       continue;
@@ -392,6 +483,10 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
       pickedToday,
       newAllergenToday,
       foods,
+      timeBudgetMin: input.timeBudgetMin,
+      budgetRelaxed,
+      textureStep: input.textureStep,
+      mode: input.mode,
     });
 
     let chosen = scored[0];
@@ -402,9 +497,8 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
     }
 
     // 4. Guardrail re-check (paranoia pass).
-    const verdict = checkRecipe(chosen.recipe, foods as Map<string, Food>, safetyCtx);
-    if (verdict.blocked) {
-      const alt = scored.find((c) => !checkRecipe(c.recipe, foods as Map<string, Food>, safetyCtx).blocked);
+    if (!allowedBySafety(chosen.recipe)) {
+      const alt = scored.find((c) => allowedBySafety(c.recipe));
       if (!alt) {
         meals[slot] = null;
         guardrailNotes.push(`${slot}: all candidates failed the guardrail.`);
@@ -419,9 +513,16 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
       introducedToday.push({ slot, group: chosen.introduces[0] });
     }
 
+    // The time budget never empties a slot (TT-26): when it had to be
+    // relaxed, say so in Pip's line and in the slot notes.
+    const budgetNote =
+      budgetRelaxed && input.timeBudgetMin !== undefined
+        ? `Nothing under ${input.timeBudgetMin} min for ${slot} — this one takes ${totalMinutes(chosen.recipe)} min.`
+        : null;
+
     meals[slot] = {
       recipeId: chosen.recipe.id,
-      reason: buildReason(chosen, {
+      reason: (budgetNote ? budgetNote + " " : "") + buildReason(chosen, {
         slot,
         profile,
         ageMonths,
@@ -433,6 +534,11 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
       safetyNotes: [...new Set(checkRecipe(chosen.recipe, foods as Map<string, Food>, safetyCtx).warnings)],
       introducesAllergen: chosen.introduces[0] ?? null,
     };
+
+    if (budgetNote) {
+      slotNotes[slot] = budgetNote;
+      guardrailNotes.push(budgetNote);
+    }
   }
 
   // Day summary — composed from what actually happened.
@@ -449,6 +555,8 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
     summaryBits.push(`first ${ALLERGEN_LABELS[introducedToday[0].group].toLowerCase()} taste at ${introducedToday[0].slot}`);
   }
   if (pantry.size > 0) summaryBits.push("built around your pantry");
+  if (input.mode === "sick") summaryBits.push("gentle sick-week picks");
+  if (input.mode === "travel") summaryBits.push("no-cook picks for being away");
 
   const plan: DayPlan = {
     date: input.date,
@@ -475,6 +583,8 @@ function diagnoseEmptySlot(
     safetyCtx: SafetyContext;
     observingNow: boolean;
     ageMonths: number;
+    /** The caller's safety rule (includes the 25–36-month window extension). */
+    allowed: (r: Recipe) => boolean;
   },
 ): string {
   const inSlot = recipes.filter((r) => r.mealSlots.includes(slot) && !ctx.exclude.has(r.id));
@@ -490,7 +600,7 @@ function diagnoseEmptySlot(
   if (byDiet.length === 0) {
     return `Your ${ctx.profile.dietStyle.replace("_", "-")} rule leaves no ${slot} options at ${ctx.ageMonths} months. The library is adding more.`;
   }
-  const bySafety = byDiet.filter((r) => !checkRecipe(r, ctx.foods, ctx.safetyCtx).blocked);
+  const bySafety = byDiet.filter((r) => ctx.allowed(r));
   if (bySafety.length === 0) {
     const codes = new Set(byDiet.flatMap((r) => checkRecipe(r, ctx.foods, ctx.safetyCtx).codes));
     const why =

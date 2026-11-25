@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Printer } from "lucide-react";
 import { useApp } from "@/lib/app-state";
@@ -12,6 +12,7 @@ import { Button, Card, EmptyState, SectionTitle, Sticker } from "@/components/ui
 import { WeekStrip } from "./week-strip";
 import { WeekSummaryCard } from "./week-summary-card";
 import { RewardStickers } from "./reward-stickers";
+import { LearnedCard } from "./learned-card";
 import { InsightList } from "./insight-list";
 import { AddMealSheet } from "./add-meal-sheet";
 import { DaySheet, defaultSlotFor } from "./day-sheet";
@@ -33,6 +34,17 @@ export function JournalScreen() {
   const [verdict, setVerdict] = useState<AllergenGroup | null>(null);
   const [paywall, setPaywall] = useState<{ open: boolean; feature: string }>({ open: false, feature: "" });
   const [summaryOpen, setSummaryOpen] = useState(false);
+
+  // /journal?print=1 (graduation card, pediatrician one-pager): open the
+  // summary and send it to the print dialog once.
+  useEffect(() => {
+    if (typeof window === "undefined" || !hydrated) return;
+    if (new URLSearchParams(window.location.search).get("print") !== "1") return;
+    setSummaryOpen(true);
+    const t = window.setTimeout(() => window.print(), 400);
+    window.history.replaceState(null, "", "/journal");
+    return () => window.clearTimeout(t);
+  }, [hydrated]);
 
   const summary = useMemo(
     () => weekSummary(state.logs, state.plan, state.exposures),
@@ -95,6 +107,8 @@ export function JournalScreen() {
 
       <RewardStickers />
 
+      <LearnedCard />
+
       {summary.mealsLogged === 0 && !todayLogged ? (
         <EmptyState
           art={<Pip mood="thinking" size={56} />}
@@ -132,7 +146,7 @@ export function JournalScreen() {
 
           <button
             type="button"
-            onClick={() => (isPro ? setSummaryOpen(true) : setPaywall({ open: true, feature: "The pediatrician summary" }))}
+            onClick={() => setSummaryOpen(true)}
             className="group block w-full rounded-card text-left no-underline"
           >
             <Card lift className="flex items-center gap-3 p-3 transition-colors group-hover:border-peach">

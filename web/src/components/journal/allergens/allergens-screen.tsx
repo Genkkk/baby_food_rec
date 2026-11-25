@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useApp } from "@/lib/app-state";
-import { awaitingVerdict, nextToIntroduce } from "@/lib/domain/allergens";
+import { awaitingVerdict, nextToIntroduce, orderWithFirst } from "@/lib/domain/allergens";
 import type { AllergenGroup } from "@/lib/domain/types";
 import { Card } from "@/components/ui";
 import { SourceLine } from "@/components/source-badge";
@@ -20,7 +20,7 @@ import { SchedulerTimeline } from "./scheduler-timeline";
  * 3×3 sticker grid, each group's sheet, and the Pro introduction scheduler.
  */
 export function AllergensScreen() {
-  const { state, hydrated, isPro } = useApp();
+  const { state, hydrated, isPro, setAllergenOrder } = useApp();
   const { startObserving, markCleared } = useAllergenActions();
   const [selected, setSelected] = useState<AllergenGroup | null>(null);
   const [verdict, setVerdict] = useState<{ group: AllergenGroup; step: "choice" | "reaction" } | null>(null);
@@ -30,7 +30,7 @@ export function AllergensScreen() {
   const states = useMemo(() => displayGroupStates(state.exposures, avoid), [state.exposures, avoid]);
   const awaiting = useMemo(() => awaitingVerdict(state.exposures), [state.exposures]);
   const observing = state.exposures.filter((e) => e.status === "observing" && !awaiting.some((a) => a.group === e.group));
-  const next = nextToIntroduce(state.exposures, avoid);
+  const next = nextToIntroduce(state.exposures, avoid, state.allergenOrder);
 
   if (!hydrated) return null;
 
@@ -52,11 +52,12 @@ export function AllergensScreen() {
           <Pip mood="thinking" size={44} />
         </div>
         <div className="min-w-0">
-          <p className="text-[14px] leading-relaxed text-cocoa">
-            Introduce the Big 9 early and one at a time. After a first taste, watch closely for 2 days before
-            starting another group — then keep serving it 2–3 times a week.
+          <p className="text-[14px] leading-relaxed text-cocoa" data-testid="allergen-explainer">
+            Introduce the Big 9 early and one at a time. Pip watches each first taste for 2 days, then asks how it
+            went. CDC suggests waiting 3–5 days before the next new food — Pip schedules that automatically. Then keep
+            serving it 2–3 times a week.
           </p>
-          <SourceLine sources={["AAP", "LEAP", "NHS"]}>Early, gradual introduction is the current guidance.</SourceLine>
+          <SourceLine sources={["AAP", "CDC", "LEAP", "NHS"]}>Early, gradual introduction is the current guidance.</SourceLine>
         </div>
       </Card>
 
@@ -72,11 +73,20 @@ export function AllergensScreen() {
           setVerdict({ group, step });
         }}
         onStart={(group) => startObserving(group)}
+        order={state.allergenOrder}
+        onReorder={(group) => setAllergenOrder(orderWithFirst(group))}
+        onResetOrder={() => setAllergenOrder(null)}
       />
 
       <AllergenGrid states={states} onSelect={setSelected} />
 
-      <SchedulerTimeline exposures={state.exposures} avoid={avoid} isPro={isPro} onUnlock={() => setPaywall(true)} />
+      <SchedulerTimeline
+        exposures={state.exposures}
+        avoid={avoid}
+        isPro={isPro}
+        order={state.allergenOrder}
+        onUnlock={() => setPaywall(true)}
+      />
 
       <GroupSheet
         group={selected}

@@ -50,6 +50,10 @@ export interface MealCardProps {
   onSwap?(): void;
   onLog(amount: LogAmount): void;
   currentLog?: MealLog | null;
+  /** TT-17: the face was just tapped and logged in one tap — offer Undo / Add note. */
+  justLogged?: boolean;
+  onUndo?(): void;
+  onAddNote?(): void;
   emptyReason?: string | null;
   /** The parent marked this slot "not this" today — offer a swap in a berry tint. */
   rejected?: boolean;
@@ -66,6 +70,9 @@ export function MealCard({
   onSwap,
   onLog,
   currentLog = null,
+  justLogged = false,
+  onUndo,
+  onAddNote,
   emptyReason = null,
   rejected = false,
 }: MealCardProps) {
@@ -188,14 +195,31 @@ export function MealCard({
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <p className="text-[12px] font-bold text-cocoa-faint">
-                  {currentLog ? "Logged — tap a face to change it" : "How did it go?"}
+                  {currentLog ? (justLogged ? "Logged" : "Logged — tap a face to change it") : "How did it go? · one tap"}
                 </p>
+                {justLogged && (onUndo || onAddNote) ? (
+                  <span className="flex items-center gap-2">
+                    {onAddNote ? (
+                      <button type="button" onClick={onAddNote} className="min-h-11 px-1 font-display text-[13px] font-bold text-cocoa-soft underline underline-offset-4">
+                        Add note
+                      </button>
+                    ) : null}
+                    {onUndo ? (
+                      <button type="button" onClick={onUndo} className="min-h-11 px-1 font-display text-[13px] font-bold text-peach-deep underline underline-offset-4">
+                        Undo
+                      </button>
+                    ) : null}
+                  </span>
+                ) : null}
                 {currentLog && !currentLog.reaction && pick.introducesAllergen ? (
                   <button
                     type="button"
                     onClick={() => {
                       buzz();
-                      onLog(currentLog.amount);
+                      // Opens the sheet (reaction toggle lives there); falls
+                      // back to the legacy open-via-onLog when no handler is given.
+                      if (onAddNote) onAddNote();
+                      else onLog(currentLog.amount);
                     }}
                     className="min-h-11 px-1 font-display text-[13px] font-bold text-berry-deep underline underline-offset-4"
                   >

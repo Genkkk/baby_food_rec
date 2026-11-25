@@ -1,7 +1,17 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-
+// ExploreScreen reads the deep-link param through the app router — outside
+// a Next runtime these hooks need a stand-in, with a mutable search string
+// so one test can exercise the /explore?q= prefill.
+const { searchParams, replace } = vi.hoisted(() => ({
+  searchParams: { value: new URLSearchParams() },
+  replace: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => searchParams.value,
+  useRouter: () => ({ replace }),
+}));
 
 import { ExploreScreen } from "./explore-screen";
 import { installStorageStub } from "./test-storage";
@@ -48,6 +58,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
   installStorageStub();
+  searchParams.value = new URLSearchParams();
+  replace.mockClear();
 });
 
 afterEach(() => {
@@ -100,6 +112,25 @@ describe("Explore library — filters", () => {
     });
     expect(shows("Peanut butter oatmeal (first peanut taste)")).toBe(true);
     expect(shows("Roasted sweet potato purée")).toBe(false);
+  });
+});
+
+describe("Explore — deep-linked lookup (?q=)", () => {
+  it("prefills the lookup from the param and then cleans the URL", () => {
+    searchParams.value = new URLSearchParams("q=Strawberries");
+    mount();
+    const input = screen.getByLabelText(/can baby eat/i);
+    expect(input).toHaveValue("Strawberries");
+    expect(screen.getByRole("button", { name: /ask about strawberries/i })).toBeInTheDocument();
+    // read once on mount, then the param is dropped
+    expect(replace).toHaveBeenCalledWith("/explore", { scroll: false });
+    expect(replace).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the URL alone when there is no param", () => {
+    mount();
+    expect(replace).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/can baby eat/i)).toHaveValue("");
   });
 });
 

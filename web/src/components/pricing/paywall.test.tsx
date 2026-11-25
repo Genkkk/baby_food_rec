@@ -45,14 +45,19 @@ describe("PaywallSheet", () => {
     expect(screen.getByText(/safety is never paywalled/i)).toBeInTheDocument();
   });
 
-  it("checks out via the mock API and grants the Pro entitlement", async () => {
+  it("checks out via the mock API and grants the trial entitlement", async () => {
+    // New honest shape: the entitlement *is* the 7-day trial; renewsAt names
+    // where the paid period would land.
+    const trialEndsAt = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+    const renewsAt = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
         simulated: true,
         planId: "yearly",
-        entitlement: { tier: "pro", since: "2026-01-01", plan: "yearly", expiresAt: "2027-01-01" },
-        trialEndsAt: "2026-01-08",
+        entitlement: { tier: "pro", since: new Date().toISOString().slice(0, 10), plan: "yearly", expiresAt: trialEndsAt },
+        trialEndsAt,
+        renewsAt,
       }),
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -67,8 +72,10 @@ describe("PaywallSheet", () => {
 
     // Success state + the entitlement landed in app state.
     expect(await screen.findByText("Welcome to Pro! First 7 days are free.")).toBeInTheDocument();
+    expect(screen.getByText(/then \$79\.99\/yr unless cancelled/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(readState().entitlement.tier).toBe("pro");
+      expect(readState().entitlement.expiresAt).toBe(trialEndsAt);
       expect(readState().trialStartedAt).toBeTruthy();
     });
   });

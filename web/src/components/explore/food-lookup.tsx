@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FOODS } from "@/data/foods";
 import { FoodArt } from "@/components/food-art/food-art";
-import { SourceBadge } from "@/components/source-badge";
+import { SourceBadge, type SourceKey } from "@/components/source-badge";
 import { Card, Chip, Row, TextInput } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
@@ -27,8 +27,8 @@ import {
   type LookupAnswer,
 } from "./lookup-engine";
 
-export function FoodLookup() {
-  const [query, setQuery] = useState("");
+export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const suggestions = useMemo(() => searchFoods(query), [query]);
   const selected = selectedId !== null ? FOODS.find((f) => f.id === selectedId) ?? null : null;
@@ -175,7 +175,7 @@ function HeadlineChip({ answer }: { answer: LookupAnswer }) {
   );
 }
 
-function SourceList({ sources }: { sources: ("AAP" | "NHS" | "FDA" | "WHO" | "LEAP" | "USDA")[] }) {
+function SourceList({ sources }: { sources: SourceKey[] }) {
   if (sources.length === 0) return null;
   return (
     <span className="ml-1.5 inline-flex gap-1 align-middle">
