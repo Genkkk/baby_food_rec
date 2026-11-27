@@ -1,0 +1,25 @@
+# Smoke test the production deployment from GitHub's network (the dev
+# machine may not reach *.vercel.app). Run manually: gh workflow run smoke.yml
+name: smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Production URL to test"
+        required: false
+        default: "https://tinytable-josephwq24-2020s-projects.vercel.app"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run smoke tests
+        run: node web/scripts/smoke.mjs "${{ inputs.url }}"
