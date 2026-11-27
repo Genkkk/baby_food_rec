@@ -8,3 +8,4 @@ coverage/
 
 # server-side counters and share snapshots (local, never committed)
 .data/
+.vercel
