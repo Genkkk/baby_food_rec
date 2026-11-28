@@ -43,37 +43,39 @@ const errors = [];
 // Capture every /_vercel/* request (the client config may point the script at
 // a path other than /_vercel/insights/ on newer projects).
 const vercelRequests = [];
-const scriptHosts = new Set();
+// Vercel's observability client loads from a deployment-specific prefix
+// (/<16-hex>/script.js) or the classic /_vercel/insights/script.js, and posts
+// to .../view and .../event under the same prefix.
+const analyticsPath = (u) => {
+  const p = u.replace(/^https?:\/\/[^/]+/, "").split("?")[0];
+  return /\/(?:_vercel\/insights|[0-9a-f]{16})\/(script\.js|view|event|session)$/.test(p) ? p : null;
+};
 ctx.on("request", (r) => {
-  if (r.resourceType() === "script") scriptHosts.add(new URL(r.url()).host);
-  if (r.url().includes("/_vercel/") || /vercel/i.test(new URL(r.url()).host)) {
-    const url = r.url().replace(/^https?:\/\/[^/]+/, "").split("?")[0];
-    insights.push({ url, status: "pending" });
-    vercelRequests.push(r.url());
+  const p = analyticsPath(r.url());
+  if (p) {
+    insights.push({ url: p, status: "pending" });
+    vercelRequests.push(p);
   }
 });
 ctx.on("response", (r) => {
-  const p = r.url().replace(/^https?:\/\/[^/]+/, "").split("?")[0];
-  if (insights.some((i) => i.url === p && i.status === "pending")) {
-    const hit = insights.find((i) => i.url === p && i.status === "pending");
-    if (hit) hit.status = String(r.status());
-  }
+  const p = analyticsPath(r.url());
+  const hit = p && insights.find((i) => i.url === p && i.status === "pending");
+  if (hit) hit.status = String(r.status());
 });
 ctx.on("weberror", (e) => errors.push(e.error()?.message?.slice(0, 120)));
 
 for (const p of pages) {
   const page = await ctx.newPage();
   await page.goto(base + p, { waitUntil: "networkidle", timeout: 45000 }).catch((e) => errors.push(p + ": " + e.message.slice(0, 80)));
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(3000); // let the client flush its page view
   await page.close();
 }
 await browser.close();
 
-console.log("script hosts:", [...scriptHosts].join(" ") || "(none)");
-console.log("vercel requests:", vercelRequests.map((u) => u.replace(/^https?:\/\/[^/]+/, "")).join(" ") || "(none)");
+console.log("analytics requests:", vercelRequests.join(" ") || "(none)");
 const script = insights.find((i) => i.url.endsWith("script.js"));
-const views = insights.filter((i) => i.url.endsWith("/view") || i.url === "view");
-const events = insights.filter((i) => i.url.endsWith("/event") || i.url === "event");
+const views = insights.filter((i) => i.url.endsWith("/view"));
+const events = insights.filter((i) => i.url.endsWith("/event"));
 console.log("analytics script:", script ? script.status : "never requested (analytics not enabled or content-blocked)");
 console.log("page views sent:", views.length, "ok:", views.filter((v) => v.status === "200" || v.status === "204").length);
 console.log("custom events sent:", events.length, "ok:", events.filter((v) => v.status === "200" || v.status === "204").length);
