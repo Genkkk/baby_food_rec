@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
 import { AppStateProvider } from "@/lib/app-state";
 import { PwaRegister } from "@/components/pwa/pwa-register";
+import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 
 const baloo = Baloo_2({
@@ -54,6 +55,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <a href="#main" className="skip-link">Skip to content</a>
           {children}
           <PwaRegister />
+          {/* Vercel Web Analytics: cookieless page views; our track() events
+              arrive here too as custom events (no-op off Vercel). */}
+          <Analytics />
         </AppStateProvider>
       </body>
     </html>

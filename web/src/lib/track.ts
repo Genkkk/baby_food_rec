@@ -7,6 +7,8 @@
  * Nothing is sent if the network is down; nothing blocks the UI.
  */
 
+import { track as vaTrack } from "@vercel/analytics";
+
 type Props = Record<string, string | number | boolean>;
 
 interface Event {
@@ -25,6 +27,13 @@ export function setTrackDeviceId(id: string): void {
 
 export function track(name: string, props?: Props): void {
   if (typeof window === "undefined") return;
+  // Mirror into Vercel Web Analytics (custom events → Analytics → Events).
+  // Cookieless by design; a no-op when the project has no analytics id.
+  try {
+    void vaTrack(name, props);
+  } catch {
+    /* never let analytics break the UI */
+  }
   queue.push({ name, props, at: new Date().toISOString() });
   if (queue.length >= 20) void flush();
   else if (!timer) timer = setTimeout(() => void flush(), 3000);

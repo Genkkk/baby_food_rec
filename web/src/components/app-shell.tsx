@@ -153,7 +153,10 @@ export function DisclaimerFooter() {
     <footer className="px-4 pb-4 pt-2 text-center">
       <p className="mx-auto max-w-md text-[12px] leading-relaxed text-cocoa-faint">
         TinyTable offers educational information, not medical advice. Always check with your
-        pediatrician, especially for allergies and feeding concerns.
+        pediatrician, especially for allergies and feeding concerns.{" "}
+        <Link href="/privacy" className="whitespace-nowrap font-bold text-cocoa-soft underline underline-offset-2">
+          Privacy policy
+        </Link>
       </p>
     </footer>
   );

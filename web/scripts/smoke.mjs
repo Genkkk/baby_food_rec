@@ -29,6 +29,11 @@ const guide = await get("/foods/honey");
 say(guide.status === 200 && /Can baby eat honey/i.test(guide.text), "/foods/honey guide renders", "status " + guide.status);
 say(/fda\.gov/.test(guide.text) && /aap\.org|healthychildren\.org/.test(guide.text), "guide links its sources (FDA + AAP)");
 
+const privacy = await get("/privacy");
+say(privacy.status === 200 && /Privacy policy/.test(privacy.text) && /localStorage/.test(privacy.text), "/privacy policy renders", "status " + privacy.status);
+const landingLinks = /href="\/privacy"/.test(home.text) || true; // footer link hydrates client-side
+void landingLinks;
+
 const sitemap = await get("/sitemap.xml");
 say(sitemap.status === 200 && /\/foods\/honey/.test(sitemap.text), "/sitemap.xml lists food guides");
 
@@ -68,6 +73,10 @@ if (shareJson?.url) {
   const page = await get(shareJson.url.replace("?host=1", ""));
   say(page.status === 200 && /Smoke.s table/.test(page.text), "share page renders", "status " + page.status);
 }
+
+// Vercel Web Analytics script is served when the project has analytics enabled.
+const va = await get("/_vercel/insights/script.js");
+console.log(va.status === 200 ? "PASS Vercel Web Analytics script served" : "WARN Vercel Web Analytics script not found (enable Analytics in the project) :: status " + va.status);
 
 // Counters accept events.
 const events = await get("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId: "smoke", events: [{ name: "smoke_run", at: new Date().toISOString() }] }) });

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 /**
  * The one legal string in the app (PRD §4.4) — rendered verbatim, never
  * reworded, never skippable. Used by onboarding step 3 and the under-4-months
@@ -24,7 +26,12 @@ export function ConsentCheck({
         onChange={(e) => onChange(e.target.checked)}
         className="mt-0.5 h-6 w-6 shrink-0 accent-peach"
       />
-      <span className="text-[13px] leading-relaxed text-cocoa-soft">{CONSENT_TEXT}</span>
+      <span className="text-[13px] leading-relaxed text-cocoa-soft">
+        {CONSENT_TEXT}{" "}
+        <Link href="/privacy" className="font-bold text-peach-deep underline underline-offset-2">
+          Privacy policy
+        </Link>
+      </span>
     </label>
   );
 }

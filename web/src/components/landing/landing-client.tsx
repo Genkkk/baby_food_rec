@@ -169,7 +169,10 @@ export function LandingClient() {
       <footer className="mt-8 text-center text-[12px] leading-relaxed text-cocoa-faint">
         TinyTable offers educational information, not medical advice. Always check with your
         pediatrician, especially for allergies and feeding concerns. Baby data stays on your
-        device.
+        device.{" "}
+        <Link href="/privacy" className="whitespace-nowrap font-bold text-cocoa-soft underline underline-offset-2">
+          Privacy policy
+        </Link>
       </footer>
     </div>
   );

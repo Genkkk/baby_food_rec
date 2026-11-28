@@ -155,7 +155,10 @@ export function SharedTable({ snapshot, expiresAt, createdAt, host = false, toda
         </p>
         <p className="mx-auto mt-1 max-w-md">
           TinyTable offers educational information, not medical advice. Always check with your pediatrician,
-          especially for allergies and feeding concerns.
+          especially for allergies and feeding concerns.{" "}
+          <Link href="/privacy" className="whitespace-nowrap font-bold text-cocoa-soft underline underline-offset-2">
+            Privacy policy
+          </Link>
         </p>
       </footer>
     </main>
