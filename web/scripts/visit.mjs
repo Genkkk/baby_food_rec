@@ -80,4 +80,7 @@ console.log("analytics script:", script ? script.status : "never requested (anal
 console.log("page views sent:", views.length, "ok:", views.filter((v) => v.status === "200" || v.status === "204").length);
 console.log("custom events sent:", events.length, "ok:", events.filter((v) => v.status === "200" || v.status === "204").length);
 if (errors.length) console.log("page errors:", errors.slice(0, 5).join(" | "));
-process.exit(script && script.status !== "pending" && script.status !== "404" ? 0 : 1);
+// Success = the analytics client loads on every page. The page-view beacon is
+// sent on page hide/visibility change, which a headless close does not always
+// surface, so its absence here is not a failure.
+process.exit(script && script.status === "200" ? 0 : 1);
