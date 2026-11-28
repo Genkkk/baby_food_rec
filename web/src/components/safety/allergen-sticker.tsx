@@ -12,19 +12,19 @@ export type StickerStatus = "untried" | ExposureStatus | "avoided";
 
 /** v4 stamp: a flat tinted disc with a 2px inset status ring; untried is a dashed outline. */
 const RING: Record<StickerStatus, string> = {
-  untried: "border-[1.5px] border-dashed border-cocoa/25 bg-transparent",
-  observing: "bg-butter-soft ring-2 ring-inset ring-butter",
-  cleared: "bg-mint-soft ring-2 ring-inset ring-mint",
-  reacted: "bg-berry-soft ring-2 ring-inset ring-berry",
-  avoided: "bg-cream-deep",
+  untried: "border-[1.5px] border-dashed border-hairline-strong bg-transparent",
+  observing: "bg-warn-soft ring-2 ring-inset ring-warn/50",
+  cleared: "bg-brand-soft ring-2 ring-inset ring-brand/60",
+  reacted: "bg-danger-soft ring-2 ring-inset ring-danger/60",
+  avoided: "bg-sunken",
 };
 
 const BADGE: Record<StickerStatus, { cls: string; label: string }> = {
   untried: { cls: "hidden", label: "" },
-  observing: { cls: "bg-butter text-cocoa", label: "clock" },
-  cleared: { cls: "bg-mint-deep text-white", label: "cleared" },
-  reacted: { cls: "bg-berry text-white", label: "reaction" },
-  avoided: { cls: "bg-cocoa-faint text-white", label: "avoid" },
+  observing: { cls: "bg-warn text-white", label: "clock" },
+  cleared: { cls: "bg-brand text-white", label: "cleared" },
+  reacted: { cls: "bg-danger text-white", label: "reaction" },
+  avoided: { cls: "bg-fg-subtle text-white", label: "avoid" },
 };
 
 const SHORT: Record<AllergenGroup, string> = {
@@ -86,13 +86,13 @@ export function AllergenSticker({
       <div
         role="img"
         aria-label={label + ": " + statusText}
-        title={label + " — " + statusText}
+        title={label + ": " + statusText}
         style={{ width: size, height: size }}
         className={"relative flex items-center justify-center rounded-full " + RING[status]}
       >
         {status === "avoided" ? (
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
-            <span className="h-[3px] w-[86%] rotate-45 rounded-full bg-cocoa-faint" />
+            <span className="h-[3px] w-[86%] rotate-45 rounded-full bg-fg-subtle" />
           </span>
         ) : null}
         <FoodArt id={SIGNATURE[group]} size={Math.round(size * 0.68)} className={status === "avoided" ? "opacity-50 grayscale" : status === "untried" ? "opacity-70" : ""} />
@@ -101,7 +101,7 @@ export function AllergenSticker({
             aria-hidden
             style={{ width: badgeSize, height: badgeSize, right: -2, bottom: -2 }}
             className={
-              "absolute flex items-center justify-center rounded-full font-display text-[11px] font-extrabold leading-none ring-2 ring-paper " +
+              "tabular absolute flex items-center justify-center rounded-full text-[11px] font-bold leading-none ring-2 ring-surface " +
               badge.cls
             }
           >
@@ -109,7 +109,7 @@ export function AllergenSticker({
               (daysLeft ?? 0) <= 0 ? (
                 "!"
               ) : (
-                <span className="nums">{daysLeft}d</span>
+                <span className="tabular">{daysLeft}d</span>
               )
             ) : status === "cleared" ? (
               <svg viewBox="0 0 16 16" style={{ width: badgeSize * 0.6 }} fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round">
@@ -128,10 +128,10 @@ export function AllergenSticker({
         ) : null}
       </div>
       {showLabel ? (
-        <span className="text-center text-[11px] font-bold leading-tight text-cocoa-soft">
+        <span className="text-center text-[12px] font-semibold leading-tight text-fg-muted">
           {SHORT[group]}
           {status === "observing" && daysLeft !== undefined && daysLeft > 0 ? (
-            <span className="nums block text-[10px] text-butter-deep">{daysLeft}d</span>
+            <span className="tabular block text-[11px] text-warn">{daysLeft}d</span>
           ) : null}
         </span>
       ) : null}

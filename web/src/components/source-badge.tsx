@@ -11,13 +11,13 @@ import { track } from "@/lib/track";
  */
 
 const SOURCES = {
-  AAP: { label: "AAP", tip: "American Academy of Pediatrics", color: "bg-peach-soft text-peach-deep", href: "https://www.healthychildren.org/English/ages-stages/baby/feeding-nutrition/Pages/default.aspx" },
-  NHS: { label: "NHS", tip: "NHS Start4Life weaning guidance", color: "bg-sky-soft text-sky-deep", href: "https://www.nhs.uk/start-for-life/baby/recipes-and-meal-ideas/" },
-  FDA: { label: "FDA", tip: "U.S. FDA: Closer to Zero, fish advice", color: "bg-berry-soft text-berry-deep", href: "https://www.fda.gov/food/environmental-contaminants-food/closer-zero" },
-  WHO: { label: "WHO", tip: "World Health Organization", color: "bg-sky-soft text-sky-deep", href: "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding" },
-  LEAP: { label: "LEAP", tip: "LEAP trial: early peanut introduction", color: "bg-butter-soft text-butter-deep", href: "https://www.nejm.org/doi/full/10.1056/NEJMoa1414850" },
-  CDC: { label: "CDC", tip: "U.S. CDC: infant nutrition and starting solids", color: "bg-mint-soft text-mint-deep", href: "https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/when-to-introduce-solid-foods.html" },
-  USDA: { label: "USDA", tip: "USDA nutrition data", color: "bg-cream-deep text-cocoa-soft", href: "https://fdc.nal.usda.gov/" },
+  AAP: { label: "AAP", tip: "American Academy of Pediatrics", color: "bg-sunken text-fg-muted", href: "https://www.healthychildren.org/English/ages-stages/baby/feeding-nutrition/Pages/default.aspx" },
+  NHS: { label: "NHS", tip: "NHS Start4Life weaning guidance", color: "bg-sunken text-fg-muted", href: "https://www.nhs.uk/start-for-life/baby/recipes-and-meal-ideas/" },
+  FDA: { label: "FDA", tip: "U.S. FDA: Closer to Zero, fish advice", color: "bg-sunken text-fg-muted", href: "https://www.fda.gov/food/environmental-contaminants-food/closer-zero" },
+  WHO: { label: "WHO", tip: "World Health Organization", color: "bg-sunken text-fg-muted", href: "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding" },
+  LEAP: { label: "LEAP", tip: "LEAP trial: early peanut introduction", color: "bg-sunken text-fg-muted", href: "https://www.nejm.org/doi/full/10.1056/NEJMoa1414850" },
+  CDC: { label: "CDC", tip: "U.S. CDC: infant nutrition and starting solids", color: "bg-sunken text-fg-muted", href: "https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/when-to-introduce-solid-foods.html" },
+  USDA: { label: "USDA", tip: "USDA nutrition data", color: "bg-sunken text-fg-muted", href: "https://fdc.nal.usda.gov/" },
 } as const;
 
 export type SourceKey = keyof typeof SOURCES;
@@ -41,7 +41,7 @@ export function SourceBadge({ source, className = "" }: { source: SourceKey; cla
     >
       <span
         className={
-          "inline-flex min-h-6 items-center rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wide transition-transform duration-150 ease-out group-hover/badge:scale-105 " +
+          "inline-flex min-h-6 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide ring-1 ring-inset ring-hairline transition-colors duration-150 group-hover/badge:bg-brand-soft group-hover/badge:text-brand-fg " +
           s.color
         }
       >
@@ -53,7 +53,7 @@ export function SourceBadge({ source, className = "" }: { source: SourceKey; cla
 
 export function SourceLine({ children, sources }: { children: ReactNode; sources: SourceKey[] }) {
   return (
-    <p className="text-[13px] leading-relaxed text-cocoa-soft">
+    <p className="t-footnote text-fg-subtle">
       {children}{" "}
       <span className="inline-flex gap-1 align-middle">
         {sources.map((s) => (

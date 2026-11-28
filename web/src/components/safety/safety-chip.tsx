@@ -1,30 +1,28 @@
-import { Chip } from "@/components/ui/chip";
+import { Badge } from "@/components/ds/controls";
 import type { SafetyVerdict } from "@/lib/domain/types";
 
 /**
- * The personal verdict chip: Safe / Warning / Not yet — rendered from the
- * engine's verdict, never reworded. Hover/tap shows the full messages.
+ * The personal verdict chip: Safe / Heads-up / Not yet, rendered from the
+ * engine's verdict, never reworded. Hover shows the full messages.
  */
-
-export function SafetyChip({ verdict, size = "md", className = "" }: { verdict: SafetyVerdict; size?: "sm" | "md"; className?: string }) {
-  const pad = size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-[12px]";
+export function SafetyChip({ verdict, className = "" }: { verdict: SafetyVerdict; size?: "sm" | "md"; className?: string }) {
   if (verdict.blocked) {
     return (
-      <Chip tone="berry" className={pad + " " + className} title={verdict.messages.join(" ")}>
-        {verdict.codes.some((c) => c === "allergen_match") ? "On your avoid list" : "Not yet"}
-      </Chip>
+      <span title={verdict.messages.join(" ")} className={className}>
+        <Badge tone="danger">{verdict.codes.some((c) => c === "allergen_match") ? "On your avoid list" : "Not yet"}</Badge>
+      </span>
     );
   }
   if (verdict.warnings.length > 0) {
     return (
-      <Chip tone="butter" className={pad + " " + className} title={verdict.warnings.join(" ")}>
-        Heads-up
-      </Chip>
+      <span title={verdict.warnings.join(" ")} className={className}>
+        <Badge tone="warn">Heads-up</Badge>
+      </span>
     );
   }
   return (
-    <Chip tone="mint" className={pad + " " + className} title="Screened for your baby's age, allergens and choking rules">
-      Safe for your baby
-    </Chip>
+    <span title="Screened for your baby's age, allergens and choking rules" className={className}>
+      <Badge tone="brand">Safe for your baby</Badge>
+    </span>
   );
 }
