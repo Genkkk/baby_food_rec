@@ -43,16 +43,19 @@ const errors = [];
 // Capture every /_vercel/* request (the client config may point the script at
 // a path other than /_vercel/insights/ on newer projects).
 const vercelRequests = [];
+const scriptHosts = new Set();
 ctx.on("request", (r) => {
-  if (r.url().includes("/_vercel/")) {
-    const url = r.url().split("/_vercel/")[1].split("?")[0];
+  if (r.resourceType() === "script") scriptHosts.add(new URL(r.url()).host);
+  if (r.url().includes("/_vercel/") || /vercel/i.test(new URL(r.url()).host)) {
+    const url = r.url().replace(/^https?:\/\/[^/]+/, "").split("?")[0];
     insights.push({ url, status: "pending" });
     vercelRequests.push(r.url());
   }
 });
 ctx.on("response", (r) => {
-  if (r.url().includes("/_vercel/")) {
-    const hit = insights.find((i) => r.url().includes("/_vercel/" + i.url) && i.status === "pending");
+  const p = r.url().replace(/^https?:\/\/[^/]+/, "").split("?")[0];
+  if (insights.some((i) => i.url === p && i.status === "pending")) {
+    const hit = insights.find((i) => i.url === p && i.status === "pending");
     if (hit) hit.status = String(r.status());
   }
 });
@@ -66,6 +69,7 @@ for (const p of pages) {
 }
 await browser.close();
 
+console.log("script hosts:", [...scriptHosts].join(" ") || "(none)");
 console.log("vercel requests:", vercelRequests.map((u) => u.replace(/^https?:\/\/[^/]+/, "")).join(" ") || "(none)");
 const script = insights.find((i) => i.url.endsWith("script.js"));
 const views = insights.filter((i) => i.url.endsWith("/view") || i.url === "view");
