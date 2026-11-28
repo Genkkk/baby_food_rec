@@ -116,7 +116,7 @@ export type LookupKind = "yes" | "not_yet" | "avoided" | "redline";
 
 export interface LookupAnswer {
   kind: LookupKind;
-  /** The chip line, e.g. "Yes — from 6 months". */
+  /** The chip line, e.g. "Yes, from 6 months". */
   headline: string;
   verdict: SafetyVerdict;
 }
@@ -125,7 +125,7 @@ export interface LookupAnswer {
 export function answerFor(food: Food, ctx: SafetyContext): LookupAnswer {
   const verdict = checkRecipe(lookupRecipe(food), FOOD_INDEX, ctx);
   if (!verdict.blocked) {
-    return { kind: "yes", headline: "Yes — from " + food.minAgeMonths + " months", verdict };
+    return { kind: "yes", headline: "Yes, from " + food.minAgeMonths + " months", verdict };
   }
   if (verdict.codes.includes("allergen_match")) {
     return { kind: "avoided", headline: "On your avoid list", verdict };
@@ -139,7 +139,7 @@ export function answerFor(food: Food, ctx: SafetyContext): LookupAnswer {
       verdict,
     };
   }
-  return { kind: "not_yet", headline: "Not yet — starts at " + food.minAgeMonths + " months", verdict };
+  return { kind: "not_yet", headline: "Not yet: starts at " + food.minAgeMonths + " months", verdict };
 }
 
 /** Search FOODS by name substring, top 6, data order. */

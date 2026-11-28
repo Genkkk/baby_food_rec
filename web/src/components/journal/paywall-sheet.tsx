@@ -1,15 +1,14 @@
 "use client";
 
+import { CheckIcon } from "@phosphor-icons/react";
 import { formatPrice, PLANS } from "@/lib/domain/billing";
-import { Button, ButtonLink, Sheet } from "@/components/ui";
-import { Pip } from "./art";
+import { Button, ButtonLink, Sheet } from "@/components/ds";
 
 const PERKS = [
-  "Unlimited plans, swaps and regenerations",
-  "Pantry planner — cook from what you have",
   "14-day allergen introduction scheduler",
-  "Pediatrician summary and print",
-  "Favourites and the week view",
+  "Unlimited plans, swaps and regenerations",
+  "Pantry planner: cook from what you have",
+  "Favorites and the week view",
 ];
 
 /** An honest, soft paywall: what Pro is, what it costs, one way out. */
@@ -20,47 +19,35 @@ export function PaywallSheet({ open, onClose, feature }: { open: boolean; onClos
     <Sheet
       open={open}
       onClose={onClose}
-      tone="butter"
-      title={
-        <span className="flex items-center gap-2">
-          <Pip mood="excited" size={30} />
-          {feature} is part of Pro
-        </span>
-      }
+      title={`${feature} is part of Pro`}
+      description="7-day free trial, cancel anytime."
       footer={
         <div className="flex flex-col gap-2">
-          <ButtonLink href="/pricing" variant="primary" size="lg" full>
+          <ButtonLink href="/pricing" size="lg" block>
             See Pro plans
           </ButtonLink>
-          <Button variant="ghost" full onClick={onClose}>
+          <Button variant="plain" block onClick={onClose}>
             Not now
           </Button>
         </div>
       }
     >
-      <div className="flex flex-col gap-4">
-        <ul className="divide-y divide-line rounded-card bg-paper px-4 shadow-card">
-          {PERKS.map((p) => (
-            <li key={p} className="flex items-center gap-3 py-3 text-[15px] leading-snug text-cocoa">
-              <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mint-soft text-mint-deep">
-                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3.5 8.5 L6.5 11.5 L12.5 4.5" />
-                </svg>
-              </span>
-              {p}
-            </li>
-          ))}
-        </ul>
-        <p className="nums font-display text-[20px] font-extrabold text-cocoa">
-          {monthly ? formatPrice(monthly.priceCents) + "/mo" : ""}
-          {monthly && yearly ? " · " : ""}
-          {yearly ? formatPrice(yearly.priceCents) + "/yr" : ""}
-          <span className="ml-1 font-body text-[13px] font-semibold text-cocoa-soft">· 7-day free trial</span>
-        </p>
-        <p className="-mt-2 text-[13px] leading-relaxed text-cocoa-soft">
-          Tracking, reactions, lookups and the daily plan always stay free.
-        </p>
-      </div>
+      <ul className="divide-y divide-hairline rounded-panel bg-sunken/60 px-4">
+        {PERKS.map((p) => (
+          <li key={p} className="t-body flex items-center gap-3 py-3 text-fg">
+            <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+              <CheckIcon size={14} weight="bold" />
+            </span>
+            {p}
+          </li>
+        ))}
+      </ul>
+      <p className="tabular mt-4 font-heading text-[20px] font-semibold text-fg">
+        {monthly ? formatPrice(monthly.priceCents) + "/mo" : ""}
+        {monthly && yearly ? <span className="text-fg-subtle"> or </span> : ""}
+        {yearly ? formatPrice(yearly.priceCents) + "/yr" : ""}
+      </p>
+      <p className="t-callout mt-1 text-fg-muted">Tracking, reactions, the pediatrician summary and the daily plan always stay free.</p>
     </Sheet>
   );
 }

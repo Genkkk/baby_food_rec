@@ -1,29 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { CheckIcon, MagnifyingGlassIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { useApp } from "@/lib/app-state";
 import { FOODS } from "@/data/foods";
 import { ageInMonths } from "@/lib/domain/stages";
 import { foodsInRecipe } from "@/lib/domain/tracking";
-import {
-  ALLERGEN_GROUPS,
-  SLOT_ORDER,
-  type AllergenGroup,
-  type LogAmount,
-  type LogSlot,
-  type MealLog,
-  type MealSlot,
-} from "@/lib/domain/types";
+import { ALLERGEN_GROUPS, SLOT_ORDER, type AllergenGroup, type LogAmount, type LogSlot, type MealLog, type MealSlot } from "@/lib/domain/types";
 import { LOG_FACE_LABELS, formatDateLong, recipeName, slotLabel } from "@/lib/format";
-import { Button, Chip, Sheet, TextInput, Toggle } from "@/components/ui";
+import { Button, Dish, SearchField, Sheet, Switch, TextField, cn, useToast } from "@/components/ds";
+import { LogFace } from "@/components/food-art/log-face";
 import { useAllergenActions } from "./use-allergen-actions";
 import { ReactionNotice } from "./reaction-notice";
-import { FoodArt, LogFace } from "./art";
 
 const SLOTS: LogSlot[] = [...SLOT_ORDER, "extra"];
 const AMOUNTS: LogAmount[] = ["loved", "some", "none"];
 const FOOD_NAMES = new Map(FOODS.map((f) => [f.id, f.name]));
+const short = (id: string) => (FOOD_NAMES.get(id) ?? id).replace(/\s*\([^)]*\)/g, "");
 
 /** Allergen groups present in a list of foods, in Big-9 order. */
 export function allergensInFoods(foodIds: string[]): AllergenGroup[] {
@@ -42,14 +35,15 @@ export interface AddMealSheetProps {
 }
 
 /**
- * Add a meal (brief `4.3) — and edit one. Slot chips incl. Extra, a foods
- * picker with search, three faces for "how did it go", an optional note,
- * and a reaction toggle that shows the emergency copy and can mark the
- * allergen group as reacted in the same save.
+ * Add a meal, or edit one. Which meal, what was on the table (searchable
+ * food picker), how it went, an optional note, and a reaction switch that
+ * shows the emergency copy and can mark the allergen group as reacted in
+ * the same save. Adding and removing are undoable from the toast.
  */
 export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editing = null }: AddMealSheetProps) {
   const { state, logMeal, updateLog, removeLog } = useApp();
   const { markReacted } = useAllergenActions();
+  const toast = useToast();
   const [slot, setSlot] = useState<LogSlot>(initialSlot);
   const [foodIds, setFoodIds] = useState<string[]>([]);
   const [amount, setAmount] = useState<LogAmount | null>(null);
@@ -98,9 +92,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
   const ageMonths = state.profile ? ageInMonths(state.profile.birthDate) : null;
   const options = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return FOODS.filter(
-      (f) => (ageMonths === null || f.minAgeMonths <= ageMonths) && (q === "" || f.name.toLowerCase().includes(q)),
-    );
+    return FOODS.filter((f) => (ageMonths === null || f.minAgeMonths <= ageMonths) && (q === "" || f.name.toLowerCase().includes(q)));
   }, [ageMonths, query]);
 
   const pick = plannedPick(slot);
@@ -115,7 +107,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
   };
 
   const save = () => {
-    if (!canSave) return;
+    if (!canSave || amount === null) return;
     const input = {
       date,
       mealSlot: slot,
@@ -126,10 +118,23 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
       reactionNote: reaction && reactionNote.trim() ? reactionNote.trim() : undefined,
       note: note.trim() || undefined,
     };
-    if (editing) updateLog(editing.id, input);
-    else logMeal(input);
+    if (editing) {
+      updateLog(editing.id, input);
+      toast.show({ message: "Changes saved" });
+    } else {
+      const log = logMeal(input);
+      toast.show({ message: `${slotLabel(slot)} logged`, action: { label: "Undo", onClick: () => removeLog(log.id) } });
+    }
     if (reaction && reactionGroup) markReacted(reactionGroup, reactionNote.trim() || undefined);
     navigator.vibrate?.(8);
+    onClose();
+  };
+
+  const remove = () => {
+    if (!editing) return;
+    const { id: _id, createdAt: _c, ...restore } = editing;
+    removeLog(editing.id);
+    toast.show({ message: "Entry removed", action: { label: "Undo", onClick: () => logMeal(restore) } });
     onClose();
   };
 
@@ -137,79 +142,96 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
     <Sheet
       open={open}
       onClose={onClose}
-      title={
-        <span>
-          {editing ? "Edit meal" : "Add a meal"}
-          <span className="block text-[13px] font-normal text-cocoa-soft">{formatDateLong(date)}</span>
-        </span>
-      }
+      size="tall"
+      title={editing ? "Edit meal" : "Add a meal"}
+      description={formatDateLong(date)}
       footer={
-        <div className="flex flex-col gap-2">
-          {editing ? (
-            <div className="flex gap-2">
-              <Button variant="ghost" className="text-berry-deep" onClick={() => { removeLog(editing.id); onClose(); }}>
-                Remove entry
-              </Button>
-              <Button variant="primary" full onClick={save} disabled={!canSave}>
-                Save changes
-              </Button>
-            </div>
-          ) : (
-            <Button variant="primary" full icon={<Plus />} onClick={save} disabled={!canSave}>
-              Add meal
+        editing ? (
+          <div className="flex gap-2">
+            <Button variant="plain" className="text-danger" onClick={remove}>
+              Remove entry
             </Button>
-          )}
-        </div>
+            <Button size="lg" block onClick={save} disabled={!canSave}>
+              Save changes
+            </Button>
+          </div>
+        ) : (
+          <Button size="lg" block icon={<PlusIcon size={18} weight="bold" />} onClick={save} disabled={!canSave}>
+            Add meal
+          </Button>
+        )
       }
     >
-      <div className="flex flex-col gap-4">
-        <div>
-          <p className="kicker mb-2 text-cocoa-faint">Which meal?</p>
-          <div role="radiogroup" aria-label="Which meal" className="flex flex-wrap gap-1.5 rounded-full bg-cream-deep p-1">
-            {SLOTS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                role="radio"
-                aria-checked={slot === s}
-                onClick={() => chooseSlot(s)}
-                className={
-                  "min-h-11 flex-1 rounded-full px-3 font-display text-[14px] font-bold transition-[background-color,color,box-shadow] duration-150 ease-out " +
-                  (slot === s ? "bg-ink text-cream shadow-card" : "text-cocoa-soft hover:bg-paper/70 hover:text-cocoa")
-                }
-              >
-                {slotLabel(s)}
-              </button>
-            ))}
+      <div className="flex flex-col gap-6">
+        <fieldset>
+          <legend className="t-footnote mb-2 font-semibold text-fg">Which meal?</legend>
+          <div role="radiogroup" aria-label="Which meal" className="flex flex-wrap gap-2">
+            {SLOTS.map((s) => {
+              const active = slot === s;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => chooseSlot(s)}
+                  className={cn(
+                    "relative inline-flex h-10 items-center rounded-full px-4 text-[15px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97]",
+                    "before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-['']",
+                    active ? "bg-fg text-fg-inverse" : "bg-surface text-fg ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
+                  )}
+                >
+                  {slotLabel(s)}
+                </button>
+              );
+            })}
           </div>
           {existing ? (
-            <p className="mt-1.5 text-[12px] text-cocoa-soft">
-              Saving replaces the earlier {slotLabel(slot)} entry for this day — one entry per meal.
-            </p>
+            <p className="t-footnote mt-2 text-fg-subtle">Saving replaces the earlier {slotLabel(slot).toLowerCase()} entry for this day. One entry per meal.</p>
           ) : null}
           {recipeId && recipeName(recipeId) ? (
-            <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-cocoa-soft">
-              {editing ? "From the plan:" : "From today's plan:"}
-              <Chip tone="peach">{recipeName(recipeId)}</Chip>
+            <p className="t-footnote mt-2 flex items-center gap-2 text-fg-muted">
+              <Dish recipeId={recipeId} size={32} tone={slot === "extra" ? "neutral" : (slot as MealSlot)} />
+              <span className="min-w-0">
+                {editing ? "From the plan: " : "From today's plan: "}
+                <span className="font-semibold text-fg">{recipeName(recipeId)}</span>
+              </span>
             </p>
           ) : null}
-        </div>
+        </fieldset>
 
-        <div>
-          <p className="kicker mb-2 text-cocoa-faint">
-            What was on the table? <span className="ml-1 normal-case tracking-normal text-cocoa-soft">{foodIds.length ? `${foodIds.length} picked` : "tap to pick"}</span>
-          </p>
-          <TextInput
-            type="search"
+        <fieldset>
+          <legend className="t-footnote mb-2 flex w-full items-baseline justify-between font-semibold text-fg">
+            What was on the table?
+            <span className="font-medium text-fg-subtle">{foodIds.length ? `${foodIds.length} picked` : "Tap to pick"}</span>
+          </legend>
+          {foodIds.length > 0 ? (
+            <ul aria-label="Picked foods" className="mb-3 flex flex-wrap gap-1.5">
+              {foodIds.map((id) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    onClick={() => toggleFood(id)}
+                    aria-label={`Remove ${short(id)}`}
+                    className="relative inline-flex h-8 items-center gap-1 rounded-full bg-brand-soft pl-3 pr-2 text-[14px] font-semibold text-brand-fg before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] hover:bg-brand-soft/70"
+                  >
+                    {short(id)}
+                    <XIcon size={12} weight="bold" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <SearchField
+            label="Search foods"
+            icon={<MagnifyingGlassIcon size={18} />}
             placeholder="Search foods"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search foods"
-            className="mb-2 h-10"
           />
-          <div role="group" aria-label="Foods" className="grid max-h-60 grid-cols-4 gap-1.5 overflow-y-auto rounded-[20px] bg-cream-deep/70 p-2">
+          <div role="group" aria-label="Foods" className="mt-2 grid max-h-64 grid-cols-4 gap-1.5 overflow-y-auto overscroll-contain rounded-panel bg-sunken/60 p-2 sm:grid-cols-5">
             {options.length === 0 ? (
-              <p className="col-span-4 p-3 text-center text-[13px] text-cocoa-faint">No foods match — try another word.</p>
+              <p className="t-callout col-span-full p-4 text-center text-fg-subtle">No foods match. Try another word.</p>
             ) : (
               options.map((f) => {
                 const selected = foodIds.includes(f.id);
@@ -219,27 +241,27 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleFood(f.id)}
-                    className={
-                      "flex min-h-11 flex-col items-center gap-0.5 rounded-2xl p-1.5 transition-[background-color,box-shadow] duration-150 " +
-                      (selected ? "bg-mint-soft ring-2 ring-inset ring-mint-deep" : "bg-paper hover:shadow-card")
-                    }
+                    className={cn(
+                      "relative flex min-h-11 flex-col items-center gap-1 rounded-control p-1.5 transition-[background-color,box-shadow] duration-150",
+                      selected ? "bg-brand-soft ring-2 ring-inset ring-brand" : "bg-surface hover:shadow-raised",
+                    )}
                   >
-                    <FoodArt id={f.id} size={36} />
-                    <span className="line-clamp-2 text-center text-[11px] font-bold leading-tight text-cocoa">{f.name}</span>
+                    <Dish foodId={f.id} size={40} halo={false} />
+                    <span className="line-clamp-2 text-center text-[12px] font-medium leading-tight text-fg">{f.name}</span>
+                    {selected ? (
+                      <span aria-hidden className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-fg-inverse">
+                        <CheckIcon size={12} weight="bold" />
+                      </span>
+                    ) : null}
                   </button>
                 );
               })
             )}
           </div>
-          {foodIds.length > 0 ? (
-            <p className="mt-1.5 text-[12px] leading-relaxed text-cocoa-soft">
-              Picked: {foodIds.map((id) => FOOD_NAMES.get(id) ?? id).join(", ")}
-            </p>
-          ) : null}
-        </div>
+        </fieldset>
 
-        <div>
-          <p className="kicker mb-2 text-cocoa-faint">How did it go?</p>
+        <fieldset>
+          <legend className="t-footnote mb-2 font-semibold text-fg">How did it go?</legend>
           <div role="radiogroup" aria-label="How did it go" className="grid grid-cols-3 gap-2">
             {AMOUNTS.map((a) => {
               const active = amount === a;
@@ -254,42 +276,38 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
                     navigator.vibrate?.(8);
                     setAmount(a);
                   }}
-                  className={
-                    "flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-[20px] transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] " +
-                    (active ? "bg-butter-soft ring-2 ring-inset ring-ink shadow-card" : "bg-paper shadow-card hover:bg-white")
-                  }
+                  className={cn(
+                    "flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-control transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.97]",
+                    active ? "bg-brand-soft ring-2 ring-inset ring-brand" : "bg-surface ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
+                  )}
                 >
-                  <LogFace amount={a} size={40} />
-                  <span className="text-[12px] font-extrabold text-cocoa">{LOG_FACE_LABELS[a]}</span>
+                  <LogFace amount={a} size={36} />
+                  <span className={cn("text-[14px] font-semibold", active ? "text-brand-fg" : "text-fg")}>{LOG_FACE_LABELS[a]}</span>
                 </button>
               );
             })}
           </div>
-        </div>
+        </fieldset>
 
-        <TextInput
+        <TextField
           label="Anything worth remembering?"
-          placeholder="optional — texture, mood, how much"
+          optional
+          placeholder="Texture, mood, how much"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={200}
         />
 
-        <div className="flex flex-col gap-3 border-t border-line pt-4">
-          <Toggle
-            checked={reaction}
-            onChange={setReaction}
-            label="We saw a reaction"
-            hint="Rash, hives, vomiting, swelling — anything unusual after eating"
-          />
+        <div className="flex flex-col gap-4 border-t border-hairline pt-5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="t-body-strong text-fg">We saw a reaction</p>
+              <p className="t-footnote mt-0.5 text-fg-subtle">Rash, hives, vomiting, swelling, anything unusual after eating</p>
+            </div>
+            <Switch checked={reaction} onChange={setReaction} label="We saw a reaction" />
+          </div>
           {reaction ? (
-            <ReactionNotice
-              group={reactionGroup}
-              suggested={suggested}
-              onGroup={setReactionGroup}
-              note={reactionNote}
-              onNote={setReactionNote}
-            />
+            <ReactionNotice group={reactionGroup} suggested={suggested} onGroup={setReactionGroup} note={reactionNote} onNote={setReactionNote} />
           ) : null}
         </div>
       </div>

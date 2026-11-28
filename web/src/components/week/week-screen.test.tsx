@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/track", () => ({ track: vi.fn(), setTrackDeviceId: vi.fn() }));
@@ -9,7 +9,7 @@ import { localIsoDate } from "@/lib/domain/tracking";
 import { batchQueue, freezerList, reheatHints } from "@/lib/domain/week";
 import type { DayPlan, PlanPick } from "@/lib/domain/types";
 import { BatchSession } from "./batch-session";
-import { loadFreezer, saveFreezer } from "./week-store";
+import { loadFreezer, loadWeekPlans, loadWeekShopping, saveFreezer } from "./week-store";
 import { WeekScreen } from "./week-screen";
 
 const KEY = "tinytable.state.v2";
@@ -58,84 +58,137 @@ function proEntitlement() {
 }
 
 /** /api/plan answers with a plan for whatever date was asked; everything else is ok. */
-function stubPlanApi() {
+type PlanBody = { date?: string; slotFocus?: string | null };
+function stubPlanApi(answer: (body: PlanBody) => DayPlan = (body) => planFor(body.date ?? today)) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     if (!String(input).includes("/api/plan")) return new Response(JSON.stringify({ ok: true }), { status: 200 });
-    const body = JSON.parse(String(init?.body ?? "{}")) as { date?: string; slotFocus?: string | null };
-    const plan = planFor(body.date ?? today);
+    const body = JSON.parse(String(init?.body ?? "{}")) as PlanBody;
+    await new Promise((r) => setTimeout(r, 25)); // a beat of network, so "Planning…" is observable
+    const plan = answer(body);
     return new Response(JSON.stringify({ plan }), { status: 200, headers: { "Content-Type": "application/json" } });
   });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
 
-function dayCards() {
-  return screen
-    .getAllByRole("listitem")
-    .filter((li) => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{4}-\d{2}-\d{2}/.test(li.getAttribute("aria-label") ?? ""));
+function dayTabs() {
+  return screen.getAllByRole("tab");
 }
+
+function renderWeek() {
+  return render(
+    <AppStateProvider>
+      <WeekScreen now={NOW} />
+    </AppStateProvider>,
+  );
+}
+
+// jsdom has no matchMedia; the ds Sheet asks it whether to render as a dialog.
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn().mockImplementation((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+  );
+});
 
 describe("WeekScreen", () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    window.localStorage.clear();
   });
 
   it("Pro: plans all seven days lazily, one date at a time", async () => {
     seed({ entitlement: proEntitlement() });
     const fetchMock = stubPlanApi();
-    render(
-      <AppStateProvider>
-        <WeekScreen now={NOW} />
-      </AppStateProvider>,
-    );
-    expect(await screen.findByText("Seven days")).toBeInTheDocument();
-    // one date at a time: the progress line names the day being planned
+    renderWeek();
+    expect(await screen.findByRole("heading", { level: 1, name: "This week" })).toBeInTheDocument();
+    // one date at a time: the status line names the day being planned
     await waitFor(() => expect(screen.getByText(/Planning (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)…/)).toBeInTheDocument(), { timeout: 3000 });
     await waitFor(() => expect(screen.getByText(/7 days set, 28 meals/)).toBeInTheDocument(), { timeout: 5000 });
-    expect(dayCards().map((li) => li.getAttribute("aria-label"))).toEqual(WEEK.map((d, i) => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i] + " " + d));
+    // the 7-day picker, Monday first, nothing locked
+    expect(dayTabs().map((t) => t.getAttribute("data-date"))).toEqual(WEEK);
+    expect(dayTabs().filter((t) => t.hasAttribute("data-locked"))).toHaveLength(0);
     expect(fetchMock.mock.calls.filter((c) => String(c[0]).includes("/api/plan"))).toHaveLength(7);
+    // Sunday evening: Monday is selected and its meals are listed with swaps
+    expect(dayTabs()[0]).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("list", { name: "Monday meals" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Swap lunch on Monday" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Re-plan week" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
+    // the consolidated shopping list with checkboxes, weekday tags
     expect(screen.getByRole("button", { name: /Copy list/ })).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: /sweet potato/i })).toBeInTheDocument();
-    expect(screen.getByText("Sun")).toBeInTheDocument(); // weekday chip on a 7-day item
+    const potato = screen.getByRole("checkbox", { name: /sweet potato/i });
+    expect(potato).not.toBeChecked();
+    fireEvent.click(potato);
+    expect(screen.getByRole("checkbox", { name: /sweet potato/i })).toBeChecked();
+    expect(loadWeekShopping(WEEK[0])).toHaveLength(1);
+    expect(screen.getAllByText("Every day").length).toBeGreaterThan(0);
+  });
+
+  it("switches the day from the picker, with arrow keys too", async () => {
+    seed({ entitlement: proEntitlement() });
+    stubPlanApi();
+    renderWeek();
+    await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
+    fireEvent.click(dayTabs()[2]);
+    expect(dayTabs()[2]).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByRole("button", { name: "Swap dinner on Wednesday" })).toBeInTheDocument();
+    fireEvent.keyDown(dayTabs()[2], { key: "ArrowRight" });
+    expect(dayTabs()[3]).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByRole("button", { name: "Swap dinner on Thursday" })).toBeInTheDocument();
+  });
+
+  it("swaps one meal on one day and keeps the rest of the week", async () => {
+    seed({ entitlement: proEntitlement() });
+    const fetchMock = stubPlanApi((body) =>
+      body.slotFocus === "lunch" ? { ...planFor(body.date ?? today), meals: { lunch: pick("broccoli-beef-puree") } } : planFor(body.date ?? today),
+    );
+    renderWeek();
+    await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
+    fireEvent.click(screen.getByRole("button", { name: "Swap lunch on Monday" }));
+    await waitFor(() => expect(loadWeekPlans(WEEK[0])[WEEK[0]].meals.lunch?.recipeId).toBe("broccoli-beef-puree"));
+    expect(loadWeekPlans(WEEK[0])[WEEK[1]].meals.lunch?.recipeId).toBe("cod-pea-leek-puree");
+    const swapCall = fetchMock.mock.calls.find((c) => String(c[1]?.body ?? "").includes('"slotFocus":"lunch"'));
+    expect(JSON.parse(String(swapCall?.[1]?.body)).excludeRecipeIds).toEqual(["cod-pea-leek-puree"]);
   });
 
   it("Free: Monday preview, six locked days and the paywall", async () => {
     seed(); // free entitlement
     stubPlanApi();
-    render(
-      <AppStateProvider>
-        <WeekScreen now={NOW} />
-      </AppStateProvider>,
-    );
-    expect(await screen.findByText("Monday preview")).toBeInTheDocument();
+    renderWeek();
+    expect(await screen.findByText("Monday is your free preview.")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Swap lunch on Monday" })).toBeInTheDocument());
-    expect(screen.getAllByLabelText(/\(Pro\)$/)).toHaveLength(6);
-    expect(screen.getByText("Unlock with Pro")).toBeInTheDocument();
+    expect(dayTabs().filter((t) => t.hasAttribute("data-locked"))).toHaveLength(6);
+    expect(dayTabs()[1]).toHaveAccessibleName(/, Pro$/);
     expect(screen.queryByRole("button", { name: "Re-plan week" })).toBeNull();
-    fireEvent.click(screen.getByText("Unlock with Pro"));
+    // a locked day shows its slots behind a lock, never a plan
+    fireEvent.click(dayTabs()[3]);
+    expect(await screen.findByRole("list", { name: "Thursday meals, available with Pro" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Swap .* on Thursday/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Unlock with Pro" }));
     expect(await screen.findByRole("dialog", { name: "TinyTable Pro" })).toBeInTheDocument();
   });
 
-  it("Turns travel mode on and off from the week", async () => {
+  it("turns travel mode on and off from the week", async () => {
     seed({ entitlement: proEntitlement() });
     stubPlanApi();
-    render(
-      <AppStateProvider>
-        <WeekScreen now={NOW} />
-      </AppStateProvider>,
-    );
-    fireEvent.click(await screen.findByRole("button", { name: /We’re away/ }));
+    renderWeek();
+    const toggle = await screen.findByRole("switch", { name: "Travel mode" });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(toggle);
     expect(await screen.findByText(/Travel mode is on/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: /We’re away/ })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("switch", { name: "Travel mode" }));
+    await waitFor(() => expect(screen.getByRole("switch", { name: "Travel mode" })).toHaveAttribute("aria-checked", "false"));
+    expect(screen.queryByText(/Travel mode is on/)).toBeNull();
   });
 });
 
 describe("BatchSession", () => {
-  afterEach(() => cleanup());
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
 
   const monday: DayPlan = { ...planFor(WEEK[0]), meals: { dinner: pick("sweet-potato-puree"), lunch: pick("broccoli-beef-puree") } };
 
@@ -145,11 +198,18 @@ describe("BatchSession", () => {
     const onFreeze = vi.fn();
     render(<BatchSession queue={queue} frozen={[]} hints={[]} onFreeze={onFreeze} />);
     fireEvent.click(screen.getByRole("button", { name: "Start batch session" }));
-    expect(await screen.findByText("Batch session")).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Batch session" })).toBeInTheDocument();
     expect(screen.getByText("1 1/2 tsp")).toBeInTheDocument(); // olive oil, summed across both recipes
     expect(screen.getAllByRole("link", { name: /^Cook / })).toHaveLength(2);
-    fireEvent.click(screen.getAllByRole("button", { name: /^Froze \d+ portions$/ })[0]);
-    expect(onFreeze).toHaveBeenCalledWith(expect.any(String), expect.any(Number));
+    // the consolidated checklist ticks off
+    const oil = screen.getByRole("checkbox", { name: /olive oil/i });
+    fireEvent.click(oil);
+    expect(screen.getByRole("checkbox", { name: /olive oil/i })).toBeChecked();
+    // portions stepper, then freeze
+    const first = queue[0];
+    fireEvent.click(screen.getAllByRole("button", { name: "Fewer portions" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Froze " + (first.servingsPerBatch - 1) + " portions" }));
+    expect(onFreeze).toHaveBeenCalledWith(first.recipeId, first.servingsPerBatch - 1);
   });
 
   it("shows the freezer row with reheat hints", () => {
@@ -158,9 +218,10 @@ describe("BatchSession", () => {
     render(
       <BatchSession queue={[]} frozen={freezerList(freezer)} hints={reheatHints(freezer, [monday])} onFreeze={vi.fn()} />,
     );
-    expect(screen.getByText("Freezer")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Freezer" })).toBeInTheDocument();
     expect(screen.getByText("×3")).toBeInTheDocument();
-    expect(screen.getByText(/reheat tonight/)).toBeInTheDocument();
+    expect(screen.getByText(/Reheat\s+tonight instead of cooking/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Open the recipe/ })).toHaveAttribute("href", "/cook/sweet-potato-puree");
     expect(loadFreezer()).toEqual({ "sweet-potato-puree": 3 });
   });
 });

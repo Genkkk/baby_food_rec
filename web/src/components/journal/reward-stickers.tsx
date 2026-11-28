@@ -1,35 +1,41 @@
 "use client";
 
+import { CheckIcon } from "@phosphor-icons/react";
 import { useApp } from "@/lib/app-state";
 import { PRAISE_TIERS } from "@/lib/domain/praise";
+import { Panel, cn } from "@/components/ds";
 
 /**
- * Streak milestones (v4): the stickers PraiseCard hands out, drawn as a
- * track of medals. Earned medals are filled saffron; the next one is ringed
- * so the row reads as a path to walk, not a trophy cabinet.
+ * Streak milestones: the stickers Today hands out when every meal of a day
+ * is logged, drawn as a quiet path of seven stops. Earned stops are filled,
+ * the next one is ringed. One line says what is next. No confetti.
  */
-export function RewardStickers() {
+export function RewardStickers({ streak = 0 }: { streak?: number }) {
   const { state } = useApp();
   const earned = state.praise?.earned ?? [];
   const tiers = PRAISE_TIERS;
   const nextIndex = tiers.findIndex((t) => !earned.includes(t.days));
+  const next = nextIndex >= 0 ? tiers[nextIndex] : null;
   const lastEarned = tiers.reduce((acc, t, i) => (earned.includes(t.days) ? i : acc), -1);
+  const toNext = next ? Math.max(0, next.days - streak) : 0;
 
   return (
-    <section aria-label="Streak stickers" className="rounded-card bg-paper px-4 pb-4 pt-3.5 shadow-card">
-      <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="font-display text-[17px] font-bold text-cocoa">Streak stickers</h3>
-        <span className="nums text-[12px] font-bold text-cocoa-soft">
+    <Panel as="section" aria-labelledby="stickers-heading">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id="stickers-heading" className="t-body-strong text-fg">
+          Streak stickers
+        </h2>
+        <span className="t-footnote tabular text-fg-subtle">
           {earned.length} of {tiers.length}
         </span>
       </div>
-      <ol className="relative grid grid-cols-7">
-        {/* the track behind the medals */}
-        <span aria-hidden className="absolute left-[7%] right-[7%] top-[17px] h-[3px] rounded-full bg-cream-deep" />
+
+      <ol className="relative mt-4 grid grid-cols-7" aria-label="Sticker milestones">
+        <span aria-hidden className="absolute left-[7%] right-[7%] top-[13px] h-0.5 rounded-full bg-sunken" />
         {lastEarned > 0 ? (
           <span
             aria-hidden
-            className="absolute left-[7%] top-[17px] h-[3px] rounded-full bg-butter"
+            className="absolute left-[7%] top-[13px] h-0.5 rounded-full bg-brand"
             style={{ width: `${(lastEarned / (tiers.length - 1)) * 86}%` }}
           />
         ) : null}
@@ -37,33 +43,35 @@ export function RewardStickers() {
           const has = earned.includes(t.days);
           const isNext = i === nextIndex;
           return (
-            <li key={t.days} className="relative flex flex-col items-center gap-1.5 text-center">
+            <li
+              key={t.days}
+              className="relative flex flex-col items-center gap-1.5 text-center"
+              aria-label={`${t.sticker}, ${t.days} ${t.days === 1 ? "day" : "days"}: ${has ? "earned" : isNext ? "next" : "not yet"}`}
+            >
               <span
-                className={
-                  "nums flex h-9 w-9 items-center justify-center rounded-full font-display text-[13px] font-extrabold " +
-                  (has
-                    ? "bg-butter text-ink shadow-[0_4px_10px_-4px_rgba(138,90,0,0.6)]"
-                    : isNext
-                      ? "bg-paper text-cocoa ring-2 ring-inset ring-butter"
-                      : "bg-cream-deep text-cocoa-faint")
-                }
+                aria-hidden
+                className={cn(
+                  "tabular flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-semibold",
+                  has ? "bg-brand text-fg-inverse" : isNext ? "bg-surface text-fg ring-2 ring-inset ring-brand" : "bg-sunken text-fg-subtle",
+                )}
               >
-                {t.days}
+                {has ? <CheckIcon size={13} weight="bold" /> : t.days}
               </span>
-              <span
-                className={
-                  "text-[10px] font-bold leading-[1.15] " + (has ? "text-cocoa" : isNext ? "text-cocoa-soft" : "text-cocoa-faint")
-                }
-              >
-                {has ? t.sticker : t.days === 1 ? "1 day" : t.days + " days"}
+              <span aria-hidden className={cn("t-caption leading-tight", has ? "font-semibold text-fg" : "text-fg-subtle")}>
+                {t.days}d
               </span>
             </li>
           );
         })}
       </ol>
-      {earned.length === 0 ? (
-        <p className="mt-3 text-[13px] text-cocoa-soft">Log every meal today to start the streak.</p>
-      ) : null}
-    </section>
+
+      <p className="t-footnote mt-3 text-fg-muted">
+        {earned.length === 0
+          ? "Log every meal today to start the streak."
+          : next
+            ? `Next: ${next.sticker}, ${toNext === 0 ? "within reach today" : `${toNext} more ${toNext === 1 ? "day" : "days"}`}.`
+            : "Every sticker earned. That is a habit."}
+      </p>
+    </Panel>
   );
 }

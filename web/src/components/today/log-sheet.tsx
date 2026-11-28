@@ -1,36 +1,33 @@
 /**
- * LogSheet — the shared "how did it go?" sheet (brief §4.1/§4.2). Three big
- * faces, an optional reaction flag (with the emergency copy verbatim and an
- * AAP badge), an optional note, and first-taste handling: saving the first
- * log of a pick that introduces an allergen also starts its observation
- * window via introduceAllergen.
+ * LogSheet: the shared "how did it go?" sheet (brief §4.1/§4.2), used by
+ * Today (notes and reactions) and Cook (logging after cooking). Three answers,
+ * an optional reaction flag (with the emergency copy verbatim and an AAP
+ * source), an optional note, and first-taste handling: saving the first log
+ * of a pick that introduces an allergen also starts its observation window
+ * via introduceAllergen.
  */
 
 "use client";
 
+import { CheckCircleIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { MealArt } from "@/components/food-art/meal-art";
-import { LogFace, MealSlotIcon } from "@/components/food-art/icons";
-import { PipBubble } from "@/components/pip/pip-bubble";
+import { Button, Callout, Dish, Sheet, Switch, TextField } from "@/components/ds";
 import { SourceLine } from "@/components/source-badge";
-import { Button, Confetti, Sheet, TextInput, Toggle } from "@/components/ui";
-import { useApp } from "@/lib/app-state";
 import { useAllergenActions } from "@/components/journal/use-allergen-actions";
 import { foodIndex } from "@/data/foods";
 import { RECIPES } from "@/data/recipes";
-import { track } from "@/lib/track";
+import { useApp } from "@/lib/app-state";
 import { foodsInRecipe } from "@/lib/domain/tracking";
-import { ALLERGEN_LABELS, type AllergenGroup, type LogAmount, type LogSlot } from "@/lib/domain/types";
-import { LOG_FACE_LABELS, formatDateShort, recipeName, slotLabel } from "@/lib/format";
+import { ALLERGEN_LABELS, type AllergenGroup, type LogAmount, type LogSlot, type MealSlot } from "@/lib/domain/types";
+import { formatDateShort, recipeName, slotLabel } from "@/lib/format";
+import { track } from "@/lib/track";
+import { LOG_LABELS, LogChoices } from "./log-choices";
 import { shortAllergen } from "./meal-facts";
 
-const AMOUNTS: readonly LogAmount[] = ["loved", "some", "none"];
-
 /** Rendered verbatim, never reworded (brief §8). */
-const EMERGENCY_COPY =
+export const EMERGENCY_COPY =
   "If your baby shows signs of a serious reaction — swelling, difficulty breathing, repeated vomiting — call emergency services now.";
-
 
 export interface LogSheetProps {
   open: boolean;
@@ -52,24 +49,26 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
   const { markReacted } = useAllergenActions();
   const [markedGroup, setMarkedGroup] = useState<AllergenGroup | null>(null);
 
-  // A re-open (closed -> open) resets to the new preset. We deliberately do
-  // NOT react to presetAmount changes while open: the parent derives it from
-  // the log that this sheet just saved, and resetting then would wipe the
-  // "Logged" celebration before anyone sees it.
+  // A re-open (closed -> open) resets to the new preset and the saved note.
+  // We deliberately do NOT react to presetAmount changes while open: the
+  // parent derives it from the log this sheet just saved, and resetting then
+  // would wipe the "Logged" confirmation before anyone sees it.
   const wasOpen = useRef(false);
   useEffect(() => {
     if (open && !wasOpen.current) {
-      setAmount(presetAmount ?? "some");
+      const existing = app.state.logs.find((l) => l.date === date && l.mealSlot === slot) ?? null;
+      setAmount(presetAmount ?? existing?.amount ?? "some");
       setReaction(false);
       setReactionNote("");
-      setNote("");
+      setNote(existing?.note ?? "");
       setPhase("form");
       setSavedFirstTaste(null);
+      setMarkedGroup(null);
     }
     wasOpen.current = open;
-  }, [open, presetAmount]);
+  }, [open, presetAmount, app.state.logs, date, slot]);
 
-  const pick = slot !== "extra" ? app.state.plan?.meals[slot] ?? null : null;
+  const pick = slot !== "extra" ? app.state.plan?.meals[slot as MealSlot] ?? null : null;
   const planIsForDate = app.state.plan?.date === date;
   const alreadyLogged = app.state.logs.some((l) => l.date === date && l.mealSlot === slot);
   const firstTaste =
@@ -78,10 +77,11 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
       : null;
 
   // TT-02: when a reaction is logged, the meal's only plausible allergen
-  // group is offered for one-tap exclusion — the safety promise holds on
-  // the most-traumatic path too.
+  // group is offered for one-tap exclusion, so the safety promise holds on
+  // the most stressful path too.
   const candidateGroup = (() => {
     if (firstTaste) return firstTaste;
+    if (savedFirstTaste) return savedFirstTaste;
     if (!recipeId) return null;
     const recipe = RECIPES.find((r) => r.id === recipeId);
     if (!recipe) return null;
@@ -121,59 +121,49 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
     return () => window.clearTimeout(t);
   }, [phase, reaction, onClose]);
 
-  const title = (
-    <span className="flex items-center gap-2">
-      {slot !== "extra" ? <MealSlotIcon slot={slot} size={22} /> : null}
-      {slotLabel(slot)}
-    </span>
-  );
+  const name = recipeId ? recipeName(recipeId) : "";
+  const title = phase === "saved" && reaction ? "Reaction logged" : `How did ${slotLabel(slot).toLowerCase()} go?`;
+  const description = [name, formatDateShort(date)].filter(Boolean).join(" · ");
 
   return (
     <Sheet
       open={open}
+      // After a reaction is saved, the sheet stays until "Done": the
+      // emergency guidance must not be swiped away by accident.
       onClose={phase === "saved" && reaction ? () => undefined : onClose}
       title={title}
-      tone={reaction ? "berry" : "paper"}
+      description={description}
       footer={
         phase === "form" ? (
-          <Button full onClick={save}>
+          <Button block size="lg" onClick={save}>
             Save
           </Button>
         ) : reaction ? (
-          <Button full variant="berry" onClick={onClose}>
+          <Button block size="lg" variant="secondary" onClick={onClose}>
             Done
           </Button>
         ) : undefined
       }
     >
       {phase === "saved" && reaction ? (
-        <div className="relative">
-          <p className="text-[15px] font-bold leading-relaxed text-berry-deep">{EMERGENCY_COPY}</p>
-          <div className="mt-3">
-            <PipBubble mood="worried" tone="berry">
-              <span className="block">
-                {savedFirstTaste
-                  ? "Noted — " +
-                    shortAllergen(savedFirstTaste) +
-                    " is on the watch list. Mark it on the allergen map and every plan will skip it until you clear it."
-                  : "Noted — this meal is flagged with a reaction. Keep watching your baby and check in with your pediatrician."}
-              </span>
-              <Link
-                href="/allergens"
-                className="mt-1.5 inline-flex min-h-11 items-center font-display text-[14px] font-bold text-berry-deep underline underline-offset-4"
-              >
-                Open the allergen map
-              </Link>
-            </PipBubble>
-          </div>
+        <div className="space-y-3">
+          <Callout tone="danger">{EMERGENCY_COPY}</Callout>
+          <SourceLine sources={["AAP"]}>Severe reaction guidance</SourceLine>
+          <p className="t-callout text-fg-muted">
+            {savedFirstTaste
+              ? `Noted: ${shortAllergen(savedFirstTaste)} is on the watch list. Keep watching your baby and check in with your pediatrician.`
+              : "Noted: this meal is flagged with a reaction. Keep watching your baby and check in with your pediatrician."}{" "}
+            <Link href="/allergens" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">
+              Open the allergen map
+            </Link>
+          </p>
           {candidateGroup && markedGroup !== candidateGroup ? (
-            <div className="mt-3 rounded-2xl bg-berry-soft p-4">
-              <p className="text-[14px] font-bold text-cocoa">
-                Mark {shortAllergen(candidateGroup)} as reacted? Every plan will skip it until you clear it.
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
+            <Callout
+              tone="warn"
+              title={`Mark ${shortAllergen(candidateGroup)} as reacted?`}
+              action={
                 <Button
-                  variant="berry"
+                  variant="danger"
                   onClick={() => {
                     track("reaction_marked", { group: candidateGroup });
                     markReacted(candidateGroup, reactionNote.trim() || undefined);
@@ -182,123 +172,84 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
                 >
                   Yes, mark {shortAllergen(candidateGroup)}
                 </Button>
-              </div>
-            </div>
+              }
+            >
+              Every plan will skip it until you clear it.
+            </Callout>
           ) : null}
           {candidateGroup && markedGroup === candidateGroup ? (
-            <PipBubble mood="worried" tone="mint" className="mt-3">
-              <span className="block">
-                Done — {shortAllergen(candidateGroup)} is on the avoid list. Every plan will skip it.
-              </span>
-              <button
-                type="button"
-                className="mt-1.5 inline-flex min-h-11 items-center font-display text-[14px] font-bold text-cocoa-soft underline underline-offset-4"
-                onClick={() => {
-                  app.resolveAllergen(candidateGroup, "observing");
-                  const avoid = app.state.profile?.allergenAvoid ?? [];
-                  app.updateProfile({ allergenAvoid: avoid.filter((g) => g !== candidateGroup) });
-                  setMarkedGroup(null);
-                }}
-              >
-                Undo
-              </button>
-            </PipBubble>
+            <Callout
+              tone="safe"
+              title={`${shortAllergen(candidateGroup)[0].toUpperCase()}${shortAllergen(candidateGroup).slice(1)} is on the avoid list`}
+              action={
+                <Button
+                  variant="secondary"
+                 
+                  onClick={() => {
+                    app.resolveAllergen(candidateGroup, "observing");
+                    const avoid = app.state.profile?.allergenAvoid ?? [];
+                    app.updateProfile({ allergenAvoid: avoid.filter((g) => g !== candidateGroup) });
+                    setMarkedGroup(null);
+                  }}
+                >
+                  Undo
+                </Button>
+              }
+            >
+              Every plan will skip it.
+            </Callout>
           ) : null}
-          <div className="mt-3">
-            <SourceLine sources={["AAP"]}>Severe reaction guidance</SourceLine>
-          </div>
         </div>
       ) : (
-        <div className="relative">
-          {phase === "saved" && amount === "loved" ? <Confetti /> : null}
-
+        <div className="space-y-4">
           {recipeId ? (
-            <div className="mb-3 flex items-center gap-3">
-              <MealArt recipeId={recipeId} size={56} className="shrink-0" />
-              <div className="min-w-0">
-                <p className="font-display text-[17px] font-bold leading-tight text-cocoa">
-                  {recipeName(recipeId)}
-                </p>
-                <p className="text-[12px] font-bold text-cocoa-soft">{formatDateShort(date)}</p>
-              </div>
-            </div>
-          ) : (
-            <p className="mb-3 text-[13px] font-bold text-cocoa-soft">{formatDateShort(date)}</p>
-          )}
-
-          {firstTaste && !alreadyLogged ? (
-            <div className="mb-3 rounded-2xl bg-lilac-soft px-3.5 py-2.5">
-              <p className="text-[12px] font-bold leading-snug text-lilac-deep">
-                First {shortAllergen(firstTaste)} taste — serve early in the day and watch for any
-                reaction over the next 2 days ({ALLERGEN_LABELS[firstTaste]}).
-              </p>
+            <div className="flex items-center gap-3">
+              <Dish recipeId={recipeId} size={56} tone={slot !== "extra" ? (slot as MealSlot) : "neutral"} />
+              <p className="t-body-strong min-w-0 text-fg">{name}</p>
             </div>
           ) : null}
 
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label="How much did they eat?">
-            {AMOUNTS.map((a) => {
-              const active = amount === a;
-              const softBg = a === "loved" ? "bg-berry-soft" : a === "some" ? "bg-butter-soft" : "bg-sky-soft";
-              return (
-                <button
-                  key={a}
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={LOG_FACE_LABELS[a]}
-                  disabled={phase === "saved"}
-                  onClick={() => setAmount(a)}
-                  className={
-                    "flex min-h-11 flex-col items-center gap-1.5 rounded-3xl px-1 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] " +
-                    (active ? softBg + " ring-2 ring-inset ring-cocoa" : "bg-cream hover:bg-cream-deep")
-                  }
-                >
-                  <LogFace amount={a} size={44} />
-                  <span className="text-[12px] font-bold leading-none text-cocoa">{LOG_FACE_LABELS[a]}</span>
-                </button>
-              );
-            })}
-          </div>
+          {firstTaste && !alreadyLogged ? (
+            <Callout tone="info" title={`First ${shortAllergen(firstTaste)} taste`}>
+              Serve it early in the day and watch for any reaction over the next 2 days ({ALLERGEN_LABELS[firstTaste]}).
+            </Callout>
+          ) : null}
 
-          <div className="mt-4">
-            <Toggle
-              checked={reaction}
-              onChange={setReaction}
-              label="Any reaction after this meal? (rash, hives, vomiting)"
-            />
+          <LogChoices value={amount} onPick={setAmount} disabled={phase === "saved"} label="How much did they eat?" />
+
+          <div className="flex min-h-14 items-center justify-between gap-4 rounded-control bg-sunken px-4 py-2">
+            <p className="t-callout text-fg">
+              Any reaction after this meal?
+              <span className="t-footnote block text-fg-subtle">Rash, hives, vomiting</span>
+            </p>
+            <Switch checked={reaction} onChange={setReaction} label="Any reaction after this meal? (rash, hives, vomiting)" disabled={phase === "saved"} />
           </div>
 
           {reaction ? (
-            <div className="mt-3 rounded-2xl bg-berry-soft p-4">
-              <p className="text-[13px] font-bold leading-relaxed text-berry-deep">{EMERGENCY_COPY}</p>
-              <div className="mt-2">
-                <SourceLine sources={["AAP"]}>Severe reaction guidance</SourceLine>
-              </div>
-              <div className="mt-2">
-                <TextInput
-                  label="What did you notice?"
-                  value={reactionNote}
-                  onChange={(e) => setReactionNote(e.target.value)}
-                  placeholder="e.g. small rash on cheeks after 20 minutes"
-                />
-              </div>
+            <div className="space-y-3">
+              <Callout tone="danger">{EMERGENCY_COPY}</Callout>
+              <SourceLine sources={["AAP"]}>Severe reaction guidance</SourceLine>
+              <TextField
+                label="What did you notice?"
+                value={reactionNote}
+                onChange={(e) => setReactionNote(e.target.value)}
+                placeholder="Small rash on cheeks after 20 minutes"
+              />
             </div>
           ) : null}
 
-          <div className="mt-3">
-            <TextInput
-              label="How did it go? (optional)"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Loved the texture, spat the peas…"
-            />
-          </div>
+          <TextField
+            label="Note"
+            optional
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Loved the texture, spat out the peas"
+          />
 
           {phase === "saved" ? (
-            <div className="mt-3">
-              <PipBubble mood={amount === "loved" ? "excited" : "happy"} tone={amount === "loved" ? "peach" : "butter"}>
-                Logged — {LOG_FACE_LABELS[amount].toLowerCase()}.
-              </PipBubble>
-            </div>
+            <Callout tone="safe" icon={<CheckCircleIcon size={20} weight="fill" aria-hidden />}>
+              <span role="status">Logged: {LOG_LABELS[amount].toLowerCase()}.</span>
+            </Callout>
           ) : null}
         </div>
       )}

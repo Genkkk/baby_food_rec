@@ -96,7 +96,7 @@ export function recipeName(id: string | null): string {
 
 export const LOG_FACE_LABELS: Record<LogAmount, string> = {
   loved: "Loved it",
-  some: "Tried some",
+  some: "Ate some",
   none: "Not today",
 };
 

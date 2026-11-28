@@ -1,16 +1,18 @@
 /**
- * DaycareSettings (TT-10) — the Me-section card for daycare weeks: which
- * weekdays the baby is at daycare, whether the classroom is nut-free, and
- * who handles lunch. With no days picked the whole config clears to null.
+ * DaycareSettings (TT-10): the Me group for daycare weeks. Which weekdays the
+ * baby is at daycare, whether the classroom is nut-free, and who handles
+ * lunch. With no days picked the whole config clears to null, and the two
+ * day-dependent settings are disabled until a day is picked.
  */
 
 "use client";
 
-import { Card, CardTitle, Segmented, Toggle } from "@/components/ui";
+import { Chip, Segmented, Switch, cn } from "@/components/ds";
+import { GroupSection } from "@/components/profile/settings-row";
 import { useApp } from "@/lib/app-state";
 import { track } from "@/lib/track";
 
-/** Display order Mon–Sun; values are JS weekday indexes (0 = Sun … 6 = Sat). */
+/** Display order Mon to Sun; values are JS weekday indexes (0 = Sun, 6 = Sat). */
 const WEEKDAYS: { day: number; label: string }[] = [
   { day: 1, label: "Mon" },
   { day: 2, label: "Tue" },
@@ -40,66 +42,59 @@ export function DaycareSettings() {
 
   const toggleDay = (day: number) => {
     const nextDays = days.includes(day) ? days.filter((d) => d !== day) : [...days, day];
-    // No days left → the whole daycare config clears (spec TT-10).
+    // No days left: the whole daycare config clears (spec TT-10).
     write(nextDays.length > 0 ? { days: nextDays, nutFree, lunch } : null);
   };
 
   return (
-    <Card className="p-4">
-      <CardTitle sub="Someone else feeds lunch">Daycare weeks</CardTitle>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-cocoa-soft">
-        Pick the days your baby is at daycare — lunch cards on those days get pack notes instead of
-        cook-now ones.
-      </p>
-
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {WEEKDAYS.map(({ day, label }) => {
-          const on = days.includes(day);
-          return (
-            <button
-              key={day}
-              type="button"
-              aria-pressed={on}
-              onClick={() => toggleDay(day)}
-              className={
-                "min-h-11 min-w-11 rounded-full px-3.5 font-display text-[14px] font-bold transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] " +
-                (on
-                  ? "bg-ink text-cream"
-                  : "bg-paper text-cocoa-soft ring-1 ring-line-strong hover:text-cocoa")
-              }
-            >
+    <GroupSection
+      title="Daycare"
+      footer="On daycare days, lunch becomes a pack note instead of a cook-now meal."
+    >
+      <li className="px-4 py-3.5">
+        <p className="t-body-strong text-fg" id="daycare-days-label">
+          Daycare days
+        </p>
+        <p className="t-footnote mt-0.5 text-fg-subtle">Someone else feeds lunch on these days.</p>
+        <div role="group" aria-labelledby="daycare-days-label" className="mt-3 flex flex-wrap gap-2">
+          {WEEKDAYS.map(({ day, label }) => (
+            <Chip key={day} selected={days.includes(day)} onClick={() => toggleDay(day)} className="min-w-[3.25rem] justify-center">
               {label}
-            </button>
-          );
-        })}
-      </div>
+            </Chip>
+          ))}
+        </div>
+      </li>
 
-      <div className={"mt-4 " + (hasDays ? "" : "pointer-events-none opacity-60")}>
-        <Toggle
-          checked={nutFree}
-          onChange={(v) => write({ days, nutFree: v, lunch })}
-          label="Nut-free classroom"
-          hint="Pip keeps peanut and tree nuts off daycare-day plans."
-        />
-      </div>
-
-      <div className={"mt-4 " + (hasDays ? "" : "pointer-events-none opacity-60")}>
-        <p className="mb-1.5 text-[13px] font-bold text-cocoa-soft">Lunch</p>
-        <Segmented
-          options={[
-            { value: "packed" as Lunch, label: "I pack it" },
-            { value: "daycare" as Lunch, label: "Daycare provides" },
-          ]}
-          value={lunch}
-          onChange={(v) => write({ days, nutFree, lunch: v })}
-          ariaLabel="Who provides lunch on daycare days"
-        />
-        {!hasDays ? (
-          <p className="mt-1.5 text-[12px] text-cocoa-faint">
-            Pick daycare days first — these apply on those days.
-          </p>
-        ) : null}
-      </div>
-    </Card>
+      <li>
+        <fieldset disabled={!hasDays} className={cn("m-0 min-w-0 border-0 p-0", !hasDays && "opacity-60")}>
+          <legend className="sr-only">Daycare day settings</legend>
+          <div className="flex min-h-14 items-center gap-3 px-4 py-3">
+            <span className="min-w-0 flex-1">
+              <span className="t-body-strong block text-fg">Nut-free classroom</span>
+              <span className="t-footnote mt-0.5 block text-fg-subtle">Pip keeps peanut and tree nuts off daycare-day plans.</span>
+            </span>
+            <Switch
+              checked={nutFree}
+              onChange={(v) => write({ days, nutFree: v, lunch })}
+              label="Nut-free classroom"
+              disabled={!hasDays}
+            />
+          </div>
+          <div className="border-t border-hairline px-4 py-3.5">
+            <p className="t-body-strong mb-2.5 text-fg">Lunch</p>
+            <Segmented<Lunch>
+              options={[
+                { value: "packed", label: "I pack it" },
+                { value: "daycare", label: "Daycare provides" },
+              ]}
+              value={lunch}
+              onChange={(v) => write({ days, nutFree, lunch: v })}
+              label="Who provides lunch on daycare days"
+            />
+            {!hasDays ? <p className="t-footnote mt-2 text-fg-subtle">Pick daycare days first. These apply on those days.</p> : null}
+          </div>
+        </fieldset>
+      </li>
+    </GroupSection>
   );
 }

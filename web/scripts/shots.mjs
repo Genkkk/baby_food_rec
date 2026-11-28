@@ -13,7 +13,7 @@ const state = {
 };
 const routes = (process.env.ROUTES ?? "/,/onboarding,/today,/journal,/allergens,/explore,/me,/pantry,/week,/pricing,/recipes/__FIRST__,/cook/__FIRST__,/foods/honey").split(",");
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome" });
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ viewport: { width: Number(process.env.VW ?? 390), height: Number(process.env.VH ?? 844) }, deviceScaleFactor: 1 });
 await ctx.addInitScript(([s, ob]) => {
   if (location.pathname.startsWith("/onboarding") || (location.pathname === "/" && ob)) return;
   const cur = JSON.parse(localStorage.getItem("tinytable.state.v2") || "null"); if (!cur || !cur.profile) localStorage.setItem("tinytable.state.v2", JSON.stringify(s));

@@ -1,17 +1,16 @@
 "use client";
 
 /**
- * Me §4.7: data & privacy. On-device by default; one-tap wipe behind a
- * confirm sheet that spells out the implication (brief principles 8).
+ * Me: data and privacy. On-device by default; one-tap wipe behind a confirm
+ * sheet that spells out the implication (it can't be undone, so it confirms).
  */
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { GroupSection, SettingsRow } from "./settings-row";
-import { Sheet } from "@/components/ui/sheet";
+import { LockSimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import { Button, Sheet } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
+import { GroupSection, SettingsRow } from "./settings-row";
 
 export function PrivacyCard() {
   const { state, reset } = useApp();
@@ -24,14 +23,20 @@ export function PrivacyCard() {
         title="Privacy"
         footer={
           <>
-            Everything about your baby stays on this device. Nothing is uploaded, and there&apos;s no
-            account: plan requests only ever send what the planner needs.
-            <span className="nums mt-2 block break-all text-[12px]">Device id for data requests: {state.deviceId}</span>
+            Everything about your baby stays on this device. There&apos;s no account, and plan requests only send what the planner
+            needs.
+            <span className="tabular mt-2 block break-all text-[12px]">Device ID for data requests: {state.deviceId}</span>
           </>
         }
       >
-        <SettingsRow icon={<Lock />} iconTone="ink" label="Privacy policy" href="/privacy" />
-        <SettingsRow icon={<Trash2 />} danger label="Clear all my data" chevron={false} onClick={() => setConfirming(true)} />
+        <SettingsRow icon={<LockSimpleIcon size={18} />} label="Privacy policy" href="/privacy" />
+        <SettingsRow
+          icon={<TrashIcon size={18} />}
+          danger
+          label="Clear all my data"
+          chevron={false}
+          onClick={() => setConfirming(true)}
+        />
       </GroupSection>
 
       <Sheet
@@ -44,7 +49,7 @@ export function PrivacyCard() {
               Keep my data
             </Button>
             <Button
-              variant="berry"
+              variant="danger"
               onClick={() => {
                 reset();
                 router.push("/");
@@ -56,13 +61,11 @@ export function PrivacyCard() {
         }
       >
         <div className="flex flex-col gap-3">
-          <p className="text-[14px] leading-relaxed text-cocoa">
-            This wipes the profile, today&apos;s plan, the journal, learned likes and dislikes,
-            and Pro status from this device.
+          <p className="t-body text-fg">
+            This wipes the profile, today&apos;s plan, the journal, learned likes and dislikes, and Pro status from this device.
           </p>
-          <p className="text-[13px] leading-relaxed text-cocoa-soft">
-            It can&apos;t be undone, and nothing was stored anywhere else. You&apos;d start over
-            with a fresh onboarding.
+          <p className="t-callout text-fg-muted">
+            It can&apos;t be undone, and nothing was stored anywhere else. You&apos;d start over with a fresh setup.
           </p>
         </div>
       </Sheet>

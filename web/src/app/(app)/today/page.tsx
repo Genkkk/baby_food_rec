@@ -1,27 +1,81 @@
 /**
- * Today — the home screen (spec v4 §6, "the table is the interface").
+ * Today: the home screen and the product's main loop (spec v5 §5).
  *
- *   large-title header
- *   the day arc: four plates on a sun arc, a "now" sun, logged count inside
- *   one "Pip says" strip (the top nudge, or Pip's one-line day summary)
- *   the Up next placemat: the hero meal at display size
- *   the rest of the day as compact plate rows
- *   quieter secondary moments (tomorrow, health, welcome back, install)
+ *   what to feed now -> how to make it -> one-tap log -> evening: tomorrow
  *
- * The plan generates itself on first visit; logging is one tap on a face;
- * swaps go through the planner.
+ *   large-title greeting (date overline, one quiet summary line)
+ *   the day timeline: four steps, logged / next / not logged, tap to focus
+ *   the Up next hero: Dish, name, why, time, "How to make it", Swap, log row
+ *   one Pip note (the top nudge, or the plan's one-line summary)
+ *   the rest of the day as a List with Dish thumbnails
+ *   quieter secondary content: tomorrow, praise, welcome back, health, install
+ *
+ * The plan sets itself on first visit; logging is one tap with an Undo
+ * toast; notes and reactions open the LogSheet; swaps go through the planner.
  */
 
 "use client";
 
-import { useRouter } from "next/navigation";
+import { CalendarDotsIcon, CheckCircleIcon, CloudSlashIcon, PrinterIcon, SparkleIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NudgeRail } from "@/components/agent/nudge-rail";
-import { Pip } from "@/components/pip/pip";
-import { PipBubble } from "@/components/pip/pip-bubble";
+import { PackNote } from "@/components/daycare/pack-note";
+import {
+  Button,
+  ButtonLink,
+  Callout,
+  Dish,
+  EmptyState,
+  List,
+  Panel,
+  SectionHeader,
+  Skeleton,
+  useToast,
+} from "@/components/ds";
+import { WelcomeBackCard } from "@/components/habit/welcome-back-card";
+import { HealthMoments } from "@/components/health/health-moments";
+import { InstallCard } from "@/components/pwa/install-card";
+import { ShareButton } from "@/components/share/share-button";
+import { SourceLine } from "@/components/source-badge";
+import { DayTimeline } from "@/components/today/day-arc";
+import { LOG_LABELS } from "@/components/today/log-choices";
 import { LogSheet } from "@/components/today/log-sheet";
 import { MealCard } from "@/components/today/meal-card";
-import { DayArc } from "@/components/today/day-arc";
+import { shortAllergen } from "@/components/today/meal-facts";
+import { PraiseCard } from "@/components/today/praise-card";
+import { SummaryStrip } from "@/components/today/summary-strip";
+import { TodayHeader } from "@/components/today/today-header";
+import { EVENING_HOUR, TomorrowCard } from "@/components/today/tomorrow-card";
+import { RECIPES } from "@/data/recipes";
+import { useApp } from "@/lib/app-state";
+import { ageInMonths } from "@/lib/domain/stages";
+import { foodsInRecipe, localIsoDate, slotState, weekSummary, type SlotState } from "@/lib/domain/tracking";
+import { SLOT_ORDER, type LogAmount, type LogSlot, type MealSlot } from "@/lib/domain/types";
+import { recipeName, slotLabel } from "@/lib/format";
+import { track } from "@/lib/track";
+import { usePlanner } from "@/lib/use-planner";
+
+/** Print tweaks scoped to this page: app chrome and interactive bits hide. */
+const PRINT_CSS =
+  "@media print {" +
+  ".no-print, .no-print * { display: none !important; }" +
+  "aside, nav[aria-label=\"Main\"], body footer, header.sticky, [aria-live] { display: none !important; }" +
+  "main#main { max-width: none !important; padding: 0 !important; }" +
+  "}";
+
+const READINESS_SIGNS = [
+  "Sits with little or no support",
+  "Has steady head control",
+  "Watches and reaches for your food",
+  "Has lost the tongue-thrust reflex and moves food back to swallow",
+];
+
+interface LogSheetState {
+  open: boolean;
+  slot: LogSlot;
+  presetAmount?: LogAmount;
+  recipeId?: string | null;
+}
 
 /** Shows the welcome-back card when a streak of 2+ days has collapsed (TT-11). */
 function WelcomeBackMount() {
@@ -34,57 +88,63 @@ function WelcomeBackMount() {
   return <WelcomeBackCard lastStreak={state.praise.lastStreak} />;
 }
 
-import { SummaryStrip } from "@/components/today/summary-strip";
-import { TodayHeader } from "@/components/today/today-header";
-import { SourceLine } from "@/components/source-badge";
-import { Button, Card, CardTitle, EmptyState, Group, SectionTitle } from "@/components/ui";
-import { PraiseCard } from "@/components/today/praise-card";
-import { TomorrowCard } from "@/components/today/tomorrow-card";
-import { InstallCard } from "@/components/pwa/install-card";
-import { WelcomeBackCard } from "@/components/habit/welcome-back-card";
-import { ShareButton } from "@/components/share/share-button";
-import { ButtonLink } from "@/components/ui/button-link";
-import { HealthMoments } from "@/components/health/health-moments";
-import { RECIPES } from "@/data/recipes";
-import { useApp } from "@/lib/app-state";
-import { ageInMonths } from "@/lib/domain/stages";
-import { foodsInRecipe, localIsoDate, slotState, weekSummary } from "@/lib/domain/tracking";
-import { track } from "@/lib/track";
-import { SLOT_ORDER, type LogAmount, type LogSlot, type MealSlot } from "@/lib/domain/types";
-import { slotLabel } from "@/lib/format";
-import { openPip } from "@/lib/pip-bus";
-import { usePlanner } from "@/lib/use-planner";
-
-/** Print tweaks scoped to this page: chrome hides, the timeline prints tight. */
-const PRINT_CSS =
-  "@media print {" +
-  ".no-print, .no-print * { display: none !important; }" +
-  "body > div > header, body > div > nav[aria-label=\"Main\"], body > div > footer { display: none !important; }" +
-  "main#main { max-width: none !important; padding: 0 !important; }" +
-  "}";
-
-const READINESS_SIGNS = [
-  "Sits with little or no support",
-  "Steady head control",
-  "Watches and reaches for your food",
-  "Lost the tongue-thrust reflex — moves food back to swallow",
-];
-
-interface LogSheetState {
-  open: boolean;
-  slot: LogSlot;
-  presetAmount?: LogAmount;
-  recipeId?: string | null;
+/** Shape-matched placeholder for the hero and the day list. */
+function TableSkeleton({ label }: { label?: string }) {
+  return (
+    <div aria-busy="true">
+      {label ? (
+        <p className="t-footnote mb-3 flex items-center gap-2 font-semibold text-fg-muted" role="status">
+          <SparkleIcon size={16} weight="fill" aria-hidden className="text-brand motion-safe:animate-pulse" />
+          {label}
+        </p>
+      ) : null}
+      <div aria-hidden className="rounded-panel bg-surface p-5 shadow-raised">
+        <div className="flex justify-between">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-4 w-16" />
+        </div>
+        <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+          <Skeleton className="h-[152px] w-[152px] shrink-0 rounded-full" />
+          <div className="flex w-full flex-col items-center gap-2.5 sm:items-start">
+            <Skeleton className="h-7 w-3/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+          </div>
+        </div>
+        <div className="mt-5 grid grid-cols-[1fr_auto] gap-2">
+          <Skeleton className="h-[52px] rounded-full" />
+          <Skeleton className="h-[52px] w-24 rounded-full" />
+        </div>
+        <div className="mt-5 grid grid-cols-3 gap-2 border-t border-hairline pt-4">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-[68px]" />
+          ))}
+        </div>
+      </div>
+      <div aria-hidden className="mt-8 overflow-hidden rounded-panel bg-surface shadow-raised">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center gap-3 border-b border-hairline px-4 py-3 last:border-b-0">
+            <Skeleton className="h-[52px] w-[52px] rounded-full" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-4 w-1/2" />
+              <Skeleton className="h-3 w-1/3" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function TodayPage() {
   const app = useApp();
   const { state, hydrated } = app;
   const planner = usePlanner();
-  const router = useRouter();
+  const toast = useToast();
   const [logSheet, setLogSheet] = useState<LogSheetState>({ open: false, slot: "lunch" });
-  const [justLogged, setJustLogged] = useState<{ slot: MealSlot; logId: string } | null>(null);
-  const [swapNote, setSwapNote] = useState<string | null>(null);
+  /** The meal in the hero: picked by the parent, or the one just logged (so it doesn't jump away under her thumb). */
+  const [focus, setFocus] = useState<{ slot: MealSlot; by: "user" | "log" } | null>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
   const generatedFor = useRef<string | null>(null);
 
   const today = localIsoDate();
@@ -93,9 +153,8 @@ export default function TodayPage() {
   const hasTodayPlan = state.plan?.date === today;
   const ageMonths = profile ? ageInMonths(profile.birthDate) : 0;
 
-  // First run: the plan makes itself (§1.1 — no screen opens on a Generate
-  // button). The ref guards StrictMode’s double-render; the server counter
-  // tolerates it anyway.
+  // First run: the plan makes itself (no screen opens on a Generate button).
+  // The ref guards StrictMode's double effect; the server counter tolerates it anyway.
   useEffect(() => {
     if (!hydrated || !profile || ageMonths < 4) return;
     if (hasTodayPlan || planner.loading || planner.quotaHit) return;
@@ -105,24 +164,18 @@ export default function TodayPage() {
     void planner.generate();
   }, [hydrated, profile, ageMonths, hasTodayPlan, planner, app.usageLeftToday, today]);
 
-  const handleSwap = async (slot: MealSlot) => {
-    setSwapNote(null);
-    const pick = await planner.swap(slot);
-    if (!pick) {
-      setSwapNote(
-        "No safe swap for " +
-          slotLabel(slot).toLowerCase() +
-          " under your current rules — keeping the original.",
-      );
-    }
-  };
-
   // ---- waking up ----
   if (!hydrated) {
     return (
-      <div className="flex flex-col items-center gap-3 pt-24">
-        <Pip mood="thinking" size={64} animated />
-        <p className="text-[13px] font-bold text-cocoa-soft">Waking Pip up…</p>
+      <div aria-busy="true">
+        <div className="pb-5 pt-2" aria-hidden>
+          <Skeleton className="mb-2 h-3.5 w-40" />
+          <Skeleton className="h-8 w-64" />
+        </div>
+        <TableSkeleton />
+        <span className="sr-only" role="status">
+          Loading today
+        </span>
       </div>
     );
   }
@@ -130,43 +183,39 @@ export default function TodayPage() {
   // ---- no baby yet ----
   if (!profile) {
     return (
-      <div className="pt-6">
-        <EmptyState
-          art={<Pip mood="wave" size={64} />}
-          title="Set your baby’s table"
-          body="Tell Pip a little about your baby and today’s meals plan themselves — safety-screened, with a why for every pick."
-          action={
-            <Button size="lg" onClick={() => router.push("/onboarding")}>
-              Meet Pip
-            </Button>
-          }
-        />
-      </div>
+      <EmptyState
+        className="pt-16"
+        art={<Dish size={112} tone="brand" />}
+        title="Set your baby's table"
+        body="Tell us a little about your baby and today's meals plan themselves: safety-screened, with a reason for every pick."
+        action={
+          <ButtonLink href="/onboarding" size="lg">
+            Get started
+          </ButtonLink>
+        }
+      />
     );
   }
 
-  // ---- under 4 months: education, no plan (§4.1) ----
+  // ---- under 4 months: education, no plan ----
   if (ageMonths < 4) {
     return (
       <div>
         <style>{PRINT_CSS}</style>
-        <TodayHeader />
-        <Card className="mt-3 p-5">
-          <CardTitle sub="Milk only for now">Not at the table just yet</CardTitle>
-          <p className="mt-2 text-[14px] leading-relaxed text-cocoa-soft">
-            {profile.name} is {ageMonths < 1 ? "new" : ageMonths + " months"} old — breast milk or
-            formula is everything {profile.name} needs. Most babies are ready for first foods
-            around 6 months, once the signs below show up together.
+        <TodayHeader subtitle="Milk only for now" />
+        <Panel as="section" aria-labelledby="readiness-title">
+          <h2 id="readiness-title" className="t-headline text-fg">
+            Not at the table just yet
+          </h2>
+          <p className="t-body mt-2 text-fg-muted">
+            {profile.name} is {ageMonths < 1 ? "brand new" : ageMonths + " months"} old. Breast milk or formula is everything{" "}
+            {profile.name} needs right now. Most babies are ready for first foods around 6 months, once these signs show up
+            together.
           </p>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-4 space-y-3">
             {READINESS_SIGNS.map((sign) => (
-              <li key={sign} className="flex items-start gap-2 text-[14px] font-bold text-cocoa">
-                <span
-                  aria-hidden
-                  className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-soft text-[13px] font-extrabold text-sky-deep"
-                >
-                  ✓
-                </span>
+              <li key={sign} className="t-body-strong flex items-start gap-3 text-fg">
+                <CheckCircleIcon size={22} weight="fill" aria-hidden className="mt-px shrink-0 text-brand" />
                 {sign}
               </li>
             ))}
@@ -174,39 +223,99 @@ export default function TodayPage() {
           <div className="mt-4">
             <SourceLine sources={["WHO", "AAP"]}>Ready-for-solids signs</SourceLine>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => router.push("/explore")}>
-              Browse the library
-            </Button>
-            <Button variant="ghost" onClick={openPip}>
-              Ask Pip anything
-            </Button>
-          </div>
-        </Card>
+          <ButtonLink href="/explore" variant="secondary" className="mt-5">
+            Browse the food library
+          </ButtonLink>
+        </Panel>
       </div>
     );
   }
 
   const generating = planner.loading && !hasTodayPlan;
+  const plan = hasTodayPlan ? state.plan : null;
 
-  // ---- who is the hero? the next meal, else the latest unlogged one ----
-  const states = Object.fromEntries(SLOT_ORDER.map((s) => [s, slotState(s, today, state.logs)])) as Record<
-    MealSlot,
-    ReturnType<typeof slotState>
-  >;
+  // ---- which meal is the hero? ----
+  const states = Object.fromEntries(SLOT_ORDER.map((s) => [s, slotState(s, today, state.logs)])) as Record<MealSlot, SlotState>;
   const nextSlot = SLOT_ORDER.find((s) => states[s] === "next") ?? null;
   const lastOpen = [...SLOT_ORDER].reverse().find((s) => states[s] === "missed") ?? null;
   const allLogged = SLOT_ORDER.every((s) => states[s] === "logged");
-  // A just-logged meal stays the hero (Undo / Add note live there) until the
-  // next visit, so the placemat doesn't jump away under the parent's thumb.
-  const pinned = justLogged && states[justLogged.slot] === "logged" ? justLogged.slot : null;
-  const heroSlot: MealSlot | null = hasTodayPlan ? pinned ?? nextSlot ?? lastOpen : null;
+  const focusSlot = focus && !(focus.by === "log" && allLogged) ? focus.slot : null;
+  const heroSlot: MealSlot | null = plan ? focusSlot ?? nextSlot ?? lastOpen : null;
   const restSlots = SLOT_ORDER.filter((s) => s !== heroSlot);
-  const loggedCount = SLOT_ORDER.filter((s) => states[s] === "logged").length;
-  const plannedCount = hasTodayPlan ? SLOT_ORDER.filter((s) => state.plan?.meals[s]).length : 0;
+  const dayDone = plan != null && heroSlot == null && allLogged;
+
+  const bringToHero = (slot: MealSlot) => {
+    setFocus({ slot, by: "user" });
+    track("today_focus", { slot });
+    requestAnimationFrame(() => {
+      const el = heroRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      if (top < 56 || top > window.innerHeight * 0.45) {
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      }
+    });
+  };
+
+  const handleSwap = async (slot: MealSlot) => {
+    const pick = await planner.swap(slot);
+    if (pick) {
+      toast.show({ message: `${slotLabel(slot)} is now ${recipeName(pick.recipeId) || "a new pick"}` });
+    } else {
+      toast.show({ message: `No safe swap for ${slotLabel(slot).toLowerCase()} under your rules. Keeping the original.` });
+    }
+  };
+
+  const logSlot = (slot: MealSlot, amount: LogAmount) => {
+    const pick = plan?.meals[slot] ?? null;
+    const previous = app.logFor(today, slot);
+    // One tap logs (TT-17); the sheet is only for notes and reactions.
+    const log = app.logMeal({
+      date: today,
+      mealSlot: slot,
+      recipeId: pick?.recipeId ?? null,
+      foodIds: pick ? foodsInRecipe(pick.recipeId, []) : [],
+      amount,
+      reaction: previous?.reaction ?? false,
+      reactionNote: previous?.reactionNote,
+      note: previous?.note,
+    });
+    const firstTaste =
+      pick?.introducesAllergen && !state.exposures.some((e) => e.group === pick.introducesAllergen) ? pick.introducesAllergen : null;
+    if (firstTaste) app.introduceAllergen(firstTaste, today);
+    setFocus({ slot, by: "log" });
+    track("meal_logged", { slot, amount, quick: 1 });
+    toast.show({
+      message: firstTaste
+        ? `${slotLabel(slot)} logged. First ${shortAllergen(firstTaste)} taste: watch for 2 days.`
+        : `${slotLabel(slot)} logged: ${LOG_LABELS[amount].toLowerCase()}`,
+      action: {
+        label: "Undo",
+        onClick: () => {
+          if (previous) {
+            const { id: _id, createdAt: _at, ...rest } = previous;
+            void _id;
+            void _at;
+            app.logMeal(rest);
+          } else {
+            app.removeLog(log.id);
+          }
+        },
+      },
+    });
+  };
+
+  const openSheet = (slot: MealSlot) =>
+    setLogSheet({
+      open: true,
+      slot,
+      presetAmount: app.logFor(today, slot)?.amount ?? "some",
+      recipeId: plan?.meals[slot]?.recipeId ?? null,
+    });
 
   const renderMeal = (slot: MealSlot, variant: "hero" | "row") => {
-    const pick = hasTodayPlan ? state.plan?.meals[slot] ?? null : null;
+    const pick = plan?.meals[slot] ?? null;
     const recipe = pick ? recipesById.get(pick.recipeId) ?? null : null;
     return (
       <MealCard
@@ -220,37 +329,17 @@ export default function TodayPage() {
         swapping={planner.swappingSlot === slot}
         rejected={app.isRejected(slot)}
         currentLog={app.logFor(today, slot)}
-        emptyReason={hasTodayPlan ? state.plan?.slotNotes?.[slot] ?? null : null}
+        emptyReason={plan?.slotNotes?.[slot] ?? null}
         onSwap={() => void handleSwap(slot)}
-        justLogged={justLogged?.slot === slot}
-        onUndo={() => {
-          if (justLogged) app.removeLog(justLogged.logId);
-          setJustLogged(null);
+        onLog={(amount) => logSlot(slot, amount)}
+        onAddNote={() => openSheet(slot)}
+        onSelect={variant === "row" ? () => bringToHero(slot) : undefined}
+        label={variant === "hero" && slot === nextSlot ? "Up next" : undefined}
+        nextSlot={variant === "hero" && nextSlot !== slot ? nextSlot : null}
+        onNext={() => {
+          if (nextSlot) bringToHero(nextSlot);
         }}
-        onAddNote={() =>
-          setLogSheet({
-            open: true,
-            slot,
-            presetAmount: app.logFor(today, slot)?.amount ?? "some",
-            recipeId: pick?.recipeId ?? null,
-          })
-        }
-        onLog={(amount) => {
-          // TT-17: one tap logs; the sheet is only for notes/reactions.
-          const log = app.logMeal({
-            date: today,
-            mealSlot: slot,
-            recipeId: pick?.recipeId ?? null,
-            foodIds: pick ? foodsInRecipe(pick.recipeId, []) : [],
-            amount,
-            reaction: false,
-          });
-          if (pick?.introducesAllergen && !state.exposures.some((e) => e.group === pick.introducesAllergen)) {
-            app.introduceAllergen(pick.introducesAllergen, today);
-          }
-          setJustLogged({ slot, logId: log.id });
-          track("meal_logged", { slot, amount, quick: 1 });
-        }}
+        extra={variant === "hero" && recipe ? <PackNote slot={slot} recipe={recipe} date={today} onSwap={() => void handleSwap(slot)} /> : undefined}
       />
     );
   };
@@ -258,151 +347,162 @@ export default function TodayPage() {
   return (
     <div className="pb-4">
       <style>{PRINT_CSS}</style>
-      <TodayHeader />
+      <TodayHeader subtitle={plan ? <SummaryStrip plan={plan} /> : undefined} />
 
-      <DayArc
-        nodes={SLOT_ORDER.map((slot) => ({
-          slot,
-          recipeId: hasTodayPlan ? state.plan?.meals[slot]?.recipeId ?? null : null,
-          state: states[slot],
-          logged: app.logFor(today, slot)?.amount ?? null,
-        }))}
-      >
-        <p className="nums font-display text-[40px] font-extrabold leading-none text-cocoa">
-          {loggedCount}
-          <span className="text-cocoa-faint">/{plannedCount || 4}</span>
-        </p>
-        <p className="kicker mt-1.5 text-cocoa-faint">logged today</p>
-      </DayArc>
-      <SummaryStrip plan={hasTodayPlan ? state.plan : null} />
-
-      <div className="no-print mt-5">
-        <NudgeRail fallback={hasTodayPlan && state.plan?.summary ? state.plan.summary : null} />
-      </div>
-
-      {planner.offline ? (
-        <p className="mt-3 rounded-2xl bg-sky-soft px-4 py-3 text-[14px] font-semibold text-sky-deep">
-          Offline plan — Pip planned this on your phone with the same safety rules. It re-syncs when you&apos;re back online.
-        </p>
-      ) : null}
-
-      {planner.error ? (
-        <p role="alert" className="mt-3 rounded-2xl bg-berry-soft px-4 py-3 text-[14px] font-semibold text-berry-deep">
-          {planner.error}
-        </p>
-      ) : null}
-
-      {planner.quotaHit ? (
-        <Card tone="peach" className="mt-3 p-5">
-          <CardTitle sub="Your plan stays">Today’s free plan is already on the table</CardTitle>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-cocoa-soft">
-            That’s today’s free plan used. TinyTable Pro unlocks unlimited plans and swaps, the
-            pantry planner and the allergen scheduler — and the meals on the table now stay either way.
-          </p>
-          <div className="mt-3">
-            <Button variant="ink" onClick={() => router.push("/pricing")}>See Pro</Button>
-          </div>
-        </Card>
-      ) : null}
-
-      {generating ? (
-        <section className="mt-5" aria-busy="true">
-          <h2 className="sr-only">Today’s table</h2>
-          <div className="flex items-center gap-3 px-1">
-            <Pip mood="thinking" size={40} animated />
-            <p className="font-display text-[19px] font-bold text-cocoa">Setting the table…</p>
-          </div>
-          <div aria-hidden className="mt-3 flex h-[420px] animate-pulse flex-col items-center justify-center rounded-[28px] bg-butter-soft">
-            <div className="h-[188px] w-[188px] rounded-full bg-paper/80" />
-            <div className="mt-6 h-6 w-2/3 rounded-full bg-paper/80" />
-          </div>
-          <div aria-hidden className="mt-3 space-y-px overflow-hidden rounded-card bg-paper shadow-card">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="flex animate-pulse items-center gap-4 px-4 py-4">
-                <div className="h-16 w-16 rounded-full bg-cream-deep" />
-                <div className="h-4 flex-1 rounded-full bg-cream-deep" />
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : (
-        <>
-          <section className="mt-5" aria-labelledby="today-table">
-            <h2 id="today-table" className="sr-only">
-              Today’s table
-            </h2>
-            {heroSlot ? (
-              <div id={"meal-" + heroSlot} className="scroll-mt-6 animate-rise">
-                {renderMeal(heroSlot, "hero")}
-              </div>
-            ) : allLogged ? (
-              <div className="no-print">
-                <PraiseCard />
-              </div>
-            ) : null}
-          </section>
-
-          <section className="mt-8">
-            <SectionTitle kicker={heroSlot ? "The rest of the day" : undefined}>
-              {heroSlot ? "Also on the table" : "Today’s table"}
-            </SectionTitle>
-            <Group>
-              <ul className="divide-y divide-line">
-                {restSlots.map((slot) => (
-                  <li key={slot} id={"meal-" + slot} className="scroll-mt-6">
-                    {renderMeal(slot, "row")}
-                  </li>
-                ))}
-              </ul>
-            </Group>
-          </section>
-        </>
-      )}
-
-      {swapNote ? (
-        <div className="mt-3 flex items-start gap-2">
-          <PipBubble mood="thinking" tone="butter" className="min-w-0 flex-1">
-            {swapNote}
-          </PipBubble>
-          <Button variant="ghost" size="sm" className="h-11" onClick={() => setSwapNote(null)}>
-            Got it
-          </Button>
+      {plan ? (
+        <div className="no-print -mx-1">
+          <DayTimeline
+            selected={heroSlot}
+            onSelect={bringToHero}
+            nodes={SLOT_ORDER.map((slot) => ({
+              slot,
+              recipeId: plan.meals[slot]?.recipeId ?? null,
+              state: states[slot],
+              logged: app.logFor(today, slot)?.amount ?? null,
+            }))}
+          />
         </div>
       ) : null}
 
+      {/* ---- status: offline, error, quota ---- */}
+      <div className="no-print mt-4 space-y-3 empty:hidden">
+        {planner.offline ? (
+          <Callout tone="info" icon={<CloudSlashIcon size={20} weight="fill" aria-hidden />} title="Planned offline">
+            Pip planned this on your phone with the same safety rules. It re-syncs when you&apos;re back online.
+          </Callout>
+        ) : null}
+        {planner.error ? (
+          <div role="alert">
+            <Callout tone="warn">{planner.error}</Callout>
+          </div>
+        ) : null}
+        {planner.quotaHit && plan ? (
+          <Callout
+            tone="info"
+            title="Today's free plan is already on the table"
+            action={
+              <ButtonLink href="/pricing" variant="secondary">
+                See Pro
+              </ButtonLink>
+            }
+          >
+            Pro unlocks unlimited plans and swaps, the pantry planner and the allergen scheduler. The meals on the table stay either
+            way.
+          </Callout>
+        ) : null}
+      </div>
+
+      {/* ---- the hero ---- */}
+      <section aria-label="Up next" className="mt-4">
+        {generating ? (
+          <TableSkeleton label="Pip is setting today's table" />
+        ) : heroSlot ? (
+          <div ref={heroRef} id={"meal-" + heroSlot} key={heroSlot} className="scroll-mt-20 animate-enter">
+            {renderMeal(heroSlot, "hero")}
+          </div>
+        ) : dayDone ? (
+          <div ref={heroRef} className="no-print space-y-3">
+            <PraiseCard />
+            <TomorrowCard />
+            {new Date().getHours() < EVENING_HOUR ? (
+              <Panel tone="sunken" className="flex items-center gap-3">
+              <CheckCircleIcon size={24} weight="fill" aria-hidden className="shrink-0 text-brand" />
+              <p className="t-callout text-fg">
+                All four meals logged today.{" "}
+                <span className="text-fg-muted">Tomorrow&apos;s table appears here this evening.</span>
+              </p>
+              </Panel>
+            ) : null}
+          </div>
+        ) : !plan ? (
+          <Panel>
+            <EmptyState
+              className="py-8"
+              art={<Dish size={88} />}
+              title="Today's table isn't set yet"
+              body={
+                !app.isPro && app.usageLeftToday <= 0
+                  ? "Today's free plan is used. It resets at midnight, or Pro plans any time."
+                  : "Pip couldn't set it just now. Give it another try."
+              }
+              action={
+                !app.isPro && app.usageLeftToday <= 0 ? (
+                  <ButtonLink href="/pricing">See Pro</ButtonLink>
+                ) : (
+                  <Button loading={planner.loading} onClick={() => void planner.generate()}>
+                    Set today&apos;s table
+                  </Button>
+                )
+              }
+            />
+          </Panel>
+        ) : null}
+      </section>
+
+      {/* ---- one Pip note ---- */}
+      {!generating ? (
+        <div className="no-print mt-5">
+          <NudgeRail fallback={plan?.summary ? plan.summary : null} />
+        </div>
+      ) : null}
+
+      {/* ---- the rest of the day ---- */}
+      {plan && !generating ? (
+        <section className="mt-8" aria-labelledby="rest-of-day">
+          <SectionHeader id="rest-of-day" title={dayDone ? "Today's meals" : "Also today"} />
+          <List>
+            {restSlots.map((slot) => (
+              <li key={slot} id={"meal-" + slot} className="scroll-mt-20">
+                {renderMeal(slot, "row")}
+                {plan.meals[slot] && recipesById.get(plan.meals[slot]!.recipeId) ? (
+                  // Daycare lunch note (TT-10): a sibling of the row button, never nested in it.
+                  <div className="-mt-1 px-4 pb-3 pl-[80px] empty:hidden">
+                    <PackNote
+                      slot={slot}
+                      recipe={recipesById.get(plan.meals[slot]!.recipeId)!}
+                      date={today}
+                      onSwap={() => void handleSwap(slot)}
+                    />
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </List>
+        </section>
+      ) : null}
+
       <div className="no-print mt-4 flex flex-wrap items-center gap-2">
-        <ButtonLink href="/week" variant="secondary">
+        <ButtonLink href="/week" variant="secondary" icon={<CalendarDotsIcon size={18} aria-hidden />}>
           Plan the week
         </ButtonLink>
-        {hasTodayPlan && state.plan ? (
+        {plan ? (
           <ShareButton
             title={`Today's table for ${profile.name || "baby"}`}
-            days={[state.plan]}
+            days={[plan]}
             babyName={profile.name || "baby"}
             date={today}
             profileUnits={profile.units}
-            label="Share today's table"
+            label="Share today"
             size="md"
           />
         ) : null}
-        {app.isPro ? (
-          <Button variant="ghost" onClick={() => window.print()}>
-            Print today
-          </Button>
-        ) : (
-          <Button variant="ghost" onClick={() => router.push("/pricing")}>
-            Print · Pro
-          </Button>
-        )}
-        <Button variant="ghost" onClick={openPip}>
-          Ask Pip
-        </Button>
+        {plan ? (
+          app.isPro ? (
+            <Button variant="plain" icon={<PrinterIcon size={18} aria-hidden />} onClick={() => window.print()}>
+              Print
+            </Button>
+          ) : (
+            <ButtonLink href="/pricing" variant="plain" icon={<PrinterIcon size={18} aria-hidden />}>
+              Print with Pro
+            </ButtonLink>
+          )
+        ) : null}
       </div>
 
       {/* Quieter moments live below the meals: the table comes first. */}
-      <div className="no-print mt-8 space-y-3 empty:hidden">
-        {heroSlot || !allLogged ? <PraiseCard /> : null}
-        <TomorrowCard />
+      <div className="no-print mt-10 space-y-3 empty:hidden">
+        {dayDone ? null : <PraiseCard />}
+        {dayDone ? null : <TomorrowCard />}
         <WelcomeBackMount />
         <HealthMoments />
         <InstallCard />

@@ -3,9 +3,10 @@ import { ShareExpired, SharedTable, possessive } from "@/components/share/shared
 import { getShareAsync } from "@/lib/share-store";
 
 /**
- * /s/<token> — the public, read-only "Tonight's table" (TT-06). Outside the
- * (app) group on purpose: no tab bar, no Pip chat, no account — just the
- * meals, how to make them, the safety lines and who to call. Rendered on the
+ * /s/<token>: the public, read-only shared table (TT-06) for partners,
+ * daycare staff and grandparents. Outside the (app) group on purpose: no tab
+ * bar, no Pip chat, no account, just a light logo header, the meals, how to
+ * make them, the safety lines and who to call. Printable. Rendered on the
  * server from the stored snapshot; unknown and expired links get a kind note.
  */
 
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Pick<RouteContext, "params">)
   const name = rec?.snapshot.babyName?.trim();
   return {
     title: name ? possessive(name) + " table" : rec ? rec.snapshot.title : "Shared table",
-    description: "A read-only TinyTable meal plan — what's on the table, when, and how to make it.",
+    description: "A read-only TinyTable meal plan: what's on the table, when, and how to make it.",
     robots: { index: false, follow: false },
   };
 }

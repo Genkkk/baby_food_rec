@@ -51,7 +51,7 @@ export function Segmented<T extends string>({
             aria-label={o.ariaLabel}
             onClick={() => onChange(o.value)}
             className={cn(
-              "relative z-0 flex min-h-10 items-center justify-center rounded-full px-3 text-[14px] font-semibold transition-colors duration-150 after:absolute after:-inset-y-1 after:inset-x-0 after:content-['']",
+              "relative z-0 flex min-h-11 items-center justify-center rounded-full px-3 text-[14px] font-semibold transition-colors duration-150 after:absolute after:-inset-y-1 after:inset-x-0 after:content-['']",
               active ? "text-fg" : "text-fg-muted hover:text-fg",
             )}
           >

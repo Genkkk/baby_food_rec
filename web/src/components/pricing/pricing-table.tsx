@@ -1,44 +1,38 @@
-"use client";
-
 /**
- * Free vs Pro comparison (brief §5.1/§9). Safety-carrying rows are marked
- * "Included" on both sides: the engine never takes a day off.
- * v4: a tidy three-column table, the Pro column on an ink field.
+ * Free vs Pro (brief §5.1/§9). Rows that carry safety are "Included" on both
+ * sides: the engine never takes a day off. v5: an inset grouped comparison,
+ * one row per feature, with the Pro column quietly tinted.
  */
 
-const ROWS: ReadonlyArray<readonly [string, string, string]> = [
-  ["Daily meal plan", "1 fresh plan a day", "Unlimited plans, swaps & regenerations"],
+import { CheckIcon, MinusIcon } from "@phosphor-icons/react/dist/ssr";
+
+type Cell = string | true | false;
+
+export const PRICING_ROWS: ReadonlyArray<readonly [string, Cell, Cell]> = [
+  ["Daily meal plan", "1 fresh plan a day", "Unlimited plans, swaps and regenerations"],
   ["Recipe library", "Whole library", "Whole library"],
-  ["Meal tracker & reactions", "Included", "Included"],
-  ["“Can baby eat X?” lookups", "Included", "Included"],
+  ["Meal tracker and reactions", true, true],
+  ["\u201cCan my baby eat\u201d lookups", true, true],
+  ["Safety screening on every recipe", true, true],
   ["Pantry planner", "Browse foods", "Plan from what's in the house"],
-  ["Allergen scheduler", "Map & tracking", "14-day introduction timeline"],
-  ["Pediatrician summary", "—", "Printable for checkups"],
-  ["Favourites", "—", "Save & revisit recipes"],
+  ["Allergen scheduler", "Map and tracking", "14-day introduction timeline"],
+  ["Pediatrician summary", false, "Printable for checkups"],
+  ["Favorites", false, "Save and revisit recipes"],
 ];
 
-function Cell({ value, pro }: { value: string; pro?: boolean }) {
-  if (value === "Included") {
+function Value({ value, pro }: { value: Cell; pro?: boolean }) {
+  if (value === true) {
     return (
       <span className="inline-flex items-center gap-1.5">
-        <span
-          aria-hidden
-          className={"flex h-5 w-5 items-center justify-center rounded-full " + (pro ? "bg-mint text-ink" : "bg-mint-soft text-mint-deep")}
-        >
-          <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3.5 8.5l3 3 6-7" />
-          </svg>
-        </span>
+        <CheckIcon aria-hidden size={18} weight="bold" className={pro ? "text-brand" : "text-fg-muted"} />
         <span className="sr-only">Included</span>
       </span>
     );
   }
-  if (value === "—") {
+  if (value === false) {
     return (
       <>
-        <span aria-hidden className="text-cocoa-faint">
-          ·
-        </span>
+        <MinusIcon aria-hidden size={16} weight="bold" className="text-fg-subtle" />
         <span className="sr-only">Not included</span>
       </>
     );
@@ -48,40 +42,38 @@ function Cell({ value, pro }: { value: string; pro?: boolean }) {
 
 export function PricingTable() {
   return (
-    <div className="relative overflow-hidden rounded-card bg-paper shadow-card">
-      <table className="relative w-full border-collapse text-left">
+    <div className="overflow-hidden rounded-panel bg-surface shadow-raised">
+      <table className="w-full border-collapse text-left">
+        <caption className="sr-only">Free and Pro compared</caption>
         <thead>
-          <tr>
-            <th scope="col" className="w-[36%] px-4 pb-3 pt-4 font-display text-[13px] font-bold text-cocoa-faint">
+          <tr className="border-b border-hairline">
+            <th scope="col" className="w-[38%] px-4 py-3">
               <span className="sr-only">Feature</span>
             </th>
-            <th scope="col" className="w-[26%] px-2 pb-3 pt-4 font-display text-[15px] font-bold text-cocoa">
+            <th scope="col" className="t-footnote w-[27%] px-3 py-3 font-semibold text-fg-muted">
               Free
             </th>
-            <th scope="col" className="w-[38%] bg-ink px-4 pb-3 pt-4 font-display text-[15px] font-bold text-cream">
+            <th scope="col" className="t-footnote w-[35%] bg-brand-soft px-3 py-3 font-semibold text-brand-fg">
               Pro
             </th>
           </tr>
         </thead>
-        <tbody>
-          {ROWS.map(([feature, free, pro]) => (
-            <tr key={feature} className="border-t border-line">
-              <th scope="row" className="px-4 py-3 align-top text-[14px] font-semibold leading-snug text-cocoa">
+        <tbody className="divide-y divide-hairline">
+          {PRICING_ROWS.map(([feature, free, pro]) => (
+            <tr key={feature}>
+              <th scope="row" className="t-callout px-4 py-3 align-top font-semibold text-fg">
                 {feature}
               </th>
-              <td className="px-2 py-3 align-top text-[13px] leading-snug text-cocoa-soft">
-                <Cell value={free} />
+              <td className="t-footnote px-3 py-3 align-top text-fg-muted">
+                <Value value={free} />
               </td>
-              <td className="border-t border-white/10 bg-ink px-4 py-3 align-top text-[13px] font-semibold leading-snug text-cream">
-                <Cell value={pro} pro />
+              <td className="t-footnote bg-brand-soft/50 px-3 py-3 align-top font-semibold text-fg">
+                <Value value={pro} pro />
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="relative border-t border-line bg-mint-soft px-4 py-3.5 text-[13px] font-semibold leading-relaxed text-mint-deep">
-        Safety is never paywalled. Every recipe on every plan is screened against the same pediatric rules.
-      </p>
     </div>
   );
 }

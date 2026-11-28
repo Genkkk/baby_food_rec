@@ -2,11 +2,12 @@
 
 /**
  * Onboarding step 1 fields (brief §4.8): baby name (optional) + birthday,
- * with a live age/stage sticker. Shared with Me's edit sheet (§4.7), so the
+ * with a live age and stage line. Shared with Me's edit sheet (§4.7), so the
  * wizard and the profile editor can never drift apart.
  */
 
-import { TextInput } from "@/components/ui/inputs";
+import { CakeIcon } from "@phosphor-icons/react";
+import { TextField } from "@/components/ds";
 import { formatAge } from "@/lib/format";
 import { ageInMonths, stageForAge } from "@/lib/domain/stages";
 import { localIsoDate } from "@/lib/domain/tracking";
@@ -25,7 +26,7 @@ export function validateBirthDate(value: string): string | null {
   return null;
 }
 
-/** Stage name for any age — domain stages start at 6 months, so pad the edges. */
+/** Stage name for any age: domain stages start at 6 months, so pad the edges. */
 export function stageNameFor(birthDate: string): string {
   const age = ageInMonths(birthDate);
   if (age < 6) return "Not started yet";
@@ -48,44 +49,44 @@ export function BabyBasicsFields({
 
   return (
     <div className="flex flex-col gap-5">
-      <TextInput
-        label="Baby's name (optional)"
-        placeholder="Baby's name"
+      <TextField
+        label="Baby's name"
+        optional
+        placeholder="First name or nickname"
         value={value.name}
         onChange={(e) => onChange({ ...value, name: e.target.value })}
-        autoComplete="given-name"
+        autoComplete="off"
         maxLength={30}
         enterKeyHint="next"
       />
-      <TextInput
+      <TextField
         label="Birthday"
         type="date"
         value={value.birthDate}
         max={localIsoDate()}
         onChange={(e) => onChange({ ...value, birthDate: e.target.value })}
         error={birthError}
-        hint={birthError ? undefined : "Pip uses the birthday for safe textures and portions."}
+        hint={birthError ? undefined : "Used for safe textures, portions and food ages."}
       />
-      {birthOk && age !== null ? (
-        <div className="flex items-center gap-4 rounded-card bg-butter-soft px-4 py-3.5 animate-pop-in" aria-live="polite">
-          <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-butter font-display text-[20px] font-extrabold text-ink">
-            {age}
-          </span>
-          <div className="min-w-0">
-            <p className="nums font-display text-[19px] font-bold leading-tight text-cocoa">{formatAge(value.birthDate)}</p>
-            <p className="text-[13px] font-semibold text-butter-deep">{stageNameFor(value.birthDate)}</p>
-            {age < 4 ? (
-              <p className="mt-1 text-[13px] leading-snug text-cocoa-soft">
-                Under 4 months. We&apos;ll talk readiness signs on the next screen.
+      <div aria-live="polite">
+        {birthOk && age !== null ? (
+          <div className="flex items-center gap-3.5 rounded-panel bg-brand-soft px-4 py-3.5 motion-safe:animate-enter">
+            <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-brand">
+              <CakeIcon size={22} weight="fill" />
+            </span>
+            <div className="min-w-0">
+              <p className="t-body-strong tabular text-fg">
+                {formatAge(value.birthDate)} <span className="font-medium text-brand-fg">· {stageNameFor(value.birthDate)}</span>
               </p>
-            ) : age < 6 ? (
-              <p className="mt-1 text-[13px] leading-snug text-cocoa-soft">
-                First tastes usually start around 6 months. We&apos;ll keep it gentle.
-              </p>
-            ) : null}
+              {age < 4 ? (
+                <p className="t-footnote mt-0.5 text-fg-muted">Under 4 months. Readiness signs come next.</p>
+              ) : age < 6 ? (
+                <p className="t-footnote mt-0.5 text-fg-muted">First tastes usually start around 6 months. We&apos;ll keep it gentle.</p>
+              ) : null}
+            </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   );
 }

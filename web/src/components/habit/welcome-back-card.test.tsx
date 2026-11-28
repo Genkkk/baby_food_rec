@@ -70,10 +70,16 @@ describe("WelcomeBackCard", () => {
     );
 
     expect(
-      await screen.findByText("Welcome back — stickers stay, streaks are for you, not for us."),
+      await screen.findByText("Welcome back. Stickers stay, streaks are for you, not for us."),
     ).toBeInTheDocument();
-    // the count sits in its own .nums span, so match on the paragraph text
-    expect(screen.getByText((_, el) => el?.textContent === "Your 5-day streak reset, and that’s fine. The stickers you earned are still in your journal — start anywhere, even just dinner.")).toBeInTheDocument();
+    // the count sits in its own tabular span, so match on the paragraph text
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === "P" &&
+          el.textContent === "Your 5-day streak reset, and that's fine. The stickers you earned are still in your journal. Start anywhere, even just dinner.",
+      ),
+    ).toBeInTheDocument();
     expect(track).toHaveBeenCalledWith("welcome_back_shown");
   });
 

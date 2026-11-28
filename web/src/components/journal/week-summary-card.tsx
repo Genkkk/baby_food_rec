@@ -1,93 +1,87 @@
+import type { ReactNode } from "react";
 import type { WeekSummary } from "@/lib/domain/tracking";
 import { ALLERGEN_LABELS } from "@/lib/domain/types";
-import { Chip } from "@/components/ui";
 import { formatDateShort } from "@/lib/format";
+import { Badge, cn } from "@/components/ds";
 
 /**
- * "This week" in numbers (v4): one paper surface split by hairlines into
- * four readings, each with a small chart instead of a sentence. Meals
- * logged, how they went (a loved/some/not-today bar), iron-rich days (seven
- * dots) and new allergens tried.
+ * "This week" in four readings, each with a tiny chart instead of a
+ * sentence: meals logged, how they went, iron-rich days, new allergens.
+ * Sits directly under the week strip, inside the same surface.
  */
-export function WeekSummaryCard({ summary }: { summary: WeekSummary }) {
+export function WeekSummaryCard({ summary, className }: { summary: WeekSummary; className?: string }) {
   const lovedPct = Math.round(summary.lovedRate * 100);
   const total = summary.mealsLogged;
   const share = (n: number) => (total === 0 ? 0 : (n / total) * 100);
 
   return (
-    <section data-testid="week-summary" aria-label="This week in numbers" className="rounded-card bg-paper shadow-card">
-      <dl className="grid grid-cols-2">
-        <div className="border-b border-r border-line p-4">
-          <dt className="kicker text-cocoa-faint">Meals logged</dt>
-          <dd className="nums mt-2 font-display text-[34px] font-extrabold leading-none text-cocoa">{String(total)}</dd>
-          <dd className="mt-1.5 text-[12px] leading-tight text-cocoa-soft">
-            {summary.lovedCount} loved · {summary.noneCount} not today
+    <section data-testid="week-summary" aria-label="This week in numbers" className={className}>
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-control bg-hairline sm:grid-cols-4">
+        <Cell label="Meals logged" value={String(total)}>
+          <dd className="t-caption mt-1.5 text-fg-subtle">
+            {summary.lovedCount} loved, {summary.noneCount} not today
           </dd>
-        </div>
+        </Cell>
 
-        <div className="border-b border-line p-4">
-          <dt className="kicker text-cocoa-faint">Loved</dt>
-          <dd className="nums mt-2 font-display text-[34px] font-extrabold leading-none text-cocoa">{lovedPct + "%"}</dd>
-          <dd className="mt-2.5">
-            <span
-              aria-hidden
-              className="flex h-2 w-full overflow-hidden rounded-full bg-cream-deep"
-            >
-              <span className="h-full bg-berry" style={{ width: share(summary.lovedCount) + "%" }} />
-              <span className="h-full bg-butter" style={{ width: share(summary.someCount) + "%" }} />
-              <span className="h-full bg-sky" style={{ width: share(summary.noneCount) + "%" }} />
+        <Cell label="Loved" value={lovedPct + "%"}>
+          <dd className="mt-2">
+            <span aria-hidden className="flex h-1.5 w-full overflow-hidden rounded-full bg-sunken">
+              <span className="h-full bg-brand" style={{ width: share(summary.lovedCount) + "%" }} />
+              <span className="h-full bg-brand/40" style={{ width: share(summary.someCount) + "%" }} />
+              <span className="h-full bg-fg/20" style={{ width: share(summary.noneCount) + "%" }} />
             </span>
-            <span className="mt-1.5 block text-[12px] leading-tight text-cocoa-soft">{summary.someCount} tried some</span>
+            <span className="t-caption mt-1.5 block text-fg-subtle">{summary.someCount} tried some</span>
           </dd>
-        </div>
+        </Cell>
 
-        <div className="border-r border-line p-4">
-          <dt className="kicker text-cocoa-faint">Iron-rich days</dt>
-          <dd className="mt-2 flex items-baseline gap-1">
-            <span className="nums font-display text-[34px] font-extrabold leading-none text-cocoa">{summary.ironDays}</span>
-            <span className="nums text-[13px] font-semibold text-cocoa-faint">of 7</span>
-          </dd>
-          <dd className="mt-2.5">
-            <span role="img" aria-label="Iron-rich days this week" className="flex gap-1">
+        <Cell label="Iron-rich days" value={String(summary.ironDays)} unit="of 7">
+          <dd className="mt-2">
+            <span role="img" aria-label={`Iron-rich days this week: ${summary.ironDays} of 7`} className="flex gap-1">
               {Array.from({ length: 7 }, (_, i) => (
-                <span
-                  key={i}
-                  className={"h-2 flex-1 rounded-full " + (i < summary.ironDays ? "bg-peach" : "bg-cream-deep")}
-                />
+                <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < summary.ironDays ? "bg-brand" : "bg-sunken")} />
               ))}
             </span>
           </dd>
-        </div>
+        </Cell>
 
-        <div className="p-4">
-          <dt className="kicker text-cocoa-faint">New allergens</dt>
-          <dd className="nums mt-2 font-display text-[34px] font-extrabold leading-none text-cocoa">
-            {summary.newAllergensThisWeek.length}
-          </dd>
-          <dd className="mt-2 flex flex-wrap gap-1">
+        <Cell label="New allergens" value={String(summary.newAllergensThisWeek.length)}>
+          <dd className="mt-1.5 flex flex-wrap gap-1">
             {summary.newAllergensThisWeek.length === 0 ? (
-              <span className="text-[12px] text-cocoa-soft">none yet</span>
+              <span className="t-caption text-fg-subtle">None yet</span>
             ) : (
               summary.newAllergensThisWeek.map((n) => (
-                <Chip key={n.group} tone="lilac" title={formatDateShort(n.date)}>
-                  {ALLERGEN_LABELS[n.group]}
-                </Chip>
+                <span key={n.group} title={formatDateShort(n.date)}>
+                  <Badge tone="info">{ALLERGEN_LABELS[n.group]}</Badge>
+                </span>
               ))
             )}
           </dd>
-        </div>
+        </Cell>
       </dl>
 
       {summary.clearedThisWeek.length > 0 ? (
-        <p className="flex flex-wrap items-center gap-1.5 border-t border-line px-4 py-3 text-[13px] text-cocoa-soft">
+        <p className="t-footnote mt-3 flex flex-wrap items-center gap-1.5 text-fg-muted">
           Cleared this week
           {summary.clearedThisWeek.map((c) => (
-            <Chip key={c.group} tone="mint">
+            <Badge key={c.group} tone="brand">
               {ALLERGEN_LABELS[c.group]}
-            </Chip>
+            </Badge>
           ))}
         </p>
       ) : null}
     </section>
+  );
+}
+
+function Cell({ label, value, unit, children }: { label: string; value: string; unit?: string; children?: ReactNode }) {
+  return (
+    <div className="min-w-0 bg-surface p-3.5">
+      <dt className="t-footnote text-fg-subtle">{label}</dt>
+      <dd className="mt-1 flex items-baseline gap-1">
+        <span className="tabular font-heading text-[26px] font-semibold leading-none text-fg">{value}</span>
+        {unit ? <span className="t-footnote tabular text-fg-subtle">{unit}</span> : null}
+      </dd>
+      {children}
+    </div>
   );
 }

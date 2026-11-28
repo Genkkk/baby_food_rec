@@ -1,15 +1,18 @@
 "use client";
 
 /**
- * Units picker (onboarding step 3 + Me, brief §4.8/§4.7). v4: two big
- * choice tiles, the active one on ink.
+ * Units picker (onboarding + Me quick editor). v5: two big radio tiles, the
+ * chosen one on a brand-soft field with a check. The tile shows the number a
+ * parent will actually see in recipes, so the choice is concrete.
  */
 
+import { CheckCircleIcon } from "@phosphor-icons/react";
+import { cn } from "@/components/ds";
 import type { BabyProfile } from "@/lib/domain/types";
 
 const OPTIONS: { value: BabyProfile["units"]; big: string; label: string }[] = [
-  { value: "us", big: "1 cup", label: "US cups & spoons" },
-  { value: "metric", big: "240 ml", label: "Metric g & ml" },
+  { value: "us", big: "1/2 cup", label: "US cups & spoons" },
+  { value: "metric", big: "120 ml", label: "Metric g & ml" },
 ];
 
 export function UnitsPicker({
@@ -21,7 +24,7 @@ export function UnitsPicker({
 }) {
   return (
     <div>
-      <div role="radiogroup" aria-label="Units" className="grid grid-cols-2 gap-2">
+      <div role="radiogroup" aria-label="Units" className="grid grid-cols-2 gap-3">
         {OPTIONS.map((o) => {
           const on = o.value === value;
           return (
@@ -32,20 +35,27 @@ export function UnitsPicker({
               aria-checked={on}
               aria-label={o.label}
               onClick={() => onChange(o.value)}
-              className={
-                "flex min-h-[88px] flex-col items-start justify-center gap-1 rounded-card px-4 py-3 text-left transition-[background-color,box-shadow] duration-200 ease-out active:scale-[0.97] " +
-                (on ? "bg-ink text-cream shadow-float" : "bg-paper text-cocoa shadow-card hover:bg-white")
-              }
+              className={cn(
+                "relative flex min-h-[104px] flex-col items-start justify-end gap-1 rounded-panel px-4 pb-4 pt-9 text-left",
+                "transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98]",
+                on ? "bg-brand-soft ring-2 ring-inset ring-brand" : "bg-surface shadow-raised hover:bg-sunken/40",
+              )}
             >
-              <span aria-hidden className="nums font-display text-[24px] font-extrabold leading-none tracking-[-0.02em]">
+              <CheckCircleIcon
+                aria-hidden
+                size={22}
+                weight="fill"
+                className={cn("absolute right-3 top-3 transition-opacity duration-150", on ? "text-brand opacity-100" : "opacity-0")}
+              />
+              <span aria-hidden className="tabular font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-fg">
                 {o.big}
               </span>
-              <span className={"text-[13px] font-semibold " + (on ? "text-cream/80" : "text-cocoa-soft")}>{o.label}</span>
+              <span className={cn("t-footnote", on ? "text-brand-fg" : "text-fg-muted")}>{o.label}</span>
             </button>
           );
         })}
       </div>
-      <p className="mt-2 text-[13px] text-cocoa-faint">Recipes show both either way. This just sets the big number.</p>
+      <p className="t-footnote mt-2.5 text-fg-subtle">Recipes show both. This sets which one comes first.</p>
     </div>
   );
 }

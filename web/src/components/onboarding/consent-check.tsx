@@ -1,11 +1,13 @@
 "use client";
 
+import { CheckIcon } from "@phosphor-icons/react";
 import Link from "next/link";
+import { cn } from "@/components/ds";
 
 /**
- * The one legal string in the app (PRD §4.4) — rendered verbatim, never
- * reworded, never skippable. Used by onboarding step 3 and the under-4-months
- * education screen.
+ * The one legal string in the app (PRD §4.4): rendered verbatim, never
+ * reworded, never skippable. Used by the last onboarding screen and the
+ * under-4-months readiness screen. The whole panel is the 44px+ target.
  */
 
 export const CONSENT_TEXT =
@@ -19,19 +21,30 @@ export function ConsentCheck({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3.5 rounded-card bg-paper p-4 shadow-card transition-shadow has-[:checked]:ring-2 has-[:checked]:ring-mint-deep">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-6 w-6 shrink-0 accent-[var(--color-mint-deep)]"
-      />
-      <span className="text-[14px] leading-relaxed text-cocoa-soft">
-        {CONSENT_TEXT}{" "}
-        <Link href="/privacy" className="font-bold text-peach-deep underline underline-offset-2">
-          Privacy policy
-        </Link>
-      </span>
-    </label>
+    <div
+      className={cn(
+        "rounded-panel bg-surface p-4 transition-shadow duration-150",
+        checked ? "ring-2 ring-inset ring-brand" : "shadow-raised",
+      )}
+    >
+      <label className="flex cursor-pointer items-start gap-3.5">
+        <span className="relative mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center">
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={(e) => onChange(e.target.checked)}
+            className="peer absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-[8px] ring-2 ring-inset ring-hairline-strong transition-colors checked:bg-brand checked:ring-brand"
+          />
+          <CheckIcon aria-hidden size={18} weight="bold" className="pointer-events-none relative text-fg-inverse opacity-0 peer-checked:opacity-100" />
+        </span>
+        <span className="t-callout text-fg">{CONSENT_TEXT}</span>
+      </label>
+      <Link
+        href="/privacy"
+        className="t-footnote ml-[42px] mt-1 inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-2"
+      >
+        Read the privacy policy
+      </Link>
+    </div>
   );
 }

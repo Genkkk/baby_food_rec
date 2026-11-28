@@ -1,14 +1,14 @@
 /**
- * WelcomeBackCard (TT-11) — kindness at the moment of streak loss. The
- * host (Today) renders it when the streak dropped from ≥ 2 to 0 on return;
- * stickers stay, streaks are for the parent, not for us. Dismissed per day.
+ * WelcomeBackCard (TT-11): kindness at the moment of streak loss. The host
+ * (Today) renders it when the streak dropped from >= 2 to 0 on return.
+ * Stickers stay; streaks are for the parent, not for us. Dismissed per day.
  */
 
 "use client";
 
+import { HandWavingIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import { Pip } from "@/components/pip/pip";
-import { Button, Card, IconButton } from "@/components/ui";
+import { Button, IconButton, Panel } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { askPip } from "@/lib/pip-bus";
@@ -17,7 +17,7 @@ import { track } from "@/lib/track";
 const DISMISS_KEY = "tinytable.welcomeback.v1";
 
 export interface WelcomeBackCardProps {
-  /** The streak as it stood when she left (≥ 2 to show the card). */
+  /** The streak as it stood when she left (>= 2 to show the card). */
   lastStreak: number;
 }
 
@@ -31,7 +31,7 @@ export function WelcomeBackCard({ lastStreak }: WelcomeBackCardProps) {
     try {
       setDismissedOn(window.localStorage.getItem(DISMISS_KEY));
     } catch {
-      // storage blocked — the card shows; dismissal lasts this session
+      // storage blocked: the card shows; dismissal lasts this session
     }
   }, []);
 
@@ -49,60 +49,49 @@ export function WelcomeBackCard({ lastStreak }: WelcomeBackCardProps) {
     try {
       window.localStorage.setItem(DISMISS_KEY, today);
     } catch {
-      // ignore — next open shows it again
+      // ignore: next open shows it again
     }
   };
 
   if (!shown) return null;
 
   return (
-    <Card tone="butter" className="relative animate-pop p-5" aria-label="Welcome back">
-      <IconButton label="Dismiss" tone="ghost" className="absolute right-1.5 top-1.5" onClick={dismiss}>
-        <svg
-          viewBox="0 0 20 20"
-          className="h-4 w-4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          aria-hidden
-        >
-          <path d="M5 5l10 10M15 5L5 15" />
-        </svg>
+    <Panel as="section" className="relative" aria-label="Welcome back">
+      <IconButton label="Dismiss" className="absolute right-2 top-2" onClick={dismiss}>
+        <XIcon size={16} weight="bold" aria-hidden />
       </IconButton>
-
-      <div className="flex items-start gap-3">
-        <Pip mood="wave" size={48} className="shrink-0" />
-        <div className="min-w-0 flex-1 pr-8">
-          <h2 className="font-display text-[19px] font-bold leading-snug text-cocoa">
-            Welcome back — stickers stay, streaks are for you, not for us.
-          </h2>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-cocoa-soft">
-            Your <span className="nums">{lastStreak}</span>-day streak reset, and that’s fine. The
-            stickers you earned are still in your journal — start anywhere, even just dinner.
+      <div className="flex items-start gap-3 pr-9">
+        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+          <HandWavingIcon size={22} weight="fill" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="t-body-strong text-fg">Welcome back. Stickers stay, streaks are for you, not for us.</h2>
+          <p className="t-callout mt-1 text-fg-muted">
+            Your <span className="tabular">{lastStreak}</span>-day streak reset, and that&apos;s fine. The stickers you earned are
+            still in your journal. Start anywhere, even just dinner.
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button
-              variant="ink"
-              onClick={() => {
-                askPip("Plan only dinner");
-                dismiss();
-              }}
-            >
-              Just dinner tonight?
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                askPip("Set the table");
-                dismiss();
-              }}
-            >
-              Plan today
-            </Button>
-          </div>
         </div>
       </div>
-    </Card>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button
+          variant="tonal"
+          onClick={() => {
+            askPip("Plan only dinner");
+            dismiss();
+          }}
+        >
+          Just dinner tonight?
+        </Button>
+        <Button
+          variant="plain"
+          onClick={() => {
+            askPip("Set the table");
+            dismiss();
+          }}
+        >
+          Plan today
+        </Button>
+      </div>
+    </Panel>
   );
 }

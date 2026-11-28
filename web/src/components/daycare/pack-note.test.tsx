@@ -83,7 +83,7 @@ describe("PackNote", () => {
       </AppStateProvider>,
     );
     expect(
-      await screen.findByText("This one is best fresh — swap for a packable lunch?"),
+      await screen.findByText("This one is best fresh. Swap for a packable lunch?"),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Swap" }));
     expect(onSwap).toHaveBeenCalledTimes(1);
@@ -93,7 +93,7 @@ describe("PackNote", () => {
     seed({ days: [weekday], nutFree: true, lunch: "daycare" });
     renderNote(PACKABLE);
     expect(
-      await screen.findByText("Daycare provides lunch on " + dayName + " — log what they say she ate."),
+      await screen.findByText("Daycare provides lunch on " + dayName + ". Log what they report back."),
     ).toBeInTheDocument();
   });
 

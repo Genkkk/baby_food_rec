@@ -1,4 +1,5 @@
 import { ALLERGEN_LABELS, type AllergenGroup, type ExposureStatus } from "@/lib/domain/types";
+import { CheckIcon, MinusIcon, XIcon } from "@phosphor-icons/react/dist/ssr";
 import { FoodArt } from "@/components/food-art/food-art";
 
 /**
@@ -112,17 +113,11 @@ export function AllergenSticker({
                 <span className="tabular">{daysLeft}d</span>
               )
             ) : status === "cleared" ? (
-              <svg viewBox="0 0 16 16" style={{ width: badgeSize * 0.6 }} fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3.5 8.5 L6.5 11.5 L12.5 4.5" />
-              </svg>
+              <CheckIcon size={Math.round(badgeSize * 0.6)} weight="bold" />
             ) : status === "reacted" ? (
-              <svg viewBox="0 0 16 16" style={{ width: badgeSize * 0.6 }} fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round">
-                <path d="M4 4 L12 12 M12 4 L4 12" />
-              </svg>
+              <XIcon size={Math.round(badgeSize * 0.6)} weight="bold" />
             ) : (
-              <svg viewBox="0 0 16 16" style={{ width: badgeSize * 0.6 }} fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round">
-                <path d="M4 12 L12 4" />
-              </svg>
+              <MinusIcon size={Math.round(badgeSize * 0.6)} weight="bold" className="-rotate-45" />
             )}
           </span>
         ) : null}

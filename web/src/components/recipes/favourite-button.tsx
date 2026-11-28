@@ -1,49 +1,55 @@
 "use client";
 
 /**
- * FavouriteButton — the heart on the recipe hero (brief §4.5, §9).
- * Favourites are Pro: free users get a small "Pro" sticker and the
- * paywall sheet on tap, never a silent no-op.
+ * FavouriteButton: the heart on the recipe page (brief §4.5, §9).
+ * Favourites are Pro: free users see a small "Pro" tag and get the paywall
+ * sheet on tap, never a silent no-op. Saving is instant with an Undo toast.
  */
 
-import { Heart } from "lucide-react";
+import { HeartIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import { IconButton, cn, useToast } from "@/components/ds";
 import { PaywallSheet } from "@/components/pricing/pricing-sheet";
-import { IconButton } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
 
 export function FavouriteButton({ recipeId }: { recipeId: string }) {
   const app = useApp();
+  const toast = useToast();
   const [paywall, setPaywall] = useState(false);
   const saved = app.state.savedRecipeIds.includes(recipeId);
 
   const onTap = () => {
-    if (app.isPro) {
-      app.toggleSavedRecipe(recipeId);
-    } else {
+    if (!app.isPro) {
       setPaywall(true);
+      return;
     }
+    app.toggleSavedRecipe(recipeId);
+    toast.show({
+      message: saved ? "Removed from saved" : "Saved to your recipes",
+      action: { label: "Undo", onClick: () => app.toggleSavedRecipe(recipeId) },
+    });
   };
 
   return (
-    <div className="relative inline-flex flex-col items-center">
+    <div className="relative inline-flex">
       <IconButton
-        label={saved ? "Remove from favourites" : "Save to favourites"}
-        tone={saved ? "berry" : "secondary"}
+        label={saved ? "Remove from favourites" : app.isPro ? "Save to favourites" : "Save to favourites (Pro)"}
+        aria-pressed={saved}
+        variant="plain"
         onClick={onTap}
+        className={cn(saved && "text-danger")}
       >
-        <Heart className={saved ? "h-5 w-5 fill-current" : "h-5 w-5"} aria-hidden />
+        <HeartIcon size={24} weight={saved ? "fill" : "regular"} aria-hidden />
       </IconButton>
       {!app.isPro ? (
-        <span className="pointer-events-none absolute -right-1 -top-1 rounded-full bg-ink px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-butter">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-0.5 top-0 rounded-full bg-fg px-1.5 py-px text-[10px] font-semibold leading-[14px] text-fg-inverse"
+        >
           Pro
         </span>
       ) : null}
-      <PaywallSheet
-        open={paywall}
-        onClose={() => setPaywall(false)}
-        reason="Saved favourite recipes are part of Pro."
-      />
+      <PaywallSheet open={paywall} onClose={() => setPaywall(false)} reason="Saved favourite recipes are part of Pro." />
     </div>
   );
 }

@@ -1,14 +1,19 @@
 "use client";
 
 /**
- * /me (brief §4.7 + Part C backlog) — baby profile, siblings (TT-27), daycare
- * & time budget (TT-10/TT-26), reminders, what Pip learned, quick editors,
- * encrypted backup (TT-13), exit survey (TT-25), Pro (TT-14) and privacy.
- * The disclaimer footer lives in the (app) layout, so it is not repeated here.
+ * /me (spec §5 Me): inset grouped settings. Pro status at the top, then the
+ * baby and siblings (TT-27), food rules and units, cooking time and daycare
+ * (TT-26/TT-10), reminders, what Pip learned (TT-03), the pediatrician
+ * summary and allergen order (TT-15), encrypted backup (TT-13), privacy and
+ * reset. The exit survey (TT-25) opens by itself after a week away and is
+ * also reachable from "Taking a break?". The disclaimer footer lives in the
+ * (app) shell, so it is not repeated here.
  */
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CoffeeIcon } from "@phosphor-icons/react";
+import { PageHeader, Skeleton } from "@/components/ds";
 import { BabyCard } from "@/components/profile/baby-card";
 import { BackupCard } from "@/components/profile/backup-card";
 import { ChildrenSwitcher } from "@/components/profile/children-switcher";
@@ -17,79 +22,84 @@ import { PediatricianCard } from "@/components/profile/pediatrician-card";
 import { PrivacyCard } from "@/components/profile/privacy-card";
 import { ProCard } from "@/components/profile/pro-card";
 import { FoodRulesGroup } from "@/components/profile/quick-editors";
+import { GroupSection, SettingsRow } from "@/components/profile/settings-row";
 import { DaycareSettings } from "@/components/daycare/daycare-settings";
 import { TimeBudgetPicker } from "@/components/daycare/time-budget";
 import { ReminderSettings } from "@/components/pwa/reminder-settings";
 import { ExitSurvey, shouldAskExitSurvey } from "@/components/habit/exit-survey";
-import { Pip } from "@/components/pip/pip";
-import { PageTitle } from "@/components/ui/layout";
 import { useApp } from "@/lib/app-state";
 import { localIsoDate } from "@/lib/domain/tracking";
+
+function MeSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading your settings" className="flex flex-col">
+      <Skeleton className="mb-5 mt-2 h-9 w-24" />
+      <Skeleton className="h-[148px] w-full rounded-panel" />
+      <Skeleton className="mt-6 h-[168px] w-full rounded-panel" />
+      <Skeleton className="mt-8 h-6 w-32" />
+      <Skeleton className="mt-3 h-[224px] w-full rounded-panel" />
+    </div>
+  );
+}
 
 export default function MePage() {
   const { hydrated, state, lastSeenAt, lapse } = useApp();
   const router = useRouter();
-  // One exit-survey question per visit, no matter how it's closed.
+  // The automatic exit-survey question shows once per visit, however it's closed.
   const [surveyDismissed, setSurveyDismissed] = useState(false);
+  const [surveyRequested, setSurveyRequested] = useState(false);
   const askExitSurvey = !surveyDismissed && shouldAskExitSurvey(lastSeenAt, localIsoDate(), lapse?.askedAt);
 
   useEffect(() => {
     if (hydrated && !state.profile) router.replace("/onboarding");
   }, [hydrated, state.profile, router]);
 
-  if (!hydrated || !state.profile) {
-    return (
-      <div className="flex min-h-[60dvh] items-center justify-center">
-        <Pip mood="thinking" size={64} animated />
-      </div>
-    );
-  }
+  if (!hydrated || !state.profile) return <MeSkeleton />;
 
   return (
     <div className="flex flex-col pb-4">
-      <PageTitle>Me</PageTitle>
-
-      <BabyCard />
-
-      <div className="mt-8">
-        <ChildrenSwitcher />
-      </div>
-
-      <FoodRulesGroup />
-
-      <section aria-labelledby="me-routines" className="mt-8">
-        <h2 id="me-routines" className="mb-2 px-1 font-display text-[20px] font-bold leading-tight text-cocoa">
-          Daycare &amp; routines
-        </h2>
-        <div className="flex flex-col gap-3">
-          <TimeBudgetPicker />
-          <DaycareSettings />
-        </div>
-      </section>
-
-      <div className="mt-8">
-        <ReminderSettings />
-      </div>
-
-      <div className="mt-8">
-        <LearnedFoodsCard />
-      </div>
+      <PageHeader title="Me" />
 
       <ProCard />
 
-      <div className="mt-8">
-        <PediatricianCard />
+      <div className="mt-6">
+        <BabyCard />
       </div>
 
-      <div className="mt-8">
-        <BackupCard />
-      </div>
+      <ChildrenSwitcher />
 
-      <ExitSurvey open={askExitSurvey} onClose={() => setSurveyDismissed(true)} />
+      <FoodRulesGroup />
 
-      <div className="mt-8">
-        <PrivacyCard />
-      </div>
+      <TimeBudgetPicker />
+
+      <DaycareSettings />
+
+      <ReminderSettings />
+
+      <LearnedFoodsCard />
+
+      <PediatricianCard />
+
+      <BackupCard />
+
+      <GroupSection title="Feedback">
+        <SettingsRow
+          icon={<CoffeeIcon size={18} />}
+          label="Taking a break?"
+          hint="Tell us what changed, or pause for a while. Nothing is deleted."
+          onClick={() => setSurveyRequested(true)}
+        />
+      </GroupSection>
+
+      <PrivacyCard />
+
+      <ExitSurvey
+        open={askExitSurvey || surveyRequested}
+        onClose={() => {
+          setSurveyDismissed(true);
+          setSurveyRequested(false);
+        }}
+      />
     </div>
   );
 }

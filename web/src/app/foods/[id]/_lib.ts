@@ -85,7 +85,7 @@ export function chokingGuidance(food: Food): string | null {
   if (food.chokingHazard === "needs_processing") {
     return (
       food.name +
-      " is a choking hazard unless fully puréed, mashed or spread thin — never serve it whole or as a glop."
+      " is a choking hazard unless fully puréed, mashed or spread thin. Never serve it whole or as a glop."
     );
   }
   return null;
@@ -130,7 +130,7 @@ export function summaryLine(food: Food): string {
     return (never?.message ?? shortName(food.name) + " isn't served to babies in the first two years.");
   }
   if (first === AGE_BANDS[0]) {
-    return "Yes — " + shortName(food.name).toLowerCase() + " works from " + food.minAgeMonths + " months.";
+    return "Yes, " + shortName(food.name).toLowerCase() + " works from " + food.minAgeMonths + " months.";
   }
   return "Yes, from about " + first + " months.";
 }
@@ -154,11 +154,11 @@ export function foodFaqs(food: Food): FaqEntry[] {
   const lower = name.toLowerCase();
   const q1 =
     "Can babies eat " + lower + "?";
-  const a1 = summaryLine(food) + " Educational guidance from TinyTable's safety engine — always check with your pediatrician.";
+  const a1 = summaryLine(food) + " Educational guidance from TinyTable's safety engine. Always check with your pediatrician.";
   const shape = chokingGuidance(food);
   const a2 = shape !== null
     ? shape
-    : "Serve " + lower + " soft, small and squishable — pieces that pass the squeeze test between two fingers are the right size for little eaters.";
+    : "Serve " + lower + " soft, small and squishable: pieces that pass the squeeze test between two fingers are the right size for little eaters.";
   return [
     { question: q1, answer: a1 },
     { question: "How should I serve " + lower + " to my baby?", answer: a2 },

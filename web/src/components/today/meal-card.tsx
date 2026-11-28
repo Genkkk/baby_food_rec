@@ -1,49 +1,35 @@
 /**
- * MealCard — one slot on today’s table (spec v4 §6).
+ * MealCard: one slot on today's table (spec v5 §5 "Today").
  *
- * Two shapes of the same contract:
- *  - `hero` (default): the "Up next" placemat. A full colour field in the
- *    slot colour, a big Plate flanked by a baby spoon and fork, the recipe at
- *    display size, Pip’s one-line reason, and either "How to make" + Swap
- *    (before the window) or three big log faces (once the window arrives).
- *  - `row`: a compact plate row for the rest of the day (Plate 64 + name +
- *    window + status / faces).
+ *  - `hero` (default): the Up next panel. A big Dish, the recipe name, Pip's
+ *    one-line why, prep time, the one primary action ("How to make it"),
+ *    Swap, and the one-tap log row (Loved it / Ate some / Not today).
+ *  - `row`: one row of the "rest of the day" List. The whole row is the
+ *    target and brings that meal into the hero.
  *
- * Safety notes from the pick render verbatim and in full, never reworded or
- * truncated, on a plain paper inset (not cute-ified).
+ * Safety notes from the pick render verbatim and in full, in both shapes,
+ * never reworded or truncated.
  */
 
+"use client";
+
+import {
+  ArrowRightIcon,
+  ArrowsClockwiseIcon,
+  CaretRightIcon,
+  ClockIcon,
+  CookingPotIcon,
+  NotePencilIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
 import Link from "next/link";
-import { LogFace } from "@/components/food-art/icons";
-import { MealArt } from "@/components/food-art/meal-art";
-import { Pip } from "@/components/pip/pip";
-import { Button, Chip, Plate, Sticker } from "@/components/ui";
-import { localIsoDate, slotWindowStatus, type SlotState } from "@/lib/domain/tracking";
+import { useId, type ReactNode } from "react";
+import { Badge, Button, ButtonLink, Callout, Dish, cn } from "@/components/ds";
+import type { SlotState } from "@/lib/domain/tracking";
 import type { LogAmount, MealLog, MealSlot, PlanPick, Recipe } from "@/lib/domain/types";
-import { LOG_FACE_LABELS, slotLabel, slotWindowLabel } from "@/lib/format";
-import { SLOT_PLACEMAT, SLOT_TONE, isIronRichRecipe, shortAllergen } from "./meal-facts";
-
-const AMOUNTS: readonly LogAmount[] = ["loved", "some", "none"];
-
-/** Haptic on log taps (brief §7.1) — safe-guarded, never throws. */
-function buzz(): void {
-  try {
-    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-      navigator.vibrate(8);
-    }
-  } catch {
-    // vibration is a bonus, never a requirement
-  }
-}
-
-/** Has this slot’s window arrived (or passed) for `date`? Faces show then; before that, "How to make". */
-function windowArrived(slot: MealSlot, date: string): boolean {
-  const now = new Date();
-  const today = localIsoDate(now);
-  if (date < today) return true;
-  if (date > today) return false;
-  return slotWindowStatus(slot, now) !== "before";
-}
+import { slotLabel, slotWindowLabel } from "@/lib/format";
+import { LOG_ICONS, LOG_LABELS, LogChoices } from "./log-choices";
+import { isIronRichRecipe, shortAllergen, totalMinutes } from "./meal-facts";
 
 export interface MealCardProps {
   slot: MealSlot;
@@ -56,103 +42,67 @@ export interface MealCardProps {
   onSwap?(): void;
   onLog(amount: LogAmount): void;
   currentLog?: MealLog | null;
-  /** TT-17: the face was just tapped and logged in one tap — offer Undo / Add note. */
-  justLogged?: boolean;
-  onUndo?(): void;
+  /** Open the LogSheet for a note or a reaction. */
   onAddNote?(): void;
   emptyReason?: string | null;
-  /** The parent marked this slot "not this" today — offer a swap in a berry tint. */
+  /** The parent marked this slot "not this" today: offer a swap. */
   rejected?: boolean;
-  /** `hero` = the Up next placemat; `row` = a compact plate row. */
+  /** `hero` = the Up next panel; `row` = one row of the day list. */
   variant?: "hero" | "row";
+  /** Hero: the short line above the dish ("Up next"). Defaults from `state`. */
+  label?: string;
+  /** Row: bring this meal into the hero. */
+  onSelect?(): void;
+  /** Hero, once logged: the next meal to move on to. */
+  nextSlot?: MealSlot | null;
+  onNext?(): void;
+  /** Hero: extra context under the facts (e.g. the daycare pack note). */
+  extra?: ReactNode;
 }
 
-/* ------------------------------------------------------------------ */
-/* small pieces                                                        */
-/* ------------------------------------------------------------------ */
-
-/** A baby spoon and a fork laid either side of the plate. Decorative. */
-function Cutlery({ side, className = "" }: { side: "spoon" | "fork"; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 120" width={20} height={104} aria-hidden className={className} fill="currentColor">
-      {side === "spoon" ? (
-        <>
-          <ellipse cx="12" cy="20" rx="9" ry="17" />
-          <rect x="9.5" y="34" width="5" height="80" rx="2.5" />
-        </>
-      ) : (
-        <>
-          <rect x="3" y="4" width="3" height="26" rx="1.5" />
-          <rect x="10.5" y="4" width="3" height="26" rx="1.5" />
-          <rect x="18" y="4" width="3" height="26" rx="1.5" />
-          <path d="M3 26h18v6a9 9 0 0 1-9 9a9 9 0 0 1-9-9z" />
-          <rect x="9.5" y="38" width="5" height="76" rx="2.5" />
-        </>
-      )}
-    </svg>
-  );
+export function cookHref(recipeId: string, slot: MealSlot, date: string): string {
+  return "/cook/" + encodeURIComponent(recipeId) + "?slot=" + slot + "&date=" + date;
 }
 
-/** Safety notes, verbatim, full length, on a plain paper inset. */
-function SafetyNotes({ notes, className = "" }: { notes: string[]; className?: string }) {
+function defaultLabel(state: SlotState): string {
+  if (state === "next") return "Up next";
+  if (state === "logged") return "Logged";
+  if (state === "missed") return "Earlier today";
+  return "Later today";
+}
+
+/** Safety notes, verbatim and full length. */
+function SafetyNotes({ notes, className }: { notes: string[]; className?: string }) {
   if (notes.length === 0) return null;
   return (
-    <ul className={"space-y-1.5 " + className} aria-label="Safety notes">
+    <ul className={cn("space-y-2", className)} aria-label="Safety notes">
       {notes.map((note) => (
-        <li
-          key={note}
-          title={note}
-          className="flex items-start gap-2 rounded-2xl bg-paper px-3 py-2 text-[13px] font-semibold leading-snug text-cocoa"
-        >
-          <svg viewBox="0 0 16 16" className="mt-[2px] h-3.5 w-3.5 shrink-0 text-butter-deep" aria-hidden fill="currentColor">
-            <path d="M8 1.5 15 14H1z" />
-            <rect x="7.25" y="5.5" width="1.5" height="4.5" rx=".75" fill="#fffbf5" />
-            <circle cx="8" cy="11.8" r=".9" fill="#fffbf5" />
-          </svg>
-          <span className="min-w-0">{note}</span>
+        <li key={note}>
+          <Callout tone="warn">{note}</Callout>
         </li>
       ))}
     </ul>
   );
 }
 
-function Badges({
-  pick,
-  recipe,
-  onField,
-}: {
-  pick: PlanPick;
-  recipe: Recipe;
-  /** On a placemat: chips become paper pills so they read on any colour. */
-  onField: boolean;
-}) {
-  const totalMin = recipe.prepMin + recipe.cookMin;
-  const ironRich = isIronRichRecipe(recipe);
-  const showTime = totalMin <= 15;
-  if (!pick.introducesAllergen && !ironRich && !showTime) return null;
+function Facts({ pick, recipe, className }: { pick: PlanPick; recipe: Recipe; className?: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {pick.introducesAllergen ? (
-        <Sticker tone="lilac">First {shortAllergen(pick.introducesAllergen)} taste</Sticker>
-      ) : null}
-      {ironRich ? <Chip tone={onField ? "paper" : "peach"}>Iron-rich</Chip> : null}
-      {showTime ? (
-        <Chip tone={onField ? "paper" : "sky"}>
-          <span className="nums">{totalMin}</span> min
-        </Chip>
-      ) : null}
+    <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
+      <Badge icon={<ClockIcon size={14} weight="bold" aria-hidden />}>
+        <span className="tabular">{totalMinutes(recipe)}</span> min
+      </Badge>
+      {isIronRichRecipe(recipe) ? <Badge tone="brand">Iron-rich</Badge> : null}
+      {pick.introducesAllergen ? <Badge tone="info">First {shortAllergen(pick.introducesAllergen)} taste</Badge> : null}
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ */
 
 export function MealCard(props: MealCardProps) {
   return props.variant === "row" ? <MealRow {...props} /> : <MealHero {...props} />;
 }
 
 /* ------------------------------------------------------------------ */
-/* hero: the Up next placemat                                          */
+/* hero                                                                */
 /* ------------------------------------------------------------------ */
 
 function MealHero({
@@ -165,387 +115,221 @@ function MealHero({
   onSwap,
   onLog,
   currentLog = null,
-  justLogged = false,
-  onUndo,
   onAddNote,
   emptyReason = null,
   rejected = false,
+  label,
+  nextSlot = null,
+  onNext,
+  extra,
 }: MealCardProps) {
-  const pm = SLOT_PLACEMAT[slot];
-  const arrived = windowArrived(slot, date);
-  const kickerLead = state === "next" ? "Up next" : state === "logged" ? "On the table" : state === "missed" ? "Earlier" : "Later";
-
-  const kicker = (
-    <div className={"flex items-center justify-between gap-3 " + pm.ink}>
-      <p className="kicker flex items-center gap-1.5">
-        <span aria-hidden className={"h-2 w-2 rounded-full " + (pm.dark ? "bg-current" : "bg-cocoa")} />
-        <span>{kickerLead}</span>
-        <span aria-hidden>·</span>
-        <span>{slotLabel(slot)}</span>
+  const titleId = useId();
+  const askId = useId();
+  const overline = (
+    <div className="flex items-baseline justify-between gap-3">
+      <p className="t-footnote font-semibold text-brand">
+        {label ?? defaultLabel(state)}
+        <span className="text-fg-subtle"> · {slotLabel(slot)}</span>
       </p>
-      <p className="nums text-[13px] font-bold">{slotWindowLabel(slot)}</p>
+      <p className="t-footnote tabular text-fg-subtle">{slotWindowLabel(slot)}</p>
     </div>
   );
 
-  // ---- empty slot: Pip explains the binding filter, no dead end (§1.7, §8) ----
+  // ---- empty slot: the binding filter, verbatim, and a way out ----
   if (pick == null || recipe == null) {
     return (
-      <article
-        className={"relative overflow-hidden rounded-[28px] p-5 " + pm.bg}
-        aria-busy={swapping || undefined}
-      >
-        {kicker}
-        <div className="mt-5 flex items-center gap-4">
-          <Plate size={96} tone="paper" empty className={pm.dark ? "opacity-60" : ""} />
+      <article className="rounded-panel bg-surface p-5 shadow-raised" aria-busy={swapping || undefined} aria-labelledby={titleId}>
+        {overline}
+        <div className="mt-4 flex items-center gap-4">
+          <Dish size={88} tone={slot} />
           <div className="min-w-0 flex-1">
-            <p className={"text-[15px] leading-snug " + pm.ink}>
-              {emptyReason ?? "Nothing planned here yet — loosen a filter or ask Pip for ideas."}
+            <h3 id={titleId} className="t-body-strong text-fg">
+              Nothing planned for {slotLabel(slot).toLowerCase()}
+            </h3>
+            <p className="t-callout mt-1 text-fg-muted">
+              {emptyReason ?? "Nothing fits your current filters here yet. Loosen a filter or ask Pip for ideas."}
             </p>
-            <Link
-              href="/me"
-              className={"mt-1 inline-flex min-h-11 items-center font-display text-[15px] font-bold underline underline-offset-4 " + pm.ink}
-            >
-              Loosen filters
-            </Link>
           </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <ButtonLink href="/me" variant="secondary">
+            Loosen filters
+          </ButtonLink>
+          {onSwap ? (
+            <Button variant="plain" onClick={onSwap} loading={swapping}>
+              Try again
+            </Button>
+          ) : null}
         </div>
       </article>
     );
   }
 
-  const cookHref = "/cook/" + encodeURIComponent(pick.recipeId) + "?slot=" + slot + "&date=" + date;
-  const cutleryTone = pm.dark ? "text-white/25" : "text-cocoa/15";
+  const href = cookHref(pick.recipeId, slot, date);
+  const logged = currentLog != null;
+  const reactionAsk = logged && !currentLog.reaction && pick.introducesAllergen != null;
 
   return (
     <article
-      className={
-        "relative overflow-hidden rounded-[28px] px-5 pb-5 pt-5 " +
-        pm.bg +
-        (swapping ? " animate-pulse" : "")
-      }
+      className={cn("rounded-panel bg-surface p-5 shadow-raised md:p-6", swapping && "motion-safe:animate-pulse")}
       aria-busy={swapping || undefined}
+      aria-labelledby={titleId}
     >
-      {/* the placemat weave: two soft concentric rings behind the plate */}
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-[52px] h-[260px] w-[260px] -translate-x-1/2 rounded-full border border-current opacity-[0.08]" />
+      {overline}
 
-      {kicker}
-
-      {/* table setting: spoon · plate · fork */}
-      <div className="relative mt-3 flex items-center justify-center gap-5">
-        <Cutlery side="spoon" className={cutleryTone} />
+      <div className="mt-4 flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
+        {/* The dish is a second door to the recipe for thumbs; the button below is the accessible one. */}
         <Link
-          href={cookHref}
-          aria-label={"How to make " + recipe.name}
-          className="rounded-full transition-transform duration-200 ease-out hover:scale-[1.02] active:scale-[0.98]"
+          href={href}
+          tabIndex={-1}
+          aria-hidden
+          className="shrink-0 rounded-full transition-transform duration-200 ease-[var(--ease-snappy)] hover:scale-[1.02] active:scale-[0.98]"
         >
-          <Plate size={188} tone="paper">
-            <MealArt recipeId={recipe.id} size={146} onPlate />
-          </Plate>
+          <Dish recipeId={recipe.id} size={152} tone={slot} />
         </Link>
-        <Cutlery side="fork" className={cutleryTone} />
-      </div>
-
-      <h3 className={"mt-4 text-balance font-display text-[28px] font-extrabold leading-[1.05] " + pm.ink}>
-        <Link href={cookHref} className="rounded-lg hover:underline hover:underline-offset-4">
-          {recipe.name}
-        </Link>
-      </h3>
-
-      {pick.reason ? (
-        <div className="mt-2 flex items-start gap-2">
-          <Pip size={22} className="mt-px shrink-0" />
-          <p className={"text-[15px] leading-snug " + pm.soft}>{pick.reason}</p>
+        <div className="min-w-0 flex-1">
+          <h3 id={titleId} className="t-title text-balance text-fg">
+            {recipe.name}
+          </h3>
+          {pick.reason ? <p className="t-callout mt-1.5 text-fg-muted">{pick.reason}</p> : null}
+          <Facts pick={pick} recipe={recipe} className="mt-3 justify-center sm:justify-start" />
+          {extra ? <div className="text-left">{extra}</div> : null}
         </div>
-      ) : null}
-
-      <div className="mt-3">
-        <Badges pick={pick} recipe={recipe} onField />
       </div>
-      <SafetyNotes notes={pick.safetyNotes} className="mt-3" />
+
+      <SafetyNotes notes={pick.safetyNotes} className="mt-4" />
 
       {rejected ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-berry-soft px-3 py-2">
-          <p className="text-[13px] font-bold text-berry-deep">Noted — this one’s off the table today.</p>
-          <Button variant="berry" size="sm" onClick={onSwap} disabled={swapping}>
-            Swap it
-          </Button>
-        </div>
+        <Callout
+          tone="info"
+          className="mt-4"
+          title="Marked not for today"
+          action={
+            <Button variant="secondary" onClick={onSwap} loading={swapping}>
+              Swap it
+            </Button>
+          }
+        >
+          Pip can find another safe pick for this meal.
+        </Callout>
       ) : null}
 
-      {arrived ? (
-        <div className="mt-5">
-          <div className={"mb-2 flex min-h-11 flex-wrap items-center justify-between gap-x-3 " + pm.ink}>
-            <p className="text-[14px] font-bold">
-              {currentLog ? (justLogged ? "Logged" : "Logged — tap a face to change it") : "How did it go? · one tap"}
-            </p>
-            <span className="flex items-center gap-3">
-              {justLogged && onAddNote ? (
-                <button type="button" onClick={onAddNote} className="min-h-11 font-display text-[14px] font-bold underline underline-offset-4">
-                  Add note
-                </button>
-              ) : null}
-              {justLogged && onUndo ? (
-                <button type="button" onClick={onUndo} className="min-h-11 font-display text-[14px] font-bold underline underline-offset-4">
-                  Undo
-                </button>
-              ) : null}
-              {currentLog && !currentLog.reaction && pick.introducesAllergen ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    buzz();
-                    if (onAddNote) onAddNote();
-                    else onLog(currentLog.amount);
-                  }}
-                  className="min-h-11 rounded-full bg-paper px-3 font-display text-[13px] font-bold text-berry-deep"
-                >
-                  Reaction?
-                </button>
-              ) : null}
-            </span>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {AMOUNTS.map((amount) => {
-              const active = currentLog?.amount === amount;
-              const dim = currentLog != null && !active;
-              return (
-                <button
-                  key={amount}
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={LOG_FACE_LABELS[amount]}
-                  disabled={swapping}
-                  onClick={() => {
-                    buzz();
-                    onLog(amount);
-                  }}
-                  className={"group flex flex-col items-center gap-1.5 rounded-3xl py-2 " + pm.ink}
-                >
-                  <span
-                    className={
-                      "flex h-[76px] w-[76px] items-center justify-center rounded-full bg-paper shadow-plate transition-[transform,opacity] duration-200 ease-out group-hover:-translate-y-0.5 group-active:scale-95 " +
-                      (active ? "animate-stamp ring-[3px] " + (pm.dark ? "ring-white" : "ring-cocoa") : "") +
-                      (dim ? " opacity-60" : "")
-                    }
-                  >
-                    <LogFace amount={amount} size={48} />
-                  </span>
-                  <span className="text-[13px] font-bold leading-none">{LOG_FACE_LABELS[amount]}</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className={"mt-3 flex items-center gap-4 " + pm.ink}>
-            <Link href={cookHref} className="inline-flex min-h-11 items-center font-display text-[14px] font-bold underline underline-offset-4">
-              Recipe
-            </Link>
-            {onSwap ? (
-              <button type="button" onClick={onSwap} disabled={swapping} className="inline-flex min-h-11 items-center font-display text-[14px] font-bold underline underline-offset-4 disabled:opacity-50">
-                Swap it
-              </button>
-            ) : null}
-          </div>
-        </div>
-      ) : (
-        <div className="mt-5 flex items-center gap-2">
-          <Link
-            href={cookHref}
-            className={
-              "inline-flex h-14 flex-1 items-center justify-center rounded-full font-display text-[17px] font-bold transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] " +
-              (pm.dark ? "bg-paper text-cocoa hover:bg-white" : "bg-ink text-cream hover:bg-ink-2")
-            }
-          >
-            How to make
-          </Link>
-          <button
-            type="button"
+      <div className="mt-5 grid grid-cols-[1fr_auto] gap-2">
+        <ButtonLink href={href} size="lg" icon={<CookingPotIcon size={20} weight="bold" aria-hidden />}>
+          How to make it
+        </ButtonLink>
+        {onSwap ? (
+          <Button
+            variant="secondary"
+            size="lg"
             onClick={onSwap}
-            disabled={swapping}
-            className={
-              "inline-flex h-14 items-center justify-center rounded-full px-6 font-display text-[17px] font-bold transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] disabled:opacity-50 " +
-              pm.well +
-              " " +
-              pm.ink
-            }
+            loading={swapping}
+            icon={<ArrowsClockwiseIcon size={18} weight="bold" aria-hidden />}
+            aria-label={"Swap " + slotLabel(slot).toLowerCase()}
           >
             Swap
-          </button>
-        </div>
-      )}
+          </Button>
+        ) : null}
+      </div>
+
+      <div className="mt-5 border-t border-hairline pt-4">
+        <p id={askId} className="t-footnote mb-2 font-semibold text-fg-muted">
+          {logged ? (
+            <>
+              Logged: {LOG_LABELS[currentLog.amount].toLowerCase()}
+              <span className="font-medium text-fg-subtle">. Tap to change.</span>
+            </>
+          ) : (
+            "How did it go?"
+          )}
+        </p>
+        <LogChoices value={currentLog?.amount ?? null} onPick={onLog} disabled={swapping} labelledBy={askId} />
+        {logged ? (
+          <div className="-mx-2 mt-2 flex flex-wrap items-center gap-x-1">
+            {onAddNote ? (
+              <Button variant="plain" onClick={onAddNote} icon={<NotePencilIcon size={16} weight="bold" aria-hidden />}>
+                {currentLog.note ? "Edit note" : "Add a note"}
+              </Button>
+            ) : null}
+            {reactionAsk && onAddNote ? (
+              <Button variant="plain" onClick={onAddNote} icon={<WarningIcon size={16} weight="fill" aria-hidden className="text-danger" />}>
+                Log a reaction
+              </Button>
+            ) : null}
+            {nextSlot && onNext ? (
+              <Button variant="plain" className="ml-auto" onClick={onNext} trailingIcon={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
+                Next: {slotLabel(nextSlot).toLowerCase()}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </article>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* row: the rest of the day                                            */
+/* row                                                                 */
 /* ------------------------------------------------------------------ */
 
-function MealRow({
-  slot,
-  date,
-  pick,
-  recipe,
-  state,
-  swapping = false,
-  onSwap,
-  onLog,
-  currentLog = null,
-  justLogged = false,
-  onUndo,
-  onAddNote,
-  emptyReason = null,
-  rejected = false,
-}: MealCardProps) {
-  const tone = SLOT_TONE[slot];
-  const arrived = windowArrived(slot, date);
-  const meta = (
-    <p className="kicker flex items-center gap-1.5 text-cocoa-faint">
-      <span aria-hidden className={"h-2 w-2 rounded-full " + SLOT_PLACEMAT[slot].bg} />
-      <span>{slotLabel(slot)}</span>
-      <span aria-hidden>·</span>
-      <span className="nums normal-case tracking-normal">{slotWindowLabel(slot)}</span>
-    </p>
-  );
-
-  if (pick == null || recipe == null) {
+function RowStatus({ state, log, rejected }: { state: SlotState; log: MealLog | null; rejected: boolean }) {
+  if (log) {
+    const IconCmp = LOG_ICONS[log.amount];
     return (
-      <article className="flex items-start gap-4 px-4 py-4" aria-busy={swapping || undefined}>
-        <Plate size={64} tone="paper" empty />
-        <div className="min-w-0 flex-1">
-          {meta}
-          <p className="mt-1 text-[14px] leading-snug text-cocoa-soft">
-            {emptyReason ?? "Nothing planned here yet — loosen a filter or ask Pip for ideas."}
-          </p>
-          <Link href="/me" className="inline-flex min-h-11 items-center font-display text-[14px] font-bold text-peach-deep underline underline-offset-4">
-            Loosen filters
-          </Link>
-        </div>
-      </article>
+      <Badge tone="brand" icon={<IconCmp size={14} weight="fill" aria-hidden />}>
+        {LOG_LABELS[log.amount]}
+      </Badge>
     );
   }
+  if (rejected) return <Badge tone="warn">Swap suggested</Badge>;
+  if (state === "next") return <Badge tone="brand">Up next</Badge>;
+  if (state === "missed") return <Badge>Not logged</Badge>;
+  return null;
+}
 
-  const cookHref = "/cook/" + encodeURIComponent(pick.recipeId) + "?slot=" + slot + "&date=" + date;
-  const logged = state === "logged" && currentLog != null;
+function MealRow({ slot, pick, recipe, state, swapping = false, currentLog = null, emptyReason = null, rejected = false, onSelect }: MealCardProps) {
+  const empty = pick == null || recipe == null;
+  const meta = [slotLabel(slot), slotWindowLabel(slot)];
+  if (!empty) meta.push(totalMinutes(recipe) + " min");
 
-  return (
-    <article
-      className={"px-4 py-4 " + (rejected ? "bg-berry-soft/60 " : "") + (swapping ? "animate-pulse" : "")}
-      aria-busy={swapping || undefined}
-    >
-      <div className="flex items-start gap-4">
-        <Link
-          href={cookHref}
-          aria-label={"How to make " + recipe.name}
-          className="relative shrink-0 rounded-full transition-transform duration-150 ease-out active:scale-95"
-        >
-          <Plate size={64} tone={tone}>
-            <MealArt recipeId={recipe.id} size={50} onPlate />
-          </Plate>
-          {logged ? (
-            <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-paper shadow-sticker">
-              <LogFace amount={currentLog.amount} size={22} />
-            </span>
-          ) : null}
-        </Link>
-        <div className="min-w-0 flex-1">
-          {meta}
-          <h3 className="mt-1 font-display text-[18px] font-bold leading-tight text-cocoa">
-            <Link href={cookHref} className="rounded-lg hover:text-peach-deep">
-              {recipe.name}
-            </Link>
-          </h3>
-          {pick.reason ? <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-cocoa-soft">{pick.reason}</p> : null}
-          <div className="mt-2 empty:hidden">
-            <Badges pick={pick} recipe={recipe} onField={false} />
-          </div>
-        </div>
-        {!arrived ? (
-          <button
-            type="button"
-            onClick={onSwap}
-            disabled={swapping}
-            className="-mr-1 inline-flex min-h-11 shrink-0 items-center rounded-full px-3 font-display text-[14px] font-bold text-cocoa-soft hover:bg-cocoa/[0.06] disabled:opacity-50"
-          >
-            Swap
-          </button>
+  const body = (
+    <>
+      <Dish recipeId={empty ? null : recipe.id} size={52} tone={slot} />
+      <span className="min-w-0 flex-1">
+        <span className="t-body-strong block text-fg">{empty ? "Nothing planned" : recipe.name}</span>
+        <span className="t-footnote tabular mt-0.5 block text-fg-subtle">{meta.join(" · ")}</span>
+        {empty && emptyReason ? <span className="t-footnote mt-1 block text-fg-muted">{emptyReason}</span> : null}
+        {!empty && pick.safetyNotes.length > 0 ? (
+          <span className="mt-1.5 block space-y-1" aria-label="Safety notes">
+            {pick.safetyNotes.map((note) => (
+              <span key={note} className="t-footnote flex items-start gap-1.5 text-warn">
+                <WarningIcon size={14} weight="fill" aria-hidden className="mt-[3px] shrink-0" />
+                <span className="min-w-0">{note}</span>
+              </span>
+            ))}
+          </span>
         ) : null}
-      </div>
+      </span>
+      <span className="flex shrink-0 items-center gap-1.5">
+        <RowStatus state={state} log={currentLog} rejected={rejected} />
+        {onSelect ? <CaretRightIcon size={16} weight="bold" aria-hidden className="text-fg-subtle" /> : null}
+      </span>
+    </>
+  );
 
-      {pick.safetyNotes.length > 0 ? (
-        <div className="mt-3 pl-20">
-          <SafetyNotes notes={pick.safetyNotes} className="[&>li]:bg-butter-soft" />
-        </div>
-      ) : null}
-
-      {rejected ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pl-20">
-          <p className="text-[13px] font-bold text-berry-deep">Noted — this one’s off the table today.</p>
-          <Button variant="berry" size="sm" onClick={onSwap} disabled={swapping}>
-            Swap it
-          </Button>
-        </div>
-      ) : null}
-
-      {arrived ? (
-        <div className="mt-3 pl-20">
-          <div className="flex flex-wrap items-center justify-between gap-x-3">
-            <p className="text-[12px] font-bold text-cocoa-faint">
-              {currentLog ? (justLogged ? "Logged" : "Logged — tap a face to change it") : "How did it go? · one tap"}
-            </p>
-            <span className="flex items-center gap-3">
-              {justLogged && onAddNote ? (
-                <button type="button" onClick={onAddNote} className="min-h-11 font-display text-[13px] font-bold text-cocoa-soft underline underline-offset-4">
-                  Add note
-                </button>
-              ) : null}
-              {justLogged && onUndo ? (
-                <button type="button" onClick={onUndo} className="min-h-11 font-display text-[13px] font-bold text-peach-deep underline underline-offset-4">
-                  Undo
-                </button>
-              ) : null}
-              {currentLog && !currentLog.reaction && pick.introducesAllergen ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    buzz();
-                    if (onAddNote) onAddNote();
-                    else onLog(currentLog.amount);
-                  }}
-                  className="min-h-11 font-display text-[13px] font-bold text-berry-deep underline underline-offset-4"
-                >
-                  Reaction?
-                </button>
-              ) : null}
-            </span>
-          </div>
-          <div className="mt-1 flex gap-2">
-            {AMOUNTS.map((amount) => {
-              const active = currentLog?.amount === amount;
-              return (
-                <button
-                  key={amount}
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={LOG_FACE_LABELS[amount]}
-                  title={LOG_FACE_LABELS[amount]}
-                  disabled={swapping}
-                  onClick={() => {
-                    buzz();
-                    onLog(amount);
-                  }}
-                  className={
-                    "flex h-12 flex-1 items-center justify-center gap-1.5 rounded-full transition-[transform,background-color] duration-150 ease-out active:scale-95 " +
-                    (active ? "bg-ink text-cream" : "bg-cream-deep/70 text-cocoa-soft hover:bg-cream-deep")
-                  }
-                >
-                  <LogFace amount={amount} size={26} />
-                  <span className="text-[12px] font-bold leading-none max-[360px]:sr-only">{LOG_FACE_LABELS[amount]}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-    </article>
+  const cls = cn("flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left", swapping && "motion-safe:animate-pulse");
+  return onSelect ? (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-busy={swapping || undefined}
+      className={cn(cls, "transition-colors duration-150 hover:bg-fg/[0.03] active:bg-fg/[0.06]")}
+    >
+      {body}
+    </button>
+  ) : (
+    <div className={cls} aria-busy={swapping || undefined}>
+      {body}
+    </div>
   );
 }

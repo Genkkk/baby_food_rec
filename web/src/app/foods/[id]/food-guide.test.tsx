@@ -18,7 +18,7 @@ describe("FoodGuide", () => {
     ).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText("FDA").length).toBeGreaterThan(0);
     expect(screen.getAllByText("AAP").length).toBeGreaterThan(0);
-    // …and the Safe chip on every band from 12 months (12, 18, 24).
+    // and the Safe badge on every band from 12 months (12, 18, 24).
     expect(screen.getAllByText("Safe", { exact: true })).toHaveLength(3);
     expect(screen.getAllByText("Not yet", { exact: true })).toHaveLength(2);
   });
@@ -39,5 +39,21 @@ describe("FoodGuide", () => {
     expect(links.filter((h) => h.startsWith("/recipes/")).length).toBeGreaterThan(0);
     expect(links).toContain("/onboarding");
     expect(screen.getByText(/can baby eat strawberries?/i)).toBeInTheDocument();
+  });
+
+  it("renders engine lines inside Callouts and offers the personal lookup", () => {
+    const { container } = render(<FoodGuide food={foodById("honey")!} />);
+    const callouts = [...container.querySelectorAll("li .rounded-panel")].map((n) => n.textContent ?? "");
+    expect(callouts.some((t) => t.includes("Honey is off the table before 12 months"))).toBe(true);
+    const lookup = screen.getByRole("link", { name: /check it for your baby/i });
+    expect(lookup).toHaveAttribute("href", "/explore?q=Honey");
+  });
+
+  it("links sibling guides in the same category for internal linking", () => {
+    render(<FoodGuide food={foodById("strawberry")!} />);
+    const nav = screen.getByRole("navigation", { name: /more fruits guides/i });
+    const hrefs = [...nav.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs.length).toBeGreaterThan(0);
+    expect(hrefs.every((h) => h?.startsWith("/foods/") && h !== "/foods/strawberry")).toBe(true);
   });
 });

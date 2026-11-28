@@ -24,7 +24,7 @@ import { localIsoDate } from "@/lib/domain/tracking";
 import type { DayPlan } from "@/lib/domain/types";
 import { InstallCard } from "./install-card";
 import { PwaRegister } from "./pwa-register";
-import { ReminderSettings } from "./reminder-settings";
+import { permissionNote, ReminderSettings } from "./reminder-settings";
 
 vi.mock("@/lib/track", () => ({
   setTrackDeviceId: vi.fn(),
@@ -296,7 +296,7 @@ describe("ReminderSettings", () => {
         <ReminderSettings />
       </AppStateProvider>,
     );
-    expect(screen.getByText("Gentle reminders")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Reminders" })).toBeInTheDocument();
     const lunch = screen.getByRole("switch", { name: /Lunch · 11:30am/ });
     expect(lunch).toHaveAttribute("aria-checked", "false");
     fireEvent.click(lunch);
@@ -318,7 +318,8 @@ describe("ReminderSettings", () => {
         <ReminderSettings />
       </AppStateProvider>,
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Blocked by the browser — enable notifications for this site in Settings.");
+    expect(screen.getByRole("status")).toHaveTextContent(permissionNote("denied"));
+    expect(permissionNote("denied")).toMatch(/^Blocked by the browser/);
     const dinner = screen.getByRole("switch", { name: /Dinner · 5:30pm/ });
     fireEvent.click(dinner);
     await waitFor(() => expect(track).toHaveBeenCalledWith("reminder_blocked", { slot: "dinner" }));

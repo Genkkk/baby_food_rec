@@ -1,24 +1,37 @@
 "use client";
 
 /**
- * FoodLookup — "Can baby eat…?" (brief §4.5).
+ * FoodLookup: "Can my baby eat…" (v5 spec §5 Foods, brief §4.5).
  *
- * A parent types a food, taps a suggestion, and gets THE engine's answer for
- * THIS baby: age, avoid list and hard redlines all speak verbatim, with the
- * guidance-source badges next to each line. No birthday yet → a friendly
- * nudge to add one instead of a generic answer.
+ * Answer first: every row already carries THIS baby's verdict from the
+ * safety engine (age, avoid list and hard redlines), before anyone taps.
+ * Tapping a row opens the full answer with the engine's strings verbatim in
+ * Callouts and the guidance-source badges beside each line. No birthday yet
+ * means a nudge to add one, never a generic guess.
  */
 
+import { ArrowRightIcon, CaretRightIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
-import { ArrowRight, Search, X } from "lucide-react";
-import { FOODS } from "@/data/foods";
-import { FoodArt } from "@/components/food-art/food-art";
+import { useMemo, useState } from "react";
+import {
+  Badge,
+  ButtonLink,
+  Callout,
+  Chip,
+  Dish,
+  IconButton,
+  List,
+  ListItem,
+  Panel,
+  SearchField,
+  type BadgeTone,
+} from "@/components/ds";
 import { SourceBadge, type SourceKey } from "@/components/source-badge";
-import { ButtonLink, Chip, Plate } from "@/components/ui";
+import { FOODS } from "@/data/foods";
 import { useApp } from "@/lib/app-state";
+import type { SafetyContext } from "@/lib/domain/safety";
 import { ageInMonths } from "@/lib/domain/stages";
-import type { Food } from "@/lib/domain/types";
+import { CATEGORY_LABELS, type Food, type FoodCategory } from "@/lib/domain/types";
 import {
   answerFor,
   searchFoods,
@@ -28,230 +41,280 @@ import {
   type LookupAnswer,
 } from "./lookup-engine";
 
-/** The questions parents ask most: one tap from the empty lookup. */
+/** The questions parents ask most: answered before anyone types. */
 const POPULAR = ["honey", "egg", "peanut-butter", "strawberry", "grape", "salmon", "avocado"];
 
+/** Category chips, in the order parents reach for them; empty groups drop out. */
+const CATEGORY_ORDER: FoodCategory[] = [
+  "fruit",
+  "vegetable",
+  "grain",
+  "meat",
+  "fish",
+  "egg",
+  "dairy",
+  "legume",
+  "nut_seed",
+  "fat_oil",
+  "herb_spice",
+  "pantry",
+];
+
+/** Rows shown for a category before "Show all". */
+const CATEGORY_PAGE = 8;
+
+/** Badge copy and tone for one verdict (sentence case, no dashes). */
+export function verdictBadge(answer: LookupAnswer, food: Food): { label: string; tone: BadgeTone } {
+  switch (answer.kind) {
+    case "yes":
+      return { label: "Yes, from " + food.minAgeMonths + " months", tone: "brand" };
+    case "not_yet":
+      return { label: "Not yet, starts at " + food.minAgeMonths + " months", tone: "warn" };
+    case "avoided":
+      return { label: answer.headline, tone: "danger" };
+    case "redline":
+      return { label: answer.headline, tone: "danger" };
+  }
+}
+
+/** Choking-shape guidance for one food (null when the food has none). */
+export function shapeGuidanceFor(food: Food): string | null {
+  if (food.chokingHazard === "age_shape_rule" && food.shapeRule) return food.shapeRule;
+  if (food.chokingHazard === "needs_processing") {
+    return food.name + " must be fully puréed, mashed or spread thin. Never serve it whole or in a thick glob.";
+  }
+  return null;
+}
+
+function useSafetyContext(): SafetyContext | null {
+  const { state } = useApp();
+  const profile = state.profile;
+  return useMemo(() => {
+    if (!profile) return null;
+    return {
+      ageMonths: ageInMonths(profile.birthDate),
+      profile: { allergenAvoid: profile.allergenAvoid },
+      exposures: state.exposures,
+    };
+  }, [profile, state.exposures]);
+}
+
 export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
-  const inputId = useId();
-  const hintId = useId();
+  const { state } = useApp();
+  const ctx = useSafetyContext();
+  const babyName = state.profile?.name?.trim() || "";
+  const question = "Can " + (babyName || "my baby") + " eat…";
+
   const [query, setQuery] = useState(initialQuery);
+  const [category, setCategory] = useState<FoodCategory | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const suggestions = useMemo(() => searchFoods(query), [query]);
-  const selected = selectedId !== null ? FOODS.find((f) => f.id === selectedId) ?? null : null;
+
+  const q = query.trim().toLowerCase();
+  const categories = useMemo(
+    () => CATEGORY_ORDER.filter((c) => FOODS.some((f) => f.category === c)),
+    [],
+  );
   const popular = useMemo(
     () => POPULAR.map((id) => FOODS.find((f) => f.id === id)).filter((f): f is Food => Boolean(f)),
     [],
   );
-  const empty = query.trim() === "";
+
+  const results: Food[] = useMemo(() => {
+    if (category !== null) {
+      return FOODS.filter((f) => f.category === category && (q === "" || f.name.toLowerCase().includes(q)));
+    }
+    if (q === "") return popular;
+    return searchFoods(query, 8);
+  }, [category, q, query, popular]);
+
+  const selected = selectedId !== null ? FOODS.find((f) => f.id === selectedId) ?? null : null;
+  const capped = category !== null && !showAll && q === "" ? results.slice(0, CATEGORY_PAGE) : results;
+  const listTitle =
+    category !== null ? CATEGORY_LABELS[category] : q === "" ? "Most asked" : results.length === 1 ? "1 match" : results.length + " matches";
 
   return (
-    <section
-      aria-label="Food lookup"
-      className="relative overflow-hidden rounded-[28px] bg-ink px-5 pb-5 pt-6 text-cream sm:px-6"
-      style={{ backgroundImage: "radial-gradient(circle at 100% 0%, rgba(204,75,30,0.42), transparent 55%)" }}
-    >
-      <div className="relative">
-        <p className="kicker text-butter">Ask before you serve</p>
-        <label
-          htmlFor={inputId}
-          className="mt-1 block font-display text-[30px] font-extrabold leading-[1.05] text-cream"
-        >
-          Can baby eat…?
-        </label>
-        <div className="relative mt-4">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-cocoa-faint"
-          />
-          <input
-            id={inputId}
-            type="search"
-            autoComplete="off"
-            aria-describedby={selected ? undefined : hintId}
-            placeholder="strawberries, salmon, honey…"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
+    <section aria-label="Food lookup" className="md:max-w-[640px]">
+      <h2 aria-hidden className="t-headline mb-3 text-fg">
+        {question}
+      </h2>
+      <SearchField
+        label={question}
+        icon={<MagnifyingGlassIcon size={20} aria-hidden />}
+        autoComplete="off"
+        placeholder="Strawberries, salmon, honey"
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setSelectedId(null);
+        }}
+      />
+
+      <div
+        role="group"
+        aria-label="Food groups"
+        data-scroll-x
+        className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+      >
+        {categories.map((c) => (
+          <Chip
+            key={c}
+            selected={category === c}
+            onClick={() => {
+              setCategory(category === c ? null : c);
+              setShowAll(false);
               setSelectedId(null);
             }}
-            className="h-14 w-full rounded-full bg-paper pl-12 pr-5 text-[17px] font-medium text-cocoa placeholder:text-cocoa-faint focus:outline-none focus:ring-4 focus:ring-peach/60"
-          />
-        </div>
-        {selected ? null : (
-          <p id={hintId} className="mt-2 pl-1 text-[13px] text-cream/75">
-            Type a food and tap it for the answer
-          </p>
-        )}
+          >
+            {CATEGORY_LABELS[c]}
+          </Chip>
+        ))}
       </div>
 
-      {(empty ? popular : suggestions).length > 0 && !selected ? (
-        <div className="relative mt-4">
-          {empty ? <p className="kicker mb-2 text-cream/70">Most asked</p> : null}
-          <div
-            data-scroll-x
-            className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
-          >
-            {(empty ? popular : suggestions).map((food) => (
-              <SuggestionButton key={food.id} food={food} onPick={() => setSelectedId(food.id)} />
-            ))}
-          </div>
-        </div>
-      ) : null}
-      {!empty && suggestions.length === 0 && !selected ? (
-        <p className="relative mt-3 text-[14px] text-cream/80">
-          No food by that name yet. Try &ldquo;banana&rdquo;, &ldquo;salmon&rdquo; or &ldquo;yogurt&rdquo;.
-        </p>
-      ) : null}
-      {selected ? (
-        <div className="relative mt-4">
-          <AnswerCard food={selected} onClose={() => setSelectedId(null)} />
-        </div>
-      ) : null}
+      <div className="mt-4">
+        {selected ? (
+          <AnswerPanel food={selected} ctx={ctx} onClose={() => setSelectedId(null)} />
+        ) : results.length === 0 ? (
+          <Panel tone="sunken" className="t-callout text-fg-muted">
+            No food by that name yet. Try &ldquo;banana&rdquo;, &ldquo;salmon&rdquo; or &ldquo;yogurt&rdquo;.
+          </Panel>
+        ) : (
+          <>
+            <p className="t-footnote mb-2 px-1 font-semibold text-fg-subtle">{listTitle}</p>
+            <List label="Foods">
+              {capped.map((food) => (
+                <FoodRow key={food.id} food={food} ctx={ctx} onPick={() => setSelectedId(food.id)} />
+              ))}
+            </List>
+            {capped.length < results.length ? (
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className="t-footnote mt-1 inline-flex min-h-11 items-center px-1 font-semibold text-brand hover:underline"
+              >
+                Show all {results.length} {category !== null ? CATEGORY_LABELS[category].toLowerCase() : "foods"}
+              </button>
+            ) : null}
+          </>
+        )}
+      </div>
     </section>
   );
 }
 
-function SuggestionButton({ food, onPick }: { food: Food; onPick: () => void }) {
+function FoodRow({ food, ctx, onPick }: { food: Food; ctx: SafetyContext | null; onPick: () => void }) {
+  const badge = useMemo(() => {
+    if (!ctx) return { label: "From " + food.minAgeMonths + " months", tone: "neutral" as BadgeTone };
+    return verdictBadge(answerFor(food, ctx), food);
+  }, [food, ctx]);
   return (
-    <button
-      type="button"
+    <ListItem
       onClick={onPick}
-      aria-label={"Ask about " + food.name}
-      className="group flex w-[84px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl py-1 transition-transform duration-150 ease-out active:scale-95"
-    >
-      <Plate size={68} tone="paper" className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
-        <FoodArt id={food.id} size={46} />
-      </Plate>
-      <span className="line-clamp-2 text-center text-[12px] font-bold leading-tight text-cream">{food.name}</span>
-    </button>
+      ariaLabel={"Ask about " + food.name + ": " + badge.label}
+      leading={<Dish foodId={food.id} size={44} />}
+      title={food.name}
+      subtitle={
+        <Badge tone={badge.tone} className="mt-1">
+          {badge.label}
+        </Badge>
+      }
+      trailing={<CaretRightIcon size={16} weight="bold" className="text-fg-subtle" aria-hidden />}
+    />
   );
 }
 
-function AnswerCard({ food, onClose }: { food: Food; onClose: () => void }) {
-  const { state } = useApp();
-  const profile = state.profile;
-  const answer = useMemo<LookupAnswer | null>(() => {
-    if (!profile) return null;
-    return answerFor(food, {
-      ageMonths: ageInMonths(profile.birthDate),
-      profile: { allergenAvoid: profile.allergenAvoid },
-      exposures: state.exposures,
-    });
-  }, [food, profile, state.exposures]);
+function AnswerPanel({ food, ctx, onClose }: { food: Food; ctx: SafetyContext | null; onClose: () => void }) {
+  const answer = useMemo<LookupAnswer | null>(() => (ctx ? answerFor(food, ctx) : null), [food, ctx]);
+  const closeBtn = (
+    <IconButton label="Look up another food" onClick={onClose} className="-mr-2 -mt-2">
+      <XIcon size={20} aria-hidden />
+    </IconButton>
+  );
 
-  if (!profile) {
+  if (!answer) {
     return (
-      <div className="rounded-[24px] bg-paper p-5 text-cocoa" data-testid="lookup-no-profile">
-        <div className="flex items-center gap-4">
-          <Plate size={84} tone="paper">
-            <FoodArt id={food.id} size={60} />
-          </Plate>
-          <div className="min-w-0">
-            <p className="font-display text-[24px] font-bold leading-tight text-cocoa">{food.name}</p>
-            <Chip tone="paper" className="mt-1.5">
-              Usually from {food.minAgeMonths} months
-            </Chip>
+      <Panel data-testid="lookup-no-profile" aria-live="polite">
+        <div className="flex items-start gap-4">
+          <Dish foodId={food.id} size={80} title={food.name} />
+          <div className="min-w-0 flex-1 pt-1">
+            <h3 className="t-headline text-fg">{food.name}</h3>
+            <Badge className="mt-1.5">Usually from {food.minAgeMonths} months</Badge>
           </div>
+          {closeBtn}
         </div>
-        <p className="mt-4 text-[14px] leading-relaxed text-cocoa-soft">
-          Add your baby&rsquo;s birthday and I&rsquo;ll give you a personal answer. Ages change fast in the first year.
+        <p className="t-callout mt-4 text-fg-muted">
+          Add your baby&rsquo;s birthday for a personal answer. Ages change fast in the first year.
         </p>
         <ButtonLink href="/onboarding" className="mt-4">
           Add birthday
         </ButtonLink>
-      </div>
+      </Panel>
     );
   }
 
-  if (!answer) return null;
+  const badge = verdictBadge(answer, food);
+  const shape = answer.kind !== "redline" ? shapeGuidanceFor(food) : null;
   const blocked = answer.verdict.blocked;
-  const shapeGuidance =
-    food.chokingHazard === "age_shape_rule" && food.shapeRule
-      ? food.shapeRule
-      : food.chokingHazard === "needs_processing"
-        ? food.name + " must be fully puréed, mashed or spread thin — never served whole or as a glop."
-        : null;
-  const field =
-    answer.kind === "yes" ? "bg-mint-soft" : answer.kind === "not_yet" ? "bg-butter-soft" : "bg-berry-soft";
 
   return (
-    <div className="overflow-hidden rounded-[24px] bg-paper text-cocoa" aria-live="polite">
-      <div className={"relative flex items-center gap-4 p-5 " + field}>
-        <Plate size={88} tone="paper">
-          <FoodArt id={food.id} size={64} title={food.name} />
-        </Plate>
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-[26px] font-extrabold leading-[1.05] text-cocoa">{food.name}</p>
-          <HeadlineChip answer={answer} />
+    <Panel aria-live="polite" padded={false} className="overflow-hidden">
+      <div className="flex items-start gap-4 p-4 md:p-5">
+        <Dish foodId={food.id} size={88} tone={answer.kind === "yes" ? "brand" : "neutral"} title={food.name} />
+        <div className="min-w-0 flex-1 pt-1">
+          <h3 className="t-headline text-fg">{food.name}</h3>
+          <Badge tone={badge.tone} className="mt-1.5">
+            {badge.label}
+          </Badge>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Look up another food"
-          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-cocoa-soft transition-colors hover:bg-cocoa/[0.06] hover:text-cocoa"
-        >
-          <X className="h-5 w-5" aria-hidden />
-        </button>
+        {closeBtn}
       </div>
 
-      <div className="divide-y divide-line">
+      <div className="flex flex-col gap-3 px-4 pb-4 md:px-5 md:pb-5">
         {blocked ? (
-          <ul className="space-y-3 px-5 py-4">
-            {verdictMessages(answer.verdict).map(({ code, message }) => (
-              <li key={code + message} className="text-[15px] font-bold leading-relaxed text-berry-deep">
-                {message}
-                <SourceList sources={sourcesForCode(code)} />
-              </li>
-            ))}
-          </ul>
+          <Callout tone={answer.kind === "not_yet" ? "warn" : "danger"}>
+            <ul className="space-y-1.5">
+              {verdictMessages(answer.verdict).map(({ code, message }) => (
+                <li key={code + message} className="font-semibold text-fg">
+                  {message}
+                  <SourceList sources={sourcesForCode(code)} />
+                </li>
+              ))}
+            </ul>
+          </Callout>
         ) : null}
 
-        {shapeGuidance && answer.kind !== "redline" ? (
-          <div className="px-5 py-4">
-            <p className="kicker text-sky-deep">Safe shape</p>
-            <p className="mt-1 text-[15px] leading-relaxed text-cocoa">{shapeGuidance}</p>
-            <SourceList sources={["AAP"]} block />
-          </div>
+        {shape ? (
+          <Callout tone="warn" title="Safe shape">
+            {shape}
+            <SourceList sources={["AAP"]} />
+          </Callout>
         ) : null}
 
         {answer.verdict.warnings.map((warning) => (
-          <div key={warning} className="px-5 py-4">
-            <p className="kicker text-butter-deep">Heads-up</p>
-            <p className="mt-1 text-[15px] font-semibold leading-relaxed text-cocoa">{warning}</p>
-            <SourceList sources={sourcesForWarning(warning)} block />
-          </div>
+          <Callout key={warning} tone="warn">
+            <span className="font-semibold text-fg">{warning}</span>
+            <SourceList sources={sourcesForWarning(warning)} />
+          </Callout>
         ))}
 
-        {food.notes ? (
-          <p className="px-5 py-4 text-[14px] leading-relaxed text-cocoa-soft">{food.notes}</p>
-        ) : null}
-
-        <Link
-          href={"/foods/" + food.id}
-          className="flex min-h-12 items-center justify-between px-5 py-3 text-[14px] font-bold text-peach-deep hover:bg-cream/60"
-        >
-          Read the full {food.name.toLowerCase()} guide
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </Link>
+        {food.notes ? <p className="t-callout text-fg-muted">{food.notes}</p> : null}
       </div>
-    </div>
+
+      <Link
+        href={"/foods/" + food.id}
+        className="t-callout flex min-h-12 items-center justify-between gap-3 border-t border-hairline px-4 py-3 font-semibold text-brand transition-colors hover:bg-fg/[0.03] md:px-5"
+      >
+        Read the full {food.name.toLowerCase()} guide
+        <ArrowRightIcon size={18} aria-hidden />
+      </Link>
+    </Panel>
   );
 }
 
-function HeadlineChip({ answer }: { answer: LookupAnswer }) {
-  const tone =
-    answer.kind === "yes" ? "mint" : answer.kind === "not_yet" ? "butter" : "berry";
-  return (
-    <Chip tone={tone} className="mt-1.5">
-      {answer.headline}
-    </Chip>
-  );
-}
-
-function SourceList({ sources, block = false }: { sources: SourceKey[]; block?: boolean }) {
+function SourceList({ sources }: { sources: SourceKey[] }) {
   if (sources.length === 0) return null;
   return (
-    <span className={block ? "mt-1 flex flex-wrap gap-1" : "ml-1.5 inline-flex gap-1 align-middle"}>
+    <span className="ml-1.5 inline-flex gap-1 align-middle">
       {sources.map((s) => (
         <SourceBadge key={s} source={s} />
       ))}

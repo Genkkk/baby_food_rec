@@ -238,6 +238,15 @@ describe("ShareButton", () => {
 
     const shown = await screen.findByRole("link", { name: ABSOLUTE });
     expect(shown).toHaveAttribute("href", ABSOLUTE);
+    // the bubble can be dismissed, and the button is still there to retry
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByRole("link", { name: ABSOLUTE })).toBeNull();
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
+  });
+
+  it("accepts the older variant names from existing call sites", () => {
+    render(<ShareButton title="Tonight's table" days={[day(today)]} date={today} variant="ghost" label="Share today's table" />);
+    expect(screen.getByRole("button", { name: "Share today's table" })).toBeEnabled();
   });
 
   it("returns to 'Share' two seconds after copying", async () => {
@@ -270,8 +279,8 @@ describe("cleanShareUrl / defaultShareText", () => {
   });
 
   it("writes Pip's one-line share text", () => {
-    expect(defaultShareText("Tonight's table", "Milo")).toBe("Tonight's table for Milo — planned with TinyTable.");
-    expect(defaultShareText("Tonight's table")).toBe("Tonight's table for the baby — planned with TinyTable.");
+    expect(defaultShareText("Tonight's table", "Milo")).toBe("Tonight's table for Milo, planned with TinyTable.");
+    expect(defaultShareText("Tonight's table")).toBe("Tonight's table for the baby, planned with TinyTable.");
   });
 });
 
@@ -471,7 +480,13 @@ describe("SharedTable", () => {
     expect(screen.getByText("FDA")).toBeInTheDocument();
     expect(screen.getByText("AAP")).toBeInTheDocument();
     expect(screen.getByText(EMERGENCY_COPY)).toBeInTheDocument();
-    expect(screen.getByText(/First peanut taste at breakfast — serve early in the day/)).toBeInTheDocument();
+    expect(screen.getByText(/First peanut taste at breakfast\. Serve it early in the day/)).toBeInTheDocument();
+
+    // public frame: light logo header, read-only, printable, no app chrome
+    expect(screen.getByRole("link", { name: "TinyTable home" })).toHaveAttribute("href", "/");
+    expect(screen.getByText("Read-only")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).toBeNull();
 
     // footer
     expect(screen.getByText(/Shared from TinyTable · read-only · expires/)).toBeInTheDocument();
@@ -501,8 +516,8 @@ describe("SharedTable", () => {
     expect(screen.getByRole("heading", { name: "Today · " + formatDateShort(today) })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Tomorrow · " + formatDateShort(tomorrow) })).toBeInTheDocument();
     expect(screen.getByText("· 4 meals · read-only", { exact: false })).toBeInTheDocument();
-    expect(screen.getByText(/Preview — this is what your partner will see/)).toBeInTheDocument();
-    expect(screen.getByText(/I planned this table/)).toBeInTheDocument();
+    expect(screen.getByText(/This is what your partner will see/)).toBeInTheDocument();
+    expect(screen.getByText(/Every meal here was screened for age/)).toBeInTheDocument();
     expect(screen.getByText("Banana pancakes", { exact: false })).toBeInTheDocument();
     expect(screen.getAllByText("Dinner")).toHaveLength(2); // today's and tomorrow's
     expect(screen.queryByText("Breakfast")).toBeInTheDocument(); // still on today
@@ -514,6 +529,8 @@ describe("SharedTable", () => {
     render(<ShareExpired />);
     expect(screen.getByText("This table link has closed")).toBeInTheDocument();
     expect(screen.getByText(/Ask the parent to share again/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "TinyTable home" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "What is TinyTable?" })).toHaveAttribute("href", "/");
   });
 
   it("forms possessives", () => {

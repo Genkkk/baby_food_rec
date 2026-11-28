@@ -75,7 +75,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     toast.action?.onClick();
                     dismiss();
                   }}
-                  className="h-10 shrink-0 rounded-full px-4 font-semibold text-[#8fd3b0] transition-colors hover:bg-white/10"
+                  className="h-11 shrink-0 rounded-full px-4 font-semibold text-[#8fd3b0] transition-colors hover:bg-white/10"
                 >
                   {toast.action.label}
                 </button>

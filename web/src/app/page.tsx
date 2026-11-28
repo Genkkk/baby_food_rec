@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
 import { LandingClient } from "@/components/landing/landing-client";
+import { LandingPage } from "@/components/landing/landing-page";
 import { LANDING_FAQS, faqJsonLd } from "@/components/landing/faq";
 
 /**
- * Landing (TT-18) — a server wrapper so the FAQ ships as FAQPage JSON-LD in
- * the served HTML; the interactive page lives in LandingClient.
+ * Landing (TT-18). Server-rendered so search engines get the full page and
+ * the FAQ as FAQPage JSON-LD; LandingClient only redirects returning parents
+ * to /today once storage hydrates.
  */
 
 export const metadata: Metadata = {
-  title: "TinyTable — what's on your baby's table today?",
+  title: { absolute: "TinyTable: what's on your baby's table today?" },
   description:
-    "Pip plans your baby's first meals (6–24 months), shows you how to make them, and remembers how eating went — safety-screened on AAP, NHS, FDA and WHO guidance. Ask \u201ccan baby eat…?\u201d right on this page.",
+    "Today's meals for your 6 to 24 month old, how to make them, and one-tap logging. Safety-screened on AAP, NHS, FDA and WHO guidance. Ask \u201ccan my baby eat\u201d right on this page.",
   alternates: { canonical: "/" },
 };
 
-export default function LandingPage() {
+export default function Landing() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: faqJsonLd(LANDING_FAQS) }}
-      />
-      <LandingClient />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqJsonLd(LANDING_FAQS) }} />
+      <LandingClient>
+        <LandingPage />
+      </LandingClient>
     </>
   );
 }

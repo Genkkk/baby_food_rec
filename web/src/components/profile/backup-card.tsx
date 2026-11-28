@@ -1,17 +1,14 @@
 "use client";
 
 /**
- * Me → "Backup & restore" (TT-13). Account-free: the whole state is sealed
+ * Me: "Backup and restore" (TT-13). Account-free: the whole state is sealed
  * with the parent's passphrase (lib/backup) and downloaded as a file; restore
  * replaces everything on this device behind a confirm sheet that says so.
  */
 
 import { useRef, useState } from "react";
-import { Download, Upload } from "lucide-react";
-import { Pip } from "@/components/pip/pip";
-import { Button } from "@/components/ui/button";
-import { Sheet } from "@/components/ui/sheet";
-import { TextInput } from "@/components/ui/inputs";
+import { DownloadSimpleIcon, FileIcon, UploadSimpleIcon } from "@phosphor-icons/react";
+import { Button, Callout, Sheet, TextField } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { decryptBackup, encryptBackup, parseBackupState } from "@/lib/backup";
 import { localIsoDate } from "@/lib/domain/tracking";
@@ -54,7 +51,7 @@ export function BackupCard() {
       const bytes = await encryptBackup(JSON.stringify(state), passphrase);
       download(bytes, "tinytable-backup-" + localIsoDate() + ".json");
       track("backup_saved");
-      setNote("Saved! Keep the file somewhere you'll find it. The passphrase is the only key.");
+      setNote("Backup saved. Keep the file somewhere you'll find it. The passphrase is the only key.");
       setPassphrase("");
       setConfirmPass("");
       setSaving(false);
@@ -69,6 +66,7 @@ export function BackupCard() {
     setFile(f);
     setNote(null);
     setError(null);
+    if (fileInput.current) fileInput.current.value = "";
   }
 
   async function restore(): Promise<void> {
@@ -81,7 +79,7 @@ export function BackupCard() {
       const parsed = parseBackupState(stateJson);
       replaceState(parsed);
       track("backup_restored");
-      setNote("Backup restored. Welcome back, everything is just as you left it.");
+      setNote("Backup restored. Everything is just as you left it.");
       setFile(null);
       setRestorePass("");
       setConfirming(false);
@@ -94,15 +92,17 @@ export function BackupCard() {
     }
   }
 
+  const sheetOpen = file !== null && !confirming;
+
   return (
     <>
       <GroupSection
-        title="Your data"
+        title="Backup and restore"
         footer="TinyTable has no account, so a backup is your safety net. It's encrypted with a passphrase only you know: we can never read it, and we can never recover it."
       >
         <SettingsRow
-          icon={<Download />}
-          iconTone="sky"
+          icon={<DownloadSimpleIcon size={18} />}
+          iconTone="brand"
           label="Save an encrypted backup"
           onClick={() => {
             setNote(null);
@@ -111,23 +111,20 @@ export function BackupCard() {
           }}
         />
         <SettingsRow
-          icon={<Upload />}
-          iconTone="lilac"
+          icon={<UploadSimpleIcon size={18} />}
           label="Restore from a backup"
+          hint="Replaces what's on this device"
           onClick={() => fileInput.current?.click()}
         />
-        {error ? (
-          <p role="alert" className="px-4 py-3 text-[14px] font-bold text-berry-deep">
-            {error}
-          </p>
-        ) : null}
-        {note ? (
-          <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-butter">
-              <Pip mood="happy" size={30} />
-            </span>
-            <p className="text-[14px] font-semibold leading-snug text-cocoa">{note}</p>
-          </div>
+        {(error && !saving && !sheetOpen) || note ? (
+          <li className="px-3 py-3">
+            {error && !saving && !sheetOpen ? <Callout tone="danger">{error}</Callout> : null}
+            {note ? (
+              <div role="status">
+                <Callout tone="safe">{note}</Callout>
+              </div>
+            ) : null}
+          </li>
         ) : null}
       </GroupSection>
       <input
@@ -135,12 +132,23 @@ export function BackupCard() {
         type="file"
         accept="application/json,.json"
         className="hidden"
+        aria-label="Backup file"
         onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
       />
 
-      <Sheet open={saving} onClose={() => setSaving(false)} title="Save an encrypted backup">
+      <Sheet
+        open={saving}
+        onClose={() => setSaving(false)}
+        title="Save an encrypted backup"
+        description="Downloads one file with everything on this device."
+        footer={
+          <Button block size="lg" loading={busy} disabled={!passesMatch} onClick={() => void saveBackup()}>
+            Save backup
+          </Button>
+        }
+      >
         <div className="flex flex-col gap-4">
-          <TextInput
+          <TextField
             label="Passphrase"
             type="password"
             value={passphrase}
@@ -149,35 +157,37 @@ export function BackupCard() {
             hint="At least 4 characters. If you forget it, the backup can't be opened."
             autoComplete="new-password"
           />
-          <TextInput
+          <TextField
             label="Confirm passphrase"
             type="password"
             value={confirmPass}
             placeholder="Once more"
             onChange={(e) => setConfirmPass(e.target.value)}
+            autoComplete="new-password"
             error={confirmPass.length > 0 && !passesMatch ? "The two passphrases don't match yet." : undefined}
           />
-          {error ? (
-            <p role="alert" className="text-[13px] font-bold text-berry-deep">
-              {error}
-            </p>
-          ) : null}
-          <Button size="lg" full disabled={!passesMatch || busy} onClick={saveBackup}>
-            {busy ? "Working…" : "Save an encrypted backup"}
-          </Button>
+          {error ? <Callout tone="danger">{error}</Callout> : null}
         </div>
       </Sheet>
 
-      <Sheet open={file !== null && !confirming} onClose={() => pickFile(null)} title="Restore from a backup">
+      <Sheet
+        open={sheetOpen}
+        onClose={() => pickFile(null)}
+        title="Restore from a backup"
+        footer={
+          <Button block size="lg" disabled={restorePass.length < 4 || busy} onClick={() => setConfirming(true)}>
+            Restore this backup
+          </Button>
+        }
+      >
         {file ? (
           <div className="flex flex-col gap-4">
-            <p className="rounded-input bg-cream-deep px-4 py-3 text-[14px] font-bold text-cocoa">
-              {file.name}
-              <span className="ml-2 font-normal text-cocoa-soft">
-                ({Math.max(1, Math.round(file.size / 1024))} KB)
-              </span>
+            <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-3">
+              <FileIcon size={20} className="shrink-0 text-fg-muted" aria-hidden />
+              <span className="t-body-strong min-w-0 flex-1 truncate text-fg">{file.name}</span>
+              <span className="t-footnote tabular shrink-0 text-fg-subtle">{Math.max(1, Math.round(file.size / 1024))} KB</span>
             </p>
-            <TextInput
+            <TextField
               label="Backup passphrase"
               type="password"
               value={restorePass}
@@ -185,20 +195,7 @@ export function BackupCard() {
               onChange={(e) => setRestorePass(e.target.value)}
               autoComplete="off"
             />
-            {error ? (
-              <p role="alert" className="text-[13px] font-bold text-berry-deep">
-                {error}
-              </p>
-            ) : null}
-            <Button
-              size="lg"
-              full
-              variant="ink"
-              disabled={restorePass.length < 4 || busy}
-              onClick={() => setConfirming(true)}
-            >
-              Restore this backup
-            </Button>
+            {error ? <Callout tone="danger">{error}</Callout> : null}
           </div>
         ) : null}
       </Sheet>
@@ -212,20 +209,19 @@ export function BackupCard() {
             <Button variant="secondary" onClick={() => setConfirming(false)}>
               Keep what&apos;s here
             </Button>
-            <Button variant="berry" disabled={busy} onClick={() => void restore()}>
-              {busy ? "Restoring…" : "Yes, restore"}
+            <Button variant="danger" loading={busy} onClick={() => void restore()}>
+              Yes, restore
             </Button>
           </div>
         }
       >
         <div className="flex flex-col gap-3">
-          <p className="text-[14px] leading-relaxed text-cocoa">
-            Restoring replaces the profile, plans, journal, allergen history and Pro status
-            currently on this device with what&apos;s in the backup.
+          <p className="t-body text-fg">
+            Restoring replaces the profile, plans, journal, allergen history and Pro status currently on this device with
+            what&apos;s in the backup.
           </p>
-          <p className="text-[13px] leading-relaxed text-cocoa-soft">
-            Today&apos;s unsaved changes would be lost, but everything in the backup is exactly
-            as it was the day it was saved.
+          <p className="t-callout text-fg-muted">
+            Anything added since the backup was saved would be lost. Everything in the backup comes back exactly as it was.
           </p>
         </div>
       </Sheet>

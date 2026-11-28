@@ -1,16 +1,16 @@
 "use client";
 
 /**
- * ReminderSettings: a Me section (lead mounts it on /me). Three opt-in
- * toggles (Breakfast · Lunch · Dinner) that ask for notification permission
- * on first use, persist to "tinytable.reminders" and hand the slots to the
- * service worker. Shows the browser's permission state honestly; reminders
- * only ever arrive while TinyTable is open or installed (no push server).
+ * ReminderSettings: a Me group. Three opt-in switches (Breakfast, Lunch,
+ * Dinner) that ask for notification permission on first use, persist to
+ * "tinytable.reminders" and hand the slots to the service worker. Shows the
+ * browser's permission state honestly; reminders only ever arrive while
+ * TinyTable is open or installed (no push server).
  */
 
 import { useState } from "react";
-import { BellOff } from "lucide-react";
-import { Toggle } from "@/components/ui";
+import { BellSimpleIcon, BellSimpleSlashIcon } from "@phosphor-icons/react";
+import { Switch, cn } from "@/components/ds";
 import { GroupSection } from "@/components/profile/settings-row";
 import { useApp } from "@/lib/app-state";
 import { localIsoDate } from "@/lib/domain/tracking";
@@ -31,17 +31,17 @@ import {
 } from "@/lib/pwa";
 import { track } from "@/lib/track";
 
-/** What the browser says about notifications, in Pip's voice. */
+/** What the browser says about notifications, in plain words. */
 export function permissionNote(state: NotificationState): string {
   switch (state) {
     case "granted":
-      return "On. Pip rings when a meal's window opens — only while TinyTable is open or installed.";
+      return "On. Reminders arrive when a meal's window opens, while TinyTable is open or installed.";
     case "denied":
-      return "Blocked by the browser — enable notifications for this site in Settings.";
+      return "Blocked by the browser. Turn on notifications for this site in your browser settings.";
     case "unsupported":
-      return "This browser can't show notifications. On an iPhone or iPad, add TinyTable to your home screen first — reminders work there.";
+      return "This browser can't show notifications. On an iPhone or iPad, add TinyTable to your Home Screen first. Reminders work there.";
     default:
-      return "Pip asks the browser the first time you switch a reminder on. They arrive only while TinyTable is open or installed.";
+      return "The browser asks once, the first time you turn a reminder on. They arrive only while TinyTable is open or installed.";
   }
 }
 
@@ -61,7 +61,7 @@ export function ReminderSettings() {
       current = await requestPermission();
       setPermission(current);
       if (current !== "granted") {
-        // Denied or dismissed: the toggle stays off, and the note below says why.
+        // Denied or dismissed: the switch stays off, and the note below says why.
         const kept = { ...settings, granted: false };
         setSettings(kept);
         saveReminderSettings(kept);
@@ -81,29 +81,32 @@ export function ReminderSettings() {
   return (
     <div data-testid="reminder-settings">
       <GroupSection
-        title="Gentle reminders"
-        footer="A little nudge when a meal's window opens, naming the dish Pip picked for that slot. While TinyTable is open or installed."
+        title="Reminders"
+        footer="A gentle nudge when a meal's window opens, naming the dish planned for that slot."
       >
-        {REMINDER_SLOTS.map((slot) => (
-          <div key={slot} className="flex min-h-14 items-center px-4 py-2.5 [&>div]:w-full">
-            <Toggle
-              checked={settings[slot]}
-              onChange={() => void toggle(slot)}
-              label={REMINDER_LABELS[slot] + " · " + reminderClock(slot)}
-              hint={meals[slot] ? "Today: " + meals[slot] : undefined}
-            />
-          </div>
-        ))}
-        <p
+        {REMINDER_SLOTS.map((slot) => {
+          const label = REMINDER_LABELS[slot] + " · " + reminderClock(slot);
+          return (
+            <li key={slot} className="flex min-h-14 items-center gap-3 px-4 py-3">
+              <span className="min-w-0 flex-1">
+                <span className="t-body-strong block text-fg">{label}</span>
+                {meals[slot] ? <span className="t-footnote mt-0.5 block truncate text-fg-subtle">{"Today: " + meals[slot]}</span> : null}
+              </span>
+              <Switch checked={settings[slot]} onChange={() => void toggle(slot)} label={label} />
+            </li>
+          );
+        })}
+        <li
           role="status"
-          className={
-            "flex items-start gap-2 px-4 py-3 text-[13px] leading-relaxed " +
-            (blocked ? "bg-berry-soft text-cocoa" : "bg-cream/60 text-cocoa-soft")
-          }
+          className={cn("t-footnote flex items-start gap-2.5 px-4 py-3", blocked ? "bg-warn-soft text-fg" : "bg-sunken/60 text-fg-muted")}
         >
-          {blocked ? <BellOff className="mt-0.5 h-4 w-4 shrink-0 text-berry-deep" aria-hidden /> : null}
+          {blocked ? (
+            <BellSimpleSlashIcon size={18} className="mt-px shrink-0 text-warn" aria-hidden />
+          ) : (
+            <BellSimpleIcon size={18} className="mt-px shrink-0 text-fg-subtle" aria-hidden />
+          )}
           <span>{permissionNote(permission)}</span>
-        </p>
+        </li>
       </GroupSection>
     </div>
   );

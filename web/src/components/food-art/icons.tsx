@@ -124,7 +124,7 @@ export function LogFace({ amount, size = 28, className = "" }: { amount: LogAmou
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const t = TONES[amount];
   return (
-    <Svg size={size} className={className} label={amount === "loved" ? "Loved it" : amount === "some" ? "Tried some" : "Not today"}>
+    <Svg size={size} className={className} label={amount === "loved" ? "Loved it" : amount === "some" ? "Ate some" : "Not today"}>
       <defs>
         <clipPath id={uid + "-face"}>
           <circle cx={48} cy={50} r={33} />

@@ -495,9 +495,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       resolveAllergen: (group, status, note) =>
         patch((s) => ({
           ...s,
-          exposures: s.exposures.map((e) =>
-            e.group === group ? { ...e, status, resolvedAt: today, ...(note !== undefined ? { note } : {}) } : e,
-          ),
+          // Upsert: a reaction can be logged for a group never formally started.
+          exposures: s.exposures.some((e) => e.group === group)
+            ? s.exposures.map((e) =>
+                e.group === group ? { ...e, status, resolvedAt: today, ...(note !== undefined ? { note } : {}) } : e,
+              )
+            : [...s.exposures, { group, firstTriedDate: today, status, resolvedAt: today, ...(note !== undefined ? { note } : {}) }],
         })),
       toggleSavedRecipe: (id) =>
         patch((s) => ({
@@ -619,7 +622,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       isPro: pro,
       reset: () => setState(initialState()),
     };
-  }, [state, hydrated, patch, today]);
+  }, [state, hydrated, patch, today, childrenDocs, lastSeenAt]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

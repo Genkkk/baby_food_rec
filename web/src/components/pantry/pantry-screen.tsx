@@ -1,25 +1,47 @@
 "use client";
 
 /**
- * PantryScreen (/pantry) — what's in the house (brief §4.6).
- * A searchable, grouped food grid you tap to tick off; the Pro planner
- * button builds a plan around it; the shopping gap shows what today's
- * plan still needs. Free users can browse and select everything.
+ * PantryScreen (/pantry): "cook from what you have" (brief §4.6, v5 §5).
+ *
+ * Answer first: what you can make right now from what's on hand (and what
+ * is one item away), then the Pro planner that builds a whole day around
+ * the pantry, the shopping gap for today's plan, and finally the kitchen
+ * itself: a searchable, grouped food grid you tap to tick off. Free users
+ * can browse, tick and see matches; only the planner is Pro.
  */
 
+import { CaretLeftIcon, CheckIcon, MagnifyingGlassIcon, SparkleIcon } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Search, Sparkles } from "lucide-react";
-import { FOODS } from "@/data/foods";
+import {
+  Badge,
+  Button,
+  Chip,
+  Dish,
+  EmptyState,
+  List,
+  ListItem,
+  PageHeader,
+  Panel,
+  SearchField,
+  Section,
+  SectionHeader,
+  cn,
+} from "@/components/ds";
+import { FOOD_INDEX } from "@/components/explore/lookup-engine";
 import { PaywallSheet } from "@/components/pricing/pricing-sheet";
-import { FoodArt } from "@/components/food-art/food-art";
-import { Button, EmptyState, PageTitle, Plate } from "@/components/ui";
+import { FOODS } from "@/data/foods";
 import { useApp } from "@/lib/app-state";
+import { ageInMonths } from "@/lib/domain/stages";
 import { CATEGORY_LABELS, type Food, type FoodCategory } from "@/lib/domain/types";
+import { matchPantry } from "./pantry-match";
 import { ShoppingGap } from "./shopping-gap";
 
-/** Foods shown per group before "Show all": one shelf row. */
-const COLLAPSED = 4;
+/** Foods shown per group before "Show all": one shelf row or two. */
+const COLLAPSED = 8;
+/** Matches shown before "Show more". */
+const MATCHES = 5;
 
 export function PantryScreen() {
   const app = useApp();
@@ -28,16 +50,34 @@ export function PantryScreen() {
   const [category, setCategory] = useState<FoodCategory | "all">("all");
   const [paywall, setPaywall] = useState(false);
   const [expanded, setExpanded] = useState<ReadonlySet<FoodCategory>>(new Set());
+  const [moreMatches, setMoreMatches] = useState(false);
+
+  const profile = app.state.profile;
+  const onHandIds = app.state.pantryFoodIds;
+  const onHand = onHandIds.length;
 
   const allGroups = useMemo(() => groupFoods(query), [query]);
   const groups = category === "all" ? allGroups : allGroups.filter(([c]) => c === category);
   const categories = useMemo(() => groupFoods("").map(([c, foods]) => [c, foods.length] as const), []);
-  const onHandIds = app.state.pantryFoodIds;
-  const onHand = onHandIds.length;
+
+  const ctx = useMemo(
+    () =>
+      profile
+        ? {
+            ageMonths: ageInMonths(profile.birthDate),
+            profile: { allergenAvoid: profile.allergenAvoid },
+            exposures: app.state.exposures,
+          }
+        : null,
+    [profile, app.state.exposures],
+  );
+  const matches = useMemo(() => matchPantry(onHandIds, profile, ctx), [onHandIds, profile, ctx]);
+  const readyCount = matches.filter((m) => m.missing.length === 0).length;
+  const shownMatches = moreMatches ? matches : matches.slice(0, MATCHES);
 
   const planFromPantry = () => {
     if (app.isPro) {
-      // The Today page reads ?pantry=1 and regenerates around what's on hand.
+      // The planner reads the pantry; ?pantry=1 tells Today where we came from.
       router.push("/today?pantry=1");
     } else {
       setPaywall(true);
@@ -45,153 +85,174 @@ export function PantryScreen() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageTitle
-        kicker="What's in the house"
-        sub={
-          onHand === 0
-            ? "Tap what you have and I'll plan around it."
-            : onHand === 1
-              ? "1 food on hand. Tap to add or remove."
-              : onHand + " foods on hand. Tap to add or remove."
-        }
+    <div className="pb-4">
+      <Link
+        href="/explore"
+        className="t-callout -ml-2 inline-flex min-h-11 items-center gap-1 rounded-full pl-1.5 pr-3 font-semibold text-fg-muted transition-colors hover:bg-fg/[0.05] hover:text-fg"
       >
-        Pantry
-      </PageTitle>
+        <CaretLeftIcon size={18} weight="bold" aria-hidden />
+        Foods
+      </Link>
+      <PageHeader
+        title="Pantry"
+        subtitle={
+          onHand === 0
+            ? "Tick what's in your kitchen and see what you can cook."
+            : onHand === 1
+              ? "1 food on hand."
+              : onHand + " foods on hand."
+        }
+      />
 
-      {/* The shelf: what's on hand, plus the planner */}
-      <section aria-label="On hand" className="theme-ink relative isolate overflow-hidden rounded-[28px] px-5 pb-5 pt-5">
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="kicker text-butter">On the shelf</p>
-            <p className="nums mt-1 font-display text-[44px] font-extrabold leading-none text-cream">
-              {onHand}
-              <span className="ml-2 text-[16px] font-bold text-cream/70">{onHand === 1 ? "food" : "foods"}</span>
-            </p>
-          </div>
-          {!app.isPro ? (
-            <span className="mb-1 rounded-full bg-ink-2 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-butter">
-              Pro planner
-            </span>
-          ) : null}
-        </div>
-        {onHand > 0 ? (
-          <div
-            data-scroll-x
-            className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            aria-hidden
-          >
-            {onHandIds.map((id) => (
-              <Plate key={id} size={48} tone="paper">
-                <FoodArt id={id} size={36} />
-              </Plate>
-            ))}
-          </div>
-        ) : null}
-        <div className="mt-5">
-          <Button icon={<Sparkles />} full onClick={planFromPantry}>
-            Plan from my pantry
+      {/* Cook from what you have */}
+      <section aria-labelledby="cook-now-title">
+        <SectionHeader
+          id="cook-now-title"
+          title="Cook from what you have"
+          description={
+            onHand === 0
+              ? undefined
+              : readyCount > 0
+                ? readyCount === 1
+                  ? "1 recipe ready now"
+                  : readyCount + " recipes ready now"
+                : matches.length > 0
+                  ? "Nothing complete yet, but these are close"
+                  : undefined
+          }
+        />
+        {onHand === 0 ? (
+          <Panel tone="sunken" className="t-callout text-fg-muted">
+            Tick a few foods in your kitchen below. Recipes you can make from them show up here.
+          </Panel>
+        ) : matches.length === 0 ? (
+          <Panel tone="sunken" className="t-callout text-fg-muted">
+            No recipe fits what&rsquo;s on hand yet. Add a few more staples, or let the planner build a day around them.
+          </Panel>
+        ) : (
+          <>
+            <List label="Recipes you can make">
+              {shownMatches.map(({ recipe, missing }) => (
+                <ListItem
+                  key={recipe.id}
+                  href={"/recipes/" + recipe.id}
+                  leading={<Dish recipeId={recipe.id} size={48} tone={recipe.mealSlots[0] ?? "neutral"} />}
+                  title={recipe.name}
+                  subtitle={
+                    missing.length === 0 ? (
+                      <Badge tone="brand" className="mt-1" icon={<CheckIcon size={12} weight="bold" aria-hidden />}>
+                        Ready now
+                      </Badge>
+                    ) : (
+                      <span className="mt-0.5 block">Missing {missing.map((id) => FOOD_INDEX.get(id)?.name ?? id).join(", ")}</span>
+                    )
+                  }
+                  trailing={<span className="t-footnote tabular">{recipe.prepMin + recipe.cookMin} min</span>}
+                />
+              ))}
+            </List>
+            {matches.length > MATCHES ? (
+              <button
+                type="button"
+                onClick={() => setMoreMatches((v) => !v)}
+                className="t-footnote mt-1 inline-flex min-h-11 items-center px-1 font-semibold text-brand hover:underline"
+              >
+                {moreMatches ? "Show fewer" : "Show all " + matches.length}
+              </button>
+            ) : null}
+          </>
+        )}
+
+        <div className="mt-4">
+          <Button block size="lg" icon={<SparkleIcon size={20} weight="fill" aria-hidden />} onClick={planFromPantry}>
+            Plan a day from my pantry
+            {!app.isPro ? (
+              <span className="ml-1 rounded-full bg-white px-2 py-px text-[12px] font-semibold text-brand-fg">Pro</span>
+            ) : null}
           </Button>
         </div>
       </section>
       <PaywallSheet
         open={paywall}
         onClose={() => setPaywall(false)}
-        reason="The pantry planner — plans built around what's already in the house — is part of Pro."
+        reason="The pantry planner, which builds plans around what's already in the house, is part of Pro."
       />
 
       <ShoppingGap />
 
-      <div>
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-cocoa-faint"
-            aria-hidden
-          />
-          <input
-            type="search"
-            aria-label="Search foods"
-            placeholder="Search foods…"
-            className="h-14 w-full rounded-full bg-paper pl-12 pr-5 text-[16px] font-medium text-cocoa shadow-card placeholder:text-cocoa-faint focus:outline-none focus:ring-2 focus:ring-peach"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
+      {/* The kitchen: tick what's on hand */}
+      <Section aria-labelledby="kitchen-title">
+        <SectionHeader id="kitchen-title" title="In your kitchen" description="Tap a food to add or remove it." />
+        <SearchField
+          label="Search foods"
+          icon={<MagnifyingGlassIcon size={20} aria-hidden />}
+          placeholder="Search foods"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         <div
           role="group"
           aria-label="Food groups"
           data-scroll-x
-          className="-mx-5 mt-3 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
         >
-          <GroupChip active={category === "all"} onClick={() => setCategory("all")}>
+          <Chip selected={category === "all"} onClick={() => setCategory("all")}>
             All
-          </GroupChip>
+          </Chip>
           {categories.map(([c, n]) => (
-            <GroupChip key={c} active={category === c} onClick={() => setCategory(category === c ? "all" : c)}>
+            <Chip key={c} ariaLabel={CATEGORY_LABELS[c] + ", " + n + " foods"} selected={category === c} onClick={() => setCategory(category === c ? "all" : c)}>
               {CATEGORY_LABELS[c]}
-              <span className="nums ml-1.5 opacity-60">{n}</span>
-            </GroupChip>
+              <span aria-hidden className="tabular opacity-60">{n}</span>
+            </Chip>
           ))}
         </div>
-      </div>
 
-      {groups.length === 0 ? (
-        <EmptyState
-          art={<Search className="h-10 w-10" aria-hidden />}
-          title="No food by that name"
-          body="Try a shorter word. The list covers grains, fruit, veg, proteins and pantry staples."
-        />
-      ) : (
-        groups.map(([cat, foods]) => {
-          // One row per group until opened: a shelf to scan, not a wall.
-          const open = expanded.has(cat) || category !== "all" || query.trim() !== "";
-          const visible = open ? foods : foods.slice(0, COLLAPSED);
-          return (
-          <section key={cat} aria-labelledby={"pantry-" + cat}>
-            <div className="mb-3 flex items-end justify-between gap-3 border-b-2 border-cocoa pb-2">
-              <h2 id={"pantry-" + cat} className="font-display text-[22px] font-extrabold leading-none text-cocoa">
-                {CATEGORY_LABELS[cat]}
-              </h2>
-              <p className="nums kicker text-cocoa-faint">
-                {foods.filter((f) => onHandIds.includes(f.id)).length}/{foods.length}
-              </p>
-            </div>
-            <div className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6">
-              {visible.map((food) => (
-                <PantryTile key={food.id} food={food} />
-              ))}
-            </div>
-            {visible.length < foods.length ? (
-              <button
-                type="button"
-                onClick={() => setExpanded((prev) => new Set(prev).add(cat))}
-                className="mt-2 flex min-h-11 w-full items-center justify-center gap-1 rounded-full text-[14px] font-bold text-peach-deep transition-colors hover:bg-peach-soft/60"
-              >
-                Show all {foods.length} {CATEGORY_LABELS[cat].toLowerCase()}
-                <ChevronDown className="h-4 w-4" aria-hidden />
-              </button>
-            ) : null}
-          </section>
-          );
-        })
-      )}
+        {groups.length === 0 ? (
+          <EmptyState
+            art={
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-sunken text-fg-subtle">
+                <MagnifyingGlassIcon size={28} aria-hidden />
+              </span>
+            }
+            title="No food by that name"
+            body="Try a shorter word. The list covers grains, fruit, veg, proteins and pantry staples."
+          />
+        ) : (
+          groups.map(([cat, foods]) => {
+            // A shelf to scan, not a wall: one or two rows until opened.
+            const open = expanded.has(cat) || category !== "all" || query.trim() !== "";
+            const visible = open ? foods : foods.slice(0, COLLAPSED);
+            const have = foods.filter((f) => onHandIds.includes(f.id)).length;
+            return (
+              <section key={cat} aria-labelledby={"pantry-" + cat} className="mt-6">
+                <div className="mb-2 flex items-baseline justify-between gap-3">
+                  <h3 id={"pantry-" + cat} className="t-body-strong text-fg">
+                    {CATEGORY_LABELS[cat]}
+                  </h3>
+                  <p className="t-footnote tabular text-fg-subtle">
+                    {have} of {foods.length}
+                  </p>
+                </div>
+                <div className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6 lg:grid-cols-8">
+                  {visible.map((food) => (
+                    <PantryTile key={food.id} food={food} />
+                  ))}
+                </div>
+                {visible.length < foods.length ? (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((prev) => new Set(prev).add(cat))}
+                    className="t-footnote mt-1 inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+                  >
+                    Show all {foods.length} {CATEGORY_LABELS[cat].toLowerCase()}
+                  </button>
+                ) : null}
+              </section>
+            );
+          })
+        )}
+      </Section>
     </div>
-  );
-}
-
-function GroupChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={
-        "min-h-11 shrink-0 snap-start whitespace-nowrap rounded-full px-4 text-[14px] font-bold leading-none transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] " +
-        (active ? "bg-ink text-cream" : "bg-paper text-cocoa-soft ring-1 ring-line hover:text-cocoa")
-      }
-    >
-      {children}
-    </button>
   );
 }
 
@@ -202,26 +263,19 @@ function PantryTile({ food }: { food: Food }) {
     <button
       type="button"
       aria-pressed={selected}
-      aria-label={food.name + (selected ? " — in pantry" : "")}
+      aria-label={food.name + (selected ? ", in pantry" : "")}
       onClick={() => app.togglePantryFood(food.id)}
-      className="group flex flex-col items-center gap-1.5 rounded-2xl py-1 transition-transform duration-150 ease-out active:scale-95"
+      className="group flex flex-col items-center gap-1.5 rounded-control py-1 transition-transform duration-150 ease-[var(--ease-snappy)] active:scale-95"
     >
       <span className="relative">
-        <Plate size={64} tone={selected ? "peach" : "paper"} className={selected ? "" : "opacity-90 group-hover:opacity-100"}>
-          <FoodArt id={food.id} size={46} />
-        </Plate>
+        <Dish foodId={food.id} size={64} tone={selected ? "brand" : "neutral"} className={selected ? "" : "opacity-90 group-hover:opacity-100"} />
         {selected ? (
-          <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-peach text-white ring-2 ring-cream">
-            <Check className="h-3.5 w-3.5" strokeWidth={3} />
+          <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand text-white ring-2 ring-canvas">
+            <CheckIcon size={14} weight="bold" />
           </span>
         ) : null}
       </span>
-      <span
-        className={
-          "line-clamp-2 min-h-[2.4em] text-center text-[12px] font-bold leading-tight " +
-          (selected ? "text-peach-deep" : "text-cocoa-soft")
-        }
-      >
+      <span className={cn("line-clamp-2 min-h-[2.5em] text-center text-[12px] font-semibold leading-tight", selected ? "text-brand-fg" : "text-fg-muted")}>
         {food.name}
       </span>
     </button>

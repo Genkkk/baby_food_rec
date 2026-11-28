@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * PaywallSheet: the paywall as a bottom sheet, opened from any moment of
- * proven value (brief §9: swap limits, pantry, scheduler, print).
+ * PaywallSheet: the paywall as a sheet, opened from a moment of proven value
+ * (swap limits, pantry planner, scheduler, print, favorites). Week, Pantry,
+ * Recipes and Journal import it: keep the name and props stable.
  */
 
-import { Sheet } from "@/components/ui/sheet";
+import { Sheet } from "@/components/ds";
 import { PaywallPanel } from "./paywall";
 
 export function PaywallSheet({
@@ -19,7 +20,7 @@ export function PaywallSheet({
   reason?: string;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title="TinyTable Pro">
+    <Sheet open={open} onClose={onClose} title="TinyTable Pro" description="7-day free trial. Safety is never paywalled.">
       <PaywallPanel reason={reason} onDone={onClose} />
     </Sheet>
   );

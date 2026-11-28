@@ -1,49 +1,42 @@
 /**
- * SummaryStrip — the day at a glance, set as one centred line of facts under
- * the day arc (spec v4 §6): meals planned, iron-rich count, the first-taste
- * label and, for free users who used today’s plan, the honest quota note.
+ * SummaryStrip: the day at a glance as one quiet line under the greeting
+ * (spec v5 §5): meals planned, the iron-rich count, the first taste, and for
+ * free users who used today's plan, the honest quota note. Inline content
+ * only, so it can sit inside the PageHeader subtitle.
  */
 
 "use client";
 
 import { RECIPES } from "@/data/recipes";
-import { Sticker } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
 import { SLOT_ORDER, type DayPlan } from "@/lib/domain/types";
 import { isIronRichRecipe, shortAllergen } from "./meal-facts";
 
-export function SummaryStrip({ plan }: { plan: DayPlan | null }) {
-  const { usageLeftToday, isPro } = useApp();
-
-  const picks = plan
-    ? SLOT_ORDER.map((slot) => plan.meals[slot] ?? null).filter((p): p is NonNullable<typeof p> => p !== null)
-    : [];
+export function daySummaryParts(plan: DayPlan | null): string[] {
+  if (!plan) return [];
+  const picks = SLOT_ORDER.map((slot) => plan.meals[slot] ?? null).filter((p): p is NonNullable<typeof p> => p !== null);
   const ironCount = picks.filter((p) => {
     const recipe = RECIPES.find((r) => r.id === p.recipeId);
     return recipe != null && isIronRichRecipe(recipe);
   }).length;
   const firstTaste = picks.find((p) => p.introducesAllergen)?.introducesAllergen ?? null;
+  const parts = [picks.length + (picks.length === 1 ? " meal planned" : " meals planned")];
+  if (ironCount > 0) parts.push(ironCount + " iron-rich");
+  if (firstTaste) parts.push("first " + shortAllergen(firstTaste) + " taste");
+  return parts;
+}
 
+export function SummaryStrip({ plan }: { plan: DayPlan | null }) {
+  const { usageLeftToday, isPro } = useApp();
+  const parts = daySummaryParts(plan);
+  const quotaNote = !isPro && usageLeftToday <= 0 ? "Free plan used today, resets at midnight" : null;
+  if (parts.length === 0 && !quotaNote) return null;
   return (
-    <div className="mt-1">
-      <h2 className="sr-only">Today at a glance</h2>
-      <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[13px] font-bold text-cocoa-soft">
-        <span>
-          <span className="nums text-cocoa">{picks.length}</span> meals planned
-        </span>
-        {ironCount > 0 ? (
-          <>
-            <span aria-hidden className="text-cocoa-faint">·</span>
-            <span>
-              <span className="nums text-peach-deep">{ironCount}</span> iron-rich
-            </span>
-          </>
-        ) : null}
-        {firstTaste ? <Sticker tone="lilac">First {shortAllergen(firstTaste)} taste</Sticker> : null}
-      </p>
-      {!isPro && usageLeftToday <= 0 ? (
-        <p className="mt-1.5 text-center text-[12px] font-semibold text-cocoa-faint">Daily free plan used — resets at midnight</p>
+    <>
+      <span className="tabular">{parts.join(" · ")}</span>
+      {quotaNote ? (
+        <span className="t-footnote block text-fg-subtle">{quotaNote}</span>
       ) : null}
-    </div>
+    </>
   );
 }

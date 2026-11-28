@@ -1,17 +1,31 @@
 import type { ReactNode } from "react";
 import { SourceBadge } from "@/components/source-badge";
 
+/** Section anchors, in order (the page renders them as an "On this page" index). */
+export const PRIVACY_SECTIONS: { id: string; title: string }[] = [
+  { id: "on-your-phone", title: "What stays on your phone" },
+  { id: "what-we-receive", title: "What our server receives, and why" },
+  { id: "children", title: "Children's privacy" },
+  { id: "analytics", title: "Analytics" },
+  { id: "cookies", title: "Cookies and storage" },
+  { id: "sharing", title: "Sharing with the people who feed your baby" },
+  { id: "security", title: "Security" },
+  { id: "your-rights", title: "Your choices and rights" },
+  { id: "we-never-collect", title: "What we never collect" },
+  { id: "changes", title: "Changes and contact" },
+];
+
 /**
  * The privacy policy, written for a tired parent rather than a lawyer:
  * what stays on the phone, what leaves it and why, and how to delete it.
  * Keep every claim in step with the code (lib/track.ts, lib/app-state.tsx,
- * lib/share-store.ts, lib/backup.ts) — this page is the contract.
+ * lib/share-store.ts, lib/backup.ts): this page is the contract.
  */
 
 function H({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <h2 id={id} className="mt-12 scroll-mt-6 border-t border-line-strong pt-6 font-display text-[24px] font-bold leading-tight tracking-[-0.02em] text-cocoa">
-      <a href={"#" + id} className="no-underline hover:text-peach-deep">
+    <h2 id={id} className="t-headline mt-10 scroll-mt-24 border-t border-hairline pt-6 text-fg">
+      <a href={"#" + id} className="no-underline hover:text-brand">
         {children}
       </a>
     </h2>
@@ -20,14 +34,14 @@ function H({ id, children }: { id: string; children: ReactNode }) {
 
 export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?: string }) {
   return (
-    <article className="max-w-[68ch] text-[16px] leading-relaxed text-cocoa-soft [&_code]:rounded-md [&_code]:bg-cream-deep [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[14px] [&_code]:text-cocoa [&_p]:mt-3 [&_strong]:text-cocoa">
-      <p className="kicker text-cocoa-faint">Last updated {updatedAt}</p>
+    <article className="t-body max-w-[68ch] text-fg-muted [&_code]:rounded-md [&_code]:bg-sunken [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[14px] [&_code]:text-fg [&_p]:mt-3 [&_strong]:font-semibold [&_strong]:text-fg">
+      <p className="t-footnote text-fg-subtle">Last updated {updatedAt}</p>
 
-      <div className="mt-6 rounded-[28px] bg-ink p-6 text-[#e6d9c9] [&_p]:mt-0">
-        <p className="font-display text-[22px] font-bold text-butter">The short version</p>
-        <p className="mt-2 text-[17px] leading-relaxed">
-          There is no account. Everything about your baby — profile, plans, meal logs, allergen history, pantry,
-          stickers — lives in your phone&apos;s browser storage and nowhere else. Our server only sees what a
+      <div className="mt-5 rounded-panel bg-brand-soft p-5 md:p-6 [&_p]:mt-0">
+        <p className="t-headline text-brand-fg">The short version</p>
+        <p className="t-body mt-2 text-fg">
+          There is no account. Everything about your baby (profile, plans, meal logs, allergen history, pantry,
+          stickers) lives in your phone&apos;s browser storage and nowhere else. Our server only sees what a
           planning or chat request needs, for a moment, to do its job. We do not advertise, we do not sell data, and
           the only analytics we run is cookieless. You can delete everything with one tap.
         </p>
@@ -44,15 +58,15 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
       </p>
       <p>
         This data never leaves the device on its own. Clearing the browser&apos;s site data for TinyTable, or tapping{" "}
-        <strong>Me → Clear all my data</strong>, deletes it permanently — there is no server copy to restore from
+        <strong>Me → Clear all my data</strong>, deletes it permanently. There is no server copy to restore from
         unless you saved an encrypted backup.
       </p>
 
       <H id="what-we-receive">2. What our server receives, and why</H>
-      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-peach">
+      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand">
         <li>
           <strong>Planning</strong> (<code>/api/plan</code>): your baby&apos;s profile, the last planned/served meals,
-          allergen exposures and pantry — so the safety engine can screen every recipe for your baby&apos;s exact age
+          allergen exposures and pantry, so the safety engine can screen every recipe for your baby&apos;s exact age
           and allergies. Nothing is stored beyond a per-day counter.
         </li>
         <li>
@@ -63,7 +77,7 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
         </li>
         <li>
           <strong>Share links</strong> (<code>/api/share</code>): a snapshot of one or two days of meals, your baby&apos;s
-          first name if you set one, and nothing else — no birthday, no allergies, no logs. It is stored for 7 days and
+          first name if you set one, and nothing else: no birthday, no allergies, no logs. It is stored for 7 days and
           anyone with the link can read it. Allergen details are deliberately never included.
         </li>
         <li>
@@ -72,11 +86,11 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
         </li>
         <li>
           <strong>Counters</strong> (<code>/api/events</code>): an event name (like <code>meal_logged</code>) and a
-          random device id — never a name, birthday, food or log.
+          random device id, never a name, birthday, food or log.
         </li>
       </ul>
       <p>
-      These small server records (counters, share snapshots, quota, entitlements) live in a Redis store in Vercel&apos;s
+        These small server records (counters, share snapshots, quota, entitlements) live in a Redis store in Vercel&apos;s
       US region and expire on their own (shares after 7 days).
       </p>
 
@@ -118,16 +132,16 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
       </p>
 
       <H id="your-rights">8. Your choices and rights</H>
-      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-peach">
+      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand">
         <li><strong>Access &amp; portability:</strong> Me → Backup &amp; restore (encrypted file); Journal → pediatrician summary (print/PDF).</li>
         <li><strong>Delete on-device data:</strong> Me → Clear all my data.</li>
         <li>
           <strong>Delete server records:</strong> email{" "}
-          <a href="mailto:privacy@tinytable.app" className="font-bold text-peach-deep underline underline-offset-2">privacy@tinytable.app</a>{" "}
+          <a href="mailto:privacy@tinytable.app" className="font-semibold text-brand underline underline-offset-2">privacy@tinytable.app</a>{" "}
           with the device id shown at the bottom of Me (Settings → Privacy) or a share link you created; we delete
           counters, snapshots and entitlements within 30 days.
         </li>
-        <li><strong>Opt out of the model:</strong> use the app without talking to Pip in natural language — every feature also works through buttons.</li>
+        <li><strong>Opt out of the model:</strong> use the app without talking to Pip in natural language. Every feature also works through buttons.</li>
         <li>
           Depending on where you live (for example the EU/EEA under GDPR or California under the CCPA/CPRA), you may
           have additional rights to object to or restrict processing; the email above covers all of them.
@@ -137,10 +151,10 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
       <H id="we-never-collect">9. What we never collect</H>
       <p>Precise location, contacts, photos or video, microphone, health records, advertising identifiers, or data brokers of any kind.</p>
 
-      <H id="changes">10. Changes &amp; contact</H>
+      <H id="changes">10. Changes and contact</H>
       <p>
         If we change what leaves your phone, we will say so in the app before the change takes effect. Questions:{" "}
-        <a href="mailto:privacy@tinytable.app" className="font-bold text-peach-deep underline underline-offset-2">privacy@tinytable.app</a>.
+        <a href="mailto:privacy@tinytable.app" className="font-semibold text-brand underline underline-offset-2">privacy@tinytable.app</a>.
         Source links (AAP, NHS, FDA, CDC, WHO) open third-party sites with their own policies.
       </p>
     </article>

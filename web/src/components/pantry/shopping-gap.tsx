@@ -1,83 +1,90 @@
 "use client";
 
 /**
- * ShoppingGap — today's plan minus the pantry (brief §4.6).
- * Every ingredient in today's picks that isn't marked on hand, as one
- * tidy list so the parent knows what to grab before the meal.
+ * ShoppingGap: today's plan minus the pantry (brief §4.6).
+ * Every ingredient in today's picks that isn't marked on hand, as one tidy
+ * list so the parent knows what to grab before the meal. One tap marks an
+ * item as bought (it joins the pantry).
  */
 
+import { CheckCircleIcon, PlusIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { RECIPES } from "@/data/recipes";
-import { FoodArt } from "@/components/food-art/food-art";
+import type { ReactNode } from "react";
+import { Dish, IconButton, List, ListItem, Panel, Section, SectionHeader } from "@/components/ds";
 import { FOOD_INDEX } from "@/components/explore/lookup-engine";
-import { Card, CardTitle, Plate } from "@/components/ui";
+import { RECIPES } from "@/data/recipes";
 import { useApp } from "@/lib/app-state";
-import { slotLabel } from "@/lib/format";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { SLOT_ORDER, type MealSlot } from "@/lib/domain/types";
+import { slotLabel } from "@/lib/format";
 
 export function ShoppingGap() {
-  const { state } = useApp();
+  const app = useApp();
+  const { state } = app;
   const today = localIsoDate();
   const plan = state.plan?.date === today ? state.plan : null;
 
+  let body: ReactNode;
+  let description: string | undefined;
   if (!plan) {
-    return (
-      <Card tone="creamDeep" className="p-4">
-        <p className="text-[14px] leading-relaxed text-cocoa-soft">
-          Once today&rsquo;s table is set, I&rsquo;ll list anything you&rsquo;re missing.{" "}
-          <Link href="/today" className="font-bold text-peach-deep underline underline-offset-2">
-            Set today&rsquo;s plan
-          </Link>
-        </p>
-      </Card>
+    body = (
+      <Panel tone="sunken" className="t-callout text-fg-muted">
+        Once today&rsquo;s table is set, anything you&rsquo;re missing shows up here.{" "}
+        <Link href="/today" className="font-semibold text-brand underline underline-offset-2">
+          Set today&rsquo;s plan
+        </Link>
+      </Panel>
     );
-  }
-
-  const pantry = new Set(state.pantryFoodIds);
-  const missing = new Map<string, MealSlot[]>();
-  for (const slot of SLOT_ORDER) {
-    const pick = plan.meals[slot];
-    if (!pick) continue;
-    const recipe = RECIPES.find((r) => r.id === pick.recipeId);
-    if (!recipe) continue;
-    for (const ing of recipe.ingredients) {
-      if (pantry.has(ing.foodId)) continue;
-      const slots = missing.get(ing.foodId) ?? [];
-      if (!slots.includes(slot)) slots.push(slot);
-      missing.set(ing.foodId, slots);
+  } else {
+    const pantry = new Set(state.pantryFoodIds);
+    const missing = new Map<string, MealSlot[]>();
+    for (const slot of SLOT_ORDER) {
+      const pick = plan.meals[slot];
+      if (!pick) continue;
+      const recipe = RECIPES.find((r) => r.id === pick.recipeId);
+      if (!recipe) continue;
+      for (const ing of recipe.ingredients) {
+        if (pantry.has(ing.foodId)) continue;
+        const slots = missing.get(ing.foodId) ?? [];
+        if (!slots.includes(slot)) slots.push(slot);
+        missing.set(ing.foodId, slots);
+      }
+    }
+    if (missing.size === 0) {
+      body = (
+        <Panel tone="brand" className="t-callout flex items-center gap-3 font-semibold">
+          <CheckCircleIcon size={22} weight="fill" className="shrink-0 text-brand" aria-hidden />
+          You have everything for today&rsquo;s plan.
+        </Panel>
+      );
+    } else {
+      const entries = [...missing.entries()];
+      description = entries.length === 1 ? "1 thing" : entries.length + " things";
+      body = (
+        <List label="Missing for today">
+          {entries.map(([foodId, slots]) => (
+            <ListItem
+              key={foodId}
+              leading={<Dish foodId={foodId} size={44} />}
+              title={foodName(foodId)}
+              subtitle={"For " + joinSlots(slots)}
+              trailing={
+                <IconButton label={"Got " + foodName(foodId) + ", add to pantry"} variant="tonal" size="sm" onClick={() => app.togglePantryFood(foodId)}>
+                  <PlusIcon size={18} weight="bold" aria-hidden />
+                </IconButton>
+              }
+            />
+          ))}
+        </List>
+      );
     }
   }
 
-  if (missing.size === 0) {
-    return (
-      <Card tone="mint" className="flex items-center gap-3 p-4">
-        <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-mint-deep" />
-        <p className="text-[14px] font-bold text-mint-deep">
-          You have everything for today&rsquo;s plan ✓
-        </p>
-      </Card>
-    );
-  }
-
-  const entries = [...missing.entries()];
   return (
-    <Card className="px-5 pb-2 pt-4">
-      <CardTitle sub={entries.length === 1 ? "1 thing" : entries.length + " things"}>
-        Missing for today
-      </CardTitle>
-      <ul className="mt-2 divide-y divide-line">
-        {entries.map(([foodId, slots]) => (
-          <li key={foodId} className="flex min-h-14 items-center gap-3 py-2">
-            <Plate size={40} tone="paper">
-              <FoodArt id={foodId} size={30} />
-            </Plate>
-            <span className="min-w-0 flex-1 text-[15px] font-bold text-cocoa">{foodName(foodId)}</span>
-            <span className="text-right text-[13px] text-cocoa-soft">for {joinSlots(slots)}</span>
-          </li>
-        ))}
-      </ul>
-    </Card>
+    <Section aria-labelledby="gap-title">
+      <SectionHeader id="gap-title" title="Missing for today" description={description} />
+      {body}
+    </Section>
   );
 }
 

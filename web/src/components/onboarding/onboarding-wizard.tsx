@@ -1,26 +1,47 @@
 "use client";
 
 /**
- * The 3-step Pip-led onboarding wizard (brief §4.8). One question per screen,
- * skippable except birthday + consent. Under-4-months babies get the readiness
- * education screen instead of a plan; the profile is still saved so /today can
- * show its own education state.
+ * Onboarding (spec §5): one question per screen, grouped into three short
+ * parts (your baby, food rules, finish) under one progress bar. Big targets,
+ * the action sits in the thumb zone, every food-rule screen can be skipped
+ * (defaults are safe), birthday and consent cannot. Babies under 4 months get
+ * the readiness screen; their profile is still saved so /today can show its
+ * own education state. Finishing saves the profile + consent and routes to
+ * /today, where the first plan generates.
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { ArrowRightIcon, CaretLeftIcon } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { Pip } from "@/components/pip/pip";
-import { Button, IconButton } from "@/components/ui/button";
-import { SourceLine } from "@/components/source-badge";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Button, Callout, IconButton, Skeleton, cn } from "@/components/ds";
+import { SourceBadge } from "@/components/source-badge";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
 import type { BabyProfile } from "@/lib/domain/types";
 import { BabyBasicsFields, EMPTY_BABY_BASICS, validateBirthDate, type BabyBasics } from "./baby-basics";
 import { ConsentCheck } from "./consent-check";
-import { DEFAULT_FOOD_RULES, FoodRulesFields, type FoodRules } from "./food-rules";
+import {
+  AllergenPickGrid,
+  ApproachPicker,
+  DEFAULT_FOOD_RULES,
+  DietStylePicker,
+  DislikedFoodsPicker,
+  type FoodRules,
+} from "./food-rules";
 import { UnitsPicker } from "./units-picker";
 
-const STEP_TITLES = ["Who's at the table?", "Any food rules?", "Units + consent"] as const;
+type StepId = "basics" | "approach" | "allergies" | "diet" | "dislikes" | "units" | "consent";
+
+const STEPS: { id: StepId; part: string; skippable: boolean }[] = [
+  { id: "basics", part: "Your baby", skippable: false },
+  { id: "approach", part: "Food rules", skippable: true },
+  { id: "allergies", part: "Food rules", skippable: true },
+  { id: "diet", part: "Food rules", skippable: true },
+  { id: "dislikes", part: "Food rules", skippable: true },
+  { id: "units", part: "Finish", skippable: true },
+  { id: "consent", part: "Finish", skippable: false },
+];
 
 const READINESS_SIGNS = [
   "Sits with support",
@@ -33,40 +54,71 @@ export function OnboardingWizard() {
   const router = useRouter();
   const { hydrated, state, setProfile, acceptConsent } = useApp();
 
-  const [step, setStep] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [showEducation, setShowEducation] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [basics, setBasics] = useState<BabyBasics>(EMPTY_BABY_BASICS);
   const [rules, setRules] = useState<FoodRules>(DEFAULT_FOOD_RULES);
+  const [dislikes, setDislikes] = useState<string[]>([]);
   const [units, setUnits] = useState<BabyProfile["units"]>("us");
   const [consent, setConsent] = useState(false);
+  const [finishing, setFinishing] = useState(false);
 
   // Already onboarded? Straight to the table.
   useEffect(() => {
-    if (hydrated && state.profile) router.replace("/today");
-  }, [hydrated, state.profile, router]);
+    if (hydrated && state.profile && !finishing) router.replace("/today");
+  }, [hydrated, state.profile, router, finishing]);
 
+  // Each screen starts at the top (one question, read from the title down).
+  useEffect(() => {
+    document.scrollingElement?.scrollTo?.({ top: 0 });
+  }, [index, showEducation]);
+
+  const step = STEPS[index];
   const birthError = validateBirthDate(basics.birthDate);
-  const step1Valid = birthError === null;
+  const babyName = basics.name.trim();
 
-  function nextFromStep1() {
-    setAttempted(true);
-    if (birthError !== null) return;
-    if (ageInMonths(basics.birthDate) < 4) {
-      setShowEducation(true);
-    } else {
-      setStep(1);
+  function go(to: number) {
+    setDirection(to > index ? 1 : -1);
+    setIndex(Math.max(0, Math.min(STEPS.length - 1, to)));
+  }
+
+  function next() {
+    if (step.id === "basics") {
+      setAttempted(true);
+      if (birthError !== null) return;
+      if (ageInMonths(basics.birthDate) < 4) {
+        setDirection(1);
+        setShowEducation(true);
+        return;
+      }
     }
+    if (step.id === "consent") {
+      finish();
+      return;
+    }
+    go(index + 1);
+  }
+
+  function skip() {
+    if (step.id === "approach") setRules((r) => ({ ...r, feedingApproach: DEFAULT_FOOD_RULES.feedingApproach }));
+    if (step.id === "allergies") setRules((r) => ({ ...r, allergenAvoid: [] }));
+    if (step.id === "diet") setRules((r) => ({ ...r, dietStyle: DEFAULT_FOOD_RULES.dietStyle }));
+    if (step.id === "dislikes") setDislikes([]);
+    go(index + 1);
   }
 
   function finish() {
+    if (!consent) return;
+    setFinishing(true);
     const profile: BabyProfile = {
-      name: basics.name.trim() || "Little one",
+      name: babyName || "Little one",
       birthDate: basics.birthDate,
       feedingApproach: rules.feedingApproach,
       dietStyle: rules.dietStyle,
       allergenAvoid: rules.allergenAvoid,
-      dislikedFoodIds: [],
+      dislikedFoodIds: dislikes,
       likedFoodIds: [],
       units,
     };
@@ -75,54 +127,47 @@ export function OnboardingWizard() {
     router.push("/today");
   }
 
-  if (!hydrated || state.profile) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center">
-        <Pip mood="thinking" size={64} animated />
-      </div>
-    );
+  if (!hydrated || (state.profile && !finishing)) {
+    return <WizardSkeleton />;
   }
 
   if (showEducation) {
     return (
       <Frame
-        step={0}
+        progress={1 / STEPS.length}
+        part="Your baby"
+        stepLabel="Readiness"
         onBack={() => setShowEducation(false)}
-        pip={<>Milk is the whole menu right now, and that&apos;s exactly right.</>}
-        mood="happy"
         title="Not quite at the table yet"
+        lead="Milk is the whole menu right now, and that's exactly right."
+        motionKey="education"
+        direction={direction}
+        onSubmit={finish}
         footer={
-          <>
-            <Button size="lg" full disabled={!consent} onClick={finish}>
-              {consent ? "Finish" : "I agree"}
-            </Button>
-            <Button variant="ghost" onClick={() => setShowEducation(false)}>
-              Change birthday
-            </Button>
-          </>
+          <FinishFooter consent={consent} busy={finishing} label="Finish setup" />
         }
       >
-        <p className="text-[16px] leading-relaxed text-cocoa-soft">
-          Most babies start first foods around 6 months, when a few readiness signs show up together:
-        </p>
-        <ol className="mt-5 overflow-hidden rounded-card bg-paper shadow-card">
+        <p className="t-body text-fg-muted">Most babies start first foods around 6 months, when these signs show up together:</p>
+        <ol className="mt-4 overflow-hidden rounded-panel bg-surface shadow-raised divide-y divide-hairline">
           {READINESS_SIGNS.map((sign, i) => (
-            <li key={sign} className="flex min-h-14 items-center gap-4 border-b border-line px-4 last:border-b-0">
-              <span aria-hidden className="nums flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint-soft font-display text-[15px] font-extrabold text-mint-deep">
+            <li key={sign} className="flex min-h-14 items-center gap-3.5 px-4 py-3">
+              <span aria-hidden className="tabular flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[14px] font-semibold text-brand-fg">
                 {i + 1}
               </span>
-              <span className="text-[16px] font-semibold text-cocoa">{sign}</span>
+              <span className="t-body-strong text-fg">{sign}</span>
             </li>
           ))}
         </ol>
-        <div className="mt-4 rounded-card bg-mint-soft p-4">
-          <SourceLine sources={["WHO", "AAP"]}>
-            Until then, breast milk or formula covers everything a baby needs.
-          </SourceLine>
-        </div>
-        <p className="mt-5 text-[14px] leading-relaxed text-cocoa-soft">
-          Finish setting the table anyway. Pip will keep the library and the &ldquo;can baby eat X?&rdquo;
-          lookup ready, and start planning when the time comes.
+        <Callout tone="info" className="mt-4">
+          Until then, breast milk or formula covers everything a baby needs.{" "}
+          <span className="inline-flex gap-1 align-middle">
+            <SourceBadge source="WHO" />
+            <SourceBadge source="AAP" />
+          </span>
+        </Callout>
+        <p className="t-callout mt-5 text-fg-muted">
+          Finish setup anyway. The recipe library and the &ldquo;can my baby eat&rdquo; lookup are ready now, and
+          planning starts when the time comes.
         </p>
         <div className="mt-5">
           <ConsentCheck checked={consent} onChange={setConsent} />
@@ -131,146 +176,191 @@ export function OnboardingWizard() {
     );
   }
 
-  if (step === 0) {
-    return (
-      <Frame
-        step={0}
-        pip={<>Hi! I&apos;m Pip. I&apos;ll help set the table.</>}
-        mood="excited"
-        title="Who's at the table?"
-        footer={
-          <Button size="lg" full disabled={!step1Valid} onClick={nextFromStep1}>
-            Next
-          </Button>
-        }
-      >
-        <BabyBasicsFields value={basics} onChange={setBasics} attempted={attempted} />
-      </Frame>
-    );
-  }
+  const who = babyName || "your baby";
+  const copy: Record<StepId, { title: string; lead?: string }> = {
+    basics: { title: "Who's at the table?", lead: "Just a first name and a birthday. Nothing leaves your phone." },
+    approach: { title: `How will ${who} eat?`, lead: "Purées, finger foods, or a mix. Every recipe shows how to serve it." },
+    allergies: { title: "Any allergies to avoid?", lead: "Only known or suspected ones. These are blocked from every plan." },
+    diet: { title: "Does your family follow a diet?", lead: "Plans follow it for every meal." },
+    dislikes: { title: `Anything ${who} pushes away?`, lead: "Optional. These show up less often, and Pip learns more from your logs." },
+    units: { title: "How do you measure?", lead: "Pick the numbers you want to see first." },
+    consent: { title: "One last thing", lead: "Your answers stay on this device. Confirm and we'll plan today's meals." },
+  };
 
-  if (step === 1) {
-    return (
-      <Frame
-        step={1}
-        onBack={() => setStep(0)}
-        pip={<>Skip what you&apos;re not sure about. The defaults are lovely.</>}
-        mood="happy"
-        title="Any food rules?"
-        footer={
-          <>
-            <Button size="lg" full onClick={() => setStep(2)}>
-              Next
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setRules(DEFAULT_FOOD_RULES);
-                setStep(2);
-              }}
-            >
-              Skip, use defaults
-            </Button>
-          </>
-        }
-      >
-        <FoodRulesFields value={rules} onChange={setRules} />
-      </Frame>
-    );
-  }
+  const isLast = step.id === "consent";
 
   return (
     <Frame
-      step={2}
-      onBack={() => setStep(1)}
-      pip={<>Last bit: how I measure, and one important line.</>}
-      mood="happy"
-      title="Units + consent"
+      progress={(index + 1) / STEPS.length}
+      part={step.part}
+      stepLabel={`Question ${index + 1} of ${STEPS.length}`}
+      onBack={index > 0 ? () => go(index - 1) : undefined}
+      onSkip={step.skippable ? skip : undefined}
+      title={copy[step.id].title}
+      lead={copy[step.id].lead}
+      motionKey={step.id}
+      direction={direction}
+      onSubmit={next}
       footer={
-        <Button size="lg" full disabled={!consent} onClick={finish}>
-          {consent ? "Set the table" : "I agree"}
-        </Button>
+        isLast ? (
+          <FinishFooter consent={consent} busy={finishing} label="Set the table" />
+        ) : (
+          <Button type="submit" size="lg" block trailingIcon={<ArrowRightIcon size={18} weight="bold" aria-hidden />}>
+            Continue
+          </Button>
+        )
       }
     >
-      <h2 className="mb-3 font-display text-[19px] font-bold text-cocoa">Measure in</h2>
-      <UnitsPicker value={units} onChange={setUnits} />
-      <h2 className="mb-3 mt-8 font-display text-[19px] font-bold text-cocoa">One important line</h2>
-      <ConsentCheck checked={consent} onChange={setConsent} />
+      {step.id === "basics" ? <BabyBasicsFields value={basics} onChange={setBasics} attempted={attempted} /> : null}
+      {step.id === "approach" ? (
+        <ApproachPicker value={rules.feedingApproach} onChange={(feedingApproach) => setRules({ ...rules, feedingApproach })} />
+      ) : null}
+      {step.id === "allergies" ? (
+        <AllergenPickGrid value={rules.allergenAvoid} onChange={(allergenAvoid) => setRules({ ...rules, allergenAvoid })} />
+      ) : null}
+      {step.id === "diet" ? (
+        <DietStylePicker value={rules.dietStyle} onChange={(dietStyle) => setRules({ ...rules, dietStyle })} />
+      ) : null}
+      {step.id === "dislikes" ? <DislikedFoodsPicker value={dislikes} onChange={setDislikes} /> : null}
+      {step.id === "units" ? <UnitsPicker value={units} onChange={setUnits} /> : null}
+      {step.id === "consent" ? <ConsentCheck checked={consent} onChange={setConsent} /> : null}
     </Frame>
   );
 }
 
-/** A full-screen onboarding step: progress, Pip as host, a large title, content, a pinned footer. */
+function FinishFooter({ consent, busy, label }: { consent: boolean; busy: boolean; label: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Button type="submit" size="lg" block disabled={!consent} loading={busy}>
+        {label}
+      </Button>
+      <p className="t-footnote text-center text-fg-subtle" aria-live="polite">
+        {consent ? "Today's meals are planned next." : "Check the box above to continue."}
+      </p>
+    </div>
+  );
+}
+
+/** One onboarding screen: back, progress, skip; the question as the title; content; a thumb-zone footer. */
 function Frame({
-  step,
+  progress,
+  part,
+  stepLabel,
   onBack,
-  pip,
-  mood,
+  onSkip,
   title,
+  lead,
+  motionKey,
+  direction,
+  onSubmit,
   footer,
   children,
 }: {
-  step: number;
+  progress: number;
+  part: string;
+  stepLabel: string;
   onBack?: () => void;
-  pip: ReactNode;
-  mood: "happy" | "excited";
+  onSkip?: () => void;
   title: string;
+  lead?: string;
+  motionKey: string;
+  direction: 1 | -1;
+  onSubmit: () => void;
   footer: ReactNode;
   children: ReactNode;
 }) {
-  const total = STEP_TITLES.length;
+  const pct = Math.round(progress * 100);
+  const handle = (e: FormEvent) => {
+    e.preventDefault();
+    onSubmit();
+  };
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5">
-      <header className="flex h-16 items-center gap-3">
-        {onBack ? (
-          <IconButton label="Back" tone="ghost" onClick={onBack} className="-ml-2">
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </IconButton>
-        ) : (
-          <span className="h-11 w-9" aria-hidden />
-        )}
-        <div
-          role="progressbar"
-          aria-label="Onboarding progress"
-          aria-valuemin={1}
-          aria-valuemax={total}
-          aria-valuenow={step + 1}
-          className="flex flex-1 gap-1.5"
-        >
-          {STEP_TITLES.map((t, i) => (
-            <span
-              key={t}
-              className={
-                "h-1.5 flex-1 rounded-full transition-colors duration-300 " + (i <= step ? "bg-peach" : "bg-cocoa/10")
-              }
+    <form onSubmit={handle} noValidate className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-canvas px-5">
+      <header className="sticky top-0 z-10 -mx-5 bg-canvas/90 px-3 backdrop-blur-md">
+        <div className="flex h-14 items-center gap-2">
+          {onBack ? (
+            <IconButton label="Back" onClick={onBack}>
+              <CaretLeftIcon size={22} weight="bold" aria-hidden />
+            </IconButton>
+          ) : (
+            <span className="h-11 w-11 shrink-0" aria-hidden />
+          )}
+          <div
+            role="progressbar"
+            aria-label="Setup progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+            aria-valuetext={stepLabel}
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken"
+          >
+            <motion.div
+              className="h-full rounded-full bg-brand"
+              initial={false}
+              animate={{ width: pct + "%" }}
+              transition={{ type: "spring", stiffness: 260, damping: 32 }}
             />
-          ))}
+          </div>
+          {onSkip ? (
+            <button
+              type="button"
+              onClick={onSkip}
+              className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-3 text-[15px] font-semibold text-fg-muted transition-colors hover:bg-fg/[0.05] hover:text-fg"
+            >
+              Skip
+            </button>
+          ) : (
+            <span className="h-11 w-11 shrink-0" aria-hidden />
+          )}
         </div>
-        <span className="nums w-9 text-right text-[13px] font-bold text-cocoa-faint">
-          {step + 1}/{total}
-        </span>
       </header>
 
-      <main id="main" key={title} className="flex flex-1 flex-col pb-6 pt-4 animate-rise">
-        <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-butter">
-            <Pip mood={mood} size={40} />
-          </span>
-          <p className="font-display text-[16px] font-semibold leading-snug text-cocoa-soft">{pip}</p>
-        </div>
-        <p className="kicker mt-8 text-cocoa-faint">
-          Step {step + 1} of {total}
-        </p>
-        <h1 className="mt-1.5 font-display text-[40px] font-extrabold leading-[1] tracking-[-0.03em] text-cocoa">
-          {title}
-        </h1>
-        <div className="mt-7">{children}</div>
+      <main id="main" className="flex flex-1 flex-col pb-6 pt-6 md:pt-10">
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
+          <motion.div
+            key={motionKey}
+            custom={direction}
+            initial={{ opacity: 0, x: 24 * direction }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -16 * direction }}
+            transition={{ type: "spring", stiffness: 420, damping: 38 }}
+          >
+            <p className="t-footnote text-fg-subtle">
+              {part} <span aria-hidden>·</span> <span className="tabular">{stepLabel}</span>
+            </p>
+            <h1 className="t-title mt-1.5 text-fg md:text-[2rem]">{title}</h1>
+            {lead ? <p className="t-callout mt-2 max-w-[44ch] text-fg-muted">{lead}</p> : null}
+            <div className="mt-7">{children}</div>
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      <div className="sticky bottom-0 -mx-5 mt-auto flex flex-col gap-1 bg-gradient-to-t from-oat from-70% to-transparent px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6">
+      <div
+        className={cn(
+          "sticky bottom-0 -mx-5 mt-auto bg-canvas/95 px-5 pt-3 backdrop-blur-md",
+          "pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--color-hairline)]",
+        )}
+      >
         {footer}
+      </div>
+    </form>
+  );
+}
+
+function WizardSkeleton() {
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col px-5" aria-busy="true" aria-label="Loading setup">
+      <div className="flex h-14 items-center gap-3">
+        <span className="h-11 w-11" />
+        <Skeleton className="h-1.5 flex-1 rounded-full" />
+        <span className="h-11 w-11" />
+      </div>
+      <div className="pt-6">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="mt-3 h-8 w-3/4" />
+        <Skeleton className="mt-3 h-4 w-2/3" />
+        <Skeleton className="mt-8 h-12 w-full" />
+        <Skeleton className="mt-5 h-12 w-full" />
       </div>
     </div>
   );

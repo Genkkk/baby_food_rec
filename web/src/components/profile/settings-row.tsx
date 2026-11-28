@@ -1,16 +1,20 @@
 "use client";
 
 /**
- * Me building blocks (v4): the iOS inset-grouped settings pattern.
- * GroupSection = a small header, a Group surface of rows, and an optional
- * footnote. SettingsRow = icon tile, label, current value, chevron; renders
- * a Link (href), a button (onClick) or a static row.
+ * Me building blocks (v5 "Daylight"): the inset grouped settings pattern.
+ *
+ *  GroupSection  a section title, an inset grouped list (ds List surface) and
+ *                an optional footnote under it.
+ *  SettingsRow   one 56px+ row: neutral icon tile, label, optional hint,
+ *                current value and a chevron. Renders a Link (href), a
+ *                button (onClick) or a static row, always inside an <li>.
+ *  RowShell      an <li> for custom row content (switches, segmented, chips).
  */
 
 import Link from "next/link";
+import { CaretRightIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
-import { Group } from "@/components/ui/layout";
+import { cn } from "@/components/ds";
 
 export function GroupSection({
   title,
@@ -18,57 +22,56 @@ export function GroupSection({
   action,
   children,
   id,
+  className,
 }: {
   title: string;
   footer?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
   id?: string;
+  className?: string;
 }) {
-  const headingId = id ?? "me-" + title.toLowerCase().replace(/[^a-z]+/g, "-");
+  const headingId = id ?? "me-" + title.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-+$/, "");
   return (
-    <section aria-labelledby={headingId} className="mt-8 first:mt-0">
+    <section aria-labelledby={headingId} className={cn("mt-8 md:mt-10", className)}>
       <div className="mb-2 flex items-end justify-between gap-3 px-1">
-        <h2 id={headingId} className="font-display text-[20px] font-bold leading-tight text-cocoa">
+        <h2 id={headingId} className="t-headline text-fg">
           {title}
         </h2>
         {action}
       </div>
-      <Group>{children}</Group>
-      {footer ? <div className="mt-2 px-4 text-[13px] leading-relaxed text-cocoa-faint">{footer}</div> : null}
+      <ul className="overflow-hidden rounded-panel bg-surface shadow-raised divide-y divide-hairline">{children}</ul>
+      {footer ? <div className="t-footnote mt-2 px-4 text-fg-subtle">{footer}</div> : null}
     </section>
   );
 }
 
-export type IconTone = "peach" | "butter" | "mint" | "sky" | "berry" | "lilac" | "plum" | "ink";
+export type IconTone = "neutral" | "brand" | "danger" | "warn" | "info";
 
 const ICON_TONE: Record<IconTone, string> = {
-  peach: "bg-peach text-white",
-  butter: "bg-butter text-ink",
-  mint: "bg-mint-deep text-white",
-  sky: "bg-sky-deep text-white",
-  berry: "bg-berry text-white",
-  lilac: "bg-lilac-deep text-white",
-  plum: "bg-plum text-cream",
-  ink: "bg-ink text-cream",
+  neutral: "bg-sunken text-fg-muted",
+  brand: "bg-brand-soft text-brand-fg",
+  danger: "bg-danger-soft text-danger",
+  warn: "bg-warn-soft text-warn",
+  info: "bg-info-soft text-info",
 };
 
-export function RowIcon({ tone, children }: { tone: IconTone; children: ReactNode }) {
+export function RowIcon({ tone = "neutral", children }: { tone?: IconTone; children: ReactNode }) {
   return (
-    <span
-      aria-hidden
-      className={
-        "flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] [&>svg]:h-[18px] [&>svg]:w-[18px] " + ICON_TONE[tone]
-      }
-    >
+    <span aria-hidden className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]", ICON_TONE[tone])}>
       {children}
     </span>
   );
 }
 
+/** An inset-list row with free-form content. */
+export function RowShell({ children, className }: { children: ReactNode; className?: string }) {
+  return <li className={cn("px-4 py-3.5", className)}>{children}</li>;
+}
+
 export function SettingsRow({
   icon,
-  iconTone = "ink",
+  iconTone = "neutral",
   label,
   hint,
   value,
@@ -98,36 +101,41 @@ export function SettingsRow({
   const showChevron = chevron ?? interactive;
   const inner = (
     <>
-      {icon ? <RowIcon tone={danger ? "berry" : iconTone}>{icon}</RowIcon> : null}
+      {icon ? <RowIcon tone={danger ? "danger" : iconTone}>{icon}</RowIcon> : null}
       <span className="min-w-0 flex-1 text-left">
-        <span className={"block text-[16px] font-semibold leading-snug " + (danger ? "text-berry-deep" : "text-cocoa")}>
-          {label}
-        </span>
-        {hint ? <span className="mt-0.5 block text-[13px] leading-snug text-cocoa-faint">{hint}</span> : null}
+        <span className={cn("t-body-strong block", danger ? "text-danger" : "text-fg")}>{label}</span>
+        {hint ? <span className="t-footnote mt-0.5 block text-fg-subtle">{hint}</span> : null}
       </span>
-      {value ? (
-        <span className="max-w-[45%] shrink-0 truncate text-right text-[15px] text-cocoa-soft">{value}</span>
-      ) : null}
+      {value ? <span className="t-callout max-w-[45%] shrink-0 truncate text-right text-fg-muted">{value}</span> : null}
       {trailing}
-      {showChevron ? <ChevronRight aria-hidden className="h-[18px] w-[18px] shrink-0 text-cocoa-faint" /> : null}
+      {showChevron ? <CaretRightIcon aria-hidden size={16} weight="bold" className="shrink-0 text-fg-subtle" /> : null}
     </>
   );
-  const cls =
-    "flex min-h-14 w-full items-center gap-3 px-4 py-2.5 " +
-    (interactive ? "transition-colors duration-150 hover:bg-cocoa/[0.03] active:bg-cocoa/[0.06] disabled:opacity-50" : "");
+  const cls = cn(
+    "flex min-h-14 w-full items-center gap-3 px-4 py-3",
+    interactive && "transition-colors duration-150 hover:bg-fg/[0.03] active:bg-fg/[0.06] disabled:opacity-45 focus-visible:[outline-offset:-3px]",
+  );
   if (href) {
     return (
-      <Link href={href} className={cls + " no-underline focus-visible:[outline-offset:-3px]"} aria-label={ariaLabel}>
-        {inner}
-      </Link>
+      <li>
+        <Link href={href} className={cls} aria-label={ariaLabel}>
+          {inner}
+        </Link>
+      </li>
     );
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={cls + " focus-visible:[outline-offset:-3px]"} aria-label={ariaLabel} disabled={disabled}>
-        {inner}
-      </button>
+      <li>
+        <button type="button" onClick={onClick} className={cls} aria-label={ariaLabel} disabled={disabled}>
+          {inner}
+        </button>
+      </li>
     );
   }
-  return <div className={cls}>{inner}</div>;
+  return (
+    <li>
+      <div className={cls}>{inner}</div>
+    </li>
+  );
 }

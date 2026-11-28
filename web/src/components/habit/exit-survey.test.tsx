@@ -95,7 +95,7 @@ describe("ExitSurvey", () => {
         reason: "Too much logging",
       });
     });
-    expect(await screen.findByText("Thanks — no judgement. Want to pause for 2 months?")).toBeInTheDocument();
+    expect(await screen.findByText("Thanks, no judgement. Want to pause for 2 months?")).toBeInTheDocument();
   });
 
   it("pause records a 60-day pause and closes; keep going just closes", async () => {

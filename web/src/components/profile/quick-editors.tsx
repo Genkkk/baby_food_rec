@@ -1,29 +1,24 @@
 "use client";
 
 /**
- * Me §4.7: the quick editors for feeding approach, diet style, allergies and
- * units. v4: one inset-grouped list, each row showing the current value and
- * opening a sheet with the same picker onboarding uses, so there is exactly
- * one version of each control in the product.
+ * Me: quick editors for feeding approach, diet style, allergies and units.
+ * One inset grouped list; each row shows the current value and opens a sheet
+ * with the same picker onboarding uses, so there is exactly one version of
+ * each control in the product. Changes save as you tap.
  */
 
 import { useState } from "react";
-import { Ruler, Salad, ShieldAlert, Utensils } from "lucide-react";
-import {
-  AllergenPickGrid,
-  ApproachPicker,
-  DietStylePicker,
-} from "@/components/onboarding/food-rules";
+import { BowlFoodIcon, ForkKnifeIcon, RulerIcon, ShieldWarningIcon } from "@phosphor-icons/react";
+import { AllergenPickGrid, ApproachPicker, DietStylePicker } from "@/components/onboarding/food-rules";
 import { UnitsPicker } from "@/components/onboarding/units-picker";
-import { Button } from "@/components/ui/button";
-import { Sheet } from "@/components/ui/sheet";
+import { Button, Sheet } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { ALLERGEN_LABELS, DIET_STYLE_LABELS, type FeedingApproach } from "@/lib/domain/types";
 import { GroupSection, SettingsRow } from "./settings-row";
 
 type Editor = "approach" | "diet" | "allergies" | "units";
 
-const APPROACH_LABEL: Record<FeedingApproach, string> = {
+export const APPROACH_LABEL: Record<FeedingApproach, string> = {
   puree: "Purées",
   blw: "Finger foods",
   mixed: "A bit of both",
@@ -44,38 +39,38 @@ export function FoodRulesGroup() {
 
   const close = () => setEditing(null);
   const done = (
-    <Button full onClick={close}>
+    <Button block onClick={close}>
       Done
     </Button>
   );
 
   return (
     <>
-      <GroupSection title="Food rules" footer="Changes apply to the next plan right away. Allergies are blocked everywhere, instantly.">
+      <GroupSection
+        title="Food rules"
+        footer="Changes apply to the next plan right away. Allergies are blocked everywhere, instantly."
+      >
         <SettingsRow
-          icon={<Utensils />}
-          iconTone="peach"
+          icon={<ForkKnifeIcon size={18} />}
           label="Feeding approach"
           value={APPROACH_LABEL[profile.feedingApproach]}
           onClick={() => setEditing("approach")}
         />
         <SettingsRow
-          icon={<Salad />}
-          iconTone="mint"
+          icon={<BowlFoodIcon size={18} />}
           label="Diet style"
           value={DIET_STYLE_LABELS[profile.dietStyle]}
           onClick={() => setEditing("diet")}
         />
         <SettingsRow
-          icon={<ShieldAlert />}
-          iconTone="berry"
+          icon={<ShieldWarningIcon size={18} />}
+          iconTone={profile.allergenAvoid.length > 0 ? "warn" : "neutral"}
           label="Known allergies"
           value={allergies}
           onClick={() => setEditing("allergies")}
         />
         <SettingsRow
-          icon={<Ruler />}
-          iconTone="sky"
+          icon={<RulerIcon size={18} />}
           label="Units"
           value={profile.units === "us" ? "US cups" : "Metric"}
           onClick={() => setEditing("units")}
@@ -88,7 +83,13 @@ export function FoodRulesGroup() {
       <Sheet open={editing === "diet"} onClose={close} title="Diet style" footer={done}>
         <DietStylePicker value={profile.dietStyle} onChange={(dietStyle) => updateProfile({ dietStyle })} />
       </Sheet>
-      <Sheet open={editing === "allergies"} onClose={close} title="Known allergies" footer={done}>
+      <Sheet
+        open={editing === "allergies"}
+        onClose={close}
+        title="Known allergies"
+        description="Anything picked here never shows up in a plan."
+        footer={done}
+      >
         <AllergenPickGrid value={profile.allergenAvoid} onChange={(allergenAvoid) => updateProfile({ allergenAvoid })} />
       </Sheet>
       <Sheet open={editing === "units"} onClose={close} title="Units" footer={done}>

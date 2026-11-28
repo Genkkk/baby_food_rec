@@ -1,112 +1,15 @@
 @import "tailwindcss";
 
 /*
- * TinyTable design tokens — "soft, round, sticker-book" UI with
- * Duolingo-grade character motion (docs/product/05-agentic-ux-brief.md §7).
- * All colours live here as CSS variables and as Tailwind 4 @theme entries so
- * utilities like bg-cream / text-cocoa / border-line are generated from them.
- *
- * Motion rules: UI transitions < 300 ms with a strong ease-out; springs
- * (slight overshoot) only for entrances and feedback; idle character
- * animation only on Pip; everything disabled under prefers-reduced-motion.
+ * TinyTable v5 "Daylight" design tokens (docs/product/09-design-v5-daylight.md).
+ * Colours, type, radii and elevation live here as Tailwind 4 @theme entries,
+ * so utilities like bg-canvas / text-fg / rounded-panel are generated from them.
+ * Motion: Motion (motion/react) springs for feedback; CSS keyframes only for
+ * entrances and skeleton shimmer; everything off under prefers-reduced-motion.
  */
 
 @theme {
-  /* v4 "Kitchen Table" (docs/product/08-design-v4-kitchen-table.md).
-     Names are kept from v3 so every utility still compiles; values re-tuned. */
-
-  /* Surfaces */
-  --color-cream: #f5eee3;        /* oat: the table */
-  --color-oat: #f5eee3;
-  --color-cream-deep: #ece2d3;   /* wells, inactive fills */
-  --color-paper: #fffbf5;        /* raised surfaces */
-  --color-white: #fffdf9;
-
-  /* Ink */
-  --color-cocoa: #2a1d17;
-  --color-cocoa-soft: #5b4a41;
-  --color-cocoa-faint: #6f5d52;
-  --color-ink: #2a1d17;
-  --color-ink-2: #3a2a22;        /* raised ink surface */
-
-  /* Persimmon: THE accent. Primary actions, lunch placemat. */
-  --color-peach: #cc4b1e;
-  --color-peach-deep: #a33a14;
-  --color-peach-soft: #fbdccb;
-
-  /* Saffron: breakfast, "tried some" */
-  --color-butter: #f2b43c;
-  --color-butter-deep: #8a5a00;
-  --color-butter-soft: #fbebc4;
-
-  /* Sage: safe / cleared, snack */
-  --color-mint: #8cc5a0;
-  --color-mint-deep: #22684a;
-  --color-mint-soft: #dcefe2;
-
-  /* Sky: info */
-  --color-sky: #9ccbea;
-  --color-sky-deep: #1f5f8f;
-  --color-sky-soft: #e1eff8;
-
-  /* Berry: reaction / danger only, and "loved it" */
-  --color-berry: #c73a52;
-  --color-berry-deep: #a92a43;
-  --color-berry-soft: #fbdde2;
-
-  /* Lilac: first taste / allergen accents */
-  --color-lilac: #b9a6e8;
-  --color-lilac-deep: #55399e;
-  --color-lilac-soft: #ece5fa;
-
-  /* Plum: the evening placemat (dinner), allergen hero */
-  --color-plum: #46325f;
-  --color-plum-deep: #2f2042;
-  --color-plum-soft: #e6def0;
-
-  /* Hairlines: ink at low alpha, never beige-on-beige */
-  --color-line: rgba(42, 29, 23, 0.09);
-  --color-line-strong: rgba(42, 29, 23, 0.18);
-
-  /* Fonts */
-  --font-display: var(--font-bricolage), ui-rounded, system-ui, sans-serif;
-  --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-
-  /* Radii */
-  --radius-card: 24px;
-  --radius-sheet: 32px;
-  --radius-input: 16px;
-
-  /* Shadows: soft, layered, ink-tinted. No offset "3D" edges. */
-  --shadow-card: 0 0 0 1px rgba(42, 29, 23, 0.06), 0 1px 2px rgba(42, 29, 23, 0.05), 0 8px 24px -8px rgba(42, 29, 23, 0.12);
-  --shadow-float: 0 0 0 1px rgba(42, 29, 23, 0.05), 0 18px 40px -12px rgba(42, 29, 23, 0.28);
-  --shadow-plate: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 22px -10px rgba(42, 29, 23, 0.35), 0 2px 4px rgba(42, 29, 23, 0.08);
-  --shadow-sticker: 0 1px 2px rgba(42, 29, 23, 0.1);
-  --shadow-pop: 0 1px 2px rgba(42, 29, 23, 0.12), 0 6px 14px -6px var(--pop-under, rgba(42, 29, 23, 0.3));
-
-  /* Easings */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-
-  /* Motion */
-  --animate-pop: pop-in 240ms var(--ease-out) both;
-  --animate-pop-in: pop-in 240ms var(--ease-out) both;
-  --animate-rise: rise 320ms var(--ease-out) both;
-  --animate-stamp: stamp 360ms var(--ease-spring) both;
-  --animate-pip-bob: pip-bob 3s ease-in-out infinite;
-  --animate-float: float 5s ease-in-out infinite;
-  --animate-confetti: confetti 900ms var(--ease-out) forwards;
-  --animate-confetti-burst: confetti-burst 820ms var(--ease-out) forwards;
-  --animate-hop: hop 640ms var(--ease-out) 1;
-  --animate-wiggle: wiggle 520ms var(--ease-in-out) 1;
-  --animate-shake: shake 420ms var(--ease-in-out) 1;
-
-  /* =====================================================================
-     v5 "Daylight" tokens (docs/product/09-design-v5-daylight.md).
-     New screens use ONLY these semantic names. The v4 names above are
-     legacy and are deleted once every screen is migrated.
-     ===================================================================== */
+  /* Screens use ONLY these semantic names; never raw hex (food art excepted). */
 
   /* Surfaces */
   --color-canvas: #f5f6f3;        /* app background: neutral daylight */
@@ -231,89 +134,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- keyframes ---------- */
-
-@keyframes pop-in {
-  from { transform: scale(0.95) translateY(6px); opacity: 0; }
-  to { transform: scale(1) translateY(0); opacity: 1; }
-}
 @keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-@keyframes rise {
-  from { transform: translateY(14px) scale(0.98); opacity: 0; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
-}
-@keyframes pip-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-@keyframes stamp {
-  0% { transform: scale(1.35); opacity: 0; }
-  60% { transform: scale(0.94); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50% { transform: translateY(-8px) rotate(1.5deg); }
-}
-@keyframes hop {
-  0% { transform: translateY(0) scale(1, 1); }
-  18% { transform: translateY(1px) scale(1.06, 0.92); }
-  48% { transform: translateY(-11px) scale(0.96, 1.06); }
-  78% { transform: translateY(0) scale(1.04, 0.94); }
-  100% { transform: translateY(0) scale(1, 1); }
-}
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0); }
-  20% { transform: rotate(-6deg); }
-  40% { transform: rotate(6deg); }
-  60% { transform: rotate(-4deg); }
-  80% { transform: rotate(2deg); }
-}
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-4px); }
-  40% { transform: translateX(4px); }
-  60% { transform: translateX(-3px); }
-  80% { transform: translateX(2px); }
-}
-/* Confetti pieces: set --cx (x drift) per piece; falls 70px and spins. */
-@keyframes confetti {
-  0% { transform: translate(0, -4px) rotate(0) scale(1); opacity: 1; }
-  100% { transform: translate(var(--cx, 0px), 72px) rotate(320deg) scale(0.6); opacity: 0; }
-}
-/* Radial burst (components/ui/confetti.tsx): --cx/--cy per piece. */
-@keyframes confetti-burst {
-  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--cx, 0px)), calc(-50% + var(--cy, 0px))) rotate(var(--spin, 240deg)) scale(0.7); opacity: 0; }
-}
-@keyframes draw-check {
-  to { stroke-dashoffset: 0; }
-}
-/* Pip idle life */
-@keyframes pip-breathe {
-  0%, 100% { transform: scale(1, 1); }
-  50% { transform: scale(0.988, 1.03); }
-}
-@keyframes pip-blink {
-  0%, 88%, 100% { transform: scaleY(0); }
-  92%, 95% { transform: scaleY(1); }
-}
-@keyframes pip-look {
-  0%, 36% { transform: translate(0, 0); }
-  44%, 58% { transform: translate(1.8px, -1.2px); }
-  66%, 84% { transform: translate(-1.8px, 0.4px); }
-  92%, 100% { transform: translate(0, 0); }
-}
-@keyframes pip-hop {
-  0% { transform: translateY(0) scale(1, 1); }
-  20% { transform: translateY(1px) scale(1.05, 0.93); }
-  50% { transform: translateY(-10px) scale(0.97, 1.05); }
-  80% { transform: translateY(0) scale(1.03, 0.95); }
-  100% { transform: translateY(0) scale(1, 1); }
 }
 
 /* ---------- base ---------- */
@@ -334,30 +157,9 @@ body {
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 
-.font-display {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
-  letter-spacing: -0.015em;
-}
 
-/* Small uppercase label above titles. */
-.kicker {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 
-/* The ink "stove" room (cook mode, dark heroes). */
-.theme-ink {
-  background-color: var(--color-ink);
-  color: #f7efe4;
-}
 
-.nums {
-  font-variant-numeric: tabular-nums;
-}
 
 /* keyboard focus: brand ring, offset so it never hides the control */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -389,53 +191,10 @@ p { text-wrap: pretty; }
   top: 12px;
 }
 
-/* ---------- Pip idle life (always on; reduced-motion kills it below) ---------- */
-
-.pip .pip-breathe {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: pip-breathe 3.4s ease-in-out infinite;
-}
-.pip .pip-lid {
-  transform-box: fill-box;
-  transform-origin: 50% 0%;
-  transform: scaleY(0);
-  animation: pip-blink 5.2s infinite;
-}
-.pip .pip-pupils {
-  animation: pip-look 7s infinite;
-}
-.pip.pip-hop {
-  animation: pip-hop 720ms var(--ease-out) 1;
-  transform-origin: 50% 90%;
-}
-
-/* ---------- staggered entrances (Today timeline, chat messages, card grids) ---------- */
-
-.stagger > * {
-  animation: rise 420ms var(--ease-out) both;
-}
-.stagger > *:nth-child(1) { animation-delay: 30ms; }
-.stagger > *:nth-child(2) { animation-delay: 80ms; }
-.stagger > *:nth-child(3) { animation-delay: 130ms; }
-.stagger > *:nth-child(4) { animation-delay: 180ms; }
-.stagger > *:nth-child(5) { animation-delay: 230ms; }
-.stagger > *:nth-child(6) { animation-delay: 280ms; }
-.stagger > *:nth-child(n + 7) { animation-delay: 330ms; }
-
-/* ---------- draw-on checkmark (cook mode steps, checklists) ---------- */
-
-.draw-check path {
-  stroke-dasharray: 30;
-  stroke-dashoffset: 30;
-  animation: draw-check 380ms var(--ease-out) 80ms forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .pip .pip-lid { transform: scaleY(0) !important; }
 }

@@ -1,17 +1,19 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import LandingPage from "@/app/page";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import Landing from "@/app/page";
 import { AppStateProvider } from "@/lib/app-state";
 
 /**
- * Landing FAQ (TT-18): the three questions must be visible on the page AND
- * shipped as FAQPage JSON-LD in the served markup for search engines.
+ * Landing (TT-18): the hero promise and product preview, the "can my baby
+ * eat" lookup answered by the safety engine, safety rules with sources,
+ * honest pricing, food-guide links, and the FAQ on the page AND as FAQPage
+ * JSON-LD for search engines.
  */
 
 function mount() {
   return render(
     <AppStateProvider>
-      <LandingPage />
+      <Landing />
     </AppStateProvider>,
   );
 }
@@ -22,12 +24,23 @@ function jsonLd(): Record<string, unknown> {
   return JSON.parse(script?.textContent ?? "{}") as Record<string, unknown>;
 }
 
-describe("landing FAQ (TT-18)", () => {
-  it("renders the FAQ cards and the FAQPage JSON-LD", async () => {
-    mount();
-    // hydration flips in an effect — wait for the hero to appear
-    expect(await screen.findByText(/what's on your baby's table today?/i)).toBeInTheDocument();
+describe("landing (TT-18)", () => {
+  afterEach(() => cleanup());
 
+  it("renders the hero without waiting for storage (SEO), with one signup intent", () => {
+    mount();
+    expect(screen.getByRole("heading", { level: 1, name: /what's on your baby's table today\?/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /preview of the today screen/i })).toBeInTheDocument();
+
+    const signup = screen.getAllByRole("link").filter((a) => a.getAttribute("href") === "/onboarding");
+    expect(signup.length).toBeGreaterThanOrEqual(1);
+    // One label per intent: every signup link says the same thing.
+    for (const a of signup) expect(a).toHaveTextContent("Get started");
+    expect(screen.getByRole("link", { name: /can my baby eat/i })).toHaveAttribute("href", "#can-my-baby-eat");
+  });
+
+  it("renders the FAQ and the FAQPage JSON-LD", () => {
+    mount();
     for (const question of [
       "When can my baby start solids?",
       "Is TinyTable medical advice?",
@@ -45,20 +58,51 @@ describe("landing FAQ (TT-18)", () => {
     expect(entities[2].name).toBe("Where is my baby's data stored?");
   });
 
-  it("carries the price line and the no-account trust row", async () => {
+  it("answers the lookup with the engine's verbatim safety copy and sources", () => {
     mount();
-    expect(await screen.findByText(/\$12\.99\/mo · \$79\.99\/yr · 7-day free trial · no card for the trial/)).toBeInTheDocument();
-    expect(screen.getByText(/free forever: the daily plan/i)).toBeInTheDocument();
-    expect(screen.getByText(/no account — everything stays on your phone/i)).toBeInTheDocument();
-    const trust = screen.getByText(/no account — everything stays on your phone/i).closest("div");
-    for (const badge of ["AAP", "NHS", "FDA", "WHO", "CDC"]) {
-      expect(within(trust as HTMLElement).getByText(badge)).toBeInTheDocument();
+    const lookup = screen.getByRole("region", { name: /can my baby eat/i });
+    // Opens on an answer: honey at 9 months is a hard redline.
+    expect(within(lookup).getByText("Not before 12 months")).toBeInTheDocument();
+    expect(within(lookup).getByText("Honey is off the table before 12 months (infant botulism risk).")).toBeInTheDocument();
+    expect(within(lookup).getByRole("link", { name: /U\.S\. FDA/ })).toBeInTheDocument();
+
+    // At 12 months the same engine clears it.
+    fireEvent.click(within(lookup).getByRole("radio", { name: "12 months" }));
+    expect(within(lookup).getByText("Yes, from 12 months")).toBeInTheDocument();
+    expect(within(lookup).queryByText("Honey is off the table before 12 months (infant botulism risk).")).not.toBeInTheDocument();
+
+    // Typing suggests foods; tapping one answers for it and links its guide.
+    fireEvent.change(within(lookup).getByLabelText("Can my baby eat"), { target: { value: "strawb" } });
+    fireEvent.click(within(lookup).getByRole("button", { name: /ask about strawberr/i }));
+    expect(within(lookup).getByRole("heading", { level: 3, name: /strawberr/i })).toBeInTheDocument();
+    expect(within(lookup).getByRole("link", { name: /full strawberr.* guide/i })).toHaveAttribute("href", "/foods/strawberry");
+  });
+
+  it("lists the safety rules with linked sources", () => {
+    mount();
+    const safety = screen.getByRole("region", { name: /rules run first/i });
+    expect(within(safety).getByText("No honey before 12 months")).toBeInTheDocument();
+    expect(within(safety).getByText("High-mercury fish blocked")).toBeInTheDocument();
+    for (const src of ["AAP", "NHS", "FDA", "LEAP"]) {
+      expect(within(safety).getAllByText(src).length).toBeGreaterThan(0);
     }
   });
 
-  it("links the top food guides into the programmatic pages", async () => {
+  it("states pricing honestly: both prices, the trial, safety never paywalled, no account", () => {
     mount();
-    expect(await screen.findByText(/food guides for the things parents ask/i)).toBeInTheDocument();
+    const pricing = screen.getByRole("region", { name: /free to start/i });
+    expect(within(pricing).getByText(/\$12\.99/)).toBeInTheDocument();
+    expect(within(pricing).getByText(/\$79\.99\/yr/)).toBeInTheDocument();
+    expect(within(pricing).getByText(/7-day free trial on every plan/i)).toBeInTheDocument();
+    expect(within(pricing).getByText(/safety is never paywalled/i)).toBeInTheDocument();
+    expect(within(pricing).getByText(/safety screening on every recipe/i)).toBeInTheDocument();
+    expect(within(pricing).getByText(/no account\. your baby's data stays on your phone/i)).toBeInTheDocument();
+    expect(within(pricing).getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
+  });
+
+  it("links the top food guides into the programmatic pages", () => {
+    mount();
+    expect(screen.getByText(/food guides for the things parents ask/i)).toBeInTheDocument();
     const links = screen
       .getAllByRole("link")
       .map((a) => a.getAttribute("href") ?? "")

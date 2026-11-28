@@ -6,9 +6,6 @@ vi.mock("next/link", () => ({
     <a href={href} {...rest}>{children}</a>
   ),
 }));
-vi.mock("@/components/pip/pip", () => ({
-  Pip: ({ mood }: { mood: string }) => <span data-testid="pip" data-mood={mood} />,
-}));
 vi.mock("@/lib/track", () => ({ track: vi.fn(), setTrackDeviceId: vi.fn() }));
 
 import { AppStateProvider, initialState, type TinyTableState } from "@/lib/app-state";
@@ -53,7 +50,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("HealthMoments — one card at a time", () => {
+describe("HealthMoments: one card at a time", () => {
   it("shows the visit prep card when a checkup is 3 days out, shares the one-pager for free, and can be put off", async () => {
     const today = localIsoDate(new Date());
     seed({ profile: profile(addMonthsClamped(addDays(today, 3), -12)), logs: [] });
@@ -66,11 +63,10 @@ describe("HealthMoments — one card at a time", () => {
     expect(moments()).toHaveLength(1);
     expect(moments()[0]).toHaveAttribute("data-health-moment", "visit");
     expect(screen.getByRole("link", { name: "Open the journal" })).toHaveAttribute("href", "/journal");
-    expect(screen.getByTestId("pip")).toHaveAttribute("data-mood", "cook");
     expect(screen.queryByRole("button", { name: /Pro|Unlock|See Pro plans/ })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Share one-pager" }));
-    expect(await screen.findByRole("status")).toHaveTextContent("Copied — paste it into the patient portal or a text.");
+    expect(await screen.findByRole("status")).toHaveTextContent("Copied. Paste it into the patient portal or a text.");
     expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1);
     const shared = vi.mocked(navigator.clipboard.writeText).mock.calls[0][0];
     expect(shared).toContain("12-month checkup — feeding summary");
@@ -96,7 +92,7 @@ describe("HealthMoments — one card at a time", () => {
     expect(screen.getByText(GAGGING_VS_CHOKING)).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "The texture ladder" }).children).toHaveLength(3);
 
-    fireEvent.click(screen.getByRole("radio", { name: "2 · Pieces" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Pieces" }));
     await waitFor(() => expect(persisted().profile?.textureStep).toBe(2));
     expect(track).toHaveBeenCalledWith("texture_step_set", { step: 2, kept: false });
     expect(await screen.findByRole("heading", { name: "A different kind of week?" })).toBeInTheDocument();

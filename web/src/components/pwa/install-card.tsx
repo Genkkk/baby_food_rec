@@ -1,17 +1,15 @@
 "use client";
 
 /**
- * InstallCard (TT-01) — Pip's one ask: "Keep TinyTable on your home screen".
+ * InstallCard (TT-01): the one ask, "Keep TinyTable on your home screen".
  * Renders only when the browser has actually offered installation
  * (beforeinstallprompt), never when already installed, and stays quiet for
- * the session once dismissed. Lead places it (after the day-1 aha on Today,
- * or in Me).
+ * the session once dismissed. Lives in Today's quieter secondary content.
  */
 
+import { DeviceMobileIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { Plus, X } from "lucide-react";
-import { Pip } from "@/components/pip/pip";
-import { Button, Card, IconButton } from "@/components/ui";
+import { Button, IconButton, Panel } from "@/components/ds";
 import { INSTALL_DISMISSED_KEY, useBeforeInstallPrompt } from "@/lib/pwa";
 import { track } from "@/lib/track";
 
@@ -44,7 +42,7 @@ export function InstallCard() {
     try {
       window.sessionStorage.setItem(INSTALL_DISMISSED_KEY, "1");
     } catch {
-      /* session storage blocked — hidden for this mount only */
+      /* session storage blocked: hidden for this mount only */
     }
   };
 
@@ -56,24 +54,30 @@ export function InstallCard() {
   };
 
   return (
-    <Card tone="paper" className="relative animate-rise p-4" data-testid="install-card">
-      <IconButton label="Not now" size={44} tone="ghost" className="absolute right-1.5 top-1.5" onClick={() => { track("install_dismissed", { via: "x" }); dismissForSession(); }}>
-        <X className="h-4 w-4" aria-hidden />
+    <Panel as="section" className="relative animate-enter" aria-label="Install TinyTable" data-testid="install-card">
+      <IconButton
+        label="Not now"
+       
+        className="absolute right-2 top-2"
+        onClick={() => {
+          track("install_dismissed", { via: "x" });
+          dismissForSession();
+        }}
+      >
+        <XIcon size={16} weight="bold" aria-hidden />
       </IconButton>
       <div className="flex items-start gap-3 pr-9">
-        <Pip mood="wave" size={44} className="shrink-0" />
+        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sunken text-fg-muted">
+          <DeviceMobileIcon size={22} />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[16px] font-bold leading-snug tracking-tight text-cocoa">
-            Keep TinyTable on your home screen
-          </p>
-          <p className="mt-1 text-[13px] leading-relaxed text-cocoa-soft">
-            Opens full-screen and works offline at the table — even on flaky Wi-Fi.
-          </p>
-          <Button variant="ink" className="mt-3" icon={<Plus />} onClick={add}>
+          <p className="t-body-strong text-fg">Keep TinyTable on your home screen</p>
+          <p className="t-footnote mt-0.5 text-fg-subtle">Opens full screen and works offline at the table, even on flaky Wi-Fi.</p>
+          <Button variant="tonal" className="mt-3" icon={<PlusIcon size={16} weight="bold" aria-hidden />} onClick={add}>
             Add to Home screen
           </Button>
         </div>
       </div>
-    </Card>
+    </Panel>
   );
 }

@@ -67,7 +67,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("Explore library — filters", () => {
+describe("Explore library: filters", () => {
   it("shows the whole (unrestricted) library by default", () => {
     mount();
     expect(cardLinks().length).toBeGreaterThan(10);
@@ -91,9 +91,9 @@ describe("Explore library — filters", () => {
     expect(shows("Peanut butter oatmeal (first peanut taste)")).toBe(false); // breakfast-only
   });
 
-  it("applies the ≤ 15 min quick filter", () => {
+  it("applies the 15-minute quick filter", () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "≤ 15 min" }));
+    fireEvent.click(screen.getByRole("button", { name: "15 min or less" }));
     expect(shows("Pear & spinach smooth purée")).toBe(true); // 5 + 8 min
     expect(shows("Roasted sweet potato purée")).toBe(false); // 5 + 40 min
   });
@@ -107,7 +107,7 @@ describe("Explore library — filters", () => {
 
   it("searches by recipe or ingredient name", () => {
     mount();
-    fireEvent.change(screen.getByPlaceholderText(/search recipes/i), {
+    fireEvent.change(screen.getByLabelText("Search recipes"), {
       target: { value: "peanut butter oatmeal" },
     });
     expect(shows("Peanut butter oatmeal (first peanut taste)")).toBe(true);
@@ -115,13 +115,14 @@ describe("Explore library — filters", () => {
   });
 });
 
-describe("Explore — deep-linked lookup (?q=)", () => {
+describe("Explore: deep-linked lookup (?q=)", () => {
   it("prefills the lookup from the param and then cleans the URL", () => {
     searchParams.value = new URLSearchParams("q=Strawberries");
     mount();
-    const input = screen.getByLabelText(/can baby eat/i);
+    const input = screen.getByLabelText(/can milo eat/i);
     expect(input).toHaveValue("Strawberries");
-    expect(screen.getByRole("button", { name: /ask about strawberries/i })).toBeInTheDocument();
+    // The match already carries Milo's verdict before any tap.
+    expect(screen.getByRole("button", { name: /ask about strawberries: yes, from 6 months/i })).toBeInTheDocument();
     // read once on mount, then the param is dropped
     expect(replace).toHaveBeenCalledWith("/explore", { scroll: false });
     expect(replace).toHaveBeenCalledTimes(1);
@@ -130,14 +131,14 @@ describe("Explore — deep-linked lookup (?q=)", () => {
   it("leaves the URL alone when there is no param", () => {
     mount();
     expect(replace).not.toHaveBeenCalled();
-    expect(screen.getByLabelText(/can baby eat/i)).toHaveValue("");
+    expect(screen.getByLabelText(/can milo eat/i)).toHaveValue("");
   });
 });
 
-describe("Explore library — empty state (FR-08 AC5)", () => {
+describe("Explore library: empty state (FR-08 AC5)", () => {
   it("hints to loosen filters and offers to clear them", () => {
     mount();
-    fireEvent.change(screen.getByPlaceholderText(/search recipes/i), {
+    fireEvent.change(screen.getByLabelText("Search recipes"), {
       target: { value: "zzzz" },
     });
     expect(cardLinks()).toHaveLength(0);
@@ -146,5 +147,39 @@ describe("Explore library — empty state (FR-08 AC5)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(cardLinks().length).toBeGreaterThan(10);
+  });
+});
+
+describe("Explore: pantry entry and saved filter", () => {
+  it("links to the pantry with the on-hand count", () => {
+    window.localStorage.setItem(
+      "tinytable.state.v2",
+      JSON.stringify({ ...initialState(), profile, pantryFoodIds: ["banana", "oats"] }),
+    );
+    render(
+      <AppStateProvider>
+        <ExploreScreen />
+      </AppStateProvider>,
+    );
+    const row = screen.getByRole("link", { name: /cook from what you have/i });
+    expect(row).toHaveAttribute("href", "/pantry");
+    expect(row).toHaveTextContent("2 foods in your pantry");
+  });
+
+  it("offers a Saved chip only when there are saved recipes, and it narrows to them", () => {
+    mount();
+    expect(screen.queryByRole("button", { name: "Saved" })).toBeNull();
+    cleanup();
+    window.localStorage.setItem(
+      "tinytable.state.v2",
+      JSON.stringify({ ...initialState(), profile, savedRecipeIds: ["sweet-potato-puree"] }),
+    );
+    render(
+      <AppStateProvider>
+        <ExploreScreen />
+      </AppStateProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Saved" }));
+    expect(cardLinks().map((a) => a.getAttribute("href"))).toEqual(["/recipes/sweet-potato-puree"]);
   });
 });

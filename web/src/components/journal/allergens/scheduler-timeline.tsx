@@ -1,17 +1,18 @@
-import { Lock } from "lucide-react";
-import { buildScheduler, nextToIntroduce } from "@/lib/domain/allergens";
+"use client";
+
+import { LockSimpleIcon } from "@phosphor-icons/react";
+import { buildScheduler, nextToIntroduce, type SchedulerDay } from "@/lib/domain/allergens";
 import type { AllergenExposure, AllergenGroup } from "@/lib/domain/types";
 import { localIsoDate } from "@/lib/domain/tracking";
-import { formatDateShort } from "@/lib/format";
-import { Button, Chip, SectionTitle } from "@/components/ui";
-import { shortAllergenLabel } from "./allergen-grid";
-
-const label = shortAllergenLabel;
+import { weekdayShort } from "@/lib/format";
+import { Badge, Button, SectionHeader, cn } from "@/components/ds";
+import { shortAllergenLabel as label } from "./allergen-grid";
 
 /**
- * Pro: a 14-day introduction timeline (US-26) — one new group per available
- * day in priority order plus maintenance servings for cleared groups. Free
- * users see the first days, a blurred preview and the way to Pro.
+ * Pro: a 14-day introduction timeline (US-26), one new group per available
+ * day in priority order (the pediatrician's order when set) plus
+ * maintenance servings for cleared groups. Free users see the first days,
+ * a blurred preview and the way to Pro. Tracking itself is always free.
  */
 export function SchedulerTimeline({
   exposures,
@@ -32,28 +33,28 @@ export function SchedulerTimeline({
   const hasPending = nextToIntroduce(exposures, avoid) !== null;
   const visible = isPro ? days : days.slice(0, 3);
 
-  const row = (d: (typeof days)[number]) => {
-    const [, , dd] = d.date.split("-");
+  const row = (d: SchedulerDay) => {
+    const dd = Number(d.date.split("-")[2]);
+    const isToday = d.date === today;
     return (
-      <li key={d.date} className="flex min-h-[52px] items-center gap-3 py-2">
-        <span className="flex w-11 shrink-0 flex-col items-center">
-          <span className="kicker leading-none text-cocoa-faint">{formatDateShort(d.date).split(",")[0]}</span>
-          <span className="nums mt-1 font-display text-[18px] font-extrabold leading-none text-cocoa">{Number(dd)}</span>
+      <li key={d.date} className="flex min-h-14 items-center gap-3 px-4 py-2">
+        <span className="flex w-10 shrink-0 flex-col items-center">
+          <span className={cn("t-caption leading-none", isToday ? "font-semibold text-brand" : "text-fg-subtle")}>
+            {isToday ? "Today" : weekdayShort(d.date)}
+          </span>
+          <span className="tabular mt-1 font-heading text-[18px] font-semibold leading-none text-fg">{dd}</span>
         </span>
-        <span
-          aria-hidden
-          className={"h-2.5 w-2.5 shrink-0 rounded-full " + (d.introduce ? "bg-lilac-deep" : "bg-cocoa/15")}
-        />
+        <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", d.introduce ? "bg-brand" : "bg-fg/15")} />
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           {d.introduce ? (
-            <span className="font-display text-[15px] font-bold text-lilac-deep">New: {label(d.introduce)}</span>
+            <span className="t-body-strong text-fg">New: {label(d.introduce)}</span>
           ) : (
-            <span className="text-[13px] font-semibold text-cocoa-faint">{hasPending ? "watch day" : "—"}</span>
+            <span className="t-callout text-fg-subtle">{hasPending ? "Watch day" : "No new group"}</span>
           )}
           {d.maintenance.map((g, i) => (
-            <Chip key={g + i} tone="mint">
-              keep: {label(g).toLowerCase()}
-            </Chip>
+            <Badge key={g + i} tone="brand">
+              Keep: {label(g).toLowerCase()}
+            </Badge>
           ))}
         </span>
       </li>
@@ -62,27 +63,28 @@ export function SchedulerTimeline({
 
   return (
     <section aria-labelledby="scheduler-heading">
-      <SectionTitle kicker="Two weeks ahead" action={!isPro ? <Chip tone="butter">Pro</Chip> : undefined}>
-        <span id="scheduler-heading">14-day introduction plan</span>
-      </SectionTitle>
-      <div className="rounded-card bg-paper px-4 py-2 shadow-card" data-testid="scheduler">
-        <ul className="flex flex-col divide-y divide-line">{visible.map(row)}</ul>
+      <div className="flex items-start justify-between gap-3">
+        <SectionHeader id="scheduler-heading" title="14-day introduction plan" description="Two weeks ahead, one new group at a time" />
+        {!isPro ? <Badge tone="warn" className="mt-1">Pro</Badge> : null}
+      </div>
+      <div className="overflow-hidden rounded-panel bg-surface shadow-raised" data-testid="scheduler">
+        <ul className="divide-y divide-hairline">{visible.map(row)}</ul>
         {!isPro ? (
           <>
             <div className="relative">
-              <ul className="flex select-none flex-col divide-y divide-line border-t border-line blur-[3px]" aria-hidden>
+              <ul className="pointer-events-none select-none divide-y divide-hairline border-t border-hairline blur-[3px]" aria-hidden>
                 {days.slice(3, 6).map(row)}
               </ul>
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-paper/60">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-cream">
-                  <Lock className="h-4 w-4" aria-hidden />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface/70">
+                <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-fg">
+                  <LockSimpleIcon size={18} weight="bold" />
                 </span>
-                <Button variant="ink" onClick={onUnlock}>
+                <Button variant="secondary" onClick={onUnlock}>
                   Unlock with Pro
                 </Button>
               </div>
             </div>
-            <p className="pb-2 pt-1 text-[13px] text-cocoa-soft">
+            <p className="t-footnote border-t border-hairline px-4 py-3 text-fg-subtle">
               One new group every other day, with cleared groups kept in rotation. Tracking stays free.
             </p>
           </>
