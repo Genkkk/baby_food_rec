@@ -12,7 +12,7 @@ import { useMemo, useState } from "react";
 import { MealArt } from "@/components/food-art/meal-art";
 import { FoodArt } from "@/components/food-art/food-art";
 import { PipBubble } from "@/components/pip/pip-bubble";
-import { Button, Card, CardTitle, Chip, IconButton, SectionTitle, Sheet } from "@/components/ui";
+import { Button, Card, CardTitle, Chip, IconButton, SectionTitle, Sheet, Plate } from "@/components/ui";
 import type { BatchItem, FreezerPortion, ReheatHint } from "@/lib/domain/week";
 import { batchChecklist } from "@/lib/domain/week";
 import { track } from "@/lib/track";
@@ -62,15 +62,17 @@ export function BatchSession({ queue, frozen, hints, onFreeze }: BatchSessionPro
   return (
     <>
       {top.length > 0 ? (
-        <Card tone="butter" className="mt-5 p-4">
+        <Card tone="butter" className="mt-8 overflow-hidden p-5">
           <CardTitle sub="Sunday batch session">Cook once, eat three times</CardTitle>
           <p className="mt-1.5 text-[14px] leading-relaxed text-cocoa-soft">
             {top.length} recipes from this week batch-cook well. One shop, one afternoon, and the freezer covers the busy nights.
           </p>
-          <ul className="stagger mt-3 space-y-2">
+          <ul className="stagger mt-4 space-y-3">
             {top.map((b) => (
               <li key={b.recipeId} className="flex items-center gap-3">
-                <MealArt recipeId={b.recipeId} size={44} />
+                <Plate size={52}>
+                  <MealArt recipeId={b.recipeId} size={40} onPlate />
+                </Plate>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-bold text-cocoa">{b.name}</p>
                   <p className="text-[12px] text-cocoa-soft">
@@ -81,19 +83,19 @@ export function BatchSession({ queue, frozen, hints, onFreeze }: BatchSessionPro
               </li>
             ))}
           </ul>
-          <div className="mt-3">
-            <Button onClick={start}>Start batch session</Button>
+          <div className="mt-4">
+            <Button variant="ink" onClick={start}>Start batch session</Button>
           </div>
         </Card>
       ) : null}
 
       {frozen.length > 0 || hints.length > 0 ? (
-        <section className="mt-5" aria-label="Freezer">
+        <section className="mt-9" aria-label="Freezer">
           <SectionTitle>Freezer</SectionTitle>
           <ul className="mt-2 flex flex-wrap gap-2">
             {frozen.map((f) => (
-              <li key={f.recipeId} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-line bg-paper pl-1 pr-3 text-[13px] font-bold text-cocoa">
-                <MealArt recipeId={f.recipeId} size={30} />
+              <li key={f.recipeId} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-sky-soft pl-1 pr-3.5 text-[13px] font-bold text-cocoa">
+                <Plate size={36} tone="sky"><MealArt recipeId={f.recipeId} size={28} onPlate /></Plate>
                 <span className="max-w-[9rem] truncate">{f.name}</span>
                 <span className="text-[12px] text-cocoa-faint">×{f.portions}</span>
               </li>
@@ -114,7 +116,7 @@ export function BatchSession({ queue, frozen, hints, onFreeze }: BatchSessionPro
           <div>
             <h3 className="font-display text-[17px] font-bold text-cocoa">You’ll need</h3>
             <p className="text-[12px] text-cocoa-soft">All three recipes, combined. Tap to check off.</p>
-            <ul className="mt-2 divide-y-2 divide-line/60">
+            <ul className="mt-2 divide-y divide-line">
               {checklist.map((ing) => {
                 const on = ticked.includes(ing.foodId);
                 return (
@@ -147,9 +149,9 @@ export function BatchSession({ queue, frozen, hints, onFreeze }: BatchSessionPro
                 const n = portions[b.recipeId] ?? b.servingsPerBatch;
                 const frozenNow = frozen.find((f) => f.recipeId === b.recipeId)?.portions ?? 0;
                 return (
-                  <li key={b.recipeId} className="rounded-card border-2 border-line bg-paper p-3">
+                  <li key={b.recipeId} className="rounded-card bg-paper p-4 shadow-card">
                     <div className="flex items-center gap-3">
-                      <MealArt recipeId={b.recipeId} size={40} />
+                      <Plate size={48}><MealArt recipeId={b.recipeId} size={38} onPlate /></Plate>
                       <div className="min-w-0 flex-1">
                         <Link href={"/cook/" + b.recipeId} className="block truncate text-[14px] font-bold text-cocoa hover:text-peach-deep">
                           Cook {b.name} →
@@ -169,7 +171,6 @@ export function BatchSession({ queue, frozen, hints, onFreeze }: BatchSessionPro
                       </IconButton>
                       <Button
                         variant="mint"
-                        size="sm"
                         className="ml-auto"
                         onClick={() => {
                           onFreeze(b.recipeId, n);

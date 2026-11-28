@@ -10,7 +10,7 @@ import Link from "next/link";
 import { RECIPES } from "@/data/recipes";
 import { FoodArt } from "@/components/food-art/food-art";
 import { FOOD_INDEX } from "@/components/explore/lookup-engine";
-import { Card, CardTitle } from "@/components/ui";
+import { Card, CardTitle, Plate } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
 import { slotLabel } from "@/lib/format";
 import { localIsoDate } from "@/lib/domain/tracking";
@@ -23,8 +23,8 @@ export function ShoppingGap() {
 
   if (!plan) {
     return (
-      <Card tone="cream" className="p-4">
-        <p className="text-[13px] leading-relaxed text-cocoa-soft">
+      <Card tone="creamDeep" className="p-4">
+        <p className="text-[14px] leading-relaxed text-cocoa-soft">
           Once today&rsquo;s table is set, I&rsquo;ll list anything you&rsquo;re missing.{" "}
           <Link href="/today" className="font-bold text-peach-deep underline underline-offset-2">
             Set today&rsquo;s plan
@@ -51,8 +51,9 @@ export function ShoppingGap() {
 
   if (missing.size === 0) {
     return (
-      <Card tone="mint" className="p-4">
-        <p className="text-[13px] font-bold text-mint-deep">
+      <Card tone="mint" className="flex items-center gap-3 p-4">
+        <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-mint-deep" />
+        <p className="text-[14px] font-bold text-mint-deep">
           You have everything for today&rsquo;s plan ✓
         </p>
       </Card>
@@ -61,16 +62,18 @@ export function ShoppingGap() {
 
   const entries = [...missing.entries()];
   return (
-    <Card className="p-4">
+    <Card className="px-5 pb-2 pt-4">
       <CardTitle sub={entries.length === 1 ? "1 thing" : entries.length + " things"}>
         Missing for today
       </CardTitle>
-      <ul className="mt-3 divide-y-2 divide-line">
+      <ul className="mt-2 divide-y divide-line">
         {entries.map(([foodId, slots]) => (
-          <li key={foodId} className="flex items-center gap-3 py-2">
-            <FoodArt id={foodId} size={28} className="shrink-0" />
-            <span className="min-w-0 flex-1 text-[14px] font-bold text-cocoa">{foodName(foodId)}</span>
-            <span className="text-right text-[12px] text-cocoa-soft">for {joinSlots(slots)}</span>
+          <li key={foodId} className="flex min-h-14 items-center gap-3 py-2">
+            <Plate size={40} tone="paper">
+              <FoodArt id={foodId} size={30} />
+            </Plate>
+            <span className="min-w-0 flex-1 text-[15px] font-bold text-cocoa">{foodName(foodId)}</span>
+            <span className="text-right text-[13px] text-cocoa-soft">for {joinSlots(slots)}</span>
           </li>
         ))}
       </ul>

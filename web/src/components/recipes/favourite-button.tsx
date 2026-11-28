@@ -9,7 +9,7 @@
 import { Heart } from "lucide-react";
 import { useState } from "react";
 import { PaywallSheet } from "@/components/pricing/pricing-sheet";
-import { IconButton, Sticker } from "@/components/ui";
+import { IconButton } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
 
 export function FavouriteButton({ recipeId }: { recipeId: string }) {
@@ -35,9 +35,9 @@ export function FavouriteButton({ recipeId }: { recipeId: string }) {
         <Heart className={saved ? "h-5 w-5 fill-current" : "h-5 w-5"} aria-hidden />
       </IconButton>
       {!app.isPro ? (
-        <Sticker tone="lilac" rotate={3} className="absolute -right-3 -top-2 origin-center scale-90">
+        <span className="pointer-events-none absolute -right-1 -top-1 rounded-full bg-ink px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-butter">
           Pro
-        </Sticker>
+        </span>
       ) : null}
       <PaywallSheet
         open={paywall}

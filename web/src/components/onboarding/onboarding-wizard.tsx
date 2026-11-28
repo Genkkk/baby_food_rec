@@ -7,13 +7,10 @@
  * show its own education state.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Pip } from "@/components/pip/pip";
-import { PipBubble } from "@/components/pip/pip-bubble";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { ProgressBar } from "@/components/ui/controls";
+import { Button, IconButton } from "@/components/ui/button";
 import { SourceLine } from "@/components/source-badge";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
@@ -88,159 +85,193 @@ export function OnboardingWizard() {
 
   if (showEducation) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6">
-        <header className="mb-4">
-          <ProgressBar value={1 / STEP_TITLES.length} label="Onboarding progress" />
-          <p className="nums mt-1.5 text-center text-[12px] font-bold text-cocoa-faint">
-            Step 1 of {STEP_TITLES.length}
-          </p>
-        </header>
-
-        <PipBubble mood="happy" size={64}>
-          Milk is the whole menu right now — and that&apos;s exactly right.
-        </PipBubble>
-
-        <h1 className="mt-4 font-display text-[24px] font-extrabold leading-tight tracking-tight text-cocoa">
-          Not quite at the table yet
-        </h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-cocoa-soft">
-          Most babies start first foods around 6 months, when a few readiness signs show up
-          together:
+      <Frame
+        step={0}
+        onBack={() => setShowEducation(false)}
+        pip={<>Milk is the whole menu right now, and that&apos;s exactly right.</>}
+        mood="happy"
+        title="Not quite at the table yet"
+        footer={
+          <>
+            <Button size="lg" full disabled={!consent} onClick={finish}>
+              {consent ? "Finish" : "I agree"}
+            </Button>
+            <Button variant="ghost" onClick={() => setShowEducation(false)}>
+              Change birthday
+            </Button>
+          </>
+        }
+      >
+        <p className="text-[16px] leading-relaxed text-cocoa-soft">
+          Most babies start first foods around 6 months, when a few readiness signs show up together:
         </p>
-
-        <Card className="mt-4 p-4">
-          <ul className="flex flex-col gap-2">
-            {READINESS_SIGNS.map((sign) => (
-              <li
-                key={sign}
-                className="flex min-h-11 items-center gap-3 rounded-input bg-cream px-3 text-[14px] font-bold text-cocoa"
-              >
-                <span aria-hidden className="font-display text-[16px] font-extrabold text-mint-deep">
-                  ✓
-                </span>
-                {sign}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3">
-            <SourceLine sources={["WHO", "AAP"]}>
-              Until then, breast milk or formula covers everything a baby needs.
-            </SourceLine>
-          </div>
-        </Card>
-
-        <p className="mt-4 text-[13px] leading-relaxed text-cocoa-soft">
-          Finish setting the table anyway — Pip will keep the library and the &ldquo;can baby
-          eat X?&rdquo; lookup ready, and start planning when the time comes.
+        <ol className="mt-5 overflow-hidden rounded-card bg-paper shadow-card">
+          {READINESS_SIGNS.map((sign, i) => (
+            <li key={sign} className="flex min-h-14 items-center gap-4 border-b border-line px-4 last:border-b-0">
+              <span aria-hidden className="nums flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint-soft font-display text-[15px] font-extrabold text-mint-deep">
+                {i + 1}
+              </span>
+              <span className="text-[16px] font-semibold text-cocoa">{sign}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4 rounded-card bg-mint-soft p-4">
+          <SourceLine sources={["WHO", "AAP"]}>
+            Until then, breast milk or formula covers everything a baby needs.
+          </SourceLine>
+        </div>
+        <p className="mt-5 text-[14px] leading-relaxed text-cocoa-soft">
+          Finish setting the table anyway. Pip will keep the library and the &ldquo;can baby eat X?&rdquo;
+          lookup ready, and start planning when the time comes.
         </p>
-
-        <div className="mt-4">
+        <div className="mt-5">
           <ConsentCheck checked={consent} onChange={setConsent} />
         </div>
+      </Frame>
+    );
+  }
 
-        <div className="mt-auto flex flex-col gap-2 pt-6">
-          <Button size="lg" full disabled={!consent} onClick={finish}>
-            {consent ? "Finish" : "I agree"}
+  if (step === 0) {
+    return (
+      <Frame
+        step={0}
+        pip={<>Hi! I&apos;m Pip. I&apos;ll help set the table.</>}
+        mood="excited"
+        title="Who's at the table?"
+        footer={
+          <Button size="lg" full disabled={!step1Valid} onClick={nextFromStep1}>
+            Next
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => setShowEducation(false)}>
-            Change birthday
-          </Button>
-        </div>
-      </div>
+        }
+      >
+        <BabyBasicsFields value={basics} onChange={setBasics} attempted={attempted} />
+      </Frame>
+    );
+  }
+
+  if (step === 1) {
+    return (
+      <Frame
+        step={1}
+        onBack={() => setStep(0)}
+        pip={<>Skip what you&apos;re not sure about. The defaults are lovely.</>}
+        mood="happy"
+        title="Any food rules?"
+        footer={
+          <>
+            <Button size="lg" full onClick={() => setStep(2)}>
+              Next
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setRules(DEFAULT_FOOD_RULES);
+                setStep(2);
+              }}
+            >
+              Skip, use defaults
+            </Button>
+          </>
+        }
+      >
+        <FoodRulesFields value={rules} onChange={setRules} />
+      </Frame>
     );
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6">
-      <header className="mb-4">
-        <ProgressBar value={(step + 1) / STEP_TITLES.length} label="Onboarding progress" />
-        <p className="nums mt-1.5 text-center text-[12px] font-bold text-cocoa-faint">
-          Step {step + 1} of {STEP_TITLES.length}
-        </p>
+    <Frame
+      step={2}
+      onBack={() => setStep(1)}
+      pip={<>Last bit: how I measure, and one important line.</>}
+      mood="happy"
+      title="Units + consent"
+      footer={
+        <Button size="lg" full disabled={!consent} onClick={finish}>
+          {consent ? "Set the table" : "I agree"}
+        </Button>
+      }
+    >
+      <h2 className="mb-3 font-display text-[19px] font-bold text-cocoa">Measure in</h2>
+      <UnitsPicker value={units} onChange={setUnits} />
+      <h2 className="mb-3 mt-8 font-display text-[19px] font-bold text-cocoa">One important line</h2>
+      <ConsentCheck checked={consent} onChange={setConsent} />
+    </Frame>
+  );
+}
+
+/** A full-screen onboarding step: progress, Pip as host, a large title, content, a pinned footer. */
+function Frame({
+  step,
+  onBack,
+  pip,
+  mood,
+  title,
+  footer,
+  children,
+}: {
+  step: number;
+  onBack?: () => void;
+  pip: ReactNode;
+  mood: "happy" | "excited";
+  title: string;
+  footer: ReactNode;
+  children: ReactNode;
+}) {
+  const total = STEP_TITLES.length;
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5">
+      <header className="flex h-16 items-center gap-3">
+        {onBack ? (
+          <IconButton label="Back" tone="ghost" onClick={onBack} className="-ml-2">
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </IconButton>
+        ) : (
+          <span className="h-11 w-9" aria-hidden />
+        )}
+        <div
+          role="progressbar"
+          aria-label="Onboarding progress"
+          aria-valuemin={1}
+          aria-valuemax={total}
+          aria-valuenow={step + 1}
+          className="flex flex-1 gap-1.5"
+        >
+          {STEP_TITLES.map((t, i) => (
+            <span
+              key={t}
+              className={
+                "h-1.5 flex-1 rounded-full transition-colors duration-300 " + (i <= step ? "bg-peach" : "bg-cocoa/10")
+              }
+            />
+          ))}
+        </div>
+        <span className="nums w-9 text-right text-[13px] font-bold text-cocoa-faint">
+          {step + 1}/{total}
+        </span>
       </header>
 
-      {step === 0 ? (
-        <>
-          <PipBubble mood="excited" size={64}>
-            Hi! I&apos;m Pip — I&apos;ll help set the table.
-          </PipBubble>
-          <h1 className="mt-4 font-display text-[24px] font-extrabold leading-tight tracking-tight text-cocoa">
-            Who&apos;s at the table?
-          </h1>
-          <Card className="mt-4 p-5">
-            <BabyBasicsFields value={basics} onChange={setBasics} attempted={attempted} />
-          </Card>
-          <div className="mt-auto flex flex-col gap-2 pt-6">
-            <Button size="lg" full disabled={!step1Valid} onClick={nextFromStep1}>
-              Next
-            </Button>
-          </div>
-        </>
-      ) : step === 1 ? (
-        <>
-          <PipBubble mood="happy" size={64}>
-            Any food rules? Skip what you&apos;re not sure about — defaults are lovely.
-          </PipBubble>
-          <h1 className="mt-4 font-display text-[24px] font-extrabold leading-tight tracking-tight text-cocoa">
-            Any food rules?
-          </h1>
-          <Card className="mt-4 p-5">
-            <FoodRulesFields value={rules} onChange={setRules} />
-          </Card>
-          <div className="mt-auto flex flex-col gap-2 pt-6">
-            <Button size="lg" full onClick={() => setStep(2)}>
-              Next
-            </Button>
-            <div className="flex items-center justify-between">
-              <Button variant="ghost" size="sm" onClick={() => setStep(0)}>
-                Back
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setRules(DEFAULT_FOOD_RULES);
-                  setStep(2);
-                }}
-              >
-                Skip — use defaults
-              </Button>
-            </div>
-          </div>
-        </>
-      ) : (
-        <>
-          <PipBubble mood="happy" size={64}>
-            Last bit — how Pip measures, and one important line.
-          </PipBubble>
-          <h1 className="mt-4 font-display text-[24px] font-extrabold leading-tight tracking-tight text-cocoa">
-            Units + consent
-          </h1>
-          <Card className="mt-4 flex flex-col gap-4 p-5">
-            <UnitsPicker value={units} onChange={setUnits} />
-            <ConsentCheck checked={consent} onChange={setConsent} />
-          </Card>
-          <div className="mt-auto flex flex-col gap-2 pt-6">
-            <Button size="lg" full disabled={!consent} onClick={finish}>
-              {consent ? "Set the table" : "I agree"}
-            </Button>
-            <div className="flex items-center justify-between">
-              <Button variant="ghost" size="sm" onClick={() => setStep(1)}>
-                Back
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setUnits("us");
-                }}
-              >
-                Skip — use defaults
-              </Button>
-            </div>
-          </div>
-        </>
-      )}
+      <main id="main" key={title} className="flex flex-1 flex-col pb-6 pt-4 animate-rise">
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-butter">
+            <Pip mood={mood} size={40} />
+          </span>
+          <p className="font-display text-[16px] font-semibold leading-snug text-cocoa-soft">{pip}</p>
+        </div>
+        <p className="kicker mt-8 text-cocoa-faint">
+          Step {step + 1} of {total}
+        </p>
+        <h1 className="mt-1.5 font-display text-[40px] font-extrabold leading-[1] tracking-[-0.03em] text-cocoa">
+          {title}
+        </h1>
+        <div className="mt-7">{children}</div>
+      </main>
+
+      <div className="sticky bottom-0 -mx-5 mt-auto flex flex-col gap-1 bg-gradient-to-t from-oat from-70% to-transparent px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6">
+        {footer}
+      </div>
     </div>
   );
 }

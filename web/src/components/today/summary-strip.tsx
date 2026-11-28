@@ -1,13 +1,13 @@
 /**
- * SummaryStrip — the day-at-a-glance chip row under the header (brief §4.1):
- * meals planned, iron-rich count, the first-taste sticker and, for free
- * users who used today’s plan, the honest quota chip.
+ * SummaryStrip — the day at a glance, set as one centred line of facts under
+ * the day arc (spec v4 §6): meals planned, iron-rich count, the first-taste
+ * label and, for free users who used today’s plan, the honest quota note.
  */
 
 "use client";
 
 import { RECIPES } from "@/data/recipes";
-import { Sticker, Chip } from "@/components/ui";
+import { Sticker } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
 import { SLOT_ORDER, type DayPlan } from "@/lib/domain/types";
 import { isIronRichRecipe, shortAllergen } from "./meal-facts";
@@ -25,22 +25,25 @@ export function SummaryStrip({ plan }: { plan: DayPlan | null }) {
   const firstTaste = picks.find((p) => p.introducesAllergen)?.introducesAllergen ?? null;
 
   return (
-    <div className="mt-3">
+    <div className="mt-1">
       <h2 className="sr-only">Today at a glance</h2>
-      <div className="flex flex-wrap items-center gap-2">
-      <Chip tone="paper">
-        <span className="nums">{picks.length}</span> meals planned
-      </Chip>
-      {ironCount > 0 ? (
-        <Chip tone="peach">
-          <span className="nums">{ironCount}</span> iron-rich
-        </Chip>
-      ) : null}
-      {firstTaste ? <Sticker tone="lilac">First {shortAllergen(firstTaste)} taste</Sticker> : null}
-      {!isPro && usageLeftToday <= 0 ? (
-          <Chip tone="paper">Daily free plan used — resets at midnight</Chip>
+      <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[13px] font-bold text-cocoa-soft">
+        <span>
+          <span className="nums text-cocoa">{picks.length}</span> meals planned
+        </span>
+        {ironCount > 0 ? (
+          <>
+            <span aria-hidden className="text-cocoa-faint">·</span>
+            <span>
+              <span className="nums text-peach-deep">{ironCount}</span> iron-rich
+            </span>
+          </>
         ) : null}
-      </div>
+        {firstTaste ? <Sticker tone="lilac">First {shortAllergen(firstTaste)} taste</Sticker> : null}
+      </p>
+      {!isPro && usageLeftToday <= 0 ? (
+        <p className="mt-1.5 text-center text-[12px] font-semibold text-cocoa-faint">Daily free plan used — resets at midnight</p>
+      ) : null}
     </div>
   );
 }

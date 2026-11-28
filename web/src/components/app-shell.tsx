@@ -68,6 +68,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { state } = useApp();
   const babyName = state.profile?.name?.trim();
+  // Cook mode is a full-screen "stove" room: the shell chrome steps aside (and leaves the a11y tree).
+  const immersive = pathname.startsWith("/cook");
   const moodByHour = () => {
     const h = new Date().getHours();
     return h >= 19 || h < 6 ? "sleepy" : h < 12 ? "wave" : "happy";
@@ -75,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="relative z-30">
+      <header className="relative z-30" hidden={immersive}>
         <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-3 px-5">
           <Link href="/today" aria-label="TinyTable home" className="flex min-h-11 items-center">
             <Logo />
@@ -102,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {babyName ? (
               <Link
                 href="/me"
-                className="flex h-10 items-center gap-2 rounded-full bg-paper pl-1 pr-3.5 shadow-card md:hidden"
+                className="flex h-11 items-center gap-2 rounded-full bg-paper pl-1.5 pr-3.5 shadow-card md:hidden"
                 aria-label={"Profile for " + babyName}
               >
                 <span
@@ -134,6 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       <nav
+        hidden={immersive}
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
         aria-label="Main"
       >

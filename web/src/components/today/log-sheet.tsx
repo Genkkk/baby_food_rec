@@ -23,7 +23,7 @@ import { track } from "@/lib/track";
 import { foodsInRecipe } from "@/lib/domain/tracking";
 import { ALLERGEN_LABELS, type AllergenGroup, type LogAmount, type LogSlot } from "@/lib/domain/types";
 import { LOG_FACE_LABELS, formatDateShort, recipeName, slotLabel } from "@/lib/format";
-import { AMOUNT_TONE, shortAllergen } from "./meal-facts";
+import { shortAllergen } from "./meal-facts";
 
 const AMOUNTS: readonly LogAmount[] = ["loved", "some", "none"];
 
@@ -167,14 +167,13 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
             </PipBubble>
           </div>
           {candidateGroup && markedGroup !== candidateGroup ? (
-            <div className="mt-3 rounded-2xl border-2 border-berry bg-paper p-3">
+            <div className="mt-3 rounded-2xl bg-berry-soft p-4">
               <p className="text-[14px] font-bold text-cocoa">
                 Mark {shortAllergen(candidateGroup)} as reacted? Every plan will skip it until you clear it.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button
                   variant="berry"
-                  size="sm"
                   onClick={() => {
                     track("reaction_marked", { group: candidateGroup });
                     markReacted(candidateGroup, reactionNote.trim() || undefined);
@@ -228,7 +227,7 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
           )}
 
           {firstTaste && !alreadyLogged ? (
-            <div className="mb-3 rounded-input border-2 border-lilac bg-lilac-soft px-3 py-2">
+            <div className="mb-3 rounded-2xl bg-lilac-soft px-3.5 py-2.5">
               <p className="text-[12px] font-bold leading-snug text-lilac-deep">
                 First {shortAllergen(firstTaste)} taste — serve early in the day and watch for any
                 reaction over the next 2 days ({ALLERGEN_LABELS[firstTaste]}).
@@ -239,7 +238,6 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
           <div className="grid grid-cols-3 gap-2" role="group" aria-label="How much did they eat?">
             {AMOUNTS.map((a) => {
               const active = amount === a;
-              const t = AMOUNT_TONE[a];
               const softBg = a === "loved" ? "bg-berry-soft" : a === "some" ? "bg-butter-soft" : "bg-sky-soft";
               return (
                 <button
@@ -250,8 +248,8 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
                   disabled={phase === "saved"}
                   onClick={() => setAmount(a)}
                   className={
-                    "flex min-h-11 flex-col items-center gap-1.5 rounded-2xl border-2 px-1 py-3 transition-colors " +
-                    (active ? t.border + " " + softBg : "border-line bg-cream hover:border-line-strong")
+                    "flex min-h-11 flex-col items-center gap-1.5 rounded-3xl px-1 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] " +
+                    (active ? softBg + " ring-2 ring-inset ring-cocoa" : "bg-cream hover:bg-cream-deep")
                   }
                 >
                   <LogFace amount={a} size={44} />
@@ -270,7 +268,7 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
           </div>
 
           {reaction ? (
-            <div className="mt-3 rounded-input border-2 border-berry bg-berry-soft/60 p-3">
+            <div className="mt-3 rounded-2xl bg-berry-soft p-4">
               <p className="text-[13px] font-bold leading-relaxed text-berry-deep">{EMERGENCY_COPY}</p>
               <div className="mt-2">
                 <SourceLine sources={["AAP"]}>Severe reaction guidance</SourceLine>

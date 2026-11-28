@@ -19,14 +19,14 @@ export function ConsentCheck({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-input border-2 border-line bg-paper p-3.5 transition-colors hover:border-line-strong">
+    <label className="flex cursor-pointer items-start gap-3.5 rounded-card bg-paper p-4 shadow-card transition-shadow has-[:checked]:ring-2 has-[:checked]:ring-mint-deep">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-6 w-6 shrink-0 accent-peach"
+        className="mt-0.5 h-6 w-6 shrink-0 accent-[var(--color-mint-deep)]"
       />
-      <span className="text-[13px] leading-relaxed text-cocoa-soft">
+      <span className="text-[14px] leading-relaxed text-cocoa-soft">
         {CONSENT_TEXT}{" "}
         <Link href="/privacy" className="font-bold text-peach-deep underline underline-offset-2">
           Privacy policy

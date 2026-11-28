@@ -1,47 +1,72 @@
 import type { WeekSummary } from "@/lib/domain/tracking";
 import { ALLERGEN_LABELS } from "@/lib/domain/types";
-import { Card, CardTitle, Chip, ProgressBar, Sticker } from "@/components/ui";
+import { Chip } from "@/components/ui";
 import { formatDateShort } from "@/lib/format";
 
 /**
- * "This week" — the numbers a tired parent can read at one glance: meals
- * logged, loved %, iron-rich days, new allergens tried, and the streak.
+ * "This week" in numbers (v4): one paper surface split by hairlines into
+ * four readings, each with a small chart instead of a sentence. Meals
+ * logged, how they went (a loved/some/not-today bar), iron-rich days (seven
+ * dots) and new allergens tried.
  */
 export function WeekSummaryCard({ summary }: { summary: WeekSummary }) {
-  const first = summary.days[0];
-  const last = summary.days[summary.days.length - 1];
-  const range = first && last ? `${formatDateShort(first.date)} – ${formatDateShort(last.date)}` : "";
   const lovedPct = Math.round(summary.lovedRate * 100);
+  const total = summary.mealsLogged;
+  const share = (n: number) => (total === 0 ? 0 : (n / total) * 100);
 
   return (
-    <Card tone="paper" className="p-4" data-testid="week-summary">
-      <CardTitle sub={range}>This week</CardTitle>
-      {summary.streak >= 2 ? (
-        <Sticker tone="butter" rotate={-3} className="mt-[-26px] float-right clear-right">
-          {summary.streak}-day streak
-        </Sticker>
-      ) : null}
-
-      <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat label="Meals logged" value={String(summary.mealsLogged)} sub={`${summary.lovedCount} loved · ${summary.noneCount} not today`} />
-        <Stat label="Loved" value={lovedPct + "%"} sub={`${summary.someCount} tried some`} />
-        <div className="rounded-2xl bg-cream-deep p-3">
-          <dt className="text-[12px] font-bold text-cocoa-soft">Iron-rich days</dt>
-          <dd className="nums mt-0.5 font-display text-[24px] font-extrabold leading-none text-cocoa">
-            {summary.ironDays} <span className="text-[14px] text-cocoa-faint">of 7</span>
+    <section data-testid="week-summary" aria-label="This week in numbers" className="rounded-card bg-paper shadow-card">
+      <dl className="grid grid-cols-2">
+        <div className="border-b border-r border-line p-4">
+          <dt className="kicker text-cocoa-faint">Meals logged</dt>
+          <dd className="nums mt-2 font-display text-[34px] font-extrabold leading-none text-cocoa">{String(total)}</dd>
+          <dd className="mt-1.5 text-[12px] leading-tight text-cocoa-soft">
+            {summary.lovedCount} loved · {summary.noneCount} not today
           </dd>
-          <div className="mt-2">
-            <ProgressBar value={summary.ironDays / 7} tone="peach" label="Iron-rich days this week" />
-          </div>
         </div>
-        <div className="rounded-2xl bg-cream-deep p-3">
-          <dt className="text-[12px] font-bold text-cocoa-soft">New allergens tried</dt>
-          <dd className="nums mt-0.5 font-display text-[24px] font-extrabold leading-none text-cocoa">
+
+        <div className="border-b border-line p-4">
+          <dt className="kicker text-cocoa-faint">Loved</dt>
+          <dd className="nums mt-2 font-display text-[34px] font-extrabold leading-none text-cocoa">{lovedPct + "%"}</dd>
+          <dd className="mt-2.5">
+            <span
+              aria-hidden
+              className="flex h-2 w-full overflow-hidden rounded-full bg-cream-deep"
+            >
+              <span className="h-full bg-berry" style={{ width: share(summary.lovedCount) + "%" }} />
+              <span className="h-full bg-butter" style={{ width: share(summary.someCount) + "%" }} />
+              <span className="h-full bg-sky" style={{ width: share(summary.noneCount) + "%" }} />
+            </span>
+            <span className="mt-1.5 block text-[12px] leading-tight text-cocoa-soft">{summary.someCount} tried some</span>
+          </dd>
+        </div>
+
+        <div className="border-r border-line p-4">
+          <dt className="kicker text-cocoa-faint">Iron-rich days</dt>
+          <dd className="mt-2 flex items-baseline gap-1">
+            <span className="nums font-display text-[34px] font-extrabold leading-none text-cocoa">{summary.ironDays}</span>
+            <span className="nums text-[13px] font-semibold text-cocoa-faint">of 7</span>
+          </dd>
+          <dd className="mt-2.5">
+            <span role="img" aria-label="Iron-rich days this week" className="flex gap-1">
+              {Array.from({ length: 7 }, (_, i) => (
+                <span
+                  key={i}
+                  className={"h-2 flex-1 rounded-full " + (i < summary.ironDays ? "bg-peach" : "bg-cream-deep")}
+                />
+              ))}
+            </span>
+          </dd>
+        </div>
+
+        <div className="p-4">
+          <dt className="kicker text-cocoa-faint">New allergens</dt>
+          <dd className="nums mt-2 font-display text-[34px] font-extrabold leading-none text-cocoa">
             {summary.newAllergensThisWeek.length}
           </dd>
-          <div className="mt-1.5 flex flex-wrap gap-1">
+          <dd className="mt-2 flex flex-wrap gap-1">
             {summary.newAllergensThisWeek.length === 0 ? (
-              <span className="text-[12px] text-cocoa-faint">none yet</span>
+              <span className="text-[12px] text-cocoa-soft">none yet</span>
             ) : (
               summary.newAllergensThisWeek.map((n) => (
                 <Chip key={n.group} tone="lilac" title={formatDateShort(n.date)}>
@@ -49,13 +74,13 @@ export function WeekSummaryCard({ summary }: { summary: WeekSummary }) {
                 </Chip>
               ))
             )}
-          </div>
+          </dd>
         </div>
       </dl>
 
       {summary.clearedThisWeek.length > 0 ? (
-        <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[13px] text-cocoa-soft">
-          Cleared this week:
+        <p className="flex flex-wrap items-center gap-1.5 border-t border-line px-4 py-3 text-[13px] text-cocoa-soft">
+          Cleared this week
           {summary.clearedThisWeek.map((c) => (
             <Chip key={c.group} tone="mint">
               {ALLERGEN_LABELS[c.group]}
@@ -63,16 +88,6 @@ export function WeekSummaryCard({ summary }: { summary: WeekSummary }) {
           ))}
         </p>
       ) : null}
-    </Card>
-  );
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="rounded-2xl bg-cream-deep p-3">
-      <dt className="text-[12px] font-bold text-cocoa-soft">{label}</dt>
-      <dd className="nums mt-0.5 font-display text-[24px] font-extrabold leading-none text-cocoa">{value}</dd>
-      {sub ? <dd className="mt-1 text-[12px] leading-tight text-cocoa-faint">{sub}</dd> : null}
-    </div>
+    </section>
   );
 }

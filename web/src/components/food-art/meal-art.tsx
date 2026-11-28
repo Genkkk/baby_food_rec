@@ -14,12 +14,18 @@ export interface MealArtProps {
   size?: number;
   className?: string;
   title?: string;
+  /**
+   * v4: the food seen from above, without the bowl or steam, so it sits in a
+   * <Plate> well. The hero ingredient takes the centre and the two sides
+   * tuck in at the lower left/right, like a served toddler plate.
+   */
+  onPlate?: boolean;
 }
 
 const RIM = "#FFB199";
 const INNER = "#FFE4D6";
 
-export function MealArt({ recipeId, size = 96, className = "", title }: MealArtProps) {
+export function MealArt({ recipeId, size = 96, className = "", title, onPlate = false }: MealArtProps) {
   const recipe = RECIPES.find((r) => r.id === recipeId);
   const foods = foodIndex();
   const keyIds = (recipe?.ingredients ?? [])
@@ -34,6 +40,40 @@ export function MealArt({ recipeId, size = 96, className = "", title }: MealArtP
     })
     .slice(0, 3);
   const [centre, left, right] = keyIds;
+
+  if (onPlate) {
+    const solo = keyIds.length === 1;
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 96 96"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+        focusable="false"
+        {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
+      >
+        {title ? <title>{title}</title> : null}
+        {keyIds.length === 0 ? (
+          <>
+            <circle cx={40} cy={46} r={7} fill="#E8743F" />
+            <circle cx={56} cy={52} r={5.5} fill="#F2B43C" />
+            <circle cx={50} cy={36} r={4.5} fill="#5FA87A" />
+          </>
+        ) : solo ? (
+          <g transform="translate(6 6) scale(0.875)"><FoodArtGlyph id={centre} /></g>
+        ) : (
+          <>
+            {left ? <g transform="translate(-2 44) scale(0.5)"><FoodArtGlyph id={left} /></g> : null}
+            {right ? <g transform="translate(50 46) scale(0.5)"><FoodArtGlyph id={right} /></g> : null}
+            <g transform="translate(16 -2) scale(0.68)"><FoodArtGlyph id={centre} /></g>
+          </>
+        )}
+      </svg>
+    );
+  }
 
   return (
     <svg

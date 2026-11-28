@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FoodLookup } from "@/components/explore/food-lookup";
 import { Library } from "@/components/explore/library";
+import { PageTitle } from "@/components/ui";
 
 /**
  * Explore (§4.5) — the lookup on top, the library below. A deep link
@@ -13,15 +14,10 @@ import { Library } from "@/components/explore/library";
  */
 export function ExploreScreen() {
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-display text-[30px] font-extrabold leading-tight tracking-tight text-cocoa">
-          Explore
-        </h1>
-        <p className="mt-0.5 text-[15px] text-cocoa-soft">
-          Look a food up, browse the library, peek at a recipe.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageTitle kicker="Foods and recipes" sub="Look a food up, browse the library, peek at a recipe.">
+        Explore
+      </PageTitle>
       {/*
         useSearchParams needs a Suspense boundary while the page prerenders;
         the fallback renders the plain lookup so static HTML is complete.

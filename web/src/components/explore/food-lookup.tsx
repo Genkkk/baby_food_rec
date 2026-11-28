@@ -10,11 +10,12 @@
  */
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { FOODS } from "@/data/foods";
 import { FoodArt } from "@/components/food-art/food-art";
 import { SourceBadge, type SourceKey } from "@/components/source-badge";
-import { Card, Chip, Row, TextInput } from "@/components/ui";
+import { ButtonLink, Chip, Plate } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
 import type { Food } from "@/lib/domain/types";
@@ -27,38 +28,86 @@ import {
   type LookupAnswer,
 } from "./lookup-engine";
 
+/** The questions parents ask most: one tap from the empty lookup. */
+const POPULAR = ["honey", "egg", "peanut-butter", "strawberry", "grape", "salmon", "avocado"];
+
 export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
+  const inputId = useId();
+  const hintId = useId();
   const [query, setQuery] = useState(initialQuery);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const suggestions = useMemo(() => searchFoods(query), [query]);
   const selected = selectedId !== null ? FOODS.find((f) => f.id === selectedId) ?? null : null;
+  const popular = useMemo(
+    () => POPULAR.map((id) => FOODS.find((f) => f.id === id)).filter((f): f is Food => Boolean(f)),
+    [],
+  );
+  const empty = query.trim() === "";
 
   return (
-    <Card tone="paper" className="p-4">
-      <TextInput
-        label="Can baby eat…?"
-        placeholder="strawberries, salmon, honey…"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setSelectedId(null);
-        }}
-        hint={selected ? undefined : "Type a food and tap it for the answer"}
-      />
-      {suggestions.length > 0 && !selected ? (
-        <Row className="mt-3" gap="gap-2">
-          {suggestions.map((food) => (
-            <SuggestionButton key={food.id} food={food} onPick={() => setSelectedId(food.id)} />
-          ))}
-        </Row>
+    <section
+      aria-label="Food lookup"
+      className="relative overflow-hidden rounded-[28px] bg-ink px-5 pb-5 pt-6 text-cream sm:px-6"
+      style={{ backgroundImage: "radial-gradient(circle at 100% 0%, rgba(204,75,30,0.42), transparent 55%)" }}
+    >
+      <div className="relative">
+        <p className="kicker text-butter">Ask before you serve</p>
+        <label
+          htmlFor={inputId}
+          className="mt-1 block font-display text-[30px] font-extrabold leading-[1.05] text-cream"
+        >
+          Can baby eat…?
+        </label>
+        <div className="relative mt-4">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-cocoa-faint"
+          />
+          <input
+            id={inputId}
+            type="search"
+            autoComplete="off"
+            aria-describedby={selected ? undefined : hintId}
+            placeholder="strawberries, salmon, honey…"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedId(null);
+            }}
+            className="h-14 w-full rounded-full bg-paper pl-12 pr-5 text-[17px] font-medium text-cocoa placeholder:text-cocoa-faint focus:outline-none focus:ring-4 focus:ring-peach/60"
+          />
+        </div>
+        {selected ? null : (
+          <p id={hintId} className="mt-2 pl-1 text-[13px] text-cream/75">
+            Type a food and tap it for the answer
+          </p>
+        )}
+      </div>
+
+      {(empty ? popular : suggestions).length > 0 && !selected ? (
+        <div className="relative mt-4">
+          {empty ? <p className="kicker mb-2 text-cream/70">Most asked</p> : null}
+          <div
+            data-scroll-x
+            className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
+          >
+            {(empty ? popular : suggestions).map((food) => (
+              <SuggestionButton key={food.id} food={food} onPick={() => setSelectedId(food.id)} />
+            ))}
+          </div>
+        </div>
       ) : null}
-      {query.trim() !== "" && suggestions.length === 0 && !selected ? (
-        <p className="mt-3 text-[13px] text-cocoa-soft">
-          No food by that name yet — try &ldquo;banana&rdquo;, &ldquo;salmon&rdquo; or &ldquo;yogurt&rdquo;.
+      {!empty && suggestions.length === 0 && !selected ? (
+        <p className="relative mt-3 text-[14px] text-cream/80">
+          No food by that name yet. Try &ldquo;banana&rdquo;, &ldquo;salmon&rdquo; or &ldquo;yogurt&rdquo;.
         </p>
       ) : null}
-      {selected ? <AnswerCard food={selected} /> : null}
-    </Card>
+      {selected ? (
+        <div className="relative mt-4">
+          <AnswerCard food={selected} onClose={() => setSelectedId(null)} />
+        </div>
+      ) : null}
+    </section>
   );
 }
 
@@ -68,15 +117,17 @@ function SuggestionButton({ food, onPick }: { food: Food; onPick: () => void }) 
       type="button"
       onClick={onPick}
       aria-label={"Ask about " + food.name}
-      className="flex w-[76px] shrink-0 flex-col items-center gap-0.5 rounded-card border-2 border-line bg-cream px-1 py-1.5 transition-colors hover:border-peach focus-visible:border-peach focus-visible:outline-none"
+      className="group flex w-[84px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl py-1 transition-transform duration-150 ease-out active:scale-95"
     >
-      <FoodArt id={food.id} size={40} />
-      <span className="line-clamp-2 text-center text-[11px] font-bold leading-tight text-cocoa">{food.name}</span>
+      <Plate size={68} tone="paper" className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
+        <FoodArt id={food.id} size={46} />
+      </Plate>
+      <span className="line-clamp-2 text-center text-[12px] font-bold leading-tight text-cream">{food.name}</span>
     </button>
   );
 }
 
-function AnswerCard({ food }: { food: Food }) {
+function AnswerCard({ food, onClose }: { food: Food; onClose: () => void }) {
   const { state } = useApp();
   const profile = state.profile;
   const answer = useMemo<LookupAnswer | null>(() => {
@@ -90,25 +141,24 @@ function AnswerCard({ food }: { food: Food }) {
 
   if (!profile) {
     return (
-      <div className="mt-4 rounded-card bg-cream p-4" data-testid="lookup-no-profile">
-        <Row gap="gap-3">
-          <FoodArt id={food.id} size={64} className="shrink-0" />
+      <div className="rounded-[24px] bg-paper p-5 text-cocoa" data-testid="lookup-no-profile">
+        <div className="flex items-center gap-4">
+          <Plate size={84} tone="paper">
+            <FoodArt id={food.id} size={60} />
+          </Plate>
           <div className="min-w-0">
-            <p className="font-display text-[20px] font-bold leading-tight text-cocoa">{food.name}</p>
-            <Chip tone="paper" className="mt-1">
+            <p className="font-display text-[24px] font-bold leading-tight text-cocoa">{food.name}</p>
+            <Chip tone="paper" className="mt-1.5">
               Usually from {food.minAgeMonths} months
             </Chip>
           </div>
-        </Row>
-        <p className="mt-3 text-[13px] leading-relaxed text-cocoa-soft">
-          Add your baby&rsquo;s birthday and I&rsquo;ll give you a personal answer — ages change fast in the first year.
+        </div>
+        <p className="mt-4 text-[14px] leading-relaxed text-cocoa-soft">
+          Add your baby&rsquo;s birthday and I&rsquo;ll give you a personal answer. Ages change fast in the first year.
         </p>
-        <Link
-          href="/onboarding"
-          className="mt-3 inline-flex h-11 items-center justify-center rounded-full bg-peach px-4 font-display text-[15px] font-bold text-white shadow-pop transition-all hover:bg-peach-deep"
-        >
+        <ButtonLink href="/onboarding" className="mt-4">
           Add birthday
-        </Link>
+        </ButtonLink>
       </div>
     );
   }
@@ -121,46 +171,69 @@ function AnswerCard({ food }: { food: Food }) {
       : food.chokingHazard === "needs_processing"
         ? food.name + " must be fully puréed, mashed or spread thin — never served whole or as a glop."
         : null;
+  const field =
+    answer.kind === "yes" ? "bg-mint-soft" : answer.kind === "not_yet" ? "bg-butter-soft" : "bg-berry-soft";
 
   return (
-    <div className="mt-4 rounded-card bg-cream p-4" aria-live="polite">
-      <Row gap="gap-3">
-        <FoodArt id={food.id} size={64} className="shrink-0" title={food.name} />
+    <div className="overflow-hidden rounded-[24px] bg-paper text-cocoa" aria-live="polite">
+      <div className={"relative flex items-center gap-4 p-5 " + field}>
+        <Plate size={88} tone="paper">
+          <FoodArt id={food.id} size={64} title={food.name} />
+        </Plate>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[20px] font-bold leading-tight text-cocoa">{food.name}</p>
+          <p className="font-display text-[26px] font-extrabold leading-[1.05] text-cocoa">{food.name}</p>
           <HeadlineChip answer={answer} />
         </div>
-      </Row>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Look up another food"
+          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-cocoa-soft transition-colors hover:bg-cocoa/[0.06] hover:text-cocoa"
+        >
+          <X className="h-5 w-5" aria-hidden />
+        </button>
+      </div>
 
-      {blocked ? (
-        <ul className="mt-3 space-y-2">
-          {verdictMessages(answer.verdict).map(({ code, message }) => (
-            <li key={code + message} className="text-[13px] font-bold leading-relaxed text-berry-deep">
-              {message}
-              <SourceList sources={sourcesForCode(code)} />
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <div className="divide-y divide-line">
+        {blocked ? (
+          <ul className="space-y-3 px-5 py-4">
+            {verdictMessages(answer.verdict).map(({ code, message }) => (
+              <li key={code + message} className="text-[15px] font-bold leading-relaxed text-berry-deep">
+                {message}
+                <SourceList sources={sourcesForCode(code)} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
-      {shapeGuidance && answer.kind !== "redline" ? (
-        <div className="mt-3 rounded-card border-2 border-sky-soft bg-sky-soft/60 p-3">
-          <p className="text-[12px] font-extrabold uppercase tracking-wide text-sky-deep">Safe shape</p>
-          <p className="mt-0.5 text-[13px] leading-relaxed text-cocoa">{shapeGuidance}</p>
-          <SourceList sources={["AAP"]} />
-        </div>
-      ) : null}
+        {shapeGuidance && answer.kind !== "redline" ? (
+          <div className="px-5 py-4">
+            <p className="kicker text-sky-deep">Safe shape</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-cocoa">{shapeGuidance}</p>
+            <SourceList sources={["AAP"]} block />
+          </div>
+        ) : null}
 
-      {answer.verdict.warnings.map((warning) => (
-        <div key={warning} className="mt-3 rounded-card border-2 border-butter-soft bg-butter-soft/60 p-3">
-          <p className="text-[13px] font-bold leading-relaxed text-butter-deep">{warning}</p>
-          <SourceList sources={sourcesForWarning(warning)} />
-        </div>
-      ))}
+        {answer.verdict.warnings.map((warning) => (
+          <div key={warning} className="px-5 py-4">
+            <p className="kicker text-butter-deep">Heads-up</p>
+            <p className="mt-1 text-[15px] font-semibold leading-relaxed text-cocoa">{warning}</p>
+            <SourceList sources={sourcesForWarning(warning)} block />
+          </div>
+        ))}
 
-      {food.notes ? (
-        <p className="mt-3 text-[13px] leading-relaxed text-cocoa-soft">{food.notes}</p>
-      ) : null}
+        {food.notes ? (
+          <p className="px-5 py-4 text-[14px] leading-relaxed text-cocoa-soft">{food.notes}</p>
+        ) : null}
+
+        <Link
+          href={"/foods/" + food.id}
+          className="flex min-h-12 items-center justify-between px-5 py-3 text-[14px] font-bold text-peach-deep hover:bg-cream/60"
+        >
+          Read the full {food.name.toLowerCase()} guide
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </div>
     </div>
   );
 }
@@ -175,10 +248,10 @@ function HeadlineChip({ answer }: { answer: LookupAnswer }) {
   );
 }
 
-function SourceList({ sources }: { sources: SourceKey[] }) {
+function SourceList({ sources, block = false }: { sources: SourceKey[]; block?: boolean }) {
   if (sources.length === 0) return null;
   return (
-    <span className="ml-1.5 inline-flex gap-1 align-middle">
+    <span className={block ? "mt-1 flex flex-wrap gap-1" : "ml-1.5 inline-flex gap-1 align-middle"}>
       {sources.map((s) => (
         <SourceBadge key={s} source={s} />
       ))}

@@ -7,15 +7,16 @@
  */
 
 import { useRef, useState } from "react";
-import { PipBubble } from "@/components/pip/pip-bubble";
+import { Download, Upload } from "lucide-react";
+import { Pip } from "@/components/pip/pip";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
 import { Sheet } from "@/components/ui/sheet";
 import { TextInput } from "@/components/ui/inputs";
 import { useApp } from "@/lib/app-state";
 import { decryptBackup, encryptBackup, parseBackupState } from "@/lib/backup";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { track } from "@/lib/track";
+import { GroupSection, SettingsRow } from "./settings-row";
 
 function download(bytes: Uint8Array, filename: string): void {
   const blob = new Blob([bytes as unknown as BlobPart], { type: "application/json" });
@@ -39,6 +40,7 @@ export function BackupCard() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const passesMatch = passphrase.length >= 4 && passphrase === confirmPass;
@@ -52,9 +54,10 @@ export function BackupCard() {
       const bytes = await encryptBackup(JSON.stringify(state), passphrase);
       download(bytes, "tinytable-backup-" + localIsoDate() + ".json");
       track("backup_saved");
-      setNote("Saved! Keep the file somewhere you'll find it — the passphrase is the only key.");
+      setNote("Saved! Keep the file somewhere you'll find it. The passphrase is the only key.");
       setPassphrase("");
       setConfirmPass("");
+      setSaving(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "The backup couldn't be saved. Try again.");
     } finally {
@@ -78,7 +81,7 @@ export function BackupCard() {
       const parsed = parseBackupState(stateJson);
       replaceState(parsed);
       track("backup_restored");
-      setNote("Backup restored — welcome back. Everything is just as you left it.");
+      setNote("Backup restored. Welcome back, everything is just as you left it.");
       setFile(null);
       setRestorePass("");
       setConfirming(false);
@@ -92,50 +95,83 @@ export function BackupCard() {
   }
 
   return (
-    <Card className="p-5">
-      <CardTitle sub="On your device, encrypted">Backup &amp; restore</CardTitle>
-      <p className="mt-2 text-[13px] leading-relaxed text-cocoa-soft">
-        TinyTable has no account, so a backup is your safety net. It&apos;s encrypted with a
-        passphrase only you know — we can never read it, and we can never recover it.
-      </p>
+    <>
+      <GroupSection
+        title="Your data"
+        footer="TinyTable has no account, so a backup is your safety net. It's encrypted with a passphrase only you know: we can never read it, and we can never recover it."
+      >
+        <SettingsRow
+          icon={<Download />}
+          iconTone="sky"
+          label="Save an encrypted backup"
+          onClick={() => {
+            setNote(null);
+            setError(null);
+            setSaving(true);
+          }}
+        />
+        <SettingsRow
+          icon={<Upload />}
+          iconTone="lilac"
+          label="Restore from a backup"
+          onClick={() => fileInput.current?.click()}
+        />
+        {error ? (
+          <p role="alert" className="px-4 py-3 text-[14px] font-bold text-berry-deep">
+            {error}
+          </p>
+        ) : null}
+        {note ? (
+          <div className="flex items-center gap-3 px-4 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-butter">
+              <Pip mood="happy" size={30} />
+            </span>
+            <p className="text-[14px] font-semibold leading-snug text-cocoa">{note}</p>
+          </div>
+        ) : null}
+      </GroupSection>
+      <input
+        ref={fileInput}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+      />
 
-      <div className="mt-4 flex flex-col gap-3">
-        <TextInput
-          label="Passphrase"
-          type="password"
-          value={passphrase}
-          placeholder="Something only you know"
-          onChange={(e) => setPassphrase(e.target.value)}
-          hint="At least 4 characters. If you forget it, the backup can't be opened."
-          autoComplete="new-password"
-        />
-        <TextInput
-          label="Confirm passphrase"
-          type="password"
-          value={confirmPass}
-          placeholder="Once more"
-          onChange={(e) => setConfirmPass(e.target.value)}
-          error={confirmPass.length > 0 && !passesMatch ? "The two passphrases don't match yet." : undefined}
-        />
-        <Button disabled={!passesMatch || busy} onClick={saveBackup}>
-          {busy ? "Working…" : "Save an encrypted backup"}
-        </Button>
-      </div>
+      <Sheet open={saving} onClose={() => setSaving(false)} title="Save an encrypted backup">
+        <div className="flex flex-col gap-4">
+          <TextInput
+            label="Passphrase"
+            type="password"
+            value={passphrase}
+            placeholder="Something only you know"
+            onChange={(e) => setPassphrase(e.target.value)}
+            hint="At least 4 characters. If you forget it, the backup can't be opened."
+            autoComplete="new-password"
+          />
+          <TextInput
+            label="Confirm passphrase"
+            type="password"
+            value={confirmPass}
+            placeholder="Once more"
+            onChange={(e) => setConfirmPass(e.target.value)}
+            error={confirmPass.length > 0 && !passesMatch ? "The two passphrases don't match yet." : undefined}
+          />
+          {error ? (
+            <p role="alert" className="text-[13px] font-bold text-berry-deep">
+              {error}
+            </p>
+          ) : null}
+          <Button size="lg" full disabled={!passesMatch || busy} onClick={saveBackup}>
+            {busy ? "Working…" : "Save an encrypted backup"}
+          </Button>
+        </div>
+      </Sheet>
 
-      <div className="mt-6 border-t-2 border-line pt-4">
-        <input
-          ref={fileInput}
-          type="file"
-          accept="application/json,.json"
-          className="hidden"
-          onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-        />
-        <Button variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>
-          Restore from a backup
-        </Button>
+      <Sheet open={file !== null && !confirming} onClose={() => pickFile(null)} title="Restore from a backup">
         {file ? (
-          <div className="mt-3 flex flex-col gap-3">
-            <p className="text-[13px] font-bold text-cocoa">
+          <div className="flex flex-col gap-4">
+            <p className="rounded-input bg-cream-deep px-4 py-3 text-[14px] font-bold text-cocoa">
               {file.name}
               <span className="ml-2 font-normal text-cocoa-soft">
                 ({Math.max(1, Math.round(file.size / 1024))} KB)
@@ -149,8 +185,15 @@ export function BackupCard() {
               onChange={(e) => setRestorePass(e.target.value)}
               autoComplete="off"
             />
+            {error ? (
+              <p role="alert" className="text-[13px] font-bold text-berry-deep">
+                {error}
+              </p>
+            ) : null}
             <Button
-              variant="lilac"
+              size="lg"
+              full
+              variant="ink"
               disabled={restorePass.length < 4 || busy}
               onClick={() => setConfirming(true)}
             >
@@ -158,20 +201,7 @@ export function BackupCard() {
             </Button>
           </div>
         ) : null}
-      </div>
-
-      {error ? (
-        <p role="alert" className="mt-3 text-[13px] font-bold text-berry-deep">
-          {error}
-        </p>
-      ) : null}
-      {note ? (
-        <div className="mt-3">
-          <PipBubble mood="happy" size={40}>
-            {note}
-          </PipBubble>
-        </div>
-      ) : null}
+      </Sheet>
 
       <Sheet
         open={confirming}
@@ -194,11 +224,11 @@ export function BackupCard() {
             currently on this device with what&apos;s in the backup.
           </p>
           <p className="text-[13px] leading-relaxed text-cocoa-soft">
-            Today&apos;s unsaved changes would be lost — but everything in the backup is exactly
+            Today&apos;s unsaved changes would be lost, but everything in the backup is exactly
             as it was the day it was saved.
           </p>
         </div>
       </Sheet>
-    </Card>
+    </>
   );
 }

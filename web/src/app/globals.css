@@ -297,14 +297,6 @@ p { text-wrap: pretty; }
 .stagger > *:nth-child(6) { animation-delay: 280ms; }
 .stagger > *:nth-child(n + 7) { animation-delay: 330ms; }
 
-/* ---------- button 3D edges (darker shade of the button colour) ---------- */
-
-.btn-edge-primary { --pop-under: var(--color-peach-deep); }
-.btn-edge-secondary { --pop-under: var(--color-line-strong); }
-.btn-edge-mint { --pop-under: var(--color-mint-deep); }
-.btn-edge-berry { --pop-under: var(--color-berry-deep); }
-.btn-edge-lilac { --pop-under: var(--color-lilac-deep); }
-
 /* ---------- draw-on checkmark (cook mode steps, checklists) ---------- */
 
 .draw-check path {

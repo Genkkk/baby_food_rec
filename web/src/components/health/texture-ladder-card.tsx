@@ -22,7 +22,7 @@ export function TextureLadderCard({ onPick }: { onPick: (step: 1 | 2 | 3, keptPu
       kind="ladder"
       tone="lilac"
       mood="thinking"
-      sticker={<Sticker tone="lilac" rotate={-3}>9 months</Sticker>}
+      sticker={<Sticker tone="lilac">9 months</Sticker>}
       title="Lumps are a skill, not a preference"
       body={
         <p>
@@ -43,7 +43,7 @@ export function TextureLadderCard({ onPick }: { onPick: (step: 1 | 2 | 3, keptPu
     >
       <ol className="mt-3 flex flex-col gap-1.5" aria-label="The texture ladder">
         {LADDER.map((r) => (
-          <li key={r.step} className="flex items-start gap-3 rounded-2xl border-2 border-white bg-paper/70 p-2.5">
+          <li key={r.step} className="flex items-start gap-3 rounded-2xl bg-paper/80 p-3">
             <span className="nums flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lilac font-display text-[15px] font-extrabold text-cocoa">
               {r.step}
             </span>

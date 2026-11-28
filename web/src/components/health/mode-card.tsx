@@ -42,7 +42,7 @@ export function ModeCard({
         kind="mode"
         tone={mode === "sick" ? "peach" : "sky"}
         mood={mode === "sick" ? "worried" : "happy"}
-        sticker={<Sticker tone={mode === "sick" ? "peach" : "sky"} rotate={-3}>{mode === "sick" ? "Sick week" : "Away week"}</Sticker>}
+        sticker={<Sticker tone={mode === "sick" ? "peach" : "sky"}>{mode === "sick" ? "Sick week" : "Away week"}</Sticker>}
         title={copy.title}
         body={
           <>

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Me §4.7 — Pro status (TT-14 client side). Honest trial math: the trial ends
+ * Me §4.7: Pro status (TT-14 client side). Honest trial math: the trial ends
  * in N days, then the plan's price unless cancelled. "Restore purchases"
  * re-syncs the device with what the Stripe webhook stored server-side.
  */
@@ -9,8 +9,8 @@
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
-import { Sticker } from "@/components/ui/chip";
+import { Chip } from "@/components/ui/chip";
+import { Plate } from "@/components/ui/plate";
 import { Sheet } from "@/components/ui/sheet";
 import { useApp } from "@/lib/app-state";
 import { PLANS, formatPrice, type Entitlement } from "@/lib/domain/billing";
@@ -50,51 +50,62 @@ export function ProCard() {
       const data = (await res.json()) as EntitlementResponse;
       if (data.entitlement) {
         grantEntitlement(data.entitlement);
-        setRestoreNote("Purchases restored — Pro is back on.");
+        setRestoreNote("Purchases restored. Pro is back on.");
       } else {
         setRestoreNote("No purchases found for this device yet.");
       }
     } catch {
-      setRestoreNote("Couldn't reach the store just now — try again in a moment.");
+      setRestoreNote("Couldn't reach the store just now. Try again in a moment.");
     } finally {
       setRestoring(false);
     }
   }
 
   const restoreButton = (
-    <Button variant="ghost" size="sm" disabled={restoring} onClick={() => void restorePurchases()}>
+    <button
+      type="button"
+      disabled={restoring}
+      onClick={() => void restorePurchases()}
+      className="inline-flex min-h-11 items-center rounded-full px-3 font-display text-[14px] font-bold text-cream/85 transition-colors hover:bg-white/10 hover:text-cream disabled:opacity-50"
+    >
       {restoring ? "Checking…" : "Restore purchases"}
-    </Button>
+    </button>
   );
+
+  const note = restoreNote ? (
+    <p role="status" className="relative mt-3 text-[13px] font-semibold text-cream/85">
+      {restoreNote}
+    </p>
+  ) : null;
 
   if (isPro) {
     return (
-      <Card tone="lilac" className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <CardTitle
-            sub={trialDaysLeft !== null ? trialLine(trialDaysLeft, plan) : "Thanks for backing TinyTable"}
-          >
+      <section aria-labelledby="pro-title" className="relative mt-8 overflow-hidden rounded-[28px] bg-plum p-5 text-cream">
+        <Crest />
+        <div className="relative">
+          <Chip tone="butter">Pro</Chip>
+          <h2 id="pro-title" className="mt-3 font-display text-[28px] font-extrabold leading-none tracking-[-0.02em]">
             TinyTable Pro
-          </CardTitle>
-          <Sticker tone="lilac" rotate={3}>
-            Pro
-          </Sticker>
-        </div>
-        <p className="mt-2 text-[13px] leading-relaxed text-cocoa-soft">
-          Unlimited plans and swaps, the pantry planner, the allergen scheduler and printable
-          summaries are on.
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {restoreButton}
-          <Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>
-            Downgrade to free
-          </Button>
-        </div>
-        {restoreNote ? (
-          <p role="status" className="mt-2 text-[12px] font-bold text-cocoa-soft">
-            {restoreNote}
+          </h2>
+          <p className="nums mt-2 text-[14px] font-semibold text-cream/85">
+            {trialDaysLeft !== null ? trialLine(trialDaysLeft, plan) : "Thanks for backing TinyTable"}
           </p>
-        ) : null}
+          <p className="mt-3 max-w-[40ch] text-[14px] leading-relaxed text-cream/80">
+            Unlimited plans and swaps, the pantry planner, the allergen scheduler and printable
+            summaries are on.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-1">
+            {restoreButton}
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              className="inline-flex min-h-11 items-center rounded-full px-3 font-display text-[14px] font-bold text-cream/85 transition-colors hover:bg-white/10 hover:text-cream"
+            >
+              Downgrade to free
+            </button>
+          </div>
+          {note}
+        </div>
 
         <Sheet
           open={confirming}
@@ -117,37 +128,54 @@ export function ProCard() {
             </div>
           }
         >
-          <p className="text-[14px] leading-relaxed text-cocoa">
+          <p className="text-[15px] leading-relaxed text-cocoa">
             You&apos;ll keep the daily plan, the whole library, the tracker and every safety
             check. Unlimited plans, the pantry planner and the scheduler switch off.
           </p>
         </Sheet>
-      </Card>
+      </section>
     );
   }
 
   const cheapest = PLANS.find((p) => p.id === "yearly");
   return (
-    <Card className="p-5">
-      <CardTitle
-        sub={formatPrice(1299) + "/mo · " + formatPrice(7999) + "/yr · 7-day trial" + (cheapest?.savingsLabel ? " · " + cheapest.savingsLabel : "")}
-      >
-        TinyTable Pro
-      </CardTitle>
-      <p className="mt-2 text-[13px] leading-relaxed text-cocoa-soft">
-        Unlimited plans and swaps, the pantry planner, the allergen scheduler and printable
-        pediatrician summaries. The daily plan, the library, the tracker and safety stay free —
-        always.
-      </p>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <ButtonLink href="/pricing">See what Pro adds</ButtonLink>
-        {restoreButton}
-      </div>
-      {restoreNote ? (
-        <p role="status" className="mt-2 text-[12px] font-bold text-cocoa-soft">
-          {restoreNote}
+    <section aria-labelledby="pro-title" className="relative mt-8 overflow-hidden rounded-[28px] bg-plum p-5 text-cream">
+      <Crest />
+      <div className="relative">
+        <p className="kicker text-butter">Go further</p>
+        <h2 id="pro-title" className="mt-2 font-display text-[28px] font-extrabold leading-none tracking-[-0.02em]">
+          TinyTable Pro
+        </h2>
+        <p className="nums mt-2 text-[14px] font-semibold text-cream/85">
+          {formatPrice(1299) + "/mo · " + formatPrice(7999) + "/yr · 7-day trial" + (cheapest?.savingsLabel ? " · " + cheapest.savingsLabel : "")}
         </p>
-      ) : null}
-    </Card>
+        <p className="mt-3 max-w-[40ch] text-[14px] leading-relaxed text-cream/80">
+          Unlimited plans and swaps, the pantry planner, the allergen scheduler and printable
+          pediatrician summaries. The daily plan, the library, the tracker and safety stay free,
+          always.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <ButtonLink href="/pricing" variant="primary">
+            See what Pro adds
+          </ButtonLink>
+          {restoreButton}
+        </div>
+        {note}
+      </div>
+    </section>
+  );
+}
+
+/** Decorative plate stack in the corner of the Pro placemat. */
+function Crest() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute -right-12 -top-14 opacity-90">
+      <Plate size={170} tone="plum">
+        <svg viewBox="0 0 48 48" className="h-16 w-16 text-plum">
+          <path d="M8 34l4-18 9 9 3-13 3 13 9-9 4 18z" fill="currentColor" opacity="0.85" />
+          <rect x="8" y="36" width="32" height="4" rx="2" fill="currentColor" opacity="0.85" />
+        </svg>
+      </Plate>
+    </div>
   );
 }

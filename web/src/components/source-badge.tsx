@@ -33,13 +33,20 @@ export function SourceBadge({ source, className = "" }: { source: SourceKey; cla
       aria-label={s.tip + " (opens in a new tab)"}
       onClick={() => track("badge_tap", { source })}
       className={
-        "inline-flex min-h-6 items-center rounded-full px-2 py-0.5 text-[11px] font-bold no-underline transition-transform hover:scale-105 " +
-        s.color +
-        " " +
+        // 44px hit area around a quiet 24px pill: the anchor is the target,
+        // the inner span is the visual; negative margins keep line height.
+        "group/badge -my-2.5 inline-flex min-h-11 min-w-11 items-center justify-center px-0.5 align-middle no-underline " +
         className
       }
     >
-      {s.label}
+      <span
+        className={
+          "inline-flex min-h-6 items-center rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wide transition-transform duration-150 ease-out group-hover/badge:scale-105 " +
+          s.color
+        }
+      >
+        {s.label}
+      </span>
     </a>
   );
 }

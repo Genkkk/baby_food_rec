@@ -48,7 +48,7 @@ export function PackNote({ slot, recipe, date, onSwap }: PackNoteProps) {
 
   if (daycare.lunch === "daycare") {
     return (
-      <p className="mt-2 rounded-input border-2 border-sky bg-sky-soft/60 px-3 py-2 text-[13px] font-bold leading-snug text-sky-deep">
+      <p className="mt-2 rounded-2xl bg-sky-soft px-3.5 py-2.5 text-[13px] font-bold leading-snug text-sky-deep">
         Daycare provides lunch on {dayName} — log what they say she ate.
       </p>
     );
@@ -65,11 +65,11 @@ export function PackNote({ slot, recipe, date, onSwap }: PackNoteProps) {
   }
 
   return (
-    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-input border-2 border-butter bg-butter-soft/70 px-3 py-2">
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-butter-soft px-3.5 py-2.5">
       <p className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-butter-deep">
         This one is best fresh — swap for a packable lunch?
       </p>
-      <Button size="sm" variant="secondary" onClick={onSwap}>
+      <Button variant="secondary" onClick={onSwap}>
         Swap
       </Button>
     </div>

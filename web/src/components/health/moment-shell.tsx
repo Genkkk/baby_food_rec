@@ -30,10 +30,10 @@ export function MomentShell({
   actions: ReactNode;
 }) {
   return (
-    <Card tone={tone} className="relative p-4" data-health-moment={kind}>
+    <Card tone={tone} className="relative p-5" data-health-moment={kind}>
       <div className="flex items-start gap-3">
         <div className="shrink-0">
-          <Pip mood={mood} size={52} />
+          <Pip mood={mood} size={44} />
         </div>
         <div className="min-w-0 flex-1">
           {sticker ? <div className="mb-1">{sticker}</div> : null}

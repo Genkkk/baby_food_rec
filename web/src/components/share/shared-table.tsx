@@ -3,8 +3,9 @@ import { MealSlotIcon } from "@/components/food-art/icons";
 import { MealArt } from "@/components/food-art/meal-art";
 import { Pip } from "@/components/pip/pip";
 import { SourceBadge, type SourceKey } from "@/components/source-badge";
-import { isIronRichRecipe, shortAllergen, SLOT_TONE } from "@/components/today/meal-facts";
-import { Card, Chip, EmptyState, Sticker } from "@/components/ui";
+import { isIronRichRecipe, shortAllergen } from "@/components/today/meal-facts";
+import { Card, Chip, EmptyState, Plate, Sticker, type PlateTone } from "@/components/ui";
+import { BUTTON_BASE, BUTTON_SIZE, BUTTON_VARIANT } from "@/components/ui/button";
 import { RECIPES } from "@/data/recipes";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { nextDay } from "@/lib/domain/tomorrow";
@@ -95,24 +96,29 @@ export function SharedTable({ snapshot, expiresAt, createdAt, host = false, toda
     <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6">
       <ShareViewTracker days={snapshot.days.length} host={host} />
 
-      <header className="relative overflow-hidden rounded-card border-2 border-line bg-paper px-5 pb-6 pt-7 text-center shadow-card">
-        <div className="pointer-events-none absolute -left-6 -top-8 h-28 w-28 rounded-full bg-butter-soft" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-10 -right-8 h-32 w-32 rounded-full bg-peach-soft" aria-hidden />
-        <Pip mood="wave" size={72} animated />
-        <p className="mt-2 text-[12px] font-bold uppercase tracking-wide text-cocoa-faint">{eyebrow}</p>
-        <h1 className="mt-0.5 font-display text-[30px] font-extrabold leading-tight tracking-tight text-cocoa">{heading}</h1>
-        <p className="nums mt-1 text-[14px] text-cocoa-soft">
+      <header className="relative overflow-hidden rounded-[28px] bg-ink px-5 pb-6 pt-6 text-cream shadow-float">
+        <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border-[20px] border-cream/[0.06]">
+          <span className="absolute inset-7 rounded-full border-[10px] border-cream/[0.05]" />
+        </span>
+        <div className="relative flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="kicker text-butter">{eyebrow}</p>
+            <h1 className="mt-2 font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.02em] text-cream">{heading}</h1>
+          </div>
+          <Pip mood="wave" size={64} animated className="shrink-0" />
+        </div>
+        <p className="nums relative mt-3 text-[14px] text-cream/75">
           {span} · {meals} {meals === 1 ? "meal" : "meals"} · read-only
         </p>
         {host ? (
-          <Chip tone="butter" className="mt-3">
+          <Chip tone="butter" className="relative mt-4">
             Preview — this is what your partner will see
           </Chip>
         ) : null}
       </header>
 
-      <Card tone="cream" className="mt-4 flex items-start gap-2.5 p-4">
-        <Pip mood="happy" size={30} className="mt-0.5 shrink-0" />
+      <div className="mt-5 flex items-start gap-3 px-1">
+        <Pip mood="happy" size={32} className="mt-0.5 shrink-0" />
         <p className="text-[14px] leading-relaxed text-cocoa">
           {name ? (
             <>
@@ -126,11 +132,11 @@ export function SharedTable({ snapshot, expiresAt, createdAt, host = false, toda
             </>
           )}
         </p>
-      </Card>
+      </div>
 
       {snapshot.days.map((day) => (
         <section key={day.date} aria-labelledby={"share-day-" + day.date}>
-          <h2 id={"share-day-" + day.date} className="mb-2 mt-6 font-display text-[17px] font-bold tracking-tight text-cocoa">
+          <h2 id={"share-day-" + day.date} className="mb-3 mt-8 font-display text-[22px] font-bold tracking-[-0.01em] text-cocoa">
             {dayHeading(day.date, today)}
           </h2>
           <ul className="stagger space-y-3">
@@ -165,23 +171,38 @@ export function SharedTable({ snapshot, expiresAt, createdAt, host = false, toda
   );
 }
 
+const SLOT_PLATE: Record<MealSlot, PlateTone> = { breakfast: "butter", lunch: "peach", snack: "mint", dinner: "plum" };
+const SLOT_DOT: Record<MealSlot, string> = { breakfast: "bg-butter", lunch: "bg-peach", snack: "bg-mint", dinner: "bg-plum" };
+
+/** "● BREAKFAST · 7am–10am": the slot as a kicker with its placemat colour. */
+function SlotKicker({ slot }: { slot: MealSlot }) {
+  return (
+    <p className="kicker flex items-center gap-1.5 text-cocoa-faint">
+      <span aria-hidden className={"h-2 w-2 rounded-full " + SLOT_DOT[slot]} />
+      <span>{MEAL_SLOT_LABELS[slot]}</span>
+      <span aria-hidden>·</span>
+      <span className="nums normal-case tracking-normal">{slotWindowLabel(slot)}</span>
+    </p>
+  );
+}
+
 /** One meal on the shared table — or, for an explicit empty slot, Pip's reason why. */
 function SharedMeal({ slot, date, pick, emptyReason }: { slot: MealSlot; date: string; pick: PlanPick | null; emptyReason?: string }) {
   const recipe: Recipe | null = pick ? (RECIPES.find((r) => r.id === pick.recipeId) ?? null) : null;
 
   if (!pick || !recipe) {
     return (
-      <Card style={{ borderStyle: "dashed" }} className="p-4">
-        <Chip tone={SLOT_TONE[slot]}>
-          <MealSlotIcon slot={slot} size={16} />
-          <span>{MEAL_SLOT_LABELS[slot]}</span>
-          <span aria-hidden>·</span>
-          <span className="nums">{slotWindowLabel(slot)}</span>
-        </Chip>
-        <p className="mt-2 text-[13px] leading-snug text-cocoa-soft">
-          {emptyReason ?? "Nothing planned for " + MEAL_SLOT_LABELS[slot].toLowerCase() + "."}
-        </p>
-      </Card>
+      <div className="flex items-center gap-4 rounded-card bg-cream-deep/60 p-4">
+        <Plate size={64} empty>
+          <MealSlotIcon slot={slot} size={26} />
+        </Plate>
+        <div className="min-w-0 flex-1">
+          <SlotKicker slot={slot} />
+          <p className="mt-1 text-[13px] leading-snug text-cocoa-soft">
+            {emptyReason ?? "Nothing planned for " + MEAL_SLOT_LABELS[slot].toLowerCase() + "."}
+          </p>
+        </div>
+      </div>
     );
   }
 
@@ -189,16 +210,11 @@ function SharedMeal({ slot, date, pick, emptyReason }: { slot: MealSlot; date: s
   const href = "/cook/" + encodeURIComponent(recipe.id) + "?slot=" + slot + "&date=" + date;
 
   return (
-    <Card className="p-4">
+    <Card className="overflow-hidden p-4">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <Chip tone={SLOT_TONE[slot]}>
-            <MealSlotIcon slot={slot} size={16} />
-            <span>{MEAL_SLOT_LABELS[slot]}</span>
-            <span aria-hidden>·</span>
-            <span className="nums">{slotWindowLabel(slot)}</span>
-          </Chip>
-          <h3 className="mt-2 font-display text-[20px] font-bold leading-tight tracking-tight text-cocoa">
+          <SlotKicker slot={slot} />
+          <h3 className="mt-1.5 font-display text-[21px] font-bold leading-tight tracking-[-0.01em] text-cocoa">
             <Link href={href} className="rounded-lg transition-colors hover:text-peach-deep">
               {recipe.name}
             </Link>
@@ -228,7 +244,7 @@ function SharedMeal({ slot, date, pick, emptyReason }: { slot: MealSlot; date: s
 
           <Link
             href={href}
-            className="mt-3 inline-flex h-9 items-center justify-center rounded-full bg-peach px-3.5 font-display text-[13px] font-bold tracking-tight text-white shadow-pop transition-[transform,box-shadow,background-color] duration-150 ease-out hover:bg-peach-deep active:translate-y-[3px] active:shadow-none"
+            className={"mt-3 " + BUTTON_BASE + " " + BUTTON_VARIANT.ink + " " + BUTTON_SIZE.md}
           >
             How to make
           </Link>
@@ -236,9 +252,11 @@ function SharedMeal({ slot, date, pick, emptyReason }: { slot: MealSlot; date: s
         <Link
           href={href}
           aria-label={"How to make " + recipe.name}
-          className="shrink-0 rounded-full transition-transform duration-150 ease-spring hover:scale-105 active:scale-95"
+          className="-mr-1 shrink-0 rounded-full transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-95"
         >
-          <MealArt recipeId={recipe.id} size={72} />
+          <Plate size={96} tone={SLOT_PLATE[slot]}>
+            <MealArt recipeId={recipe.id} size={74} />
+          </Plate>
         </Link>
       </div>
     </Card>
@@ -262,13 +280,14 @@ function CaregiverCard({ snapshot }: { snapshot: ShareSnapshot }) {
   const underOne = snapshot.days.every((d) => d.stageId <= 2);
 
   return (
-    <Card tone="butter" className="mt-8 p-4">
-      <h2 className="font-display text-[17px] font-bold tracking-tight text-cocoa">
+    <Card tone="butter" className="mt-8 p-5">
+      <p className="kicker text-butter-deep">Caregiver notes</p>
+      <h2 className="mt-1 font-display text-[22px] font-bold tracking-[-0.01em] text-cocoa">
         For whoever’s feeding {name ?? "the baby"}
       </h2>
       <ul className="mt-2 space-y-2">
         {firstTastes.map((f) => (
-          <li key={f.date + f.slot} className="rounded-2xl border-2 border-lilac bg-lilac-soft px-3 py-2 text-[13px] font-bold leading-snug text-lilac-deep">
+          <li key={f.date + f.slot} className="rounded-2xl bg-lilac-soft px-3.5 py-2.5 text-[13px] font-bold leading-snug text-lilac-deep">
             First {shortAllergen(f.group)} taste at {MEAL_SLOT_LABELS[f.slot].toLowerCase()} — serve early in the
             day and watch for any reaction over the next 2 days ({ALLERGEN_LABELS[f.group]}).
           </li>

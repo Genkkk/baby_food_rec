@@ -6,7 +6,6 @@
  * wizard and the profile editor can never drift apart.
  */
 
-import { Sticker } from "@/components/ui/chip";
 import { TextInput } from "@/components/ui/inputs";
 import { formatAge } from "@/lib/format";
 import { ageInMonths, stageForAge } from "@/lib/domain/stages";
@@ -48,7 +47,7 @@ export function BabyBasicsFields({
   const age = birthOk ? ageInMonths(value.birthDate) : null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <TextInput
         label="Baby's name (optional)"
         placeholder="Baby's name"
@@ -68,24 +67,23 @@ export function BabyBasicsFields({
         hint={birthError ? undefined : "Pip uses the birthday for safe textures and portions."}
       />
       {birthOk && age !== null ? (
-        <div className="flex flex-col gap-1.5" aria-live="polite">
-          <div className="flex flex-wrap items-center gap-2">
-            <Sticker tone="sky" className="animate-pop nums">
-              {formatAge(value.birthDate)}
-            </Sticker>
-            <Sticker tone="butter" rotate={2} className="animate-pop">
-              {stageNameFor(value.birthDate)}
-            </Sticker>
+        <div className="flex items-center gap-4 rounded-card bg-butter-soft px-4 py-3.5 animate-pop-in" aria-live="polite">
+          <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-butter font-display text-[20px] font-extrabold text-ink">
+            {age}
+          </span>
+          <div className="min-w-0">
+            <p className="nums font-display text-[19px] font-bold leading-tight text-cocoa">{formatAge(value.birthDate)}</p>
+            <p className="text-[13px] font-semibold text-butter-deep">{stageNameFor(value.birthDate)}</p>
+            {age < 4 ? (
+              <p className="mt-1 text-[13px] leading-snug text-cocoa-soft">
+                Under 4 months. We&apos;ll talk readiness signs on the next screen.
+              </p>
+            ) : age < 6 ? (
+              <p className="mt-1 text-[13px] leading-snug text-cocoa-soft">
+                First tastes usually start around 6 months. We&apos;ll keep it gentle.
+              </p>
+            ) : null}
           </div>
-          {age < 4 ? (
-            <p className="text-[12px] leading-relaxed text-cocoa-soft">
-              Under 4 months — we&apos;ll talk readiness signs on the next screen.
-            </p>
-          ) : age < 6 ? (
-            <p className="text-[12px] leading-relaxed text-cocoa-soft">
-              First tastes usually start around 6 months — we&apos;ll keep it gentle.
-            </p>
-          ) : null}
         </div>
       ) : null}
     </div>

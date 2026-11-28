@@ -56,8 +56,8 @@ export function WelcomeBackCard({ lastStreak }: WelcomeBackCardProps) {
   if (!shown) return null;
 
   return (
-    <Card tone="butter" className="relative animate-pop p-4" aria-label="Welcome back">
-      <IconButton label="Dismiss" tone="secondary" className="absolute right-3 top-3" onClick={dismiss}>
+    <Card tone="butter" className="relative animate-pop p-5" aria-label="Welcome back">
+      <IconButton label="Dismiss" tone="ghost" className="absolute right-1.5 top-1.5" onClick={dismiss}>
         <svg
           viewBox="0 0 20 20"
           className="h-4 w-4"
@@ -72,9 +72,9 @@ export function WelcomeBackCard({ lastStreak }: WelcomeBackCardProps) {
       </IconButton>
 
       <div className="flex items-start gap-3">
-        <Pip mood="wave" size={64} animated className="shrink-0" />
-        <div className="min-w-0 flex-1 pr-7">
-          <h2 className="font-display text-[20px] font-extrabold leading-tight tracking-tight text-cocoa">
+        <Pip mood="wave" size={48} className="shrink-0" />
+        <div className="min-w-0 flex-1 pr-8">
+          <h2 className="font-display text-[19px] font-bold leading-snug text-cocoa">
             Welcome back — stickers stay, streaks are for you, not for us.
           </h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-cocoa-soft">
@@ -83,7 +83,7 @@ export function WelcomeBackCard({ lastStreak }: WelcomeBackCardProps) {
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button
-              size="sm"
+              variant="ink"
               onClick={() => {
                 askPip("Plan only dinner");
                 dismiss();
@@ -92,7 +92,6 @@ export function WelcomeBackCard({ lastStreak }: WelcomeBackCardProps) {
               Just dinner tonight?
             </Button>
             <Button
-              size="sm"
               variant="secondary"
               onClick={() => {
                 askPip("Set the table");

@@ -8,7 +8,7 @@ import { FOODS } from "@/data/foods";
 import { localIsoDate, logsOn } from "@/lib/domain/tracking";
 import { SLOT_ORDER, type LogSlot, type MealLog, type MealSlot } from "@/lib/domain/types";
 import { LOG_FACE_LABELS, formatDateLong, recipeName, slotLabel, slotWindowLabel } from "@/lib/format";
-import { Button, Card, Chip, EmptyState, IconButton, Sheet } from "@/components/ui";
+import { Button, Card, Chip, EmptyState, IconButton, Plate, Sheet } from "@/components/ui";
 import { FoodArt, LogFace, MealArt, MealSlotIcon } from "./art";
 
 const FOOD_NAMES = new Map(FOODS.map((f) => [f.id, f.name]));
@@ -79,18 +79,18 @@ export function DaySheet({
             ? SLOT_ORDER.filter((s) => plan.meals[s] && !logs.some((l) => l.mealSlot === s)).map((s) => (
                 <div
                   key={s}
-                  className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-line-strong bg-cream p-2.5"
+                  className="flex items-center gap-3 rounded-[20px] bg-cream-deep/60 p-2.5"
                   data-testid="planned-row"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-cocoa/25">
                     <MealSlotIcon slot={s as MealSlot} size={22} />
-                  </div>
+                  </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-bold uppercase tracking-wide text-cocoa-soft">
+                    <p className="kicker text-cocoa-faint">
                       {slotLabel(s)} · {slotWindowLabel(s as MealSlot)}
                     </p>
                     <p className="truncate font-display text-[16px] font-bold text-cocoa">{recipeName(plan.meals[s]!.recipeId)}</p>
-                    <p className="text-[12px] text-cocoa-faint">Planned, not logged yet</p>
+                    <p className="text-[12px] text-cocoa-soft">Planned, not logged yet</p>
                   </div>
                   <IconButton label={`Log ${slotLabel(s)}`} tone="mint" onClick={() => onAdd(s)}>
                     <Plus className="h-4 w-4" />
@@ -117,13 +117,13 @@ function LogRow({ log, onEdit, onRemove }: { log: MealLog; onEdit: () => void; o
   const slot = log.mealSlot;
   return (
     <Card tone={log.reaction ? "berry" : "paper"} className="flex items-start gap-3 p-2.5" data-testid="log-row">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cream-deep">
-        {log.recipeId ? <MealArt recipeId={log.recipeId} size={44} /> : foods[0] ? <FoodArt id={foods[0]} size={40} /> : null}
-      </div>
+      <Plate size={56} tone={log.reaction ? "berry" : log.amount === "loved" ? "peach" : log.amount === "some" ? "butter" : "sky"}>
+        {log.recipeId ? <MealArt recipeId={log.recipeId} size={42} /> : foods[0] ? <FoodArt id={foods[0]} size={40} /> : null}
+      </Plate>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {slot !== "extra" ? <MealSlotIcon slot={slot} size={18} /> : null}
-          <span className="text-[12px] font-bold uppercase tracking-wide text-cocoa-soft">
+          <span className="kicker text-cocoa-faint">
             {slotLabel(slot)}
             {slot !== "extra" ? ` · ${slotWindowLabel(slot)}` : ""}
           </span>

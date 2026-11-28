@@ -164,8 +164,8 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
     >
       <div className="flex flex-col gap-4">
         <div>
-          <p className="mb-1.5 text-[13px] font-bold text-cocoa-soft">Which meal?</p>
-          <div role="radiogroup" aria-label="Which meal" className="flex flex-wrap gap-1.5">
+          <p className="kicker mb-2 text-cocoa-faint">Which meal?</p>
+          <div role="radiogroup" aria-label="Which meal" className="flex flex-wrap gap-1.5 rounded-full bg-cream-deep p-1">
             {SLOTS.map((s) => (
               <button
                 key={s}
@@ -174,8 +174,8 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
                 aria-checked={slot === s}
                 onClick={() => chooseSlot(s)}
                 className={
-                  "min-h-11 rounded-full border-2 px-3.5 font-display text-[14px] font-bold transition-colors " +
-                  (slot === s ? "border-peach bg-peach text-white shadow-pop" : "border-line bg-paper text-cocoa-soft hover:border-peach")
+                  "min-h-11 flex-1 rounded-full px-3 font-display text-[14px] font-bold transition-[background-color,color,box-shadow] duration-150 ease-out " +
+                  (slot === s ? "bg-ink text-cream shadow-card" : "text-cocoa-soft hover:bg-paper/70 hover:text-cocoa")
                 }
               >
                 {slotLabel(s)}
@@ -196,8 +196,8 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
         </div>
 
         <div>
-          <p className="mb-1.5 text-[13px] font-bold text-cocoa-soft">
-            What was on the table? <span className="font-normal text-cocoa-faint">{foodIds.length ? `${foodIds.length} picked` : "tap to pick"}</span>
+          <p className="kicker mb-2 text-cocoa-faint">
+            What was on the table? <span className="ml-1 normal-case tracking-normal text-cocoa-soft">{foodIds.length ? `${foodIds.length} picked` : "tap to pick"}</span>
           </p>
           <TextInput
             type="search"
@@ -207,7 +207,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
             aria-label="Search foods"
             className="mb-2 h-10"
           />
-          <div role="group" aria-label="Foods" className="grid max-h-56 grid-cols-4 gap-1.5 overflow-y-auto rounded-input border-2 border-line bg-cream p-2">
+          <div role="group" aria-label="Foods" className="grid max-h-60 grid-cols-4 gap-1.5 overflow-y-auto rounded-[20px] bg-cream-deep/70 p-2">
             {options.length === 0 ? (
               <p className="col-span-4 p-3 text-center text-[13px] text-cocoa-faint">No foods match — try another word.</p>
             ) : (
@@ -220,8 +220,8 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
                     aria-pressed={selected}
                     onClick={() => toggleFood(f.id)}
                     className={
-                      "flex flex-col items-center gap-0.5 rounded-2xl border-2 p-1 transition-colors " +
-                      (selected ? "border-mint bg-mint-soft" : "border-transparent bg-paper hover:border-line")
+                      "flex min-h-11 flex-col items-center gap-0.5 rounded-2xl p-1.5 transition-[background-color,box-shadow] duration-150 " +
+                      (selected ? "bg-mint-soft ring-2 ring-inset ring-mint-deep" : "bg-paper hover:shadow-card")
                     }
                   >
                     <FoodArt id={f.id} size={36} />
@@ -239,7 +239,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
         </div>
 
         <div>
-          <p className="mb-1.5 text-[13px] font-bold text-cocoa-soft">How did it go?</p>
+          <p className="kicker mb-2 text-cocoa-faint">How did it go?</p>
           <div role="radiogroup" aria-label="How did it go" className="grid grid-cols-3 gap-2">
             {AMOUNTS.map((a) => {
               const active = amount === a;
@@ -255,8 +255,8 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
                     setAmount(a);
                   }}
                   className={
-                    "flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 transition-all " +
-                    (active ? "border-cocoa bg-butter-soft shadow-card" : "border-line bg-paper hover:border-peach")
+                    "flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-[20px] transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] " +
+                    (active ? "bg-butter-soft ring-2 ring-inset ring-ink shadow-card" : "bg-paper shadow-card hover:bg-white")
                   }
                 >
                   <LogFace amount={a} size={40} />
@@ -275,7 +275,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
           maxLength={200}
         />
 
-        <div className="flex flex-col gap-3 border-t-2 border-line pt-4">
+        <div className="flex flex-col gap-3 border-t border-line pt-4">
           <Toggle
             checked={reaction}
             onChange={setReaction}

@@ -2,7 +2,7 @@ import { ALLERGEN_LABELS, type AllergenGroup, type ExposureStatus } from "@/lib/
 import { FoodArt } from "@/components/food-art/food-art";
 
 /**
- * Allergen sticker — one of the Big 9 as a round sticker showing the group's
+ * Allergen stamp (v4, flat: no rotation, no white border) — one of the Big 9 as a round stamp showing the group's
  * signature food, with a status badge: untried (dashed ring), observing
  * (butter ring + countdown), cleared (mint check), reacted (berry cross),
  * avoided (grey, slash).
@@ -10,18 +10,19 @@ import { FoodArt } from "@/components/food-art/food-art";
 
 export type StickerStatus = "untried" | ExposureStatus | "avoided";
 
+/** v4 stamp: a flat tinted disc with a 2px inset status ring; untried is a dashed outline. */
 const RING: Record<StickerStatus, string> = {
-  untried: "border-dashed border-line-strong bg-paper",
-  observing: "border-butter bg-butter-soft",
-  cleared: "border-mint bg-mint-soft",
-  reacted: "border-berry bg-berry-soft",
-  avoided: "border-line-strong bg-cream-deep",
+  untried: "border-[1.5px] border-dashed border-cocoa/25 bg-transparent",
+  observing: "bg-butter-soft ring-2 ring-inset ring-butter",
+  cleared: "bg-mint-soft ring-2 ring-inset ring-mint",
+  reacted: "bg-berry-soft ring-2 ring-inset ring-berry",
+  avoided: "bg-cream-deep",
 };
 
 const BADGE: Record<StickerStatus, { cls: string; label: string }> = {
   untried: { cls: "hidden", label: "" },
   observing: { cls: "bg-butter text-cocoa", label: "clock" },
-  cleared: { cls: "bg-mint text-white", label: "cleared" },
+  cleared: { cls: "bg-mint-deep text-white", label: "cleared" },
   reacted: { cls: "bg-berry text-white", label: "reaction" },
   avoided: { cls: "bg-cocoa-faint text-white", label: "avoid" },
 };
@@ -86,24 +87,21 @@ export function AllergenSticker({
         role="img"
         aria-label={label + ": " + statusText}
         title={label + " — " + statusText}
-        style={{ width: size, height: size, transform: "rotate(-2deg)" }}
-        className={
-          "relative flex items-center justify-center rounded-full border-[3px] shadow-sticker transition-transform duration-150 ease-spring hover:rotate-0 hover:scale-105 " +
-          RING[status]
-        }
+        style={{ width: size, height: size }}
+        className={"relative flex items-center justify-center rounded-full " + RING[status]}
       >
         {status === "avoided" ? (
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
             <span className="h-[3px] w-[86%] rotate-45 rounded-full bg-cocoa-faint" />
           </span>
         ) : null}
-        <FoodArt id={SIGNATURE[group]} size={Math.round(size * 0.68)} className={status === "avoided" ? "opacity-50 grayscale" : ""} />
+        <FoodArt id={SIGNATURE[group]} size={Math.round(size * 0.68)} className={status === "avoided" ? "opacity-50 grayscale" : status === "untried" ? "opacity-70" : ""} />
         {status !== "untried" ? (
           <span
             aria-hidden
             style={{ width: badgeSize, height: badgeSize, right: -2, bottom: -2 }}
             className={
-              "absolute flex items-center justify-center rounded-full border-2 border-white font-display text-[11px] font-extrabold leading-none " +
+              "absolute flex items-center justify-center rounded-full font-display text-[11px] font-extrabold leading-none ring-2 ring-paper " +
               badge.cls
             }
           >

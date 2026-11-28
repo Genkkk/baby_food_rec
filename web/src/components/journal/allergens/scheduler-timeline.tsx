@@ -3,7 +3,7 @@ import { buildScheduler, nextToIntroduce } from "@/lib/domain/allergens";
 import type { AllergenExposure, AllergenGroup } from "@/lib/domain/types";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { formatDateShort } from "@/lib/format";
-import { Button, Card, Chip, SectionTitle, Sticker } from "@/components/ui";
+import { Button, Chip, SectionTitle } from "@/components/ui";
 import { shortAllergenLabel } from "./allergen-grid";
 
 const label = shortAllergenLabel;
@@ -32,55 +32,62 @@ export function SchedulerTimeline({
   const hasPending = nextToIntroduce(exposures, avoid) !== null;
   const visible = isPro ? days : days.slice(0, 3);
 
-  const row = (d: (typeof days)[number]) => (
-    <li key={d.date} className="flex flex-wrap items-center gap-2 rounded-2xl bg-cream px-3 py-2">
-      <span className="nums w-[76px] shrink-0 text-[12px] font-bold text-cocoa-soft">{formatDateShort(d.date)}</span>
-      {d.introduce ? (
-        <Sticker tone="lilac" rotate={-1}>
-          New: {label(d.introduce)}
-        </Sticker>
-      ) : (
-        <span className="text-[12px] font-bold text-cocoa-faint">{hasPending ? "watch day" : "—"}</span>
-      )}
-      <span className="flex flex-wrap gap-1">
-        {d.maintenance.map((g, i) => (
-          <Chip key={g + i} tone="mint">
-            keep: {label(g).toLowerCase()}
-          </Chip>
-        ))}
-      </span>
-    </li>
-  );
+  const row = (d: (typeof days)[number]) => {
+    const [, , dd] = d.date.split("-");
+    return (
+      <li key={d.date} className="flex min-h-[52px] items-center gap-3 py-2">
+        <span className="flex w-11 shrink-0 flex-col items-center">
+          <span className="kicker leading-none text-cocoa-faint">{formatDateShort(d.date).split(",")[0]}</span>
+          <span className="nums mt-1 font-display text-[18px] font-extrabold leading-none text-cocoa">{Number(dd)}</span>
+        </span>
+        <span
+          aria-hidden
+          className={"h-2.5 w-2.5 shrink-0 rounded-full " + (d.introduce ? "bg-lilac-deep" : "bg-cocoa/15")}
+        />
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          {d.introduce ? (
+            <span className="font-display text-[15px] font-bold text-lilac-deep">New: {label(d.introduce)}</span>
+          ) : (
+            <span className="text-[13px] font-semibold text-cocoa-faint">{hasPending ? "watch day" : "—"}</span>
+          )}
+          {d.maintenance.map((g, i) => (
+            <Chip key={g + i} tone="mint">
+              keep: {label(g).toLowerCase()}
+            </Chip>
+          ))}
+        </span>
+      </li>
+    );
+  };
 
   return (
     <section aria-labelledby="scheduler-heading">
-      <SectionTitle action={!isPro ? <Sticker tone="butter" rotate={3}>Pro</Sticker> : undefined}>
+      <SectionTitle kicker="Two weeks ahead" action={!isPro ? <Chip tone="butter">Pro</Chip> : undefined}>
         <span id="scheduler-heading">14-day introduction plan</span>
       </SectionTitle>
-      <Card className="p-3" data-testid="scheduler">
-        <ul className="flex flex-col gap-1.5">{visible.map(row)}</ul>
+      <div className="rounded-card bg-paper px-4 py-2 shadow-card" data-testid="scheduler">
+        <ul className="flex flex-col divide-y divide-line">{visible.map(row)}</ul>
         {!isPro ? (
           <>
-            <div className="relative mt-1.5">
-              <ul className="flex flex-col gap-1.5 blur-[3px] select-none" aria-hidden>
+            <div className="relative">
+              <ul className="flex select-none flex-col divide-y divide-line border-t border-line blur-[3px]" aria-hidden>
                 {days.slice(3, 6).map(row)}
               </ul>
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream/70">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-paper shadow-sticker">
-                  <Lock className="h-4 w-4 text-cocoa-soft" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-paper/60">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-cream">
+                  <Lock className="h-4 w-4" aria-hidden />
                 </span>
-                <Button variant="primary" onClick={onUnlock}>
+                <Button variant="ink" onClick={onUnlock}>
                   Unlock with Pro
                 </Button>
               </div>
             </div>
-            <p className="mt-2 text-[12px] text-cocoa-faint">
+            <p className="pb-2 pt-1 text-[13px] text-cocoa-soft">
               One new group every other day, with cleared groups kept in rotation. Tracking stays free.
             </p>
           </>
         ) : null}
-      </Card>
+      </div>
     </section>
   );
 }
-

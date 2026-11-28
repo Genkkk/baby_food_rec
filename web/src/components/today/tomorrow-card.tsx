@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Pip } from "@/components/pip/pip";
 import { MealArt } from "@/components/food-art/meal-art";
 import { FoodArt } from "@/components/food-art/food-art";
-import { MealSlotIcon } from "@/components/food-art/icons";
-import { Button, Card, Chip, IconButton } from "@/components/ui";
+import { Button, Card, Chip, IconButton, Plate } from "@/components/ui";
+import { SLOT_TONE } from "./meal-facts";
 import { ShareButton } from "@/components/share/share-button";
 import { useApp } from "@/lib/app-state";
 import { usePlanner } from "@/lib/use-planner";
@@ -69,7 +69,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
   if (!tomorrowPlan) {
     if (planner.loading) {
       return (
-        <Card tone="cream" className="flex items-center gap-3 p-4" aria-live="polite" aria-busy>
+        <Card tone="paper" className="flex items-center gap-3 p-4" aria-live="polite" aria-busy>
           <Pip mood="thinking" size={48} animated />
           <div>
             <p className="font-display text-[16px] font-bold text-cocoa">Setting tomorrow&apos;s table…</p>
@@ -86,7 +86,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
             <p className="font-display text-[16px] font-bold text-cocoa">Tomorrow&apos;s free plan is already used</p>
             <p className="text-[13px] text-cocoa-soft">Pro sets tomorrow every evening, unlimited.</p>
           </div>
-          <Button size="sm" variant="secondary" onClick={() => routerPush("/pricing")}>
+          <Button variant="ink" onClick={() => routerPush("/pricing")}>
             See Pro
           </Button>
         </Card>
@@ -96,12 +96,12 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
   }
 
   return (
-    <Card tone="cream" className="animate-pop overflow-hidden p-4" aria-label="Tomorrow's table" data-testid="tomorrow-card">
+    <Card tone="paper" className="animate-pop overflow-hidden p-5" aria-label="Tomorrow's table" data-testid="tomorrow-card">
       <div className="flex items-start gap-3">
-        <Pip mood="cook" size={56} className="shrink-0" />
+        <Pip mood="cook" size={44} className="shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-bold uppercase tracking-wide text-cocoa-faint">{dateLabel}</p>
-          <h2 className="font-display text-[20px] font-extrabold leading-tight tracking-tight text-cocoa">Tomorrow&apos;s table</h2>
+          <p className="kicker text-cocoa-faint">{dateLabel}</p>
+          <h2 className="mt-0.5 font-display text-[22px] font-extrabold leading-tight text-cocoa">Tomorrow&apos;s table</h2>
           <p className="mt-0.5 text-[13px] leading-relaxed text-cocoa-soft">
             Set tonight, so the morning just happens. Tap a meal to see how to make it.
           </p>
@@ -113,6 +113,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
           date={tomorrow}
           profileUnits={profile.units}
           label="Share"
+          size="md"
           className="shrink-0"
         />
         {isPro ? (
@@ -126,15 +127,16 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
       </div>
 
       {/* meals */}
-      <ul className="mt-3 space-y-1.5">
+      <ul className="mt-4 divide-y divide-line">
         {SLOT_ORDER.map((slot) => {
           const pick = tomorrowPlan.meals[slot];
           if (!pick) return null;
           const r = RECIPES.find((x) => x.id === pick.recipeId);
           return (
-            <li key={slot} className="flex items-center gap-2.5 rounded-2xl bg-paper px-2.5 py-2">
-              <MealSlotIcon slot={slot} size={18} />
-              <MealArt recipeId={pick.recipeId} size={44} />
+            <li key={slot} className="flex items-center gap-3 py-2.5">
+              <Plate size={52} tone={SLOT_TONE[slot]}>
+                <MealArt recipeId={pick.recipeId} size={40} onPlate />
+              </Plate>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-bold leading-tight text-cocoa">{r?.name ?? pick.recipeId}</p>
                 <p className="nums text-[12px] text-cocoa-soft">
@@ -144,7 +146,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
               </div>
               <a
                 href={"/cook/" + encodeURIComponent(pick.recipeId) + "?slot=" + slot + "&date=" + tomorrow}
-                className="rounded-full px-2 py-1 font-display text-[12px] font-bold text-peach-deep hover:bg-peach-soft"
+                className="inline-flex min-h-11 items-center rounded-full px-3 font-display text-[13px] font-bold text-peach-deep hover:bg-peach-soft"
               >
                 How to
               </a>
@@ -165,13 +167,13 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
       </ul>
 
       {/* shopping list */}
-      <div className="mt-4">
+      <div className="mt-4 border-t border-line pt-4">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display text-[16px] font-bold text-cocoa">
             Shopping list <span className="nums text-cocoa-soft">· {missing.length === 0 ? "all set" : missing.length + (missing.length === 1 ? " thing" : " things")}</span>
           </h3>
           {missing.length > 0 ? (
-            <button type="button" onClick={copy} className="min-h-11 rounded-full px-2 font-display text-[12px] font-bold text-peach-deep hover:bg-peach-soft">
+            <button type="button" onClick={copy} className="min-h-11 rounded-full px-3 font-display text-[13px] font-bold text-peach-deep hover:bg-peach-soft">
               {copied ? "Copied!" : "Copy list"}
             </button>
           ) : null}
@@ -182,7 +184,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
           <ul className="mt-1.5 space-y-1.5">
             {sections.map((sec) => (
               <li key={sec.name}>
-                <p className="text-[11px] font-bold uppercase tracking-wide text-cocoa-faint">{sec.name}</p>
+                <p className="kicker text-cocoa-faint">{sec.name}</p>
                 <ul className="mt-1 space-y-1">
                   {sec.items.map((it) => {
                     const done = checked.includes(it.foodId);
@@ -196,17 +198,17 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
                             navigator.vibrate?.(6);
                             app.toggleShoppingCheck(it.foodId);
                           }}
-                          className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-2 text-left transition-colors hover:bg-paper"
+                          className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-2 text-left transition-colors hover:bg-cream"
                         >
                           <span
                             aria-hidden
                             className={
-                              "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors " +
-                              (done ? "border-mint-deep bg-mint" : "border-line-strong bg-paper")
+                              "flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors " +
+                              (done ? "bg-mint-deep" : "bg-paper ring-[1.5px] ring-inset ring-line-strong")
                             }
                           >
                             {done ? (
-                              <svg viewBox="0 0 16 16" className="draw-check h-4 w-4" fill="none" stroke="#1E7F5C" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+                              <svg viewBox="0 0 16 16" className="draw-check h-4 w-4" fill="none" stroke="#FFFBF5" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M3.5 8.5 L6.5 11.5 L12.5 4.5" />
                               </svg>
                             ) : null}
@@ -226,8 +228,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
         {missing.length > 0 ? (
           <Button
             variant="mint"
-            size="sm"
-            className="mt-2"
+            className="mt-3"
             onClick={() => app.shoppingAddToPantry(missing.map((m) => m.foodId))}
           >
             I&apos;ve got them all

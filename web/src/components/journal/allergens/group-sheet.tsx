@@ -6,12 +6,12 @@ import { daysSince, spotlightRecipeIdFor } from "@/lib/domain/allergens";
 import { RECIPES } from "@/data/recipes";
 import type { AllergenGroup } from "@/lib/domain/types";
 import { formatDateShort } from "@/lib/format";
-import { Button, Card, Sheet } from "@/components/ui";
+import { Button, Card, Plate, Sheet } from "@/components/ui";
 import { SourceLine } from "@/components/source-badge";
 import { ReactionNotice } from "../reaction-notice";
 import { useAllergenActions } from "../use-allergen-actions";
 import { ButtonLink } from "../button-link";
-import { Pip } from "../art";
+import { MealArt, Pip } from "../art";
 import { shortAllergenLabel } from "./allergen-grid";
 
 type Step = "view" | "reaction" | "confirm-clear";
@@ -76,12 +76,12 @@ export function GroupSheet({ group, onClose, onReaction }: { group: AllergenGrou
               <Button variant="mint" full onClick={() => { markCleared(group); close(); }}>
                 All good — clear it
               </Button>
-              <Button variant="secondary" full className="border-berry text-berry-deep" onClick={() => setStep("reaction")}>
+              <Button variant="secondary" full className="text-berry-deep ring-berry/40 hover:ring-berry" onClick={() => setStep("reaction")}>
                 Log a reaction
               </Button>
             </div>
           ) : status === "cleared" ? (
-            <Button variant="secondary" full className="border-berry text-berry-deep" onClick={() => setStep("reaction")}>
+            <Button variant="secondary" full className="text-berry-deep ring-berry/40 hover:ring-berry" onClick={() => setStep("reaction")}>
               Report a reaction
             </Button>
           ) : status === "reacted" ? (
@@ -146,9 +146,12 @@ export function GroupSheet({ group, onClose, onReaction }: { group: AllergenGrou
             </Card>
           ) : null}
           {recipe ? (
-            <div className="flex items-center gap-3 rounded-2xl border-2 border-line bg-cream p-2">
-              <span className="text-[13px] font-bold text-cocoa">{recipe.name}</span>
-              <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" className="ml-auto px-3 text-[13px]">
+            <div className="flex items-center gap-3 rounded-[20px] bg-cream p-2 pl-2">
+              <Plate size={52} tone="lilac">
+                <MealArt recipeId={recipe.id} size={40} />
+              </Plate>
+              <span className="min-w-0 flex-1 font-display text-[15px] font-bold leading-tight text-cocoa">{recipe.name}</span>
+              <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" className="shrink-0 px-4">
                 See recipe
               </ButtonLink>
             </div>

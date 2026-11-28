@@ -12,20 +12,46 @@ import {
  * first-taste badge rules (brief §4.1). Pure — no React.
  */
 
-/** Slot accent tones, matching the timeline dots: breakfast butter, lunch peach, snack mint, dinner lilac. */
-export const SLOT_TONE: Record<MealSlot, "butter" | "peach" | "mint" | "lilac"> = {
+/** Slot chip tones (v4 placemats): breakfast saffron, lunch persimmon, snack sage, dinner plum. */
+export const SLOT_TONE: Record<MealSlot, "butter" | "peach" | "mint" | "plum"> = {
   breakfast: "butter",
   lunch: "peach",
   snack: "mint",
-  dinner: "lilac",
+  dinner: "plum",
 };
 
-/** Background utility per slot tone (timeline dots). */
+/** Background utility per slot tone (day-arc nodes, dots). */
 export const SLOT_DOT: Record<MealSlot, string> = {
   breakfast: "bg-butter",
   lunch: "bg-peach",
   snack: "bg-mint",
-  dinner: "bg-lilac",
+  dinner: "bg-plum",
+};
+
+/**
+ * The placemat: a full-bleed colour field per slot (spec §2, §6). `dark`
+ * placemats (lunch persimmon, dinner plum) carry cream text; light ones ink.
+ * Every pairing is ≥ 4.5:1 for body text.
+ */
+export interface Placemat {
+  /** field background */
+  bg: string;
+  /** primary text on the field */
+  ink: string;
+  /** secondary text on the field */
+  soft: string;
+  /** a hairline / inset surface on the field */
+  well: string;
+  dark: boolean;
+  /** Plate rim tint that reads on this field */
+  plate: "butter" | "peach" | "mint" | "plum" | "paper";
+}
+
+export const SLOT_PLACEMAT: Record<MealSlot, Placemat> = {
+  breakfast: { bg: "bg-butter", ink: "text-cocoa", soft: "text-cocoa/80", well: "bg-cocoa/[0.07]", dark: false, plate: "paper" },
+  lunch: { bg: "bg-peach", ink: "text-white", soft: "text-white", well: "bg-white/[0.14]", dark: true, plate: "paper" },
+  snack: { bg: "bg-mint", ink: "text-cocoa", soft: "text-cocoa/80", well: "bg-cocoa/[0.07]", dark: false, plate: "paper" },
+  dinner: { bg: "bg-plum", ink: "text-cream", soft: "text-cream/80", well: "bg-white/[0.1]", dark: true, plate: "paper" },
 };
 
 /** Face accent per log amount: loved pink/berry · some butter · none sky. */

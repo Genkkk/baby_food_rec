@@ -91,7 +91,7 @@ export function ShareButton({
   date,
   label = "Share",
   variant = "secondary",
-  size = "sm",
+  size = "md",
   profileUnits = "us",
   className = "",
   text,

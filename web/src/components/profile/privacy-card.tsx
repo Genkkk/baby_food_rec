@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * Me §4.7 — data & privacy. On-device by default; one-tap wipe behind a
+ * Me §4.7: data & privacy. On-device by default; one-tap wipe behind a
  * confirm sheet that spells out the implication (brief principles 8).
  */
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { Lock, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { GroupSection, SettingsRow } from "./settings-row";
 import { Sheet } from "@/components/ui/sheet";
 import { useApp } from "@/lib/app-state";
 
@@ -19,26 +19,20 @@ export function PrivacyCard() {
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <Card className="p-5">
-      <CardTitle sub="On-device by default">Data &amp; privacy</CardTitle>
-      <p className="mt-2 text-[13px] leading-relaxed text-cocoa-soft">
-        Everything about your baby stays on this device. Nothing is uploaded, and there&apos;s no
-        account — plan requests only ever send what the planner needs.
-      </p>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button variant="berry" size="sm" onClick={() => setConfirming(true)}>
-          Clear all my data
-        </Button>
-        <Link
-          href="/privacy"
-          className="inline-flex min-h-11 items-center rounded-full px-3 font-display text-[13px] font-bold text-peach-deep hover:bg-peach-soft"
-        >
-          Privacy policy
-        </Link>
-      </div>
-      <p className="nums mt-3 break-all text-[11px] text-cocoa-faint">
-        Device id for data requests: {state.deviceId}
-      </p>
+    <>
+      <GroupSection
+        title="Privacy"
+        footer={
+          <>
+            Everything about your baby stays on this device. Nothing is uploaded, and there&apos;s no
+            account: plan requests only ever send what the planner needs.
+            <span className="nums mt-2 block break-all text-[12px]">Device id for data requests: {state.deviceId}</span>
+          </>
+        }
+      >
+        <SettingsRow icon={<Lock />} iconTone="ink" label="Privacy policy" href="/privacy" />
+        <SettingsRow icon={<Trash2 />} danger label="Clear all my data" chevron={false} onClick={() => setConfirming(true)} />
+      </GroupSection>
 
       <Sheet
         open={confirming}
@@ -72,6 +66,6 @@ export function PrivacyCard() {
           </p>
         </div>
       </Sheet>
-    </Card>
+    </>
   );
 }

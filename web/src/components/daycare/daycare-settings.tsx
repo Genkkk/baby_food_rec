@@ -62,10 +62,10 @@ export function DaycareSettings() {
               aria-pressed={on}
               onClick={() => toggleDay(day)}
               className={
-                "min-h-11 rounded-full border-2 px-3.5 font-display text-[13px] font-bold transition-colors " +
+                "min-h-11 min-w-11 rounded-full px-3.5 font-display text-[14px] font-bold transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] " +
                 (on
-                  ? "border-lilac bg-lilac-soft text-lilac-deep"
-                  : "border-line bg-paper text-cocoa-soft hover:border-line-strong hover:text-cocoa")
+                  ? "bg-ink text-cream"
+                  : "bg-paper text-cocoa-soft ring-1 ring-line-strong hover:text-cocoa")
               }
             >
               {label}

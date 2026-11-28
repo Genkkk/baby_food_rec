@@ -52,7 +52,7 @@ export function VisitPrepCard({
       kind="visit"
       tone="butter"
       mood="cook"
-      sticker={<Sticker tone="lilac" rotate={-3}>{visit.label} · {formatDateShort(visit.date)}</Sticker>}
+      sticker={<Sticker tone="lilac">{visit.label} · {formatDateShort(visit.date)}</Sticker>}
       title={`${visit.months}-month checkup ${whenWords(visit.daysUntil)}`}
       body={
         <>

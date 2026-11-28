@@ -32,43 +32,43 @@ export function PraiseCard() {
   const p = praiseFor(streak, profile.name || "your little one");
 
   return (
-    <Card tone="butter" className="relative animate-pop overflow-hidden p-4" aria-label="Pip's praise" data-testid="praise-card">
+    <Card tone="ink" className="relative animate-pop overflow-hidden rounded-[28px] p-5" aria-label="Pip's praise" data-testid="praise-card">
       <Confetti count={22} radius={96} originX={22} originY={42} />
-      <IconButton label="Dismiss" tone="secondary" className="absolute right-3 top-3 z-20" onClick={() => app.dismissPraise()}>
+      <IconButton label="Dismiss" tone="ink" className="absolute right-2 top-2 z-20 text-cream/80 hover:text-cream" onClick={() => app.dismissPraise()}>
         <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden>
           <path d="M5 5l10 10M15 5L5 15" />
         </svg>
       </IconButton>
 
-      <div className="flex items-start gap-3">
+      <div className="flex flex-col items-start gap-3">
         <div className="relative shrink-0">
           <Pip mood="excited" size={72} animated />
         </div>
-        <div className="min-w-0 flex-1 pr-7">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Sticker tone="peach" rotate={-4} className="text-[13px]">
+            <Sticker tone="butter" className="text-[13px]">
               {p.tier?.sticker ?? "Full day"}
             </Sticker>
-            <span className="nums font-display text-[13px] font-bold text-butter-deep">
+            <span className="nums font-display text-[14px] font-bold text-butter">
               Day {streak} streak
             </span>
           </div>
-          <h2 className="mt-2 font-display text-[20px] font-extrabold leading-tight tracking-tight text-cocoa">
+          <h2 className="mt-3 text-balance font-display text-[28px] font-extrabold leading-[1.05] text-cream">
             {p.title}
           </h2>
-          <p className="mt-1 text-[14px] leading-relaxed text-cocoa-soft">{p.body}</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-cream/85">{p.body}</p>
           {p.next && p.toNext !== null ? (
-            <p className="nums mt-1.5 text-[13px] font-bold text-peach-deep">
+            <p className="nums mt-2 text-[14px] font-bold text-butter">
               {p.toNext} more {p.toNext === 1 ? "day" : "days"} to unlock the &ldquo;{p.next.sticker}&rdquo; sticker.
             </p>
           ) : (
-            <p className="mt-1.5 text-[13px] font-bold text-peach-deep">Every sticker collected. Legendary.</p>
+            <p className="mt-2 text-[14px] font-bold text-butter">Every sticker collected. Legendary.</p>
           )}
-          <div className="mt-3 flex flex-nowrap gap-2">
-            <Button size="sm" className="px-3" onClick={() => app.dismissPraise()}>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button onClick={() => app.dismissPraise()}>
               Thanks, Pip
             </Button>
-            <ButtonLink href="/journal" size="sm" variant="secondary" className="px-3">
+            <ButtonLink href="/journal" variant="secondary">
               Journal
             </ButtonLink>
           </div>

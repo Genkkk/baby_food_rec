@@ -8,62 +8,56 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
 import { Pip } from "@/components/pip/pip";
-import { PipBubble } from "@/components/pip/pip-bubble";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { Sheet } from "@/components/ui/sheet";
 import { useApp } from "@/lib/app-state";
 import { formatAge } from "@/lib/format";
 import { track } from "@/lib/track";
+import { GroupSection, SettingsRow } from "./settings-row";
 
 export function ChildrenSwitcher() {
-  const { children, currentChildId, switchChild, startNewChild, removeChild } = useApp();
+  const { state, children, currentChildId, switchChild, startNewChild, removeChild } = useApp();
   const router = useRouter();
   const [confirmingAdd, setConfirmingAdd] = useState(false);
   const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
 
-  if (children.length <= 1 && !confirmingAdd) {
-    // The common case: one baby. Offer the door, don't make a section of it.
-    return (
-      <Card className="p-5">
-        <CardTitle sub="Saved separately, on this device">Another baby on the way?</CardTitle>
-        <div className="mt-3 flex items-start gap-3">
-          <Pip mood="happy" size={48} />
-          <PipBubble mood="happy" size={40}>
-            Current baby&apos;s journal stays saved — a new one gets a fresh table.
-          </PipBubble>
-        </div>
-        <div className="mt-4">
-          <Button variant="secondary" size="sm" onClick={() => setConfirmingAdd(true)}>
-            Add a baby
-          </Button>
-        </div>
-      </Card>
-    );
-  }
+  const list =
+    children.length > 0
+      ? children
+      : state.profile
+        ? [{ id: currentChildId, name: state.profile.name, birthDate: state.profile.birthDate, onboarded: true }]
+        : [];
 
   return (
-    <Card className="p-5">
-      <CardTitle sub={children.length + (children.length === 1 ? " baby" : " babies")}>Babies</CardTitle>
-      <ul className="mt-3 flex flex-col gap-2">
-        {children.map((child) => {
+    <>
+      <GroupSection
+        title="Babies"
+        footer={
+          children.length <= 1
+            ? "Another baby on the way? Each one gets a fresh table, saved separately on this device."
+            : children.length + " babies, each saved separately on this device."
+        }
+      >
+        {list.map((child) => {
           const active = child.id === currentChildId;
+          const initial = (child.name.trim()[0] ?? "B").toUpperCase();
           return (
-            <li
-              key={child.id}
-              className={
-                "flex items-center gap-3 rounded-card border-2 px-3 py-2.5 " +
-                (active ? "border-peach bg-peach-soft" : "border-line bg-paper")
-              }
-            >
-              <span aria-hidden className="text-[20px]">
-                {active ? "🐣" : "🥚"}
+            <div key={child.id} className="flex min-h-16 items-center gap-3 px-4 py-2.5">
+              <span
+                aria-hidden
+                className={
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-[18px] font-extrabold " +
+                  (active ? "bg-butter text-ink" : "bg-cream-deep text-cocoa-soft")
+                }
+              >
+                {initial}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-bold text-cocoa">{child.name}</span>
-                <span className="block text-[12px] text-cocoa-soft">
+                <span className="block truncate text-[16px] font-semibold text-cocoa">{child.name}</span>
+                <span className="block text-[13px] text-cocoa-faint">
                   {child.onboarded && child.birthDate ? formatAge(child.birthDate) + " old" : "Not set up yet"}
                 </span>
               </span>
@@ -74,6 +68,7 @@ export function ChildrenSwitcher() {
                   <Button
                     variant="secondary"
                     size="sm"
+                    className="h-11"
                     onClick={() => {
                       switchChild(child.id);
                       track("child_switched", { children: children.length });
@@ -85,22 +80,24 @@ export function ChildrenSwitcher() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-berry-deep hover:bg-berry-soft"
+                    className="h-11 text-berry-deep hover:bg-berry-soft"
                     onClick={() => setRemoving({ id: child.id, name: child.name })}
                   >
                     Remove
                   </Button>
                 </div>
               )}
-            </li>
+            </div>
           );
         })}
-      </ul>
-      <div className="mt-4">
-        <Button variant="secondary" size="sm" onClick={() => setConfirmingAdd(true)}>
-          Add a baby
-        </Button>
-      </div>
+        <SettingsRow
+          icon={<Plus />}
+          iconTone="peach"
+          label="Add a baby"
+          chevron={false}
+          onClick={() => setConfirmingAdd(true)}
+        />
+      </GroupSection>
 
       <Sheet
         open={confirmingAdd}
@@ -125,12 +122,13 @@ export function ChildrenSwitcher() {
         }
       >
         <div className="flex flex-col gap-3">
-          <div className="flex items-start gap-3">
-            <Pip mood="excited" size={48} />
-            <PipBubble mood="excited" size={40}>
-              Two tables, one app. Current baby&apos;s journal stays saved — you can switch back
-              anytime.
-            </PipBubble>
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-butter">
+              <Pip mood="excited" size={40} />
+            </span>
+            <p className="font-display text-[17px] font-bold leading-snug text-cocoa">
+              Two tables, one app. Current baby&apos;s journal stays saved, and you can switch back anytime.
+            </p>
           </div>
           <p className="text-[13px] leading-relaxed text-cocoa-soft">
             The new baby gets their own plan, journal and allergen map. Nothing is shared
@@ -169,6 +167,6 @@ export function ChildrenSwitcher() {
           want it back.
         </p>
       </Sheet>
-    </Card>
+    </>
   );
 }

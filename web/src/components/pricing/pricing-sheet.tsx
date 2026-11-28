@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * PaywallSheet — the paywall as a bottom sheet, opened from any moment of
+ * PaywallSheet: the paywall as a bottom sheet, opened from any moment of
  * proven value (brief §9: swap limits, pantry, scheduler, print).
  */
 
@@ -19,7 +19,7 @@ export function PaywallSheet({
   reason?: string;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title="TinyTable Pro" tone="butter">
+    <Sheet open={open} onClose={onClose} title="TinyTable Pro">
       <PaywallPanel reason={reason} onDone={onClose} />
     </Sheet>
   );

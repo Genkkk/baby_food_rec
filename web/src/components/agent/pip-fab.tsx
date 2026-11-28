@@ -4,7 +4,7 @@ import { openPip } from "@/lib/pip-bus";
 import { Pip } from "@/components/pip/pip";
 
 /**
- * PipFab — a floating round Pip for pages without the tab bar (cook mode).
+ * PipFab: a floating round Pip for pages without the tab bar (cook mode).
  * Desktop/tablet only: on phones the centre tab button already opens Pip.
  */
 export function PipFab({ className = "" }: { className?: string }) {
@@ -15,7 +15,7 @@ export function PipFab({ className = "" }: { className?: string }) {
       title="Ask Pip"
       onClick={openPip}
       className={
-        "fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 hidden h-16 w-16 items-center justify-center rounded-full border-2 border-white bg-butter shadow-card transition-transform hover:scale-105 active:translate-y-[3px] active:shadow-none md:flex " +
+        "fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 hidden h-16 w-16 items-center justify-center rounded-full bg-butter shadow-float ring-4 ring-ink/90 transition-transform duration-150 ease-out hover:scale-105 active:scale-95 md:flex " +
         className
       }
     >

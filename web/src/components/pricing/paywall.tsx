@@ -7,11 +7,10 @@
  */
 
 import { useState } from "react";
-import { PipBubble } from "@/components/pip/pip-bubble";
+import { Pip } from "@/components/pip/pip";
 import { Button } from "@/components/ui/button";
 import { Confetti } from "@/components/ui/confetti";
-import { Card } from "@/components/ui/card";
-import { Sticker } from "@/components/ui/chip";
+import { Chip } from "@/components/ui/chip";
 import { useApp } from "@/lib/app-state";
 import { PLANS, formatPrice, type Entitlement } from "@/lib/domain/billing";
 import { track } from "@/lib/track";
@@ -25,7 +24,7 @@ function trialSuffix(planId: "monthly" | "yearly"): string {
 
 const PRO_UNLOCKS = [
   "Unlimited plans, swaps and regenerations",
-  "Pantry planner — cook from what's in the house",
+  "Pantry planner: cook from what's in the house",
   "14-day allergen introduction scheduler",
   "Printable pediatrician summaries",
   "Saved favourite recipes",
@@ -91,16 +90,17 @@ export function PaywallPanel({
     return (
       <div className="relative flex flex-col items-center gap-4 py-2 text-center">
         <Confetti />
-        <PipBubble mood="excited" className="animate-pop">
+        <span className="flex h-24 w-24 items-center justify-center rounded-full bg-butter animate-pop-in">
+          <Pip mood="excited" size={76} />
+        </span>
+        <p className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-cocoa">
           Welcome to Pro! First 7 days are free.
-        </PipBubble>
-        <p className="text-[13px] leading-relaxed text-cocoa-soft">
+        </p>
+        <p className="max-w-[36ch] text-[15px] leading-relaxed text-cocoa-soft">
           Unlimited plans, the pantry planner, the scheduler and printable summaries are on.
         </p>
-        <p className="nums text-[13px] font-bold text-cocoa">
-          {trialSuffix(planId)}.
-        </p>
-        <Button full onClick={onDone}>
+        <p className="nums rounded-full bg-cream-deep px-3 py-1.5 text-[13px] font-bold text-cocoa">{trialSuffix(planId)}.</p>
+        <Button size="lg" full onClick={onDone}>
           Back to the table
         </Button>
       </div>
@@ -110,16 +110,17 @@ export function PaywallPanel({
   if (isPro) {
     return (
       <div className="flex flex-col items-center gap-3 py-2 text-center">
-        <PipBubble mood="happy">You&apos;re Pro — the extras are on.</PipBubble>
-        <Sticker tone="lilac" rotate={2}>
-          Pro
-        </Sticker>
+        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-butter">
+          <Pip mood="happy" size={62} />
+        </span>
+        <p className="font-display text-[24px] font-extrabold leading-tight text-cocoa">You&apos;re Pro. The extras are on.</p>
+        <Chip tone="plum">Pro</Chip>
         {trialDaysLeft !== null ? (
-          <p className="nums text-[13px] font-bold text-cocoa-soft">
-            Free trial — {trialDaysLeft} {trialDaysLeft === 1 ? "day" : "days"} left
+          <p className="nums text-[14px] font-bold text-cocoa-soft">
+            Free trial: {trialDaysLeft} {trialDaysLeft === 1 ? "day" : "days"} left
           </p>
         ) : (
-          <p className="text-[13px] font-bold text-cocoa-soft">Thanks for backing TinyTable.</p>
+          <p className="text-[14px] font-bold text-cocoa-soft">Thanks for backing TinyTable.</p>
         )}
         <Button full variant="secondary" onClick={onDone}>
           Done
@@ -129,78 +130,107 @@ export function PaywallPanel({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <PipBubble mood="excited">
-        {reason ?? "Here's exactly what Pro adds — and everything that stays free."}
-      </PipBubble>
-
-      <p className="text-[13px] leading-relaxed text-cocoa-soft">{FREE_KEEPS}</p>
-
-      <Card tone="lilac" className="p-4">
-        <h3 className="font-display text-[15px] font-bold text-cocoa">Pro adds</h3>
-        <ul className="mt-2 flex flex-col gap-1.5">
-          {PRO_UNLOCKS.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-[13px] leading-relaxed text-cocoa">
-              <span aria-hidden className="font-display font-extrabold text-mint-deep">
-                ✓
-              </span>
-              {item}
-            </li>
-          ))}
-        </ul>
-      </Card>
-
-      <div role="radiogroup" aria-label="Plan" className="flex flex-col gap-2">
-        {PLANS.map((plan) => {
-          const selected = plan.id === planId;
-          return (
-            <button
-              key={plan.id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => setPlanId(plan.id)}
-              className={
-                "flex w-full items-center justify-between gap-3 rounded-card border-2 p-4 text-left transition-all " +
-                (selected ? "border-peach bg-peach-soft shadow-card" : "border-line bg-paper hover:border-line-strong")
-              }
-            >
-              <span>
-                <span className="block font-display text-[17px] font-bold text-cocoa">{plan.label}</span>
-                <span className="block text-[12px] text-cocoa-soft">
-                  {plan.id === "yearly" ? "about " + formatPrice(plan.perMonthCents) + "/month" : "cancel anytime"}
-                </span>
-              </span>
-              <span className="flex shrink-0 items-center gap-2">
-                {plan.savingsLabel ? (
-                  <Sticker tone="mint" rotate={-3}>
-                    {plan.savingsLabel}
-                  </Sticker>
-                ) : null}
-                <span className="nums font-display text-[20px] font-extrabold text-cocoa">
-                  {formatPrice(plan.priceCents)}
-                  <span className="text-[12px] font-bold text-cocoa-soft">{plan.id === "monthly" ? "/mo" : "/yr"}</span>
-                </span>
-              </span>
-            </button>
-          );
-        })}
+    <div className="flex flex-col gap-5">
+      <div className="flex items-start gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-butter">
+          <Pip mood="excited" size={36} />
+        </span>
+        <p className="pt-1 font-display text-[19px] font-bold leading-snug text-cocoa">
+          {reason ?? "Here's exactly what Pro adds, and everything that stays free."}
+        </p>
       </div>
 
-      <p className="text-center text-[13px] font-bold text-cocoa">7-day free trial on every plan.</p>
+      <ul className="flex flex-col">
+        {PRO_UNLOCKS.map((item) => (
+          <li key={item} className="flex items-center gap-3 border-b border-line py-2.5 text-[15px] font-semibold leading-snug text-cocoa last:border-b-0">
+            <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-plum text-cream">
+              <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3.5 8.5l3 3 6-7" />
+              </svg>
+            </span>
+            {item}
+          </li>
+        ))}
+      </ul>
+
+      <div className="rounded-card bg-peach-soft p-2 pt-4">
+        <div role="radiogroup" aria-label="Plan" className="grid grid-cols-2 gap-2">
+          {PLANS.map((plan) => {
+            const selected = plan.id === planId;
+            return (
+              <button
+                key={plan.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setPlanId(plan.id)}
+                className={
+                  "relative flex min-h-[148px] flex-col justify-between rounded-[18px] p-4 text-left transition-[background-color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] " +
+                  (selected ? "bg-ink text-cream shadow-float" : "bg-paper text-cocoa shadow-card hover:bg-white")
+                }
+              >
+                <span className="flex items-center justify-between gap-1">
+                  <span className="font-display text-[16px] font-bold">{plan.label}</span>
+                  <span
+                    aria-hidden
+                    className={
+                      "flex h-5 w-5 items-center justify-center rounded-full " +
+                      (selected ? "bg-peach text-white" : "ring-[1.5px] ring-inset ring-line-strong")
+                    }
+                  >
+                    {selected ? (
+                      <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3.5 8.5l3 3 6-7" />
+                      </svg>
+                    ) : null}
+                  </span>
+                </span>
+                <span className="mt-3 block">
+                  <span className="nums block font-display text-[30px] font-extrabold leading-none tracking-[-0.03em]">
+                    {formatPrice(plan.priceCents)}
+                    <span className={"text-[13px] font-bold tracking-normal " + (selected ? "text-cream/70" : "text-cocoa-soft")}>
+                      {plan.id === "monthly" ? "/mo" : "/yr"}
+                    </span>
+                  </span>
+                  <span className={"mt-1.5 block text-[12px] " + (selected ? "text-cream/75" : "text-cocoa-soft")}>
+                    {plan.id === "yearly" ? "about " + formatPrice(plan.perMonthCents) + "/month" : "cancel anytime"}
+                  </span>
+                </span>
+                {plan.savingsLabel ? (
+                  <span className="absolute -top-2.5 left-4 rounded-full bg-butter px-2.5 py-1 text-[11px] font-extrabold leading-none text-ink">
+                    {plan.savingsLabel}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <p className="text-center text-[14px] font-bold text-cocoa">7-day free trial on every plan.</p>
 
       {error ? (
-        <p role="alert" className="text-center text-[12px] font-bold text-berry-deep">
+        <p role="alert" className="text-center text-[13px] font-bold text-berry-deep">
           {error}
         </p>
       ) : null}
 
-      <Button size="lg" full disabled={busy} onClick={checkout}>
-        {busy ? "Starting trial…" : "Start free trial (demo — no card charged)"}
-      </Button>
-      <p className="text-center text-[12px] leading-relaxed text-cocoa-faint">
-        Demo checkout — no card is charged, ever. Manage or cancel anytime in Me.
-      </p>
+      <div className="flex flex-col gap-2">
+        <Button size="lg" full disabled={busy} onClick={checkout}>
+          {busy ? "Starting trial…" : "Start free trial (demo — no card charged)"}
+        </Button>
+        <p className="text-center text-[12px] leading-relaxed text-cocoa-faint">
+          Demo checkout: no card is charged, ever. Manage or cancel anytime in Me.
+        </p>
+      </div>
+
+      <div className="flex gap-3 rounded-card bg-mint-soft p-4">
+        <svg aria-hidden viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 text-mint-deep" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
+          <path d="M9 12l2 2 4-4.5" />
+        </svg>
+        <p className="text-[13px] leading-relaxed text-mint-deep">{FREE_KEEPS}</p>
+      </div>
     </div>
   );
 }

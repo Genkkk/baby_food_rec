@@ -40,14 +40,14 @@ export default async function FoodPage({ params }: FoodPageProps) {
   if (!food) notFound();
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-16">
+    <div className="mx-auto w-full max-w-3xl px-5 pb-16">
       <header className="flex items-center justify-between gap-3 py-4">
-        <Link href="/" aria-label="TinyTable home">
+        <Link href="/" aria-label="TinyTable home" className="flex min-h-11 items-center">
           <Logo />
         </Link>
         <Link
           href="/onboarding"
-          className="inline-flex min-h-11 items-center rounded-full bg-peach px-4 font-display text-[13px] font-bold text-white shadow-pop transition-colors hover:bg-peach-deep"
+          className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-display text-[14px] font-bold text-cream no-underline transition-transform active:scale-[0.97]"
         >
           Get a plan
         </Link>
@@ -57,7 +57,7 @@ export default async function FoodPage({ params }: FoodPageProps) {
         dangerouslySetInnerHTML={{ __html: faqJsonLd(foodFaqs(food)) }}
       />
       <FoodGuide food={food} />
-      <footer className="mt-8 text-center text-[12px] leading-relaxed text-cocoa-faint">
+      <footer className="mt-10 text-center text-[12px] leading-relaxed text-cocoa-faint">
         TinyTable offers educational information, not medical advice. Always check with your
         pediatrician, especially for allergies and feeding concerns.
       </footer>

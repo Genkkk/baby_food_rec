@@ -2,15 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Printer } from "lucide-react";
+import { ChevronRight, Plus, Printer } from "lucide-react";
 import { useApp } from "@/lib/app-state";
 import { displayGroupStates } from "./allergens/allergen-grid";
 import { buildInsights, localIsoDate, weekSummary } from "@/lib/domain/tracking";
 import type { AllergenGroup, LogSlot, MealLog } from "@/lib/domain/types";
 import { formatDateShort } from "@/lib/format";
-import { Button, Card, EmptyState, SectionTitle, Sticker } from "@/components/ui";
+import { Button, Chip, Group, PageTitle, Ring, SectionTitle } from "@/components/ui";
+import type { GroupState } from "@/lib/domain/allergens";
 import { WeekStrip } from "./week-strip";
 import { WeekSummaryCard } from "./week-summary-card";
+import { JournalHero, TastingPassport, foodsTried } from "./journal-hero";
 import { RewardStickers } from "./reward-stickers";
 import { LearnedCard } from "./learned-card";
 import { InsightList } from "./insight-list";
@@ -20,6 +22,14 @@ import { VerdictSheet } from "./verdict-sheet";
 import { PaywallSheet } from "./paywall-sheet";
 import { PediatricianSheet } from "./pediatrician-summary";
 import { Pip } from "./art";
+
+const RING_COLOR: Record<GroupState["status"], string> = {
+  cleared: "var(--color-mint-deep)",
+  observing: "var(--color-butter)",
+  reacted: "var(--color-berry)",
+  untried: "rgba(42,29,23,0.12)",
+  avoided: "rgba(42,29,23,0.3)",
+};
 
 /**
  * /journal — "how has eating been going?" (brief `4.3): the week strip, this
@@ -59,6 +69,8 @@ export function JournalScreen() {
     [state.exposures, state.profile],
   );
 
+  const tried = useMemo(() => foodsTried(state.logs), [state.logs]);
+
   if (!hydrated) return null;
 
   const today = localIsoDate();
@@ -87,85 +99,97 @@ export function JournalScreen() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-[30px] font-extrabold leading-tight tracking-tight text-cocoa">Journal</h1>
-          <p className="text-[14px] text-cocoa-soft">
-            {range}
+    <div className="flex flex-col gap-6">
+      <PageTitle
+        kicker={
+          <>
+            <span className="nums">{range}</span>
             {state.profile ? ` · ${state.profile.name}` : ""}
-          </p>
+          </>
+        }
+        action={
+          <Button variant="ink" onClick={() => addMeal(today)} icon={<Plus strokeWidth={2.6} />}>
+            Add a meal
+          </Button>
+        }
+      >
+        Journal
+      </PageTitle>
+
+      <JournalHero tried={tried.length} summary={summary} babyName={state.profile?.name} />
+
+      <section aria-labelledby="week-heading" className="flex flex-col gap-4">
+        <div className="mt-2 flex items-end justify-between gap-3">
+          <div>
+            <p className="kicker text-cocoa-faint">Tap a plate to log or edit</p>
+            <h2 id="week-heading" className="font-display text-[22px] font-bold leading-tight text-cocoa">
+              The week, plate by plate
+            </h2>
+          </div>
         </div>
-        <Button variant="primary" onClick={() => addMeal(today)}>
-          Add a meal
-        </Button>
-      </header>
+        <WeekStrip days={summary.days} selectedDate={day} onSelect={openDay} />
+        <WeekSummaryCard summary={summary} />
+      </section>
 
-      <WeekStrip days={summary.days} selectedDate={day} onSelect={openDay} />
+      {summary.mealsLogged === 0 && !todayLogged ? (
+        <div className="flex items-center gap-4 rounded-card bg-cream-deep/70 p-4">
+          <Pip mood="thinking" size={52} />
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-[18px] font-bold leading-tight text-cocoa">Nothing logged this week</p>
+            <p className="mt-1 text-[13px] leading-snug text-cocoa-soft">
+              Tap a face on Today after a meal, or add one here. Pip learns what works from what you log.
+            </p>
+            <Button variant="primary" size="sm" className="mt-3 h-11" onClick={() => addMeal(today)}>
+              Add a meal
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
-      <WeekSummaryCard summary={summary} />
+      <TastingPassport tried={tried} birthDate={state.profile?.birthDate} />
 
-      <RewardStickers />
+      <InsightList insights={insights} onVerdict={setVerdict} />
 
       <LearnedCard />
 
-      {summary.mealsLogged === 0 && !todayLogged ? (
-        <EmptyState
-          art={<Pip mood="thinking" size={56} />}
-          title="Nothing logged this week"
-          body="Tap the faces on Today after a meal, or add one here — Pip learns what works from what you log."
-          action={
-            <Button variant="primary" onClick={() => addMeal(today)}>
-              Add a meal
-            </Button>
-          }
-        />
-      ) : null}
-
-      <InsightList insights={insights} onVerdict={setVerdict} />
+      <RewardStickers />
 
       <section aria-labelledby="more-heading">
         <SectionTitle>
           <span id="more-heading">More</span>
         </SectionTitle>
-        <div className="flex flex-col gap-2">
-          <Link href="/allergens" className="group block rounded-card no-underline">
-            <Card lift className="flex items-center gap-3 p-3 transition-colors group-hover:border-peach">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-lilac-soft">
-                <Pip mood="happy" size={40} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-[17px] font-bold text-cocoa">Allergen map</p>
-                <p className="text-[13px] text-cocoa-soft">
-                  {cleared} cleared · {watching ? `${watching} watching` : reacted ? `${reacted} reacted` : `${toGo} to go`}
-                </p>
-              </div>
-              <ChevronRight className="h-5 w-5 text-cocoa-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </Card>
+        <Group>
+          <Link href="/allergens" className="group flex min-h-[72px] items-center gap-3.5 px-4 py-3 no-underline hover:bg-cream/60">
+            <Ring size={44} stroke={5} gap={10} segments={allergenStates.map((s) => ({ color: RING_COLOR[s.status] }))}>
+              <span className="nums font-display text-[14px] font-extrabold text-cocoa">{cleared}</span>
+            </Ring>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-[17px] font-bold text-cocoa">Allergen map</p>
+              <p className="text-[13px] text-cocoa-soft">
+                {cleared} cleared · {watching ? `${watching} watching` : reacted ? `${reacted} reacted` : `${toGo} to go`}
+              </p>
+            </div>
+            <ChevronRight className="h-5 w-5 text-cocoa-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
 
           <button
             type="button"
             onClick={() => setSummaryOpen(true)}
-            className="group block w-full rounded-card text-left no-underline"
+            className="group flex min-h-[72px] w-full items-center gap-3.5 px-4 py-3 text-left hover:bg-cream/60"
           >
-            <Card lift className="flex items-center gap-3 p-3 transition-colors group-hover:border-peach">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-soft">
-                <Printer className="h-5 w-5 text-sky-deep" aria-hidden />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 font-display text-[17px] font-bold text-cocoa">
-                  Pediatrician summary
-                  <Sticker tone="butter" rotate={-3}>
-                    Pro
-                  </Sticker>
-                </p>
-                <p className="text-[13px] text-cocoa-soft">Everything from the last 14 days, ready to print</p>
-              </div>
-              <ChevronRight className="h-5 w-5 text-cocoa-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </Card>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-soft">
+              <Printer className="h-5 w-5 text-sky-deep" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-2 font-display text-[17px] font-bold text-cocoa">
+                Pediatrician summary
+                <Chip tone="butter">Pro</Chip>
+              </span>
+              <span className="block text-[13px] text-cocoa-soft">Everything from the last 14 days, ready to print</span>
+            </span>
+            <ChevronRight className="h-5 w-5 text-cocoa-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
           </button>
-        </div>
+        </Group>
       </section>
 
       <DaySheet

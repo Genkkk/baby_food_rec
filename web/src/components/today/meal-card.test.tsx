@@ -137,4 +137,25 @@ describe("MealCard", () => {
     const link = screen.getByRole("link", { name: "Loosen filters" });
     expect(link).toHaveAttribute("href", "/me");
   });
+
+  it("row variant keeps the contract: verbatim safety note, faces once arrived", () => {
+    const onLog = vi.fn();
+    render(
+      <MealCard
+        variant="row"
+        slot="snack"
+        date="2020-01-01"
+        pick={PICK}
+        recipe={RECIPE}
+        state="missed"
+        units="us"
+        onLog={onLog}
+      />,
+    );
+    expect(screen.getByText(RECIPE.name)).toBeVisible();
+    expect(screen.getByText(SAFETY_NOTE)).toBeVisible();
+    expect(screen.getByTitle(SAFETY_NOTE)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Loved it" }));
+    expect(onLog).toHaveBeenCalledWith("loved");
+  });
 });

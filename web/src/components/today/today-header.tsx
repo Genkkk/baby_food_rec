@@ -1,32 +1,17 @@
 /**
- * TodayHeader — greeting, baby age + stage sticker, Pip by time of day and
- * the one-line day summary in Pip’s voice under a soft sunrise blob
- * (brief §4.1). Reads the app state itself.
+ * TodayHeader — the iOS large-title header (spec v4 §6): the date as a
+ * kicker, the greeting at display size, the baby's age and stage beneath.
+ * No card, no bubble: Pip speaks once on this screen, in the "Pip says"
+ * strip, and sits at the centre of the day arc.
  */
 
 "use client";
 
-import { Pip } from "@/components/pip/pip";
-import { PipBubble } from "@/components/pip/pip-bubble";
 import { Sticker } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths, stageForAge } from "@/lib/domain/stages";
 import { localIsoDate } from "@/lib/domain/tracking";
-import type { PipMood } from "@/lib/domain/types";
-import { formatDateLong, formatAge, greetingFor } from "@/lib/format";
-
-/** Sunrise blob — a soft butter radial, decorative only. */
-function SunriseBlob() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute -right-24 -top-28 h-72 w-72"
-      style={{
-        background: "radial-gradient(circle, var(--color-butter-soft) 0%, transparent 70%)",
-      }}
-    />
-  );
-}
+import { formatAge, formatDateLong, greetingFor } from "@/lib/format";
 
 export function TodayHeader() {
   const { state } = useApp();
@@ -34,38 +19,18 @@ export function TodayHeader() {
   if (!profile) return null;
 
   const now = new Date();
-  const hour = now.getHours();
-  const mood: PipMood = hour < 12 ? "wave" : hour < 19 ? "happy" : "sleepy";
   const stage = stageForAge(ageInMonths(profile.birthDate, now));
   const today = localIsoDate(now);
 
-  const bubble =
-    state.plan && state.plan.date === today
-      ? "Table’s set — " + state.plan.summary
-      : "Hi! I’m Pip. Let’s get " + profile.name + "’s table ready — four meals, planned around what works.";
-
   return (
-    <header className="relative overflow-hidden rounded-card border-2 border-line bg-paper shadow-card">
-      <SunriseBlob />
-      <div className="relative flex items-start justify-between gap-3 px-4 pt-4">
-        <div className="min-w-0">
-          <p className="text-[12px] font-bold uppercase tracking-wide text-cocoa-faint">
-            {formatDateLong(today)}
-          </p>
-          <h1 className="mt-0.5 font-display text-[30px] font-extrabold leading-tight tracking-tight text-cocoa">
-            {greetingFor(hour)}, {profile.name}!
-          </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <span className="text-[13px] font-bold text-cocoa-soft">{formatAge(profile.birthDate, now)}</span>
-            {stage ? <Sticker tone="butter">Stage {stage.id}</Sticker> : null}
-          </div>
-        </div>
-        <Pip mood={mood} size={72} animated className="shrink-0" />
-      </div>
-      <div className="relative px-4 pb-4 pt-3">
-        <PipBubble mood={mood} tone="butter">
-          {bubble}
-        </PipBubble>
+    <header className="mb-2 mt-1">
+      <p className="kicker text-cocoa-faint">{formatDateLong(today)}</p>
+      <h1 className="mt-1 text-balance font-display text-[40px] font-extrabold leading-[0.98] text-cocoa">
+        {greetingFor(now.getHours())}, <span className="text-peach">{profile.name}</span>
+      </h1>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <span className="nums text-[15px] font-semibold text-cocoa-soft">{formatAge(profile.birthDate, now)}</span>
+        {stage ? <Sticker tone="butter">Stage {stage.id}</Sticker> : null}
       </div>
     </header>
   );

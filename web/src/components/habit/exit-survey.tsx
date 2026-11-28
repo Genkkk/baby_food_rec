@@ -91,10 +91,10 @@ export function ExitSurvey({ open, onClose }: ExitSurveyProps) {
               aria-pressed={on}
               onClick={() => choose(r)}
               className={
-                "min-h-11 rounded-full border-2 px-3.5 text-[13px] font-bold transition-colors " +
+                "min-h-11 rounded-full px-4 text-[14px] font-bold transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] " +
                 (on
-                  ? "border-peach bg-peach-soft text-peach-deep"
-                  : "border-line bg-paper text-cocoa-soft hover:border-line-strong hover:text-cocoa")
+                  ? "bg-ink text-cream"
+                  : "bg-paper text-cocoa-soft ring-1 ring-line-strong hover:text-cocoa")
               }
             >
               {r.label}
@@ -111,10 +111,10 @@ export function ExitSurvey({ open, onClose }: ExitSurveyProps) {
               Nothing is deleted; your journal and stickers wait for you.
             </span>
             <span className="mt-2.5 flex flex-wrap gap-2">
-              <Button size="sm" variant="mint" onClick={pause}>
+              <Button variant="mint" onClick={pause}>
                 Pause
               </Button>
-              <Button size="sm" variant="secondary" onClick={onClose}>
+              <Button variant="secondary" onClick={onClose}>
                 Keep going
               </Button>
             </span>

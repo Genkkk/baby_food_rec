@@ -31,7 +31,7 @@ export function Segmented<T extends string>({ options, value, onChange, ariaLabe
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={
-              "min-h-10 flex-1 rounded-full px-3 font-display text-[14px] font-bold leading-tight transition-[background-color,color,box-shadow] duration-200 ease-out " +
+              "min-h-11 flex-1 rounded-full px-3 font-display text-[14px] font-bold leading-tight transition-[background-color,color,box-shadow] duration-200 ease-out " +
               (active ? "bg-paper text-cocoa shadow-card" : "text-cocoa-soft hover:text-cocoa")
             }
           >
@@ -66,18 +66,22 @@ export function Toggle({ checked, onChange, label, hint }: ToggleProps) {
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={
-          "relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 " +
-          (checked ? "bg-mint-deep" : "bg-cocoa/15")
-        }
+        className="relative flex h-11 w-[59px] shrink-0 items-center justify-center rounded-full"
       >
         <span
           aria-hidden
           className={
-            "absolute top-1/2 h-[27px] w-[27px] -translate-y-1/2 rounded-full bg-white shadow-[0_2px_6px_rgba(42,29,23,0.25)] transition-[left] duration-200 ease-out " +
-            (checked ? "left-[22px]" : "left-[2px]")
+            "relative h-[31px] w-[51px] rounded-full transition-colors duration-200 " +
+            (checked ? "bg-mint-deep" : "bg-cocoa/15")
           }
-        />
+        >
+          <span
+            className={
+              "absolute top-1/2 h-[27px] w-[27px] -translate-y-1/2 rounded-full bg-white shadow-[0_2px_6px_rgba(42,29,23,0.25)] transition-[left] duration-200 ease-out " +
+              (checked ? "left-[22px]" : "left-[2px]")
+            }
+          />
+        </span>
       </button>
     </div>
   );

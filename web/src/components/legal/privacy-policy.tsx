@@ -10,8 +10,8 @@ import { SourceBadge } from "@/components/source-badge";
 
 function H({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <h2 id={id} className="mt-8 font-display text-[20px] font-bold tracking-tight text-cocoa">
-      <a href={"#" + id} className="no-underline">
+    <h2 id={id} className="mt-12 scroll-mt-6 border-t border-line-strong pt-6 font-display text-[24px] font-bold leading-tight tracking-[-0.02em] text-cocoa">
+      <a href={"#" + id} className="no-underline hover:text-peach-deep">
         {children}
       </a>
     </h2>
@@ -20,12 +20,12 @@ function H({ id, children }: { id: string; children: ReactNode }) {
 
 export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?: string }) {
   return (
-    <article className="mx-auto max-w-2xl text-[15px] leading-relaxed text-cocoa-soft">
-      <p className="text-[13px] font-bold uppercase tracking-wide text-cocoa-faint">Last updated {updatedAt}</p>
+    <article className="max-w-[68ch] text-[16px] leading-relaxed text-cocoa-soft [&_code]:rounded-md [&_code]:bg-cream-deep [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[14px] [&_code]:text-cocoa [&_p]:mt-3 [&_strong]:text-cocoa">
+      <p className="kicker text-cocoa-faint">Last updated {updatedAt}</p>
 
-      <div className="mt-4 rounded-card border-2 border-mint bg-mint-soft p-4 text-cocoa">
-        <p className="font-display text-[17px] font-bold">The short version</p>
-        <p className="mt-1">
+      <div className="mt-6 rounded-[28px] bg-ink p-6 text-[#e6d9c9] [&_p]:mt-0">
+        <p className="font-display text-[22px] font-bold text-butter">The short version</p>
+        <p className="mt-2 text-[17px] leading-relaxed">
           There is no account. Everything about your baby — profile, plans, meal logs, allergen history, pantry,
           stickers — lives in your phone&apos;s browser storage and nowhere else. Our server only sees what a
           planning or chat request needs, for a moment, to do its job. We do not advertise, we do not sell data, and
@@ -49,7 +49,7 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
       </p>
 
       <H id="what-we-receive">2. What our server receives, and why</H>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5">
+      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-peach">
         <li>
           <strong>Planning</strong> (<code>/api/plan</code>): your baby&apos;s profile, the last planned/served meals,
           allergen exposures and pantry — so the safety engine can screen every recipe for your baby&apos;s exact age
@@ -75,8 +75,10 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
           random device id — never a name, birthday, food or log.
         </li>
       </ul>
+      <p>
       These small server records (counters, share snapshots, quota, entitlements) live in a Redis store in Vercel&apos;s
       US region and expire on their own (shares after 7 days).
+      </p>
 
       <H id="children">3. Children&apos;s privacy</H>
       <p>
@@ -116,7 +118,7 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
       </p>
 
       <H id="your-rights">8. Your choices and rights</H>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5">
+      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-peach">
         <li><strong>Access &amp; portability:</strong> Me → Backup &amp; restore (encrypted file); Journal → pediatrician summary (print/PDF).</li>
         <li><strong>Delete on-device data:</strong> Me → Clear all my data.</li>
         <li>

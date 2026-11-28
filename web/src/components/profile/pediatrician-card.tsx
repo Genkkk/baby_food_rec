@@ -1,18 +1,18 @@
 "use client";
 
 /**
- * Me §4.7 — the pediatrician summary (free: safety is never paywalled).
+ * Me §4.7: the pediatrician summary (free: safety is never paywalled).
  * Prints a hidden one-pager built from pediatricianSummary() (pure,
  * @/lib/domain/tracking).
  */
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Stethoscope } from "lucide-react";
 import { useApp } from "@/lib/app-state";
 import { pediatricianSummary, localIsoDate, type PediatricianSummary } from "@/lib/domain/tracking";
 import { ALLERGEN_LABELS } from "@/lib/domain/types";
 import { formatDateLong, slotLabel } from "@/lib/format";
+import { GroupSection, SettingsRow } from "./settings-row";
 
 export function PediatricianCard() {
   const { state } = useApp();
@@ -32,18 +32,18 @@ export function PediatricianCard() {
   const summary = pediatricianSummary(profile, state.exposures, state.logs, state.history);
 
   return (
-    <Card className="p-5">
-      <CardTitle sub="Opens your print dialog">Pediatrician summary</CardTitle>
-      <p className="mt-2 text-[13px] leading-relaxed text-cocoa-soft">
-        Allergen introductions, flagged reactions and the last two weeks, on one page.
-      </p>
-      <div className="mt-4">
-        <Button variant="mint" size="sm" onClick={() => setPrinting(true)}>
-          Print summary
-        </Button>
-      </div>
+    <GroupSection title="Checkups" footer="Free, always: safety is never paywalled.">
+      <SettingsRow
+        icon={<Stethoscope />}
+        iconTone="mint"
+        label="Pediatrician summary"
+        hint="Allergen introductions, flagged reactions and the last two weeks, on one page."
+        value="Print"
+        onClick={() => setPrinting(true)}
+        ariaLabel="Print summary"
+      />
       {printing ? <PediatricianPrintout summary={summary} /> : null}
-    </Card>
+    </GroupSection>
   );
 }
 

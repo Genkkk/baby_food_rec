@@ -41,7 +41,7 @@ export function PediatricianDocument({ generatedOn, printMode = false }: { gener
 
   return (
     <article className={`print-area ${printMode ? "hidden print:block" : ""}`} aria-label="Pediatrician summary">
-      <header className="border-b-2 border-line pb-3">
+      <header className="border-b border-line-strong pb-3">
         <p className="text-[12px] font-bold uppercase tracking-widest text-cocoa-faint">TinyTable · feeding summary</p>
         <h2 className="mt-1 font-display text-[24px] font-extrabold leading-tight text-cocoa">
           {summary.baby.name} · {summary.baby.ageMonths} months · {summary.baby.stage}
@@ -63,7 +63,7 @@ export function PediatricianDocument({ generatedOn, printMode = false }: { gener
         ) : (
           <table className="mt-1.5 w-full border-collapse text-left text-[13px] text-cocoa">
             <thead>
-              <tr className="border-b-2 border-line text-[12px] uppercase tracking-wide text-cocoa-soft">
+              <tr className="border-b border-line-strong text-[12px] uppercase tracking-wide text-cocoa-soft">
                 <th className="py-1 pr-2 font-bold">Group</th>
                 <th className="py-1 pr-2 font-bold">Status</th>
                 <th className="py-1 pr-2 font-bold">First tried</th>
@@ -112,7 +112,7 @@ export function PediatricianDocument({ generatedOn, printMode = false }: { gener
         </p>
       </section>
 
-      <footer className="mt-4 border-t-2 border-line pt-2 text-[12px] leading-relaxed text-cocoa-soft">
+      <footer className="mt-4 border-t border-line-strong pt-2 text-[12px] leading-relaxed text-cocoa-soft">
         {DISCLAIMER_COPY}
       </footer>
     </article>
@@ -139,7 +139,7 @@ export function PediatricianSheet({ open, onClose }: { open: boolean; onClose: (
           </div>
         }
       >
-        <Card tone="cream" className="p-4">
+        <Card tone="paper" className="p-5">
           <PediatricianDocument generatedOn={today} />
         </Card>
       </Sheet>

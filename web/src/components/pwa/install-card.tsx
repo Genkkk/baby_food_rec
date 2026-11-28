@@ -56,12 +56,12 @@ export function InstallCard() {
   };
 
   return (
-    <Card tone="butter" className="relative animate-rise p-4" data-testid="install-card">
-      <IconButton label="Not now" size={36} className="absolute right-2 top-2" onClick={() => { track("install_dismissed", { via: "x" }); dismissForSession(); }}>
+    <Card tone="paper" className="relative animate-rise p-4" data-testid="install-card">
+      <IconButton label="Not now" size={44} tone="ghost" className="absolute right-1.5 top-1.5" onClick={() => { track("install_dismissed", { via: "x" }); dismissForSession(); }}>
         <X className="h-4 w-4" aria-hidden />
       </IconButton>
-      <div className="flex items-start gap-3 pr-7">
-        <Pip mood="wave" size={56} className="-mt-1 shrink-0" />
+      <div className="flex items-start gap-3 pr-9">
+        <Pip mood="wave" size={44} className="shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="font-display text-[16px] font-bold leading-snug tracking-tight text-cocoa">
             Keep TinyTable on your home screen
@@ -69,7 +69,7 @@ export function InstallCard() {
           <p className="mt-1 text-[13px] leading-relaxed text-cocoa-soft">
             Opens full-screen and works offline at the table — even on flaky Wi-Fi.
           </p>
-          <Button size="sm" className="mt-3" icon={<Plus />} onClick={add}>
+          <Button variant="ink" className="mt-3" icon={<Plus />} onClick={add}>
             Add to Home screen
           </Button>
         </div>
