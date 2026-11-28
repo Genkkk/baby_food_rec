@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import type { Entitlement } from "@/lib/domain/billing";
-import { dataFile, readDoc } from "@/lib/server/doc-store";
+import { readDoc } from "@/lib/server/doc-store";
+import { ENTITLEMENTS_KEY, entitlementsFile, type StoredEntry } from "@/lib/server/entitlements";
 
 /**
  * GET /api/entitlement?deviceId=… — re-sync a device with what the webhook
@@ -10,18 +10,6 @@ import { dataFile, readDoc } from "@/lib/server/doc-store";
  */
 
 export const runtime = "nodejs";
-
-export const ENTITLEMENTS_KEY = "tinytable:entitlements";
-
-export interface StoredEntry {
-  entitlement: Entitlement;
-  renewsAt: string;
-  updatedAt: string;
-}
-
-export function entitlementsFile(): string {
-  return process.env.TINYTABLE_ENTITLEMENTS_FILE ?? dataFile("entitlements.json");
-}
 
 export async function GET(req: Request) {
   const deviceId = new URL(req.url).searchParams.get("deviceId");

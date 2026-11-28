@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { PLANS, type Entitlement } from "@/lib/domain/billing";
 import { readDoc, writeDoc } from "@/lib/server/doc-store";
-import { ENTITLEMENTS_KEY, entitlementsFile } from "@/app/api/entitlement/route";
+import { ENTITLEMENTS_KEY, entitlementsFile } from "@/lib/server/entitlements";
+import { verifyStripeSignature } from "@/lib/server/stripe-signature";
 
 /**
  * POST /api/stripe/webhook — the only place money turns into an entitlement
@@ -22,7 +23,6 @@ import { ENTITLEMENTS_KEY, entitlementsFile } from "@/app/api/entitlement/route"
 export const runtime = "nodejs";
 
 const DEFAULT_FILE = entitlementsFile();
-const TOLERANCE_SECONDS = 300;
 
 /** Resolved per call so tests (and env reloads) can redirect it. */
 function storeFile(): string {
@@ -42,55 +42,6 @@ async function loadStore(): Promise<Record<string, StoredEntry>> {
 
 async function saveStore(store: Record<string, StoredEntry>): Promise<boolean> {
   return writeDoc(ENTITLEMENTS_KEY, storeFile(), store);
-}
-
-function hex(bytes: ArrayBuffer): string {
-  return Array.from(new Uint8Array(bytes))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-/**
- * Verify a Stripe-Signature header against the raw body.
- * Exported for tests; pure + async, WebCrypto only.
- */
-export async function verifyStripeSignature(
-  payload: string,
-  header: string | null,
-  secret: string,
-  toleranceSeconds = TOLERANCE_SECONDS,
-  nowMs = Date.now(),
-): Promise<boolean> {
-  if (!header) return false;
-  const parts = header.split(",").map((p) => p.trim());
-  let timestamp = "";
-  const signatures: string[] = [];
-  for (const part of parts) {
-    const [k, v] = part.split("=", 2);
-    if (k === "t") timestamp = v ?? "";
-    else if (k === "v1" && v) signatures.push(v);
-  }
-  if (!timestamp || signatures.length === 0) return false;
-  const age = Math.abs(Math.floor(nowMs / 1000) - Number(timestamp));
-  if (!Number.isFinite(age) || age > toleranceSeconds) return false;
-
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const mac = hex(await crypto.subtle.sign("HMAC", key, enc.encode(timestamp + "." + payload)));
-  return signatures.some((s) => constantTimeEqual(mac, s.toLowerCase()));
 }
 
 /** Pull the device id out of wherever Stripe carried it. */
