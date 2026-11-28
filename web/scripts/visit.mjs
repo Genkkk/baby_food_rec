@@ -5,20 +5,54 @@
  * Prints every /_vercel/insights/* request with its status.
  */
 import { chromium } from "playwright";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 const base = (process.argv[2] ?? "https://tinytable-josephwq24-2020s-projects.vercel.app").replace(/\/$/, "");
 const pages = ["/", "/privacy", "/explore", "/foods/honey", "/today", "/journal"];
 
-const browser = await chromium.launch();
+// On a dev machine the cached headless shell may be older than the installed
+// playwright expects; fall back to the newest cached one. CI uses the default.
+function localExecutable() {
+  const dir = path.join(os.homedir(), "Library", "Caches", "ms-playwright");
+  if (!fs.existsSync(dir)) return undefined;
+  const shells = fs
+    .readdirSync(dir)
+    .filter((d) => d.startsWith("chromium_headless_shell-"))
+    .sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]))
+    .map((d) => path.join(dir, d, "chrome-headless-shell-mac-arm64", "chrome-headless-shell"))
+    .filter((p) => fs.existsSync(p));
+  return shells[0];
+}
+
+async function launch() {
+  try {
+    return await chromium.launch();
+  } catch {
+    const exe = localExecutable();
+    if (!exe) throw new Error("No chromium available — run: npx playwright install chromium");
+    return chromium.launch({ executablePath: exe });
+  }
+}
+
+const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
 const insights = [];
 const errors = [];
+// Capture every /_vercel/* request (the client config may point the script at
+// a path other than /_vercel/insights/ on newer projects).
+const vercelRequests = [];
 ctx.on("request", (r) => {
-  if (r.url().includes("/_vercel/insights/")) insights.push({ url: r.url().split("/_vercel/insights/")[1].split("?")[0], status: "pending" });
+  if (r.url().includes("/_vercel/")) {
+    const url = r.url().split("/_vercel/")[1].split("?")[0];
+    insights.push({ url, status: "pending" });
+    vercelRequests.push(r.url());
+  }
 });
 ctx.on("response", (r) => {
-  if (r.url().includes("/_vercel/insights/")) {
-    const hit = insights.find((i) => r.url().includes("/_vercel/insights/" + i.url) && i.status === "pending");
+  if (r.url().includes("/_vercel/")) {
+    const hit = insights.find((i) => r.url().includes("/_vercel/" + i.url) && i.status === "pending");
     if (hit) hit.status = String(r.status());
   }
 });
@@ -32,10 +66,11 @@ for (const p of pages) {
 }
 await browser.close();
 
-const script = insights.find((i) => i.url === "script.js");
-const views = insights.filter((i) => i.url === "view");
-const events = insights.filter((i) => i.url === "event");
-console.log("insights script:", script ? script.status : "never requested (analytics not enabled or content-blocked)");
+console.log("vercel requests:", vercelRequests.map((u) => u.replace(/^https?:\/\/[^/]+/, "")).join(" ") || "(none)");
+const script = insights.find((i) => i.url.endsWith("script.js"));
+const views = insights.filter((i) => i.url.endsWith("/view") || i.url === "view");
+const events = insights.filter((i) => i.url.endsWith("/event") || i.url === "event");
+console.log("analytics script:", script ? script.status : "never requested (analytics not enabled or content-blocked)");
 console.log("page views sent:", views.length, "ok:", views.filter((v) => v.status === "200" || v.status === "204").length);
 console.log("custom events sent:", events.length, "ok:", events.filter((v) => v.status === "200" || v.status === "204").length);
 if (errors.length) console.log("page errors:", errors.slice(0, 5).join(" | "));
