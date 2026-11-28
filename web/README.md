@@ -37,14 +37,17 @@ reaction without the parent confirming. Without a key, a keyword parser
 yields the same intent shape. Swaps re-run the planner; logs and reactions
 reshape tomorrow's plan; everything is undoable.
 
-## Design language — "Tiny Table"
+## Design language: v5 "Daylight"
 
-Soft, round, sticker-book: cream paper with a faint dot grid, cocoa ink, a
-peach primary, butter/mint/sky/berry/lilac accents, Baloo 2 + Nunito,
-28px cards, offset shadows, gentle stamp/bob/confetti motion (all behind
-`prefers-reduced-motion`). Pip the chick (7 moods) and every food illustration
-are hand-built inline SVG — zero image assets. Safety strings stay verbatim
-and are never cute-ified.
+Spec: [`docs/product/09-design-v5-daylight.md`](../docs/product/09-design-v5-daylight.md).
+Calm, trustworthy, native-feeling on the web: a neutral daylight canvas,
+white surfaces, one basil accent, Outfit headings + Geist text, large titles,
+inset grouped lists, bottom sheets (drag to dismiss), spring feedback via
+Motion, Phosphor icons. Color comes from the food art, not the chrome.
+Five tabs (Today, Week, Foods, Progress, Me) plus one "Ask Pip" entry point;
+cook mode is an immersive dark room. Primitives live in `src/components/ds`
+(living styleguide at `/styleguide`); the shell in `src/components/shell`.
+Safety strings stay verbatim in `Callout`s and are never cute-ified.
 
 ## Architecture
 
@@ -63,8 +66,7 @@ and are never cute-ified.
   profile, plan, meal logs, exposures, pantry, entitlement — with a v1
   migration path. Baby data never leaves the device; the server sees only
   plan/agent requests.
-- **Art** (`src/components/pip`, `src/components/food-art`): Pip, PipBubble,
-  Logo, FoodArt (bespoke art for every ingredient id), MealArt, MealSlotIcon,
+- **Art** (`src/components/food-art`, `src/components/shell/logo.tsx`): Logo, FoodArt (bespoke art for every ingredient id), MealArt, MealSlotIcon,
   LogFace.
 - **Payments:** `/api/checkout` is a Stripe-ready boundary (v3 simulates
   payment; swap in Stripe touches one file).
