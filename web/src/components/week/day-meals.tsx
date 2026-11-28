@@ -1,8 +1,8 @@
 "use client";
 
-import { LockSimpleIcon, ShuffleIcon } from "@phosphor-icons/react";
+import { ShuffleIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Badge, Dish, IconButton, Skeleton, cn } from "@/components/ds";
 import { shortAllergen } from "@/components/today/meal-facts";
 import { RECIPES } from "@/data/recipes";
@@ -34,18 +34,19 @@ const listCls = "divide-y divide-hairline overflow-hidden rounded-panel bg-surfa
 /**
  * One day's four meals as an inset list: Dish thumbnail, slot and time, the
  * recipe (tap opens cook mode for that date), and a Swap button on the right
- * edge where the thumb rests. Locked (Pro) days show the four slots dimmed
- * behind a lock; days being planned show shape-matched skeletons.
+ * edge where the thumb rests. Days being planned show shape-matched
+ * skeletons; locked Pro days are drawn by ProDayPreview.
  */
 export function DayMeals({
   day,
-  locked,
   waiting,
+  emptyState,
   swappingSlot,
   onSwap,
 }: {
   day: WeekDay;
-  locked: boolean;
+  /** Composed state for an unplanned day the planner can't reach (quota, error). */
+  emptyState?: ReactNode;
   /** This day has no plan yet and the planner will get to it. */
   waiting: boolean;
   swappingSlot: MealSlot | null;
@@ -53,24 +54,6 @@ export function DayMeals({
 }) {
   const recipes = useMemo(() => new Map(RECIPES.map((r) => [r.id, r] as const)), []);
   const dayName = weekdayLongOf(day.date);
-
-  if (locked) {
-    return (
-      <ul className={listCls} aria-label={dayName + " meals, available with Pro"}>
-        {SLOT_ORDER.map((slot) => (
-          <li key={slot} className="flex min-h-[76px] items-center gap-3 px-4 py-3">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sunken text-fg-subtle">
-              <LockSimpleIcon size={18} weight="bold" aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <SlotLine slot={slot} />
-              <span className="mt-1.5 block h-3 w-32 rounded-full bg-sunken" aria-hidden />
-            </span>
-          </li>
-        ))}
-      </ul>
-    );
-  }
 
   if (!day.plan) {
     if (waiting) {
@@ -88,12 +71,11 @@ export function DayMeals({
         </ul>
       );
     }
+    if (emptyState) return <>{emptyState}</>;
     return (
-      <div className="rounded-panel bg-sunken px-5 py-8 text-center">
+      <div className="rounded-panel bg-surface px-5 py-8 text-center shadow-raised">
         <p className="t-body-strong text-fg">{day.isPast ? dayName + " has passed" : "Nothing planned yet"}</p>
-        <p className="t-footnote mt-1 text-fg-subtle">
-          {day.isPast ? "Pick a day ahead to see its meals." : "This day plans itself once the planner is back."}
-        </p>
+        <p className="t-footnote mt-1 text-fg-subtle">{day.isPast ? "Pick a day ahead to see its meals." : "Pick another day, or check back in a moment."}</p>
       </div>
     );
   }

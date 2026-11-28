@@ -104,7 +104,7 @@ describe("maintenance (TT-12)", () => {
     expect(n).toMatchObject({
       priority: 6.5,
       title: "egg in 9 days?",
-      body: "egg hasn't been served in 9 days — keep it in rotation 2–3× a week.",
+      body: "egg hasn't been served in 9 days. Keep it in rotation 2–3× a week.",
       actions: [{ label: "We have egg", kind: "intent", text: "We have egg" }],
     });
     // peanut cleared this week (celebration, 6) sits above maintenance (6.5)

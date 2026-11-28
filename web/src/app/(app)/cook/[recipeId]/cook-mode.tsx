@@ -34,7 +34,7 @@ import { checkRecipe } from "@/lib/domain/safety";
 import { ageInMonths } from "@/lib/domain/stages";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { SLOT_ORDER, TEXTURE_LABELS, type MealSlot } from "@/lib/domain/types";
-import { amountFor } from "@/lib/format";
+import { amountIn } from "@/components/recipes/amount";
 
 type ScreenWakeLock = { release: () => Promise<void> };
 type WakeLockNavigator = Navigator & {
@@ -308,10 +308,7 @@ export function CookMode() {
           <XIcon size={20} weight="bold" aria-hidden />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-heading text-[17px] font-semibold leading-tight text-white">{recipe.name}</h1>
-          <p className="t-caption tabular text-white/70">
-            {totalMin} min total · makes {servings} {servings === 1 ? "serving" : "servings"}
-          </p>
+          <h1 className="line-clamp-2 font-heading text-[16px] font-semibold leading-snug text-white">{recipe.name}</h1>
         </div>
         {elsewhereRunning ? (
           <button
@@ -326,8 +323,6 @@ export function CookMode() {
             <TimerIcon size={18} weight="bold" aria-hidden />
             {mmss(secondsLeft)}
           </button>
-        ) : verdict ? (
-          <SafetyChip verdict={verdict} size="sm" className="shrink-0" />
         ) : null}
       </header>
 
@@ -360,11 +355,21 @@ export function CookMode() {
       <div ref={bodyRef} className="flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-6 md:px-6">
         <div className="mx-auto flex min-h-full max-w-xl flex-col">
           {phase === "prep" ? (
-            <section aria-labelledby="prep-title" className="animate-enter">
-              <h2 id="prep-title" className="font-heading text-[32px] font-semibold leading-tight tracking-tight text-white">
-                You&rsquo;ll need
-              </h2>
-              <p className="t-callout mt-1 text-white/70">Tap each one as you set it out.</p>
+            <section aria-labelledby="prep-title" className="my-auto animate-enter py-2">
+              <div className="flex items-center gap-4">
+                <Dish recipeId={recipe.id} size={96} tone={recipe.mealSlots[0] ?? "neutral"} />
+                <div className="min-w-0">
+                  <h2 id="prep-title" className="font-heading text-[30px] font-semibold leading-tight tracking-tight text-white">
+                    You&rsquo;ll need
+                  </h2>
+                  <p className="t-callout tabular mt-0.5 text-white/70">
+                    Then {recipe.steps.length} {recipe.steps.length === 1 ? "step" : "steps"}, about {totalMin} min. Makes{" "}
+                    {servings} {servings === 1 ? "serving" : "servings"}.
+                  </p>
+                  {verdict ? <SafetyChip verdict={verdict} className="mt-2 inline-block" /> : null}
+                </div>
+              </div>
+              <p className="t-footnote mt-5 text-white/60">Tap each one as you set it out.</p>
               {verdict?.blocked ? (
                 <Callout tone="danger" title="Check before you cook" className="mt-5">
                   <ul className="space-y-1">
@@ -377,7 +382,7 @@ export function CookMode() {
                   </ul>
                 </Callout>
               ) : null}
-              <ul className="mt-5 flex flex-col gap-2">
+              <ul className="mt-2 flex flex-col gap-2">
                 {recipe.ingredients.map((ing) => {
                   const on = checked.has(ing.foodId);
                   const food = foods.get(ing.foodId);
@@ -387,7 +392,7 @@ export function CookMode() {
                         type="button"
                         role="checkbox"
                         aria-checked={on}
-                        aria-label={(food?.name ?? ing.foodId) + ", " + amountFor(ing, units)}
+                        aria-label={(food?.name ?? ing.foodId) + ", " + amountIn(ing, units)}
                         onClick={() => toggleIngredient(ing.foodId)}
                         className={cn(
                           "flex min-h-16 w-full items-center gap-3 rounded-panel px-3 py-2 text-left transition-colors duration-150 active:scale-[0.99]",
@@ -399,7 +404,7 @@ export function CookMode() {
                           <span className={cn("block text-[17px] font-semibold leading-snug", on ? "text-white/60 line-through decoration-2" : "text-white")}>
                             {food?.name ?? ing.foodId}
                           </span>
-                          <span className="tabular block text-[14px] text-white/70">{amountFor(ing, units)}</span>
+                          <span className="tabular block text-[14px] text-white/70">{amountIn(ing, units)}</span>
                         </span>
                         <span
                           aria-hidden

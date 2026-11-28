@@ -62,6 +62,9 @@ describe("HealthMoments: one card at a time", () => {
     expect(await screen.findByRole("heading", { name: "12-month checkup in 3 days" })).toBeInTheDocument();
     expect(moments()).toHaveLength(1);
     expect(moments()[0]).toHaveAttribute("data-health-moment", "visit");
+    // A fresh account gets a useful line, not a row of zeros.
+    expect(screen.getByText(/Nothing is logged yet/)).toBeInTheDocument();
+    expect(screen.queryByText(/0 of 9 allergens/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open the journal" })).toHaveAttribute("href", "/journal");
     expect(screen.queryByRole("button", { name: /Pro|Unlock|See Pro plans/ })).not.toBeInTheDocument();
 
@@ -69,7 +72,7 @@ describe("HealthMoments: one card at a time", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Copied. Paste it into the patient portal or a text.");
     expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1);
     const shared = vi.mocked(navigator.clipboard.writeText).mock.calls[0][0];
-    expect(shared).toContain("12-month checkup — feeding summary");
+    expect(shared).toMatch(/12-month checkup\W+feeding summary/);
     expect(track).toHaveBeenCalledWith("visit_prep_share", { months: 12, how: "copied" });
 
     fireEvent.click(screen.getByRole("button", { name: "Not now" }));

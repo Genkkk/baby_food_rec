@@ -12,15 +12,19 @@ describe("FoodGuide", () => {
   it("shows the honey redline verbatim with FDA/AAP badges and a 12-month lift", () => {
     render(<FoodGuide food={foodById("honey")!} />);
     expect(screen.getByRole("heading", { level: 1, name: /can baby eat honey?/i })).toBeInTheDocument();
-    // The redline line appears on every blocked band (6 mo and 9 mo).
-    expect(
-      screen.getAllByText("Honey is off the table before 12 months (infant botulism risk).").length,
-    ).toBeGreaterThanOrEqual(2);
+    // 6 and 9 months merge into one "6 to 9" row; the redline speaks once, verbatim, in a danger Callout.
+    const alerts = screen.getAllByRole("alert");
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toHaveTextContent("Honey is off the table before 12 months (infant botulism risk).");
     expect(screen.getAllByText("FDA").length).toBeGreaterThan(0);
     expect(screen.getAllByText("AAP").length).toBeGreaterThan(0);
-    // and the Safe badge on every band from 12 months (12, 18, 24).
-    expect(screen.getAllByText("Safe", { exact: true })).toHaveLength(3);
-    expect(screen.getAllByText("Not yet", { exact: true })).toHaveLength(2);
+    // One "Not yet" row (6 to 9), one "Safe" row (12 to 24).
+    expect(screen.getByText("6 to 9")).toBeInTheDocument();
+    expect(screen.getByText("12 to 24")).toBeInTheDocument();
+    expect(screen.getAllByText("Safe", { exact: true })).toHaveLength(1);
+    expect(screen.getAllByText("Not yet", { exact: true })).toHaveLength(1);
+    // The verdict line under the H1 is the engine-derived summary.
+    expect(screen.getByText("Yes, from about 12 months.")).toBeInTheDocument();
   });
 
   it("shows the grape choking shape rule and the 9-month lift", () => {

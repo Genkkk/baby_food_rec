@@ -139,7 +139,7 @@ export function Chip({
       className={cn(
         "relative inline-flex h-9 shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97]",
         "before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']",
-        selected ? "bg-fg text-fg-inverse" : "bg-surface text-fg ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
+        selected ? "bg-brand text-fg-inverse" : "bg-surface text-fg ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
         className,
       )}
     >

@@ -121,7 +121,7 @@ export function checkRecipe(
     violations.push({
       code: "unknown_ingredient",
       block: true,
-      message: `Unknown ingredient "${id}" — blocked pending database review.`,
+      message: `Unknown ingredient "${id}": blocked pending database review.`,
     });
   }
 
@@ -147,7 +147,7 @@ export function checkRecipe(
       violations.push({
         code: "added_salt_under_12m",
         block: true,
-        message: "Added salt isn't used in the first year — baby kidneys can't handle it yet.",
+        message: "Added salt isn't used in the first year: baby kidneys can't handle it yet.",
       });
     }
     if (inSet(id, ADDED_SUGAR_IDS) && ageMonths < SUGAR_MIN_AGE) {
@@ -166,7 +166,7 @@ export function checkRecipe(
     }
     if (inSet(id, ALWAYS_FORBIDDEN_IDS)) {
       const reason = inSet(id, HIGH_MERCURY_IDS)
-        ? "High-mercury fish — the FDA lists it as 'avoid' for children."
+        ? "High-mercury fish: the FDA lists it as 'avoid' for children."
         : "Not safe for babies (raw, unpasteurized or alcohol).";
       violations.push({ code: "always_forbidden", block: true, message: reason });
     }
@@ -174,7 +174,7 @@ export function checkRecipe(
       violations.push({
         code: "juice_under_12m",
         block: true,
-        message: "No juice before 12 months (AAP) — mashed fruit or water instead.",
+        message: "No juice before 12 months (AAP): mashed fruit or water instead.",
       });
     }
   }
@@ -207,7 +207,7 @@ export function checkRecipe(
         violations.push({
           code: "choking_needs_processing",
           block: true,
-          message: `${f.name} is a choking hazard unless fully puréed/mashed — this recipe isn't.`,
+          message: `${f.name} is a choking hazard unless fully puréed/mashed, this recipe isn't.`,
         });
       }
     }
@@ -236,7 +236,7 @@ export function checkRecipe(
   for (const f of ings) {
     if (f.allergenGroup && !triedGroups.has(f.allergenGroup) && !avoid.has(f.allergenGroup)) {
       warnings.push(
-        `First ${ALLERGEN_LABELS[f.allergenGroup].toLowerCase()} taste — start small (½ tsp) early in the day and watch closely.`,
+        `First ${ALLERGEN_LABELS[f.allergenGroup].toLowerCase()} taste: start small (½ tsp) early in the day and watch closely.`,
       );
       break; // one warning per recipe is enough
     }
@@ -249,7 +249,7 @@ export function checkRecipe(
   }
   if (reacting.size > 0) {
     const names = [...reacting].map((g) => ALLERGEN_LABELS[g].toLowerCase()).join(", ");
-    warnings.push(`You logged a reaction to ${names} — double-check ingredients with your pediatrician.`);
+    warnings.push(`You logged a reaction to ${names}. Double-check ingredients with your pediatrician.`);
   }
 
   const blocking = violations.filter((v) => v.block);

@@ -70,7 +70,7 @@ export function BabyCard() {
   );
 }
 
-function BabyEditSheet({ onClose }: { onClose: () => void }) {
+export function BabyEditSheet({ onClose }: { onClose: () => void }) {
   const { state, updateProfile } = useApp();
   const profile = state.profile;
   const [basics, setBasics] = useState<BabyBasics>({

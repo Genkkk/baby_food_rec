@@ -176,8 +176,8 @@ export function fitsMode(
 /** What to say when a mode leaves a slot empty (plain English, with the way out). */
 export function modeEmptyNote(mode: NonNullable<AgentInput["mode"]>, slot: MealSlot): string {
   return mode === "sick"
-    ? `Sick-week mode keeps meals to 15-minute purées and mashes — nothing fits ${slot} right now. Turn the mode off to see everything.`
-    : `Away mode keeps meals to no-cook and 10-minute picks — nothing fits ${slot} right now. Turn the mode off to see everything.`;
+    ? `Sick-week mode keeps meals to 15-minute purées and mashes. Nothing fits ${slot} right now. Turn the mode off to see everything.`
+    : `Away mode keeps meals to no-cook and 10-minute picks. Nothing fits ${slot} right now. Turn the mode off to see everything.`;
 }
 
 /** Window extension for 25–36-month-olds (TT-20): stage-4 recipes stay on the table. */
@@ -344,9 +344,9 @@ function buildReason(
 
   if (c.introduces.length > 0) {
     const label = ALLERGEN_LABELS[c.introduces[0]].toLowerCase();
-    parts.push(`First ${label} taste — start with a small amount early in the day and keep serving it 2–3× a week once it goes well`);
+    parts.push(`First ${label} taste: start with a small amount early in the day and keep serving it 2–3× a week once it goes well`);
   } else if (iron >= 1.5) {
-    parts.push(`Iron-rich (${iron.toFixed(1)} mg)${protein ? ` from ${protein}` : ""} — the nutrient that matters most right now`);
+    parts.push(`Iron-rich (${iron.toFixed(1)} mg)${protein ? ` from ${protein}` : ""}, the nutrient that matters most right now`);
   } else if (c.recipe.tags.includes("omega-3")) {
     parts.push("Omega-3s + vitamin D for brain development");
   } else if (c.recipe.tags.includes("calcium")) {
@@ -365,7 +365,7 @@ function buildReason(
   if (c.recipe.tags.includes("freezer-friendly")) parts.push("freezer-friendly for batch day");
 
   const recent = ctx.history.some((h) => h.recipeId === c.recipe.id && daysBetween(h.date, ctx.date) <= 6);
-  if (!recent && parts.length < 3) parts.push("a fresh pick — not served this week");
+  if (!recent && parts.length < 3) parts.push("a fresh pick (not served this week)");
 
   const first = parts[0];
   const rest = parts.slice(1);
@@ -517,7 +517,7 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
     // relaxed, say so in Pip's line and in the slot notes.
     const budgetNote =
       budgetRelaxed && input.timeBudgetMin !== undefined
-        ? `Nothing under ${input.timeBudgetMin} min for ${slot} — this one takes ${totalMinutes(chosen.recipe)} min.`
+        ? `Nothing under ${input.timeBudgetMin} min for ${slot}. This one takes ${totalMinutes(chosen.recipe)} min.`
         : null;
 
     meals[slot] = {
@@ -589,7 +589,7 @@ function diagnoseEmptySlot(
 ): string {
   const inSlot = recipes.filter((r) => r.mealSlots.includes(slot) && !ctx.exclude.has(r.id));
   if (inSlot.length === 0) {
-    return `No ${slot} recipes exist yet for this slot — the library is still growing.`;
+    return `No ${slot} recipes exist yet for this slot. The library is still growing.`;
   }
   const byApproach = inSlot.filter((r) => r.approach.includes(ctx.profile.feedingApproach));
   if (byApproach.length === 0) {
@@ -607,7 +607,7 @@ function diagnoseEmptySlot(
       codes.has("allergen_match") ? "they all contain an allergen on your avoid list"
       : codes.has("recipe_age_out_of_range") || codes.has("food_under_min_age") ? `none suit ${ctx.ageMonths} months yet`
       : "they're all blocked by safety rules";
-    return `Every ${slot} option is blocked — ${why}.`;
+    return `Every ${slot} option is blocked: ${why}.`;
   }
   const byObs = ctx.observingNow
     ? bySafety.filter((r) => introducedAllergens(r, ctx.foods, ctx.safetyCtx.exposures, ctx.profile.allergenAvoid).length === 0)

@@ -1,5 +1,5 @@
-import { ALLERGEN_GROUPS, ALLERGEN_LABELS, type AllergenExposure, type AllergenGroup } from "@/lib/domain/types";
-import { spotlightRecipeIdFor, type GroupState } from "@/lib/domain/allergens";
+import { ALLERGEN_GROUPS, type AllergenExposure, type AllergenGroup } from "@/lib/domain/types";
+import { resolveOrder, spotlightRecipeIdFor, type GroupState } from "@/lib/domain/allergens";
 import { RECIPES } from "@/data/recipes";
 import { track } from "@/lib/track";
 import { formatDateShort } from "@/lib/format";
@@ -114,7 +114,7 @@ export function NextUpCard({
     return (
       <Panel as="section" aria-labelledby="next-up-heading" padded={false} data-testid="next-up" data-case="next">
         <div className="p-5 md:p-6">
-          <p className="t-footnote text-fg-subtle">{custom ? "Your pediatrician's order" : "Evidence order"}</p>
+          <p className="t-footnote text-fg-muted">{custom ? "Your pediatrician's order" : "Evidence order"}</p>
           <h2 id="next-up-heading" className="t-title mt-1 text-fg">
             Next up: {name}
           </h2>
@@ -127,7 +127,7 @@ export function NextUpCard({
             <div className="mt-4 flex items-center gap-3 rounded-control bg-sunken/70 p-2.5 pr-3">
               <Dish recipeId={recipe.id} size={56} tone="brand" />
               <div className="min-w-0 flex-1">
-                <p className="t-caption text-fg-subtle">First-taste recipe</p>
+                <p className="t-caption text-fg-muted">First-taste recipe</p>
                 <p className="t-callout line-clamp-2 font-semibold text-fg">{recipe.name}</p>
               </div>
               <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" size="md" className="px-4">
@@ -159,13 +159,16 @@ export function NextUpCard({
                 }
               }}
             >
-              <option value="">Follow the evidence order (peanut, egg, milk…)</option>
+              <option value="">Evidence order</option>
               {ALLERGEN_GROUPS.map((g) => (
                 <option key={g} value={g}>
-                  {ALLERGEN_LABELS[g]}
+                  {label(g)} first
                 </option>
               ))}
             </SelectField>
+            <p className="t-footnote mt-2 text-fg-muted" data-testid="order-line">
+              Order: {resolveOrder(order).map(label).join(", ")}
+            </p>
             {custom && onResetOrder ? (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Badge tone="brand">{label(order![0])} first, per your pediatrician</Badge>
@@ -174,7 +177,7 @@ export function NextUpCard({
                 </Button>
               </div>
             ) : (
-              <p className="t-footnote mt-2 text-fg-subtle">Still one new group at a time. Only the order changes.</p>
+              <p className="t-footnote mt-1 text-fg-muted">Still one new group at a time. Only the order changes.</p>
             )}
           </div>
         ) : null}

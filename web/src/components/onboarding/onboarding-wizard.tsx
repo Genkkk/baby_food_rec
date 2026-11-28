@@ -10,11 +10,11 @@
  * /today, where the first plan generates.
  */
 
-import { ArrowRightIcon, CaretLeftIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CaretLeftIcon, InfoIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Button, Callout, IconButton, Skeleton, cn } from "@/components/ds";
+import { Button, Callout, Dish, IconButton, Skeleton, cn, type DishTone } from "@/components/ds";
 import { SourceBadge } from "@/components/source-badge";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
@@ -140,6 +140,7 @@ export function OnboardingWizard() {
         onBack={() => setShowEducation(false)}
         title="Not quite at the table yet"
         lead="Milk is the whole menu right now, and that's exactly right."
+        art={[{ foodId: "milk-cows", tone: "brand" }]}
         motionKey="education"
         direction={direction}
         onSubmit={finish}
@@ -177,14 +178,49 @@ export function OnboardingWizard() {
   }
 
   const who = babyName || "your baby";
-  const copy: Record<StepId, { title: string; lead?: string }> = {
-    basics: { title: "Who's at the table?", lead: "Just a first name and a birthday. Nothing leaves your phone." },
-    approach: { title: `How will ${who} eat?`, lead: "Purées, finger foods, or a mix. Every recipe shows how to serve it." },
-    allergies: { title: "Any allergies to avoid?", lead: "Only known or suspected ones. These are blocked from every plan." },
-    diet: { title: "Does your family follow a diet?", lead: "Plans follow it for every meal." },
-    dislikes: { title: `Anything ${who} pushes away?`, lead: "Optional. These show up less often, and Pip learns more from your logs." },
-    units: { title: "How do you measure?", lead: "Pick the numbers you want to see first." },
-    consent: { title: "One last thing", lead: "Your answers stay on this device. Confirm and we'll plan today's meals." },
+  const copy: Record<StepId, { title: string; lead?: string; why: string; art: ArtSpec }> = {
+    basics: {
+      title: "Who's at the table?",
+      lead: "Just a first name and a birthday. Nothing leaves your phone.",
+      why: "Age decides textures, portions and which foods are safe yet.",
+      art: [{ foodId: "banana", tone: "breakfast" }, { foodId: "avocado", tone: "lunch" }, { foodId: "blueberry", tone: "dinner" }],
+    },
+    approach: {
+      title: `How will ${who} eat?`,
+      lead: "Purées, finger foods, or a mix. Every recipe shows how to serve it.",
+      why: "It sets the texture and serving shape of every recipe.",
+      art: [{ foodId: "sweet-potato", tone: "snack" }, { foodId: "broccoli", tone: "lunch" }],
+    },
+    allergies: {
+      title: "Any allergies to avoid?",
+      lead: "Only known or suspected ones. These are blocked from every plan.",
+      why: "The safety engine hard-blocks these. They are never just hidden.",
+      art: [{ foodId: "egg", tone: "breakfast" }, { foodId: "peanut-butter", tone: "snack" }],
+    },
+    diet: {
+      title: "Does your family follow a diet?",
+      lead: "Plans follow it for every meal.",
+      why: "Every meal, swap and shopping list respects it.",
+      art: [{ foodId: "tofu", tone: "lunch" }, { foodId: "peas", tone: "dinner" }],
+    },
+    dislikes: {
+      title: `Anything ${who} pushes away?`,
+      lead: "Optional. These show up less often, and Pip learns more from your logs.",
+      why: "Babies often need many tries to accept a food, so these come back gently.",
+      art: [{ foodId: "peas", tone: "lunch" }, { foodId: "spinach", tone: "dinner" }],
+    },
+    units: {
+      title: "How do you measure?",
+      lead: "Pick the numbers you want to see first.",
+      why: "Every amount shows both. This only picks the order.",
+      art: [{ recipeId: "sweet-potato-puree", tone: "snack" }],
+    },
+    consent: {
+      title: "One last thing",
+      lead: "Your answers stay on this device. Confirm and we'll plan today's meals.",
+      why: "No account and no cloud copy. You can delete everything from Me.",
+      art: [{ recipeId: "blueberry-yogurt-bowl", tone: "breakfast" }, { recipeId: "lentil-veggie-dahl", tone: "lunch" }, { recipeId: "avocado-banana-smash", tone: "snack" }],
+    },
   };
 
   const isLast = step.id === "consent";
@@ -198,6 +234,8 @@ export function OnboardingWizard() {
       onSkip={step.skippable ? skip : undefined}
       title={copy[step.id].title}
       lead={copy[step.id].lead}
+      why={copy[step.id].why}
+      art={copy[step.id].art}
       motionKey={step.id}
       direction={direction}
       onSubmit={next}
@@ -228,6 +266,26 @@ export function OnboardingWizard() {
   );
 }
 
+type ArtSpec = { foodId?: string; recipeId?: string; tone: DishTone }[];
+
+/** A small cluster of plates: the step's warmth, never decoration on its own. */
+function StepArt({ art }: { art: ArtSpec }) {
+  return (
+    <div aria-hidden className="flex items-center">
+      {art.map((a, i) => (
+        <Dish
+          key={(a.foodId ?? a.recipeId ?? "") + i}
+          foodId={a.foodId}
+          recipeId={a.recipeId}
+          tone={a.tone}
+          size={i === 0 ? 68 : 56}
+          className={cn("ring-4 ring-canvas", i > 0 && "-ml-3")}
+        />
+      ))}
+    </div>
+  );
+}
+
 function FinishFooter({ consent, busy, label }: { consent: boolean; busy: boolean; label: string }) {
   return (
     <div className="flex flex-col gap-2">
@@ -250,12 +308,16 @@ function Frame({
   onSkip,
   title,
   lead,
+  why,
+  art,
   motionKey,
   direction,
   onSubmit,
   footer,
   children,
 }: {
+  why?: string;
+  art?: ArtSpec;
   progress: number;
   part: string;
   stepLabel: string;
@@ -325,12 +387,22 @@ function Frame({
             exit={{ opacity: 0, x: -16 * direction }}
             transition={{ type: "spring", stiffness: 420, damping: 38 }}
           >
-            <p className="t-footnote text-fg-subtle">
+            {art ? <StepArt art={art} /> : null}
+            <p className="t-footnote mt-5 text-fg-subtle">
               {part} <span aria-hidden>·</span> <span className="tabular">{stepLabel}</span>
             </p>
             <h1 className="t-title mt-1.5 text-fg md:text-[2rem]">{title}</h1>
             {lead ? <p className="t-callout mt-2 max-w-[44ch] text-fg-muted">{lead}</p> : null}
             <div className="mt-7">{children}</div>
+            {why ? (
+              <p className="t-footnote mt-6 flex items-start gap-2 text-fg-muted">
+                <InfoIcon size={16} weight="fill" aria-hidden className="mt-px shrink-0 text-brand" />
+                <span>
+                  <span className="font-semibold text-fg">Why we ask: </span>
+                  {why}
+                </span>
+              </p>
+            ) : null}
           </motion.div>
         </AnimatePresence>
       </main>

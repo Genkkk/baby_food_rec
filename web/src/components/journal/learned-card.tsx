@@ -29,7 +29,7 @@ export function LearnedCard({ limit = 5 }: { limit?: number }) {
             <p className="t-callout min-w-0 flex-1 text-fg">
               <span className="font-semibold">{nameOf(e.foodId)}</span>{" "}
               {e.kind === "like" ? "is a keeper. More of it in future plans." : "was refused twice. Resting it for a bit."}
-              {e.date !== today ? <span className="t-footnote block text-fg-subtle">{formatDateShort(e.date)}</span> : null}
+              {e.date !== today ? <span className="t-footnote block text-fg-muted">{formatDateShort(e.date)}</span> : null}
             </p>
             <Button
               variant="plain"

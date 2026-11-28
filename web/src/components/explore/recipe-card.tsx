@@ -10,6 +10,7 @@ import { ClockIcon, DropIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge, Dish, cn } from "@/components/ds";
 import { SafetyChip } from "@/components/safety/safety-chip";
 import type { MealSlot, Recipe, SafetyVerdict } from "@/lib/domain/types";
+import { splitName } from "./display";
 import { isIronRichRecipe } from "./lookup-engine";
 
 /** The slot tint a recipe wears: its first meal slot (lunch when unknown). */
@@ -31,6 +32,7 @@ export function RecipeCard({
   const totalMin = recipe.prepMin + recipe.cookMin;
   const iron = isIronRichRecipe(recipe);
   const tone = slotToneFor(recipe);
+  const name = splitName(recipe.name);
 
   return (
     <Link
@@ -49,7 +51,8 @@ export function RecipeCard({
         />
       </span>
       <span className="flex min-w-0 flex-1 flex-col px-1 pb-1 pt-2">
-        <span className={cn("text-fg", feature ? "t-headline" : "t-body-strong line-clamp-2")}>{recipe.name}</span>
+        <span className={cn("text-fg", feature ? "t-headline" : "t-body-strong line-clamp-2")}>{name.main}</span>
+        {name.note ? <span className="t-footnote mt-0.5 line-clamp-2 text-fg-muted">{name.note}</span> : null}
         <span className="t-footnote tabular mt-1 flex items-center gap-1.5 text-fg-subtle">
           <span>Stage {recipe.stage}</span>
           <span aria-hidden>·</span>

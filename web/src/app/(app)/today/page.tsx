@@ -16,15 +16,14 @@
 
 "use client";
 
-import { CalendarDotsIcon, CheckCircleIcon, CloudSlashIcon, PrinterIcon, SparkleIcon } from "@phosphor-icons/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { BowlFoodIcon, CalendarDotsIcon, CheckCircleIcon, CloudSlashIcon, CloudWarningIcon, HourglassMediumIcon, PrinterIcon, SparkleIcon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NudgeRail } from "@/components/agent/nudge-rail";
 import { PackNote } from "@/components/daycare/pack-note";
 import {
   Button,
   ButtonLink,
   Callout,
-  Dish,
   EmptyState,
   List,
   Panel,
@@ -86,6 +85,35 @@ function WelcomeBackMount() {
   const gap = lastLog ? Math.round((Date.parse(today) - Date.parse(lastLog)) / 86400000) : 0;
   if (state.praise.lastStreak < 2 || streak > 0 || gap < 2) return null;
   return <WelcomeBackCard lastStreak={state.praise.lastStreak} />;
+}
+
+/** A composed degraded state: icon, title, one line, one primary action and one way around. */
+function DegradedState({
+  icon,
+  title,
+  body,
+  primary,
+  secondary,
+}: {
+  icon: ReactNode;
+  title: string;
+  body: string;
+  primary: ReactNode;
+  secondary?: ReactNode;
+}) {
+  return (
+    <Panel as="div" className="px-5 py-8 text-center md:px-8 md:py-10">
+      <span aria-hidden className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-soft text-brand">
+        {icon}
+      </span>
+      <h2 className="t-headline mt-4 text-fg">{title}</h2>
+      <p className="t-callout mx-auto mt-1.5 max-w-[36ch] text-fg-muted">{body}</p>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        {primary}
+        {secondary}
+      </div>
+    </Panel>
+  );
 }
 
 /** Shape-matched placeholder for the hero and the day list. */
@@ -185,7 +213,11 @@ export default function TodayPage() {
     return (
       <EmptyState
         className="pt-16"
-        art={<Dish size={112} tone="brand" />}
+        art={
+          <span aria-hidden className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-soft text-brand">
+            <BowlFoodIcon size={40} weight="duotone" />
+          </span>
+        }
         title="Set your baby's table"
         body="Tell us a little about your baby and today's meals plan themselves: safety-screened, with a reason for every pick."
         action={
@@ -345,7 +377,7 @@ export default function TodayPage() {
   };
 
   return (
-    <div className="pb-4">
+    <div>
       <style>{PRINT_CSS}</style>
       <TodayHeader subtitle={plan ? <SummaryStrip plan={plan} /> : undefined} />
 
@@ -415,27 +447,35 @@ export default function TodayPage() {
             ) : null}
           </div>
         ) : !plan ? (
-          <Panel>
-            <EmptyState
-              className="py-8"
-              art={<Dish size={88} />}
-              title="Today's table isn't set yet"
-              body={
-                !app.isPro && app.usageLeftToday <= 0
-                  ? "Today's free plan is used. It resets at midnight, or Pro plans any time."
-                  : "Pip couldn't set it just now. Give it another try."
-              }
-              action={
-                !app.isPro && app.usageLeftToday <= 0 ? (
-                  <ButtonLink href="/pricing">See Pro</ButtonLink>
-                ) : (
-                  <Button loading={planner.loading} onClick={() => void planner.generate()}>
-                    Set today&apos;s table
-                  </Button>
-                )
+          planner.quotaHit || (!app.isPro && app.usageLeftToday <= 0) ? (
+            <DegradedState
+              icon={<HourglassMediumIcon size={28} weight="duotone" aria-hidden />}
+              title="Today's free plan is used up"
+              body={`A new plan arrives at midnight. Until then, browse recipes screened for ${profile.name || "your baby"}, or get unlimited plans with Pro.`}
+              primary={<ButtonLink href="/pricing">See Pro</ButtonLink>}
+              secondary={
+                <ButtonLink href="/explore" variant="secondary">
+                  Browse recipes
+                </ButtonLink>
               }
             />
-          </Panel>
+          ) : (
+            <DegradedState
+              icon={<CloudWarningIcon size={28} weight="duotone" aria-hidden />}
+              title="Pip couldn't set the table"
+              body="The planner didn't answer just now. Your profile and logs are safe on this phone."
+              primary={
+                <Button loading={planner.loading} onClick={() => void planner.generate()}>
+                  Try again
+                </Button>
+              }
+              secondary={
+                <ButtonLink href="/explore" variant="secondary">
+                  Browse recipes
+                </ButtonLink>
+              }
+            />
+          )
         ) : null}
       </section>
 
@@ -488,11 +528,11 @@ export default function TodayPage() {
         ) : null}
         {plan ? (
           app.isPro ? (
-            <Button variant="plain" icon={<PrinterIcon size={18} aria-hidden />} onClick={() => window.print()}>
+            <Button variant="secondary" icon={<PrinterIcon size={18} aria-hidden />} onClick={() => window.print()}>
               Print
             </Button>
           ) : (
-            <ButtonLink href="/pricing" variant="plain" icon={<PrinterIcon size={18} aria-hidden />}>
+            <ButtonLink href="/pricing" variant="secondary" icon={<PrinterIcon size={18} aria-hidden />}>
               Print with Pro
             </ButtonLink>
           )

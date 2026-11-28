@@ -6,7 +6,6 @@ import { AppStateProvider, useApp } from "@/lib/app-state";
 import { FREE_ENTITLEMENT } from "@/lib/domain/billing";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { track } from "@/lib/track";
-import { BabyCard } from "./baby-card";
 import { BackupCard } from "./backup-card";
 import { ChildrenSwitcher } from "./children-switcher";
 import { LearnedFoodsCard } from "./learned-foods";
@@ -112,14 +111,14 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe("BabyCard", () => {
-  it("shows the baby's name and numbers, and saves a new name from the edit sheet", async () => {
+describe("Your baby group", () => {
+  it("shows the baby with progress, and saves a new name from the edit sheet", async () => {
     seed({ exposures: [{ group: "egg", status: "cleared", firstTriedDate: today }] });
-    renderWithApp(<BabyCard />);
-    expect(await screen.findByRole("heading", { name: "Milo" })).toBeInTheDocument();
-    expect(screen.getByText("Allergens cleared")).toBeInTheDocument();
+    renderWithApp(<ChildrenSwitcher />);
+    expect(await screen.findByRole("heading", { name: "Your baby" })).toBeInTheDocument();
+    expect(screen.getByText("0 meals logged, 1 of 9 allergens cleared")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Edit Milo/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Milo's profile" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit profile" });
     const nameInput = within(dialog).getByDisplayValue("Milo");
     fireEvent.change(nameInput, { target: { value: "Theo" } });
@@ -171,8 +170,10 @@ describe("ChildrenSwitcher", () => {
   it("marks the current baby, switches to a sibling and goes to Today", async () => {
     seedSiblings();
     renderWithApp(<ChildrenSwitcher />);
-    expect(await screen.findByText("Current")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Switch to Ava" }));
+    expect(await screen.findByRole("heading", { name: "Your babies" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ava" }));
+    const sheet = await screen.findByRole("dialog", { name: "Ava" });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Switch to Ava" }));
     await waitFor(() => expect(profileOf().name).toBe("Ava"));
     expect(track).toHaveBeenCalledWith("child_switched", { children: 2 });
     expect(push).toHaveBeenCalledWith("/today");
@@ -181,11 +182,13 @@ describe("ChildrenSwitcher", () => {
   it("removes a sibling only after the confirm sheet", async () => {
     seedSiblings();
     renderWithApp(<ChildrenSwitcher />);
-    fireEvent.click(await screen.findByRole("button", { name: "Remove Ava" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ava" }));
+    fireEvent.click(within(await screen.findByRole("dialog", { name: "Ava" })).getByRole("button", { name: "Remove Ava" }));
     const dialog = await screen.findByRole("dialog", { name: "Remove Ava?" });
     expect(probe().getAttribute("data-children")).toContain("Ava");
     fireEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Switch to Ava" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Ava" })).toBeNull());
+    expect(probe().getAttribute("data-children")).not.toContain("Ava");
     expect(Object.keys(JSON.parse(window.localStorage.getItem("tinytable.children") ?? "{}").docs)).toEqual(["t"]);
     expect(track).toHaveBeenCalledWith("child_removed", { children: 2 });
   });
@@ -211,7 +214,7 @@ describe("ProCard", () => {
     renderWithApp(<ProCard />);
     expect(await screen.findByRole("link", { name: "See what Pro adds" })).toHaveAttribute("href", "/pricing");
     fireEvent.click(screen.getByRole("button", { name: /Restore purchases/ }));
-    expect(await screen.findByText("Purchases restored. Pro is back on.")).toBeInTheDocument();
+    expect((await screen.findAllByText("Purchases restored. Pro is back on.")).length).toBeGreaterThan(0);
     expect(fetchMock).toHaveBeenCalledWith("/api/entitlement?deviceId=device-123");
     expect(probe().getAttribute("data-tier")).toBe("pro");
     expect(track).toHaveBeenCalledWith("purchases_restore");
@@ -222,11 +225,11 @@ describe("ProCard", () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ json: async () => ({ entitlement: null }) })));
     renderWithApp(<ProCard />);
     fireEvent.click(await screen.findByRole("button", { name: /Restore purchases/ }));
-    expect(await screen.findByText("No purchases found for this device yet.")).toBeInTheDocument();
+    expect((await screen.findAllByText("No purchases found for this device yet.")).length).toBeGreaterThan(0);
 
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("offline"))));
     fireEvent.click(screen.getByRole("button", { name: /Restore purchases/ }));
-    expect(await screen.findByText("Couldn't reach the store just now. Try again in a moment.")).toBeInTheDocument();
+    expect((await screen.findAllByText("Couldn't reach the store just now. Try again in a moment.")).length).toBeGreaterThan(0);
   });
 
   it("lets a Pro user downgrade behind a confirmation", async () => {
@@ -306,10 +309,15 @@ describe("BackupCard", () => {
 });
 
 describe("PrivacyCard", () => {
-  it("shows the device id and clears everything only after confirming", async () => {
+  it("keeps the device id behind Data requests and clears everything only after confirming", async () => {
     seed();
     renderWithApp(<PrivacyCard />);
-    expect(await screen.findByText(/Device ID for data requests: device-123/)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Data requests" }));
+    const ids = await screen.findByRole("dialog", { name: "Data requests" });
+    expect(within(ids).getByText("device-123")).toBeInTheDocument();
+    fireEvent.click(within(ids).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Data requests" })).toBeNull());
+    expect(screen.queryByText("device-123")).toBeNull();
     expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
     fireEvent.click(screen.getByRole("button", { name: "Clear all my data" }));
     const dialog = await screen.findByRole("dialog", { name: "Clear all my data?" });

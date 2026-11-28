@@ -53,9 +53,9 @@ export function ReactionNotice({
       />
 
       {fixed ? (
-        <p className="t-callout text-fg-muted">
-          {label(group as AllergenGroup)} moves to the avoid list. Every plan skips it until you clear it.
-        </p>
+        <Callout tone="warn" title={`${label(group as AllergenGroup)} moves to the avoid list`}>
+          Every plan, swap and recipe skips it until you clear the reaction.
+        </Callout>
       ) : (
         <SelectField
           label="Which allergen?"
@@ -84,7 +84,7 @@ export function ReactionNotice({
         onChange={(e) => onNote(e.target.value)}
         maxLength={200}
       />
-      <p className="t-footnote text-fg-subtle">{DISCLAIMER_COPY}</p>
+      <p className="t-footnote text-fg-muted">{DISCLAIMER_COPY}</p>
     </div>
   );
 }

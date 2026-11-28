@@ -39,7 +39,7 @@ export function SchedulerTimeline({
     return (
       <li key={d.date} className="flex min-h-14 items-center gap-3 px-4 py-2">
         <span className="flex w-10 shrink-0 flex-col items-center">
-          <span className={cn("t-caption leading-none", isToday ? "font-semibold text-brand" : "text-fg-subtle")}>
+          <span className={cn("t-caption leading-none", isToday ? "font-semibold text-brand" : "text-fg-muted")}>
             {isToday ? "Today" : weekdayShort(d.date)}
           </span>
           <span className="tabular mt-1 font-heading text-[18px] font-semibold leading-none text-fg">{dd}</span>
@@ -49,7 +49,7 @@ export function SchedulerTimeline({
           {d.introduce ? (
             <span className="t-body-strong text-fg">New: {label(d.introduce)}</span>
           ) : (
-            <span className="t-callout text-fg-subtle">{hasPending ? "Watch day" : "No new group"}</span>
+            <span className="t-callout text-fg-muted">{hasPending ? "Watch day" : "No new group"}</span>
           )}
           {d.maintenance.map((g, i) => (
             <Badge key={g + i} tone="brand">
@@ -84,7 +84,7 @@ export function SchedulerTimeline({
                 </Button>
               </div>
             </div>
-            <p className="t-footnote border-t border-hairline px-4 py-3 text-fg-subtle">
+            <p className="t-footnote border-t border-hairline px-4 py-3 text-fg-muted">
               One new group every other day, with cleared groups kept in rotation. Tracking stays free.
             </p>
           </>

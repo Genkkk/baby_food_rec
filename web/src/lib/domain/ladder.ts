@@ -21,7 +21,7 @@ export const LADDER: readonly LadderRung[] = [
   {
     step: 1,
     title: "Soft mash",
-    blurb: "Mashed with a fork, not blended — tiny soft lumps in a smooth base.",
+    blurb: "Mashed with a fork, not blended: tiny soft lumps in a smooth base.",
     textures: TEXTURE_STEP_TEXTURES[1],
     days: 3,
   },
@@ -35,7 +35,7 @@ export const LADDER: readonly LadderRung[] = [
   {
     step: 3,
     title: "Finger food",
-    blurb: "Strips and chunks baby can grab — soft enough to squish, big enough to hold.",
+    blurb: "Strips and chunks baby can grab: soft enough to squish, big enough to hold.",
     textures: TEXTURE_STEP_TEXTURES[3],
     days: 7,
   },
@@ -66,4 +66,4 @@ export function ladderDue(profile: BabyProfile, today: Date = new Date()): boole
  * next to the NHS and AAP badges; never cute.
  */
 export const GAGGING_VS_CHOKING =
-  "Gagging is loud and normal — it is how babies learn to move lumps around. Choking is silent: no cough, no noise, struggling to breathe. If that happens, call 911 and start choking first aid straight away.";
+  "Gagging is loud and normal: it is how babies learn to move lumps around. Choking is silent: no cough, no noise, struggling to breathe. If that happens, call 911 and start choking first aid straight away.";

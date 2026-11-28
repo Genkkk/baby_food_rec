@@ -160,7 +160,7 @@ export const EXAMPLE_COMMANDS = [
 ] as const;
 
 const NO_PLAN_MESSAGE =
-  "No plan yet — tap 'Set the table' on Today and I'll set four meals in seconds.";
+  "No plan yet. Tap 'Set the table' on Today and I'll set four meals in seconds.";
 
 function escapeRe(s: string): string {
   return s.replace(/[.*+?^{}()|[\]\\]/g, "\\$&");
@@ -519,15 +519,15 @@ function logMessage(amount: LogAmount, food: string | null, prior: MealLog[], re
   const refused = sameDish.filter((l) => l.amount === "none").length + 1;
   switch (amount) {
     case "loved":
-      if (sameDish.length === 0) return "Logged: loved it. First win for " + subject + " — I'll keep it coming.";
-      return "Logged: loved it. " + cap(subject) + " is " + loved + " for " + (sameDish.length + 1) + " now — I'll keep it coming.";
+      if (sameDish.length === 0) return "Logged: loved it. First win for " + subject + ". I'll keep it coming.";
+      return "Logged: loved it. " + cap(subject) + " is " + loved + " for " + (sameDish.length + 1) + " now. I'll keep it coming.";
     case "some":
-      return "Logged: tried some. That still counts — every taste builds liking, so I'll keep " + subject + " in rotation.";
+      return "Logged: tried some. That still counts: every taste builds liking, so I'll keep " + subject + " in rotation.";
     default:
       if (recipeId && foodIds.length === 0) void 0;
       return refused >= 2
-        ? "Logged: not today. " + cap(subject) + " gets a rest for a bit — I'll try it in a new combo next week."
-        : "Logged: not today. No stress — " + subject + " can come back in a new combo soon.";
+        ? "Logged: not today. " + cap(subject) + " gets a rest for a bit. I'll try it in a new combo next week."
+        : "Logged: not today. No stress: " + subject + " can come back in a new combo soon.";
   }
 }
 
@@ -618,7 +618,7 @@ export function answerFood(
     return {
       fact: fact("not_yet", food.minAgeMonths, m),
       sources: ["AAP"],
-      sentence: name + ": not before " + food.minAgeMonths + " months — your baby is " + ageMonths + " months.",
+      sentence: name + ": not before " + food.minAgeMonths + " months. Your baby is " + ageMonths + " months.",
     };
   }
 
@@ -629,26 +629,26 @@ export function answerFood(
   if (e?.status === "reacted" && food.allergenGroup) {
     const g = lowerFirst(ALLERGEN_LABELS[food.allergenGroup]);
     return {
-      fact: fact("avoid", food.minAgeMonths, "You logged a reaction to " + g + " — it's on the avoid list until you clear it."),
+      fact: fact("avoid", food.minAgeMonths, "You logged a reaction to " + g + ". It's on the avoid list until you clear it."),
       sources: [],
-      sentence: name + ": on your avoid list — you logged a reaction to " + g + ".",
+      sentence: name + ": on your avoid list. You logged a reaction to " + g + ".",
     };
   }
   if (e?.status === "observing" && food.allergenGroup) {
     const g = lowerFirst(ALLERGEN_LABELS[food.allergenGroup]);
-    tail = " — still watching " + g + " (day " + Math.min(OBSERVATION_DAYS, Math.max(1, Math.round((Date.now() - Date.parse(e.firstTriedDate)) / 86400000) + 1)) + " of " + OBSERVATION_DAYS + "): keep portions small.";
+    tail = "; still watching " + g + " (day " + Math.min(OBSERVATION_DAYS, Math.max(1, Math.round((Date.now() - Date.parse(e.firstTriedDate)) / 86400000) + 1)) + " of " + OBSERVATION_DAYS + "): keep portions small.";
     sources = ["AAP"];
   } else if (!e && food.allergenGroup) {
-    tail = " — first taste: start with ½ tsp early in the day and watch closely.";
+    tail = "; first taste: start with ½ tsp early in the day and watch closely.";
     sources = food.allergenGroup === "peanut" || food.allergenGroup === "egg" ? ["AAP", "LEAP"] : ["AAP"];
   } else if (e?.status === "cleared" && food.allergenGroup) {
-    tail = " — " + lowerFirst(ALLERGEN_LABELS[food.allergenGroup]) + " is cleared, so keep it in rotation 2–3 times a week.";
+    tail = "; " + lowerFirst(ALLERGEN_LABELS[food.allergenGroup]) + " is cleared, so keep it in rotation 2–3 times a week.";
   }
-  const note = (choking ? choking + " " : "") + tail.replace(/^ — /, "");
+  const note = (choking ? choking + " " : "") + tail.replace(/^; /, "");
   return {
     fact: fact("yes", food.minAgeMonths, note.trim()),
     sources,
-    sentence: name + ": yes, from " + food.minAgeMonths + " months" + (choking ? " — " + choking : tail) + ".",
+    sentence: (name + ": yes, from " + food.minAgeMonths + " months" + (choking ? ". " + choking : tail) + ".").replace(/\.\.$/, "."),
   };
 }
 
@@ -748,7 +748,7 @@ export function resolveAgentTurn(
       actions.push({ type: "reject", slot: ai.slot });
       if (!r.refused) {
         const oldFood = keyFoodName(plan.meals[ai.slot]?.recipeId ?? null, [], foods);
-        message = "Noted — " + (oldFood ?? lowerFirst(MEAL_SLOT_LABELS[ai.slot])) + " gets a rest for a bit. " + cap(lowerFirst(MEAL_SLOT_LABELS[ai.slot])) + " is now " + recipeName(r.changes[ai.slot]?.recipeId) + ".";
+        message = "Noted: " + (oldFood ?? lowerFirst(MEAL_SLOT_LABELS[ai.slot])) + " gets a rest for a bit. " + cap(lowerFirst(MEAL_SLOT_LABELS[ai.slot])) + " is now " + recipeName(r.changes[ai.slot]?.recipeId) + ".";
       }
     } else if (ai.kind === "swap_all") {
       actions.push({ type: "swap", slot: "all" });
@@ -821,7 +821,7 @@ export function resolveAgentTurn(
       const label = lowerFirst(ALLERGEN_LABELS[group].split(" (")[0]);
       return withDefaults({
         message:
-          "If your baby shows signs of a serious reaction — swelling, difficulty breathing, repeated vomiting — call emergency services now. Otherwise: I'll put " +
+          "If your baby shows signs of a serious reaction (swelling, difficulty breathing, repeated vomiting), call emergency services now. Otherwise: I'll put " +
           label +
           " on the avoid list so every plan skips it. All good to do that?",
         actions: [],
@@ -841,12 +841,12 @@ export function resolveAgentTurn(
         const chips = ALLERGEN_GROUPS.filter((g) => !profile.allergenAvoid.includes(g) && !input.exposures.some((e) => e.group === g && e.status === "cleared"))
           .slice(0, 3)
           .map((g) => cap(lowerFirst(ALLERGEN_LABELS[g].split(" (")[0])) + " went fine");
-        return clarify("Which food went well? Nothing is mid-watch right now — tell me the food and I'll mark it cleared.", chips);
+        return clarify("Which food went well? Nothing is mid-watch right now. Tell me the food and I'll mark it cleared.", chips);
       }
       const action: AgentAction = { type: "clear_allergen", group };
       const label = lowerFirst(ALLERGEN_LABELS[group].split(" (")[0]);
       return withDefaults({
-        message: cap(label) + " went well — I'll mark it cleared and keep it in rotation 2–3 times a week. All good to do that?",
+        message: cap(label) + " went well. I'll mark it cleared and keep it in rotation 2–3 times a week. All good to do that?",
         actions: [],
         needsConfirmation: action,
       });
@@ -858,7 +858,7 @@ export function resolveAgentTurn(
       if (ids.length === 0) return clarify("Which food? Try \"add strawberries to pantry\" or \"we're out of rice\".", ["Add strawberries to pantry", "We're out of rice", "What's for dinner?"]);
       const names = cap(foodList(ids));
       return withDefaults({
-        message: intent.kind === "pantry_add" ? "Pantry updated — added " + names + "." : "Pantry updated — " + names + " marked as out.",
+        message: intent.kind === "pantry_add" ? "Pantry updated: added " + names + "." : "Pantry updated: " + names + " marked as out.",
         actions: [{ type: intent.kind, foodIds: ids }],
       });
     }
@@ -871,8 +871,8 @@ export function resolveAgentTurn(
       return withDefaults({
         message:
           intent.kind === "like"
-            ? "Noted — " + profile.name + " loves " + names + ". I'll bring it round more often."
-            : "Noted — " + profile.name + " doesn't like " + names + ". I'll give it a rest and try it in a new combo later.",
+            ? "Noted: " + profile.name + " loves " + names + ". I'll bring it round more often."
+            : "Noted: " + profile.name + " doesn't like " + names + ". I'll give it a rest and try it in a new combo later.",
         actions: [{ type: intent.kind, foodIds: ids }],
       });
     }
@@ -898,12 +898,12 @@ export function resolveAgentTurn(
         let message: string;
         if (next) {
           message =
-            "Next up: " + lowerFirst(ALLERGEN_LABELS[next].split(" (")[0]) + ". Introduce it on its own day — start with ½ tsp early in the day and watch closely, then keep serving it 2–3 times a week once it's fine.";
+            "Next up: " + lowerFirst(ALLERGEN_LABELS[next].split(" (")[0]) + ". Introduce it on its own day: start with ½ tsp early in the day and watch closely, then keep serving it 2–3 times a week once it's fine.";
         } else if (watching) {
           message =
-            "You're still watching " + lowerFirst(ALLERGEN_LABELS[watching.group].split(" (")[0]) + " — let its window close before starting another new allergen.";
+            "You're still watching " + lowerFirst(ALLERGEN_LABELS[watching.group].split(" (")[0]) + ". Let its window close before starting another new allergen.";
         } else {
-          message = "Every allergen on the list is tried or on your avoid list — nice work.";
+          message = "Every allergen on the list is tried or on your avoid list, nice work.";
         }
         return withDefaults({ message, actions: [{ type: "answer", topic: "next_allergen", sources: ["AAP"] }] });
       }
@@ -930,14 +930,14 @@ export function resolveAgentTurn(
         const pick = pickFor(plan, namedSlot);
         const r = pick ? RECIPES.find((x) => x.id === pick.recipeId) : null;
         return withDefaults({
-          message: pick ? cap(lowerFirst(MEAL_SLOT_LABELS[namedSlot])) + " is " + (r?.name ?? pick.recipeId) + "." : "Nothing planned for " + lowerFirst(MEAL_SLOT_LABELS[namedSlot]) + " yet — " + (plan.slotNotes?.[namedSlot] ?? "no safe candidate under your rules") + ".",
+          message: pick ? cap(lowerFirst(MEAL_SLOT_LABELS[namedSlot])) + " is " + (r?.name ?? pick.recipeId) + "." : "Nothing planned for " + lowerFirst(MEAL_SLOT_LABELS[namedSlot]) + " yet: " + (plan.slotNotes?.[namedSlot] ?? "no safe candidate under your rules") + ".",
           actions: [{ type: "answer", topic: "whats_for", ...(pick?.introducesAllergen ? { sources: ["AAP"] } : {}) }],
         });
       }
       const parts = SLOT_ORDER.filter((s) => plan.meals[s]).map((s) => lowerFirst(MEAL_SLOT_LABELS[s]) + " is " + recipeName(plan.meals[s]?.recipeId));
       if (parts.length === 0) {
         return withDefaults({
-          message: "Today's table is empty under your current rules — " + (Object.values(plan.slotNotes ?? {})[0] ?? "no safe candidate") + ".",
+          message: "Today's table is empty under your current rules: " + (Object.values(plan.slotNotes ?? {})[0] ?? "no safe candidate") + ".",
           actions: [{ type: "answer", topic: "whats_for" }],
           suggestions: ["Why this?", "Loosen filters", "Can she have strawberries?"],
         });
@@ -956,7 +956,7 @@ export function resolveAgentTurn(
     case "question":
     default:
       return withDefaults({
-        message: "I can swap a meal, log how it went, or answer a food question — what would you like?",
+        message: "I can swap a meal, log how it went, or answer a food question. What would you like?",
         actions: [{ type: "answer", topic: "clarify" }],
       });
   }

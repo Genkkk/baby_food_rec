@@ -103,10 +103,10 @@ export function DaySheet({
                   <li key={s} className="flex items-center gap-3 px-3 py-2.5" data-testid="planned-row">
                     <Dish recipeId={plan!.meals[s]!.recipeId} size={44} tone={s} className="opacity-70" />
                     <div className="min-w-0 flex-1">
-                      <p className="t-footnote text-fg-subtle">
+                      <p className="t-footnote text-fg-muted">
                         {slotLabel(s)}, {slotWindowLabel(s as MealSlot)}
                       </p>
-                      <p className="t-body-strong truncate text-fg">{recipeName(plan!.meals[s]!.recipeId)}</p>
+                      <p className="t-body-strong line-clamp-2 text-fg">{recipeName(plan!.meals[s]!.recipeId)}</p>
                     </div>
                     <IconButton label={`Log ${slotLabel(s)}`} variant="tonal" onClick={() => onAdd(s)}>
                       <PlusIcon size={18} weight="bold" />
@@ -114,7 +114,7 @@ export function DaySheet({
                   </li>
                 ))}
               </ul>
-              <p className="t-footnote mt-2 text-center text-fg-subtle">
+              <p className="t-footnote mt-2 text-center text-fg-muted">
                 Planned meals come from{" "}
                 <Link href="/today" className="font-semibold text-brand underline-offset-2 hover:underline">
                   Today
@@ -138,7 +138,7 @@ function LogRow({ log, onEdit, onRemove }: { log: MealLog; onEdit: () => void; o
     <li className="flex items-start gap-3 p-3" data-testid="log-row">
       <Dish recipeId={log.recipeId} foodId={log.recipeId ? null : log.foodIds[0]} size={52} tone={slot === "extra" ? "neutral" : slot} />
       <div className="min-w-0 flex-1">
-        <p className="t-footnote text-fg-subtle">
+        <p className="t-footnote text-fg-muted">
           {slotLabel(slot)}
           {slot !== "extra" ? `, ${slotWindowLabel(slot)}` : ""}
         </p>

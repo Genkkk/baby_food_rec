@@ -111,7 +111,7 @@ export function useAgent(): AgentController {
           {
             id: makeId(),
             role: "pip",
-            text: "I couldn't reach the planner just now — check your connection and try again.",
+            text: "I couldn't reach the planner just now. Check your connection and try again.",
             at: new Date().toISOString(),
           },
         ]);
@@ -134,8 +134,8 @@ export function useAgent(): AgentController {
           role: "pip",
           text:
             action.type === "reaction"
-              ? "Done — it's on the avoid list now, and every plan will skip it. The allergen map has the full history."
-              : "Done — marked cleared. I'll keep it in rotation 2–3 times a week.",
+              ? "Done. It's on the avoid list now, and every plan will skip it. The allergen map has the full history."
+              : "Done, marked cleared. I'll keep it in rotation 2–3 times a week.",
           at: new Date().toISOString(),
         },
       ]);

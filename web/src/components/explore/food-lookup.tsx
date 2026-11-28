@@ -32,6 +32,7 @@ import { useApp } from "@/lib/app-state";
 import type { SafetyContext } from "@/lib/domain/safety";
 import { ageInMonths } from "@/lib/domain/stages";
 import { CATEGORY_LABELS, type Food, type FoodCategory } from "@/lib/domain/types";
+import { CHIP_RAIL } from "./display";
 import {
   answerFor,
   searchFoods,
@@ -134,10 +135,11 @@ export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
     category !== null ? CATEGORY_LABELS[category] : q === "" ? "Most asked" : results.length === 1 ? "1 match" : results.length + " matches";
 
   return (
-    <section aria-label="Food lookup" className="md:max-w-[640px]">
+    <section aria-label="Food lookup">
       <h2 aria-hidden className="t-headline mb-3 text-fg">
         {question}
       </h2>
+      <div className="md:max-w-[calc(50%-12px)]">
       <SearchField
         label={question}
         icon={<MagnifyingGlassIcon size={20} aria-hidden />}
@@ -149,13 +151,9 @@ export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
           setSelectedId(null);
         }}
       />
+      </div>
 
-      <div
-        role="group"
-        aria-label="Food groups"
-        data-scroll-x
-        className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
-      >
+      <div role="group" aria-label="Food groups" data-scroll-x className={"mt-3 " + CHIP_RAIL}>
         {categories.map((c) => (
           <Chip
             key={c}
@@ -171,44 +169,57 @@ export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
         ))}
       </div>
 
-      <div className="mt-4">
-        {selected ? (
-          <AnswerPanel food={selected} ctx={ctx} onClose={() => setSelectedId(null)} />
-        ) : results.length === 0 ? (
-          <Panel tone="sunken" className="t-callout text-fg-muted">
-            No food by that name yet. Try &ldquo;banana&rdquo;, &ldquo;salmon&rdquo; or &ldquo;yogurt&rdquo;.
-          </Panel>
-        ) : (
-          <>
-            <p className="t-footnote mb-2 px-1 font-semibold text-fg-subtle">{listTitle}</p>
-            <List label="Foods">
-              {capped.map((food) => (
-                <FoodRow key={food.id} food={food} ctx={ctx} onPick={() => setSelectedId(food.id)} />
-              ))}
-            </List>
-            {capped.length < results.length ? (
-              <button
-                type="button"
-                onClick={() => setShowAll(true)}
-                className="t-footnote mt-1 inline-flex min-h-11 items-center px-1 font-semibold text-brand hover:underline"
-              >
-                Show all {results.length} {category !== null ? CATEGORY_LABELS[category].toLowerCase() : "foods"}
-              </button>
-            ) : null}
-          </>
-        )}
+      <div className="mt-4 grid items-start gap-6 md:grid-cols-2">
+        <div className={selected ? "max-md:hidden" : undefined}>
+          {results.length === 0 ? (
+            <Panel tone="sunken" className="t-callout text-fg-muted">
+              No food by that name yet. Try &ldquo;banana&rdquo;, &ldquo;salmon&rdquo; or &ldquo;yogurt&rdquo;.
+            </Panel>
+          ) : (
+            <>
+              <p className="t-footnote mb-2 px-1 font-semibold text-fg-subtle">{listTitle}</p>
+              <List label="Foods">
+                {capped.map((food) => (
+                  <FoodRow key={food.id} food={food} ctx={ctx} selected={food.id === selectedId} onPick={() => setSelectedId(food.id)} />
+                ))}
+              </List>
+              {capped.length < results.length ? (
+                <button
+                  type="button"
+                  onClick={() => setShowAll(true)}
+                  className="t-footnote mt-1 inline-flex min-h-11 items-center px-1 font-semibold text-brand hover:underline"
+                >
+                  Show all {results.length} {category !== null ? CATEGORY_LABELS[category].toLowerCase() : "foods"}
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
+        <div className={(selected ? "" : "max-md:hidden ") + "md:sticky md:top-8 md:pt-7"}>
+          {selected ? (
+            <AnswerPanel food={selected} ctx={ctx} onClose={() => setSelectedId(null)} />
+          ) : (
+            <Panel tone="sunken" className="flex items-center gap-4">
+              <Dish foodId={(capped[0] ?? popular[0])?.id} size={64} halo={false} />
+              <p className="t-callout text-fg-muted">
+                Pick a food for the full answer: what to watch for, the safe shape, and the guidance behind it.
+              </p>
+            </Panel>
+          )}
+        </div>
       </div>
     </section>
   );
 }
 
-function FoodRow({ food, ctx, onPick }: { food: Food; ctx: SafetyContext | null; onPick: () => void }) {
+function FoodRow({ food, ctx, selected, onPick }: { food: Food; ctx: SafetyContext | null; selected?: boolean; onPick: () => void }) {
   const badge = useMemo(() => {
     if (!ctx) return { label: "From " + food.minAgeMonths + " months", tone: "neutral" as BadgeTone };
     return verdictBadge(answerFor(food, ctx), food);
   }, [food, ctx]);
   return (
     <ListItem
+      className={selected ? "bg-brand-soft/60" : undefined}
       onClick={onPick}
       ariaLabel={"Ask about " + food.name + ": " + badge.label}
       leading={<Dish foodId={food.id} size={44} />}
@@ -233,7 +244,7 @@ function AnswerPanel({ food, ctx, onClose }: { food: Food; ctx: SafetyContext | 
 
   if (!answer) {
     return (
-      <Panel data-testid="lookup-no-profile" aria-live="polite">
+      <Panel data-testid="lookup-no-profile" role="region" aria-label={food.name + ": the answer"} aria-live="polite">
         <div className="flex items-start gap-4">
           <Dish foodId={food.id} size={80} title={food.name} />
           <div className="min-w-0 flex-1 pt-1">
@@ -257,7 +268,7 @@ function AnswerPanel({ food, ctx, onClose }: { food: Food; ctx: SafetyContext | 
   const blocked = answer.verdict.blocked;
 
   return (
-    <Panel aria-live="polite" padded={false} className="overflow-hidden">
+    <Panel role="region" aria-label={food.name + ": the answer"} aria-live="polite" padded={false} className="overflow-hidden">
       <div className="flex items-start gap-4 p-4 md:p-5">
         <Dish foodId={food.id} size={88} tone={answer.kind === "yes" ? "brand" : "neutral"} title={food.name} />
         <div className="min-w-0 flex-1 pt-1">
@@ -271,7 +282,7 @@ function AnswerPanel({ food, ctx, onClose }: { food: Food; ctx: SafetyContext | 
 
       <div className="flex flex-col gap-3 px-4 pb-4 md:px-5 md:pb-5">
         {blocked ? (
-          <Callout tone={answer.kind === "not_yet" ? "warn" : "danger"}>
+          <Callout tone="danger">
             <ul className="space-y-1.5">
               {verdictMessages(answer.verdict).map(({ code, message }) => (
                 <li key={code + message} className="font-semibold text-fg">

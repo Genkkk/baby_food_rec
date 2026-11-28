@@ -29,6 +29,7 @@ import {
   SectionHeader,
   cn,
 } from "@/components/ds";
+import { CHIP_RAIL, splitName } from "@/components/explore/display";
 import { FOOD_INDEX } from "@/components/explore/lookup-engine";
 import { PaywallSheet } from "@/components/pricing/pricing-sheet";
 import { FOODS } from "@/data/foods";
@@ -182,7 +183,7 @@ export function PantryScreen() {
 
       {/* The kitchen: tick what's on hand */}
       <Section aria-labelledby="kitchen-title">
-        <SectionHeader id="kitchen-title" title="In your kitchen" description="Tap a food to add or remove it." />
+        <SectionHeader id="kitchen-title" title="In your kitchen" description="Tick what you have. Tap again to untick." />
         <SearchField
           label="Search foods"
           icon={<MagnifyingGlassIcon size={20} aria-hidden />}
@@ -190,12 +191,7 @@ export function PantryScreen() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div
-          role="group"
-          aria-label="Food groups"
-          data-scroll-x
-          className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
-        >
+        <div role="group" aria-label="Food groups" data-scroll-x className={"mt-3 " + CHIP_RAIL}>
           <Chip selected={category === "all"} onClick={() => setCategory("all")}>
             All
           </Chip>
@@ -259,24 +255,30 @@ export function PantryScreen() {
 function PantryTile({ food }: { food: Food }) {
   const app = useApp();
   const selected = app.state.pantryFoodIds.includes(food.id);
+  const { main } = splitName(food.name);
   return (
     <button
       type="button"
-      aria-pressed={selected}
-      aria-label={food.name + (selected ? ", in pantry" : "")}
+      role="checkbox"
+      aria-checked={selected}
+      aria-label={food.name}
       onClick={() => app.togglePantryFood(food.id)}
       className="group flex flex-col items-center gap-1.5 rounded-control py-1 transition-transform duration-150 ease-[var(--ease-snappy)] active:scale-95"
     >
       <span className="relative">
         <Dish foodId={food.id} size={64} tone={selected ? "brand" : "neutral"} className={selected ? "" : "opacity-90 group-hover:opacity-100"} />
-        {selected ? (
-          <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand text-white ring-2 ring-canvas">
-            <CheckIcon size={14} weight="bold" />
-          </span>
-        ) : null}
+        <span
+          aria-hidden
+          className={cn(
+            "absolute -right-0.5 -top-0.5 flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-canvas transition-colors duration-150",
+            selected ? "bg-brand text-white" : "bg-surface shadow-[inset_0_0_0_1.5px_var(--color-hairline-strong)]",
+          )}
+        >
+          {selected ? <CheckIcon size={14} weight="bold" /> : null}
+        </span>
       </span>
       <span className={cn("line-clamp-2 min-h-[2.5em] text-center text-[12px] font-semibold leading-tight", selected ? "text-brand-fg" : "text-fg-muted")}>
-        {food.name}
+        {main}
       </span>
     </button>
   );

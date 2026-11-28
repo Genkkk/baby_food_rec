@@ -24,6 +24,7 @@ import {
   filterRecipes,
   type LibraryFilters,
 } from "./lookup-engine";
+import { CHIP_RAIL } from "./display";
 import { RecipeCard } from "./recipe-card";
 
 const STAGES: { value: StageId; label: string }[] = [
@@ -92,7 +93,7 @@ export function Library() {
         }
       />
 
-      <div className="md:max-w-[640px]">
+      <div className="md:max-w-[calc(50%-12px)]">
         <SearchField
           label="Search recipes"
           icon={<MagnifyingGlassIcon size={20} aria-hidden />}
@@ -185,12 +186,7 @@ export function Library() {
 
 function ChipRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      data-scroll-x
-      className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
-    >
+    <div role="group" aria-label={label} data-scroll-x className={"mt-3 " + CHIP_RAIL}>
       {children}
     </div>
   );

@@ -90,7 +90,7 @@ export function ReminderSettings() {
             <li key={slot} className="flex min-h-14 items-center gap-3 px-4 py-3">
               <span className="min-w-0 flex-1">
                 <span className="t-body-strong block text-fg">{label}</span>
-                {meals[slot] ? <span className="t-footnote mt-0.5 block truncate text-fg-subtle">{"Today: " + meals[slot]}</span> : null}
+                {meals[slot] ? <span className="t-footnote mt-0.5 block truncate text-fg-muted">{"Today: " + meals[slot]}</span> : null}
               </span>
               <Switch checked={settings[slot]} onChange={() => void toggle(slot)} label={label} />
             </li>

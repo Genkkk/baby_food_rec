@@ -14,6 +14,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { ExploreScreen } from "./explore-screen";
+import { splitName } from "./display";
 import { installStorageStub } from "./test-storage";
 import { AppStateProvider, initialState } from "@/lib/app-state";
 import type { BabyProfile } from "@/lib/domain/types";
@@ -51,7 +52,8 @@ function mount() {
 const cardLinks = () =>
   screen.queryAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/recipes/"));
 
-const shows = (name: string) => screen.queryAllByText(name).length > 0;
+/** Cards show the name without its parenthetical (that goes on its own line). */
+const shows = (name: string) => screen.queryAllByText(splitName(name).main).length > 0;
 
 beforeEach(() => {
   // Date only — faking the full timer set replaces jsdom's localStorage.

@@ -11,14 +11,14 @@
  * shopping list sits in a right-hand column.
  */
 
-import { AirplaneTiltIcon, ArrowsClockwiseIcon, CloudSlashIcon, LockSimpleIcon, PlusIcon } from "@phosphor-icons/react";
+import { AirplaneTiltIcon, ArrowsClockwiseIcon, CloudSlashIcon, HourglassMediumIcon, PlusIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FoodArt } from "@/components/food-art/food-art";
 import {
   Button,
   ButtonLink,
   Callout,
+  Dish,
   EmptyState,
   IconButton,
   List,
@@ -58,6 +58,7 @@ import { track } from "@/lib/track";
 import { BatchSession } from "./batch-session";
 import { DayMeals } from "./day-meals";
 import { DayPicker } from "./day-picker";
+import { ProDayPreview, ProWeekPreview } from "./pro-preview";
 import { ShoppingList } from "./shopping-list";
 import { useWeekPlanner } from "./week-planner";
 import {
@@ -346,12 +347,14 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
   const statusLine = planning
     ? "Planning " + weekdayLongOf(planning) + "…"
     : quotaHit
-      ? "Today’s free plan is already on the table. The week stays as it is."
+      ? isPro
+        ? "Today’s planning limit is reached. The rest of the week plans tomorrow."
+        : null
       : isPro
         ? setDays === 0
           ? "Setting up seven days, one day at a time."
           : setDays + (setDays === 1 ? " day" : " days") + " set, " + totalMeals + " meals."
-        : "Monday is your free preview.";
+        : null;
   const checkedList = checked ?? [];
   const isLocked = (date: string) => !isPro && date !== weekStart;
   const day = days.find((d) => d.date === selected) ?? days[0];
@@ -359,9 +362,45 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
   const dayWaiting = !dayLocked && !day.plan && !day.isPast && !quotaHit && !planError;
   const plannedDays = days.filter((d) => d.plan && !isLocked(d.date)).map((d) => d.plan as DayPlan);
   const dayMeals = day.plan ? SLOT_ORDER.filter((s) => day.plan?.meals[s]).length : 0;
+  const plannedCount = days.filter((d) => d.plan).length;
+  const ghostIds = SLOT_ORDER.map((s) => days[0]?.plan?.meals[s]?.recipeId).filter((id): id is string => !!id);
+  const lockedDays = days.filter((d) => isLocked(d.date));
+  const unlock = () => openPaywall("Monday is a preview. Pro plans all seven days with one shopping list.");
+  const hasList = sections.length > 0;
+
+  // Composed states for a day the planner can't reach right now (§7: degraded states are designed screens).
+  const emptyState = planError ? (
+    <Panel className="flex flex-col items-start gap-1 px-5 py-6">
+      <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-warn-soft text-warn">
+        <WarningCircleIcon size={20} weight="fill" aria-hidden />
+      </span>
+      <p className="t-headline text-fg">{weekdayLongOf(day.date)} didn’t plan yet</p>
+      <p className="t-callout text-fg-muted">{planError}</p>
+      <Button className="mt-3" icon={<ArrowsClockwiseIcon size={18} weight="bold" aria-hidden />} onClick={planner.clearErrors}>
+        Try again
+      </Button>
+    </Panel>
+  ) : quotaHit ? (
+    <Panel className="flex flex-col items-start gap-1 px-5 py-6">
+      <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft text-brand">
+        <HourglassMediumIcon size={20} weight="fill" aria-hidden />
+      </span>
+      <p className="t-headline text-fg">{isPro ? "Today’s planning limit is reached" : "That’s today’s free plan"}</p>
+      <p className="t-callout max-w-[46ch] text-fg-muted">
+        {isPro
+          ? weekdayLongOf(day.date) + " plans itself tomorrow. Everything already planned stays put."
+          : weekdayLongOf(day.date) + " plans when your free plan resets tomorrow. Pro plans the whole week with no daily limit."}
+      </p>
+      {isPro ? null : (
+        <Button className="mt-3" onClick={() => openPaywall("The free plan for today is used. Pro has no daily limit.")}>
+          See Pro
+        </Button>
+      )}
+    </Panel>
+  ) : undefined;
 
   return (
-    <div className="pb-8">
+    <div className="pb-2">
       <PageHeader
         overline={
           <span className="tabular">
@@ -391,8 +430,8 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
         }
       />
 
-      <div aria-live="polite" className="-mt-2 mb-4">
-        <p className="t-callout text-fg-muted">{statusLine}</p>
+      <div aria-live="polite" className={statusLine ? "-mt-2 mb-4" : "sr-only"}>
+        {statusLine ? <p className="t-callout text-fg-muted">{statusLine}</p> : null}
         {planning ? (
           <div
             role="progressbar"
@@ -412,7 +451,7 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
         ) : null}
       </div>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10">
+      <div className={hasList ? "lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10" : undefined}>
         <div className="min-w-0">
           <DayPicker days={days} selected={day.date} onSelect={select} isLocked={isLocked} planning={planning} panelId={PANEL_ID} />
 
@@ -421,21 +460,6 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
               Offline week. These were planned on your phone with the same safety rules and re-sync when you’re back online.
             </Callout>
           ) : null}
-          {planError ? (
-            <Callout
-              tone="warn"
-              className="mt-4"
-              title="That day didn’t plan"
-              action={
-                <Button variant="secondary" size="sm" onClick={planner.clearErrors}>
-                  Try again
-                </Button>
-              }
-            >
-              {planError}
-            </Callout>
-          ) : null}
-
           <section id={PANEL_ID} role="tabpanel" aria-labelledby={"week-tab-" + day.date} className="mt-6">
             <SectionHeader
               title={formatDateLong(day.date)}
@@ -464,15 +488,34 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
                 dragSnapToOrigin
                 onDragEnd={onSwipe}
               >
-                <DayMeals
-                  day={day}
-                  locked={dayLocked}
-                  waiting={dayWaiting}
-                  swappingSlot={swapping?.date === day.date ? swapping.slot : null}
-                  onSwap={(slot) => void handleSwap(day, slot)}
-                />
+                {dayLocked ? (
+                  <ProDayPreview day={day} ghostIds={ghostIds} onUnlock={unlock} />
+                ) : (
+                  <DayMeals
+                    day={day}
+                    waiting={dayWaiting}
+                    emptyState={emptyState}
+                    swappingSlot={swapping?.date === day.date ? swapping.slot : null}
+                    onSwap={(slot) => void handleSwap(day, slot)}
+                  />
+                )}
               </motion.div>
             </AnimatePresence>
+
+            {planError && day.plan ? (
+              <Callout
+                tone="warn"
+                className="mt-3"
+                title="A day didn’t plan"
+                action={
+                  <Button variant="secondary" size="sm" onClick={planner.clearErrors}>
+                    Try again
+                  </Button>
+                }
+              >
+                {planError}
+              </Callout>
+            ) : null}
 
             {swapNote ? (
               <Callout
@@ -488,47 +531,17 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
               </Callout>
             ) : null}
 
-            {!isPro && !quotaHit ? (
-              <Panel tone="brand" className="mt-4">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-brand">
-                    <LockSimpleIcon size={18} weight="bold" aria-hidden />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="t-body-strong">Plan all seven days</p>
-                    <p className="t-callout mt-0.5 text-brand-fg/85">
-                      Monday is your free preview. Pro plans the whole week, keeps one shopping list and sets up a weekend batch cook.
-                    </p>
-                    <Button
-                      className="mt-3"
-                      onClick={() => openPaywall("Monday is a preview. Pro plans all seven days with one shopping list.")}
-                    >
-                      Unlock with Pro
-                    </Button>
-                  </div>
-                </div>
-              </Panel>
-            ) : null}
-            {quotaHit ? (
-              <Callout
-                tone="info"
-                className="mt-4"
-                title="That’s today’s free plan"
-                action={
-                  <Button variant="secondary" size="sm" onClick={() => openPaywall("The free plan for today is used. Pro has no daily limit.")}>
-                    See Pro
-                  </Button>
-                }
-              >
-                Your plans stay put. Pro plans the whole week without a daily limit.
-              </Callout>
-            ) : null}
           </section>
+
+          {!isPro && !quotaHit && !dayLocked && lockedDays.length > 0 ? (
+            <ProWeekPreview days={lockedDays} ghostIds={ghostIds} onUnlock={unlock} />
+          ) : null}
 
           <BatchSession queue={queue} frozen={frozen} hints={hints} onFreeze={freeze} primary={isPro} />
         </div>
 
-        <div className="min-w-0 lg:sticky lg:top-6">
+        <div className={hasList ? "min-w-0 lg:sticky lg:top-6" : "min-w-0"}>
+          {hasList ? (
           <ShoppingList
             sections={sections}
             checked={checkedList}
@@ -537,8 +550,10 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
             copied={copied}
             onAddAll={addAllToPantry}
             planned={setDays > 0}
+            showDays={plannedCount > 1}
             className="lg:mt-0"
           />
+          ) : null}
 
           {staples.length > 0 ? (
             <Section aria-labelledby="week-staples">
@@ -554,7 +569,7 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
                         aria-label={"Add " + name + " to pantry"}
                         className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface py-1 pl-1.5 pr-3.5 text-[14px] font-semibold text-fg ring-1 ring-inset ring-hairline-strong transition-[background-color,transform] duration-150 hover:bg-sunken/60 active:scale-[0.97]"
                       >
-                        <FoodArt id={id} size={28} />
+                        <Dish foodId={id} size={32} tone="neutral" halo={false} />
                         {name}
                         <PlusIcon size={14} weight="bold" aria-hidden className="text-fg-subtle" />
                       </button>

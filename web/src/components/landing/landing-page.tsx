@@ -107,7 +107,7 @@ export function LandingPage() {
 
         {/* ---------- lookup: the interactive proof ---------- */}
         <section id="can-my-baby-eat" aria-labelledby="lookup-title" className="scroll-mt-20">
-          <Wrap className="pb-20 md:pb-28">
+          <Wrap className="pb-14 md:pb-16">
             <div className="rounded-modal bg-sunken p-5 md:p-10">
               <div className="mb-7 max-w-[46ch]">
                 <H2 id="lookup-title">Can my baby eat&hellip;?</H2>
@@ -325,7 +325,7 @@ function Step({ n, title, body, children, last = false }: { n: number; title: st
   return (
     <li className="relative grid grid-cols-[40px_minmax(0,1fr)] gap-x-5 pb-10 last:pb-0">
       {!last ? <span aria-hidden className="absolute bottom-0 left-[19px] top-11 w-px bg-hairline-strong" /> : null}
-      <span aria-hidden className="tabular flex h-10 w-10 items-center justify-center rounded-full bg-fg font-heading text-[17px] font-semibold text-fg-inverse">
+      <span aria-hidden className="tabular flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft font-heading text-[17px] font-semibold text-brand-fg">
         {n}
       </span>
       <div className="min-w-0 pt-1.5">

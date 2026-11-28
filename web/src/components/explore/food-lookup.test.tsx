@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FoodLookup } from "./food-lookup";
 import { installStorageStub } from "./test-storage";
@@ -72,7 +72,8 @@ describe("FoodLookup: engine answers for this baby", () => {
     mount();
     askAbout("honey", "honey");
 
-    const badge = screen.getByText("Not before 12 months");
+    const answer = screen.getByRole("region", { name: "Honey: the answer" });
+    const badge = within(answer).getByText("Not before 12 months");
     expect(badge.className).toContain("danger");
 
     // Engine strings, verbatim, inside a danger Callout (role=alert).
@@ -86,12 +87,21 @@ describe("FoodLookup: engine answers for this baby", () => {
     expect(screen.getByRole("link", { name: /full honey guide/i })).toHaveAttribute("href", "/foods/honey");
   });
 
+  it("puts a not-yet age block in a danger Callout, verbatim", () => {
+    seed();
+    mount();
+    askAbout("grape", "grapes");
+    const answer = screen.getByRole("region", { name: "Grapes: the answer" });
+    expect(within(answer).getByRole("alert")).toHaveTextContent("Grapes starts at 9 months; your baby is 8 months.");
+  });
+
   it("answers strawberries at 8 months with the brand yes-from-age badge", () => {
     seed();
     mount();
     askAbout("strawb", "strawberries");
 
-    const badge = screen.getByText("Yes, from 6 months");
+    const answer = screen.getByRole("region", { name: "Strawberries: the answer" });
+    const badge = within(answer).getByText("Yes, from 6 months");
     expect(badge.className).toContain("brand");
     // No redline text leaked in.
     expect(screen.queryByText(/off the table/i)).toBeNull();
@@ -101,7 +111,9 @@ describe("FoodLookup: engine answers for this baby", () => {
     seed({ allergenAvoid: ["egg"] });
     mount();
     askAbout("egg", "egg");
-    expect(screen.getByText("On your avoid list")).toBeInTheDocument();
+    const answer = screen.getByRole("region", { name: /: the answer$/ });
+    expect(within(answer).getByText("On your avoid list")).toBeInTheDocument();
+    expect(within(answer).getByRole("alert")).toBeInTheDocument();
   });
 
   it("browses a category from the chips, then returns to the list", () => {
@@ -119,7 +131,7 @@ describe("FoodLookup: engine answers for this baby", () => {
     askAbout("honey", "honey");
     expect(screen.getByTestId("lookup-no-profile")).toBeInTheDocument();
     expect(screen.getByText(/add your baby/i)).toBeInTheDocument();
-    expect(screen.queryByText("Not before 12 months")).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Honey: the answer" })).queryByText("Not before 12 months")).toBeNull();
   });
 
   it("explains an unknown food instead of a blank list", () => {

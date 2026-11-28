@@ -12,7 +12,7 @@ export const STAGES: readonly StageInfo[] = [
     maxAgeMonths: 8,
     textures: ["puree", "mash"],
     blurb:
-      "Thin, smooth purées and gentle mashes. Iron-rich first foods matter most now — offer them daily.",
+      "Thin, smooth purées and gentle mashes. Iron-rich first foods matter most now: offer them daily.",
   },
   {
     id: 2,

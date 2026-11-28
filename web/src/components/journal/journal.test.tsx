@@ -177,9 +177,12 @@ describe("JournalScreen", () => {
     seed({ profile: profile() });
     renderWith(<JournalScreen />);
     await screen.findByRole("heading", { level: 1, name: "Progress" });
-    expect(screen.getByText("Nothing logged this week")).toBeInTheDocument();
+    // Zero state: a composed welcome with one action, not a dashboard of zeros.
+    const welcome = screen.getByTestId("journal-welcome");
+    expect(within(welcome).getByRole("heading", { name: "Milo's food story starts with one meal" })).toBeInTheDocument();
+    expect(screen.queryByTestId("week-summary")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Add a meal" }));
+    fireEvent.click(within(welcome).getByRole("button", { name: "Log the first meal" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByRole("radio", { name: "Breakfast" })).toHaveAttribute("aria-checked", "true");
 
@@ -201,14 +204,17 @@ describe("JournalScreen", () => {
     expect(within(screen.getByTestId("week-summary")).getByText("1")).toBeInTheDocument();
 
     expect(within(toast()).getByText("Extra logged")).toBeInTheDocument();
+    expect(screen.queryByTestId("journal-welcome")).not.toBeInTheDocument();
+    expect(screen.getByTestId("journal-hero")).toBeInTheDocument();
     fireEvent.click(within(toast()).getByRole("button", { name: "Undo" }));
     await waitFor(() => expect(persisted().logs).toHaveLength(0));
   });
 
   it("a reaction in the add-meal sheet shows the emergency copy verbatim and puts the group on the avoid list", async () => {
-    seed({ profile: profile(), exposures: [{ group: "egg", status: "observing", firstTriedDate: "2026-11-25" }] });
+    // A group never introduced: the reaction still marks it reacted (resolveAllergen upserts).
+    seed({ profile: profile() });
     renderWith(<JournalScreen />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add a meal" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Log the first meal" }));
     const sheet = await screen.findByRole("dialog");
     fireEvent.click(within(within(sheet).getByRole("group", { name: "Foods" })).getByRole("button", { name: /^egg/i }));
     fireEvent.click(within(sheet).getByRole("radio", { name: "Not today" }));
@@ -294,7 +300,7 @@ describe("JournalScreen", () => {
     expect(within(sheet).getByRole("heading", { name: "How did egg go?" })).toBeInTheDocument();
     fireEvent.click(within(sheet).getByRole("button", { name: "All good, clear egg" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(await screen.findByText("Egg cleared Thursday — keeping it in rotation 2–3× a week.")).toBeInTheDocument();
+    expect(await screen.findByText("Egg cleared Thursday. Keeping it in rotation 2–3× a week.")).toBeInTheDocument();
     expect(persisted().exposures[0]).toMatchObject({ group: "egg", status: "cleared", resolvedAt: "2026-11-26" });
     expect(screen.getByText(/1 cleared/)).toBeInTheDocument();
   });
@@ -337,6 +343,7 @@ describe("AllergensScreen", () => {
     fireEvent.change(within(override).getByLabelText("Pediatrician said a different group first?"), { target: { value: "egg" } });
     expect(await within(screen.getByTestId("next-up")).findByRole("heading", { name: "Next up: Egg" })).toBeInTheDocument();
     expect(persisted().allergenOrder?.[0]).toBe("egg");
+    expect(screen.getByTestId("order-line")).toHaveTextContent(/^Order: Egg, Peanut/);
     fireEvent.click(within(screen.getByTestId("order-override")).getByRole("button", { name: "Undo" }));
     expect(await within(screen.getByTestId("next-up")).findByRole("heading", { name: "Next up: Peanut" })).toBeInTheDocument();
   });

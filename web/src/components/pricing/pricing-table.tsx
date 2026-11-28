@@ -10,7 +10,6 @@ type Cell = string | true | false;
 
 export const PRICING_ROWS: ReadonlyArray<readonly [string, Cell, Cell]> = [
   ["Daily meal plan", "1 fresh plan a day", "Unlimited plans, swaps and regenerations"],
-  ["Recipe library", "Whole library", "Whole library"],
   ["Meal tracker and reactions", true, true],
   ["\u201cCan my baby eat\u201d lookups", true, true],
   ["Safety screening on every recipe", true, true],

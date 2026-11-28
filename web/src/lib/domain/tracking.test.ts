@@ -477,7 +477,7 @@ describe("buildInsights", () => {
     const logs = [...sweetPotatoLoved("2026-11-20"), ...sweetPotatoLoved(TUE), ...sweetPotatoLoved(WED)];
     const notes = buildInsights(logs, [], NO_HISTORY, THURSDAY);
     const loved = notes.find((n) => n.kind === "loved");
-    expect(loved).toMatchObject({ title: "Sweet potato is a keeper", body: "Sweet potato is 3 for 3 — a keeper.", foodIds: ["sweet-potato"], tone: "mint" });
+    expect(loved).toMatchObject({ title: "Sweet potato is a keeper", body: "Sweet potato is 3 for 3, a keeper.", foodIds: ["sweet-potato"], tone: "mint" });
     expect(notes).toHaveLength(1); // one meal a day on 3 days → no streak (needs ≥2), nothing else
   });
 
@@ -490,7 +490,7 @@ describe("buildInsights", () => {
       L({ date: WED, mealSlot: "lunch", foodIds: ["banana"], amount: "loved" }),
     ];
     const loved = buildInsights(logs, [], NO_HISTORY, THURSDAY).find((n) => n.kind === "loved");
-    expect(loved?.body).toBe("Sweet potato was loved 2 of 3 times — a keeper. Banana too.");
+    expect(loved?.body).toBe("Sweet potato was loved 2 of 3 times, a keeper. Banana too.");
     expect(loved?.foodIds).toEqual(["sweet-potato", "banana"]);
   });
 
@@ -500,7 +500,7 @@ describe("buildInsights", () => {
     expect(note).toMatchObject({
       kind: "rest",
       title: "Broccoli gets a rest",
-      body: "Broccoli was refused twice — giving it a rest for a bit. I'll try it in a new combo next week.",
+      body: "Broccoli was refused twice. Giving it a rest for a bit. I'll try it in a new combo next week.",
       foodIds: ["broccoli"],
       tone: "peach",
     });
@@ -543,7 +543,7 @@ describe("buildInsights", () => {
   it("celebrates an allergen cleared this week, naming the weekday", () => {
     const exposures = [exposure("egg", "cleared", TUE, { resolvedAt: WED })];
     const [note] = buildInsights([], exposures, NO_HISTORY, THURSDAY);
-    expect(note).toMatchObject({ kind: "cleared", title: "Egg cleared", body: "Egg cleared Wednesday — keeping it in rotation 2–3× a week.", group: "egg", tone: "mint", mood: "excited" });
+    expect(note).toMatchObject({ kind: "cleared", title: "Egg cleared", body: "Egg cleared Wednesday. Keeping it in rotation 2–3× a week.", group: "egg", tone: "mint", mood: "excited" });
   });
 
   it("does not mention allergens cleared in a previous week", () => {
@@ -555,20 +555,20 @@ describe("buildInsights", () => {
     const exposures = [exposure("peanut", "observing", TUE)];
     const [note] = buildInsights([], exposures, NO_HISTORY, THURSDAY);
     expect(note).toMatchObject({ kind: "first_taste", title: "How did peanut go?", group: "peanut", tone: "lilac" });
-    expect(note.body).toBe("First peanut taste was Tuesday — tell Pip how it went so it can be cleared or flagged.");
+    expect(note.body).toBe("First peanut taste was Tuesday. Tell Pip how it went so it can be cleared or flagged.");
   });
 
   it("just watches a first taste still inside its window", () => {
     const exposures = [exposure("sesame", "observing", THU)];
     const [note] = buildInsights([], exposures, NO_HISTORY, THURSDAY);
     expect(note.title).toBe("Watching sesame");
-    expect(note.body).toBe("First sesame taste was Thursday — watch closely and keep serving it 2–3× a week once it goes well.");
+    expect(note.body).toBe("First sesame taste was Thursday. Watch closely and keep serving it 2–3× a week once it goes well.");
   });
 
   it("cheers a streak of two or more days and iron coverage of four or more days", () => {
     // Mon–Wed fully logged; today (Thu) has nothing yet, so the chain ends yesterday at 3.
     const streak = buildInsights([...fullDay(MON), ...fullDay(TUE), ...fullDay(WED)], [], NO_HISTORY, THURSDAY).find((n) => n.kind === "streak");
-    expect(streak).toMatchObject({ title: "3-day streak", body: "3 days in a row fully logged — nice.", tone: "butter" });
+    expect(streak).toMatchObject({ title: "3-day streak", body: "3 days in a row fully logged, nice.", tone: "butter" });
     expect(buildInsights([...fullDay(MON), ...fullDay(TUE)], [], NO_HISTORY, THURSDAY)).toEqual([]); // Wed gap → no streak
     const iron = buildInsights(
       ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26"].map((date) => L({ date, mealSlot: "breakfast", recipeId: "peanut-oatmeal" })),
@@ -600,15 +600,15 @@ describe("buildInsights", () => {
   it("drops to the lower-priority notes when the top ones do not apply", () => {
     const notes = buildInsights(baseLogs(), [exposure("sesame", "observing", THU)], NO_HISTORY, THURSDAY);
     expect(notes.map((n) => n.kind)).toEqual(["first_taste", "streak", "iron"]);
-    expect(notes[1].body).toBe("3 days in a row fully logged — nice.");
+    expect(notes[1].body).toBe("3 days in a row fully logged, nice.");
   });
 
   it("uses the plan to judge today for the streak, like weekSummary does", () => {
     const fourPlan = planFor(THU, { breakfast: pick("a"), lunch: pick("b"), snack: pick("c"), dinner: pick("d") });
     const logs = [...fullDay(MON), ...fullDay(TUE), ...fullDay(WED), L({ date: THU, mealSlot: "breakfast" })];
     // Without the plan today looks complete (one planned meal, logged); with it, 1 of 4.
-    expect(buildInsights(logs, [], NO_HISTORY, THURSDAY).find((n) => n.kind === "streak")?.body).toBe("4 days in a row fully logged — nice.");
-    expect(buildInsights(logs, [], NO_HISTORY, THURSDAY, fourPlan).find((n) => n.kind === "streak")?.body).toBe("3 days in a row fully logged — nice.");
+    expect(buildInsights(logs, [], NO_HISTORY, THURSDAY).find((n) => n.kind === "streak")?.body).toBe("4 days in a row fully logged, nice.");
+    expect(buildInsights(logs, [], NO_HISTORY, THURSDAY, fourPlan).find((n) => n.kind === "streak")?.body).toBe("3 days in a row fully logged, nice.");
   });
 
   it("is quiet when there is nothing to say", () => {

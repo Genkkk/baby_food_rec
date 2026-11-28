@@ -61,13 +61,13 @@ export function WeekStrip({
                 aria-label={`${formatDateShort(day.date)}: ${countText}`}
                 className="flex min-h-12 w-full flex-col items-center justify-center rounded-control transition-colors hover:bg-fg/[0.04] disabled:hover:bg-transparent"
               >
-                <span className={cn("t-caption leading-none", day.isToday ? "font-semibold text-brand-fg" : "text-fg-subtle")}>
+                <span className={cn("t-caption leading-none", day.isToday ? "font-semibold text-brand-fg" : "text-fg-muted")}>
                   {day.weekdayShort.slice(0, 2)}
                 </span>
                 <span
                   className={cn(
                     "tabular mt-1 flex h-7 min-w-7 items-center justify-center rounded-full px-1 font-heading text-[16px] font-semibold leading-none",
-                    day.isToday ? "bg-brand text-fg-inverse" : future ? "text-fg-subtle" : "text-fg",
+                    day.isToday ? "bg-brand text-fg-inverse" : future ? "text-fg-muted" : "text-fg",
                   )}
                 >
                   {dd}
@@ -94,7 +94,7 @@ export function WeekStrip({
         })}
       </div>
 
-      <ul aria-hidden className="t-caption mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-fg-subtle">
+      <ul aria-hidden className="t-caption mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-fg-muted">
         <li className="flex items-center gap-1">
           <span className="flex h-4 w-4 items-center justify-center rounded-full bg-brand text-fg-inverse">
             <HeartIcon size={10} weight="fill" />
@@ -151,7 +151,7 @@ function SlotMark({ slot, log, future, onClick }: { slot: MealSlot; log: MealLog
           <mark.Icon size={14} weight={mark.weight} aria-hidden />
         </span>
       ) : future ? (
-        <span aria-hidden className="block h-1.5 w-1.5 rounded-full bg-fg/15" />
+        <span aria-hidden className="block h-7 w-7 rounded-full border-[1.5px] border-dashed border-hairline" />
       ) : (
         <span
           aria-hidden

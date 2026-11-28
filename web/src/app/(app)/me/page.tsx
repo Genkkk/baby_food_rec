@@ -2,7 +2,7 @@
 
 /**
  * /me (spec §5 Me): inset grouped settings. Pro status at the top, then the
- * baby and siblings (TT-27), food rules and units, cooking time and daycare
+ * baby and siblings in one group (TT-27), food rules and units, cooking time and daycare
  * (TT-26/TT-10), reminders, what Pip learned (TT-03), the pediatrician
  * summary and allergen order (TT-15), encrypted backup (TT-13), privacy and
  * reset. The exit survey (TT-25) opens by itself after a week away and is
@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CoffeeIcon } from "@phosphor-icons/react";
 import { PageHeader, Skeleton } from "@/components/ds";
-import { BabyCard } from "@/components/profile/baby-card";
 import { BackupCard } from "@/components/profile/backup-card";
 import { ChildrenSwitcher } from "@/components/profile/children-switcher";
 import { LearnedFoodsCard } from "@/components/profile/learned-foods";
@@ -57,14 +56,10 @@ export default function MePage() {
   if (!hydrated || !state.profile) return <MeSkeleton />;
 
   return (
-    <div className="flex flex-col pb-4">
+    <div className="flex flex-col pb-8">
       <PageHeader title="Me" />
 
       <ProCard />
-
-      <div className="mt-6">
-        <BabyCard />
-      </div>
 
       <ChildrenSwitcher />
 

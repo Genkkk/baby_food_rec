@@ -20,7 +20,7 @@ function foodName(id: string): string {
 }
 
 function FoodChips({ ids, onRemove, empty }: { ids: string[]; onRemove: (id: string) => void; empty: string }) {
-  if (ids.length === 0) return <p className="t-footnote text-fg-subtle">{empty}</p>;
+  if (ids.length === 0) return <p className="t-footnote text-fg-muted">{empty}</p>;
   return (
     <ul className="flex flex-wrap gap-2">
       {ids.map((id) => {

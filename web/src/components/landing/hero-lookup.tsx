@@ -92,7 +92,7 @@ export function HeroLookup() {
 
         <p className="t-footnote mt-4 text-fg-subtle">{typing ? "Matches" : "Most asked"}</p>
         {chips.length > 0 ? (
-          <ul className="mt-2 flex flex-wrap gap-2">
+          <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {chips.map((f) => {
               const on = f.id === selectedId && !typing;
               return (
@@ -103,12 +103,12 @@ export function HeroLookup() {
                     aria-label={"Ask about " + f.name}
                     onClick={() => pick(f.id)}
                     className={cn(
-                      "inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-4 text-[15px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97]",
-                      on ? "bg-fg text-fg-inverse" : "bg-surface text-fg ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
+                      "flex min-h-11 w-full items-center gap-2 rounded-full py-1 pl-1 pr-4 text-left text-[15px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97]",
+                      on ? "bg-brand text-fg-inverse" : "bg-surface text-fg ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
                     )}
                   >
                     <Dish foodId={f.id} size={36} halo={false} />
-                    {shortName(f.name)}
+                    <span className="line-clamp-2 min-w-0 leading-tight">{shortName(f.name)}</span>
                   </button>
                 </li>
               );
@@ -128,6 +128,30 @@ export function HeroLookup() {
   );
 }
 
+/**
+ * The one engine message that explains a block, verbatim: the redline or
+ * avoid-list rule if there is one, else the food's own age rule. (The
+ * lookup's synthetic recipe also trips "recipe_age_out_of_range", which only
+ * restates the same age, so it is never the one shown.)
+ */
+const PRIORITY = ["allergen_match", "honey_under_12m", "added_salt_under_12m", "added_sugar_under_24m", "caffeine", "juice_under_12m", "always_forbidden", "food_under_min_age"];
+
+function primaryMessage(answer: LookupAnswer): { code: string; message: string } | null {
+  const msgs = verdictMessages(answer.verdict);
+  for (const code of PRIORITY) {
+    const hit = msgs.find((m) => m.code === code);
+    if (hit) return hit;
+  }
+  return msgs.find((m) => m.code !== "recipe_age_out_of_range") ?? msgs[0] ?? null;
+}
+
+/** Food-row notes minus maintainer asides written for the data, not parents. */
+function cleanNotes(notes?: string): string | null {
+  if (!notes) return null;
+  const out = notes.replace(/\s*\(The engine[^)]*\)/g, "").trim();
+  return out || null;
+}
+
 function Sources({ sources }: { sources: SourceKey[] }) {
   if (sources.length === 0) return null;
   return (
@@ -141,7 +165,8 @@ function Sources({ sources }: { sources: SourceKey[] }) {
 
 function Answer({ food, answer, age }: { food: Food; answer: LookupAnswer; age: number }) {
   const label = verdictLabel(answer, food);
-  const blocked = answer.verdict.blocked;
+  const primary = answer.verdict.blocked ? primaryMessage(answer) : null;
+  const notes = cleanNotes(food.notes);
   const shapeGuidance =
     food.chokingHazard === "age_shape_rule" && food.shapeRule
       ? food.shapeRule
@@ -163,14 +188,12 @@ function Answer({ food, answer, age }: { food: Food; answer: LookupAnswer; age: 
       </div>
 
       <div className="flex flex-col gap-2.5 px-4 pb-4 md:px-5 md:pb-5">
-        {blocked
-          ? verdictMessages(answer.verdict).map(({ code, message }) => (
-              <Callout key={code + message} tone={answer.kind === "not_yet" ? "warn" : "danger"}>
-                {message}
-                <Sources sources={sourcesForCode(code)} />
-              </Callout>
-            ))
-          : null}
+        {primary ? (
+          <Callout tone="danger">
+            {primary.message}
+            <Sources sources={sourcesForCode(primary.code)} />
+          </Callout>
+        ) : null}
         {shapeGuidance && answer.kind !== "redline" ? (
           <Callout tone="info" title="Safe shape">
             {shapeGuidance}
@@ -183,7 +206,7 @@ function Answer({ food, answer, age }: { food: Food; answer: LookupAnswer; age: 
             <Sources sources={sourcesForWarning(w)} />
           </Callout>
         ))}
-        {food.notes ? <p className="t-footnote text-fg-muted">{food.notes}</p> : null}
+        {notes && !primary ? <p className="t-footnote text-fg-muted">{notes}</p> : null}
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <ButtonLink href={"/foods/" + food.id} variant="secondary" size="md" trailingIcon={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
             Full {shortName(food.name).toLowerCase()} guide

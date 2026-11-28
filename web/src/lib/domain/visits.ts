@@ -155,10 +155,10 @@ export function visitPrep(
   const firstName = profile.name || "the baby";
   if (ironDays7 < 5) questions.push(`Is ${firstName} getting enough iron? ${ironDays7} iron-rich day${ironDays7 === 1 ? "" : "s"} this week.`);
   if (allergens.some((a) => a.status === "observing")) questions.push("Any group we should introduce sooner, or hold back for now?");
-  if (allergens.some((a) => a.status === "reacted")) questions.push("The reaction we logged — do we need a referral or a test?");
-  if (refusedFoods.length > 0) questions.push(`${firstName} refuses ${refusedFoods.slice(0, 3).join(", ")} — normal for this age?`);
+  if (allergens.some((a) => a.status === "reacted")) questions.push("The reaction we logged: do we need a referral or a test?");
+  if (refusedFoods.length > 0) questions.push(`${firstName} refuses ${refusedFoods.slice(0, 3).join(", ")}, normal for this age?`);
   if (loggedDays7 > 0 && mealsPerDay < 3) questions.push(`Is about ${mealsPerDay} meals a day plus milk enough at ${ageMonths} months?`);
-  questions.push("Weight and length — are we on the curve you want?");
+  questions.push("Weight and length: are we on the curve you want?");
 
   return {
     baby: { name: profile.name, ageMonths, stage: stageForAge(ageMonths)?.name ?? "Not started yet" },
@@ -184,7 +184,7 @@ function shortDate(iso: string): string {
 /** The one-pager as plain text — ready for navigator.share, the clipboard or a portal upload. */
 export function buildOnePagerText(data: VisitPrep, visit?: Visit | null, today: Date = new Date()): string {
   const lines: string[] = [];
-  const title = visit ? `${data.baby.name}'s ${visit.months}-month checkup — feeding summary` : `${data.baby.name} — feeding summary`;
+  const title = visit ? `${data.baby.name}'s ${visit.months}-month checkup: feeding summary` : `${data.baby.name}: feeding summary`;
   lines.push(title);
   lines.push(`${data.baby.ageMonths} months · ${data.baby.stage}`);
   lines.push("");
@@ -200,7 +200,7 @@ export function buildOnePagerText(data: VisitPrep, visit?: Visit | null, today: 
         : a.status === "observing"
           ? `watching, first taste ${a.firstTriedDate ? shortDate(a.firstTriedDate) : ""}`
           : a.status === "reacted"
-            ? `reacted ${a.resolvedAt ? shortDate(a.resolvedAt) : ""}${a.note ? ` — ${a.note}` : ""}`
+            ? `reacted ${a.resolvedAt ? shortDate(a.resolvedAt) : ""}${a.note ? ` (${a.note})` : ""}`
             : a.status === "avoided"
               ? "on the avoid list"
               : "not tried yet";
@@ -222,6 +222,6 @@ export function buildOnePagerText(data: VisitPrep, visit?: Visit | null, today: 
   }
   lines.push("");
   lines.push("From TinyTable · " + localIsoDate(today));
-  lines.push("Educational information — not medical advice. Always check with your pediatrician.");
+  lines.push("Educational information, not medical advice. Always check with your pediatrician.");
   return lines.join("\n");
 }

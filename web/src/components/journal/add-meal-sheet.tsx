@@ -178,7 +178,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
                   className={cn(
                     "relative inline-flex h-10 items-center rounded-full px-4 text-[15px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97]",
                     "before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-['']",
-                    active ? "bg-fg text-fg-inverse" : "bg-surface text-fg ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
+                    active ? "bg-brand text-fg-inverse" : "bg-surface text-fg ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
                   )}
                 >
                   {slotLabel(s)}
@@ -187,7 +187,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
             })}
           </div>
           {existing ? (
-            <p className="t-footnote mt-2 text-fg-subtle">Saving replaces the earlier {slotLabel(slot).toLowerCase()} entry for this day. One entry per meal.</p>
+            <p className="t-footnote mt-2 text-fg-muted">Saving replaces the earlier {slotLabel(slot).toLowerCase()} entry for this day. One entry per meal.</p>
           ) : null}
           {recipeId && recipeName(recipeId) ? (
             <p className="t-footnote mt-2 flex items-center gap-2 text-fg-muted">
@@ -203,7 +203,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
         <fieldset>
           <legend className="t-footnote mb-2 flex w-full items-baseline justify-between font-semibold text-fg">
             What was on the table?
-            <span className="font-medium text-fg-subtle">{foodIds.length ? `${foodIds.length} picked` : "Tap to pick"}</span>
+            <span className="font-medium text-fg-muted">{foodIds.length ? `${foodIds.length} picked` : "Tap to pick"}</span>
           </legend>
           {foodIds.length > 0 ? (
             <ul aria-label="Picked foods" className="mb-3 flex flex-wrap gap-1.5">
@@ -231,7 +231,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
           />
           <div role="group" aria-label="Foods" className="mt-2 grid max-h-64 grid-cols-4 gap-1.5 overflow-y-auto overscroll-contain rounded-panel bg-sunken/60 p-2 sm:grid-cols-5">
             {options.length === 0 ? (
-              <p className="t-callout col-span-full p-4 text-center text-fg-subtle">No foods match. Try another word.</p>
+              <p className="t-callout col-span-full p-4 text-center text-fg-muted">No foods match. Try another word.</p>
             ) : (
               options.map((f) => {
                 const selected = foodIds.includes(f.id);
@@ -302,7 +302,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="t-body-strong text-fg">We saw a reaction</p>
-              <p className="t-footnote mt-0.5 text-fg-subtle">Rash, hives, vomiting, swelling, anything unusual after eating</p>
+              <p className="t-footnote mt-0.5 text-fg-muted">Rash, hives, vomiting, swelling, anything unusual after eating</p>
             </div>
             <Switch checked={reaction} onChange={setReaction} label="We saw a reaction" />
           </div>

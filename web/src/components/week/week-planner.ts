@@ -90,7 +90,7 @@ export function useWeekPlanner(): WeekPlanner {
         const data = await call({ date, extraHistory });
         if (!data) return null;
         if (!data.plan) {
-          setError(data.message ?? data.error ?? "Pip couldn't plan that day — try again in a moment.");
+          setError(data.message ?? data.error ?? "Pip couldn't plan that day. Try again in a moment.");
           return null;
         }
         return data.plan;

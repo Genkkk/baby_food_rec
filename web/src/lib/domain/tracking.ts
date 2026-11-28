@@ -562,7 +562,7 @@ export function buildInsights(
         label +
         " cleared " +
         weekdayOf(latest.resolvedAt ?? latest.firstTriedDate) +
-        " — keeping it in rotation 2–3× a week." +
+        ". Keeping it in rotation 2–3× a week." +
         (others.length > 0 ? " " + joinNames(others) + " too." : ""),
       group: latest.group,
       mood: "excited",
@@ -580,7 +580,7 @@ export function buildInsights(
         name +
         " was refused " +
         refusedWord(top.none) +
-        " — giving it a rest for a bit. I'll try it in a new combo next week.",
+        ". Giving it a rest for a bit. I'll try it in a new combo next week.",
       foodIds: rested.map((s) => s.foodId),
       mood: "thinking",
       tone: "peach",
@@ -596,8 +596,8 @@ export function buildInsights(
       title: name + " is a keeper",
       body:
         (top.loved === top.serves
-          ? name + " is " + top.loved + " for " + top.serves + " — a keeper."
-          : name + " was loved " + top.loved + " of " + top.serves + " times — a keeper.") +
+          ? name + " is " + top.loved + " for " + top.serves + ", a keeper."
+          : name + " was loved " + top.loved + " of " + top.serves + " times, a keeper.") +
         (others.length > 0 ? " " + joinNames(others) + " too." : ""),
       foodIds: keepers.map((s) => s.foodId),
       mood: "happy",
@@ -614,9 +614,9 @@ export function buildInsights(
       title: awaiting ? "How did " + label.toLowerCase() + " go?" : "Watching " + label.toLowerCase(),
       body: awaiting
         ? "First " + label.toLowerCase() + " taste was " + weekdayOf(pending.firstTriedDate) +
-          " — tell Pip how it went so it can be cleared or flagged."
+          ". Tell Pip how it went so it can be cleared or flagged."
         : "First " + label.toLowerCase() + " taste was " + weekdayOf(pending.firstTriedDate) +
-          " — watch closely and keep serving it 2–3× a week once it goes well.",
+          ". Watch closely and keep serving it 2–3× a week once it goes well.",
       group: pending.group,
       mood: "thinking",
       tone: "lilac",
@@ -627,7 +627,7 @@ export function buildInsights(
     notes.push({
       kind: "streak",
       title: streak + "-day streak",
-      body: streak + " days in a row fully logged — nice.",
+      body: streak + " days in a row fully logged, nice.",
       mood: "excited",
       tone: "butter",
     });

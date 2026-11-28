@@ -43,7 +43,7 @@ export function PediatricianDocument({ generatedOn, printMode = false }: { gener
   return (
     <article className={cn("print-area text-fg", printMode && "hidden print:block")} aria-label="Pediatrician summary">
       <header className="border-b border-hairline-strong pb-3">
-        <p className="t-footnote text-fg-subtle">TinyTable feeding summary, generated {formatDateShort(generatedOn)}</p>
+        <p className="t-footnote text-fg-muted">TinyTable feeding summary, generated {formatDateShort(generatedOn)}</p>
         <h3 className="t-headline mt-1 text-fg">
           {summary.baby.name} · {summary.baby.ageMonths} months · {summary.baby.stage}
         </h3>
@@ -60,7 +60,7 @@ export function PediatricianDocument({ generatedOn, printMode = false }: { gener
           <div className="-mx-1 overflow-x-auto px-1">
             <table className="t-footnote mt-1 w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-hairline-strong text-fg-subtle">
+                <tr className="border-b border-hairline-strong text-fg-muted">
                   <th className="py-1.5 pr-2 font-semibold">Group</th>
                   <th className="py-1.5 pr-2 font-semibold">Status</th>
                   <th className="py-1.5 pr-2 font-semibold">First tried</th>
@@ -108,7 +108,7 @@ export function PediatricianDocument({ generatedOn, printMode = false }: { gener
         </p>
       </DocSection>
 
-      <footer className="t-footnote mt-5 border-t border-hairline-strong pt-2.5 text-fg-subtle">{DISCLAIMER_COPY}</footer>
+      <footer className="t-footnote mt-5 border-t border-hairline-strong pt-2.5 text-fg-muted">{DISCLAIMER_COPY}</footer>
     </article>
   );
 }

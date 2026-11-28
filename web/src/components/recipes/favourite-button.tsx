@@ -1,18 +1,18 @@
 "use client";
 
 /**
- * FavouriteButton: the heart on the recipe page (brief §4.5, §9).
- * Favourites are Pro: free users see a small "Pro" tag and get the paywall
- * sheet on tap, never a silent no-op. Saving is instant with an Undo toast.
+ * FavouriteButton: save a recipe (brief §4.5, §9). Favourites are Pro: free
+ * users see an inline "Pro" tag on the button and get the paywall sheet on
+ * tap, never a silent no-op. Saving is instant with an Undo toast.
  */
 
 import { HeartIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { IconButton, cn, useToast } from "@/components/ds";
+import { Button, cn, useToast } from "@/components/ds";
 import { PaywallSheet } from "@/components/pricing/pricing-sheet";
 import { useApp } from "@/lib/app-state";
 
-export function FavouriteButton({ recipeId }: { recipeId: string }) {
+export function FavouriteButton({ recipeId, block = false }: { recipeId: string; block?: boolean }) {
   const app = useApp();
   const toast = useToast();
   const [paywall, setPaywall] = useState(false);
@@ -31,25 +31,25 @@ export function FavouriteButton({ recipeId }: { recipeId: string }) {
   };
 
   return (
-    <div className="relative inline-flex">
-      <IconButton
-        label={saved ? "Remove from favourites" : app.isPro ? "Save to favourites" : "Save to favourites (Pro)"}
+    <>
+      <Button
+        variant="secondary"
+        size="lg"
+        block={block}
+        className="px-4"
+        aria-label={saved ? "Remove from favourites" : app.isPro ? "Save to favourites" : "Save to favourites (Pro)"}
         aria-pressed={saved}
-        variant="plain"
         onClick={onTap}
-        className={cn(saved && "text-danger")}
+        icon={<HeartIcon size={20} weight={saved ? "fill" : "regular"} className={cn(saved && "text-danger")} aria-hidden />}
       >
-        <HeartIcon size={24} weight={saved ? "fill" : "regular"} aria-hidden />
-      </IconButton>
-      {!app.isPro ? (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -right-0.5 top-0 rounded-full bg-fg px-1.5 py-px text-[10px] font-semibold leading-[14px] text-fg-inverse"
-        >
-          Pro
-        </span>
-      ) : null}
+        {saved ? "Saved" : "Save"}
+        {!app.isPro ? (
+          <span aria-hidden className="rounded-full bg-brand-soft px-2 py-px text-[12px] font-semibold text-brand-fg">
+            Pro
+          </span>
+        ) : null}
+      </Button>
       <PaywallSheet open={paywall} onClose={() => setPaywall(false)} reason="Saved favourite recipes are part of Pro." />
-    </div>
+    </>
   );
 }

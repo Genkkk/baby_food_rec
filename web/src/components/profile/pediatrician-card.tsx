@@ -10,6 +10,7 @@
 
 import { useEffect, useState } from "react";
 import { ListNumbersIcon, PrinterIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { pediatricianSummary, localIsoDate, type PediatricianSummary } from "@/lib/domain/tracking";
 import { ALLERGEN_LABELS } from "@/lib/domain/types";
@@ -41,9 +42,11 @@ export function PediatricianCard() {
         iconTone="brand"
         label="Pediatrician summary"
         hint="Allergen introductions, flagged reactions and the last two weeks, on one page."
-        value="Print"
-        onClick={() => setPrinting(true)}
-        ariaLabel="Print summary"
+        trailing={
+          <Button variant="secondary" size="sm" aria-label="Print summary" onClick={() => setPrinting(true)}>
+            Print
+          </Button>
+        }
       />
       <SettingsRow
         icon={<ListNumbersIcon size={18} />}

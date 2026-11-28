@@ -116,19 +116,19 @@ describe("visitPrep + buildOnePagerText", () => {
   it("renders the one-pager as plain text a pediatrician can read", () => {
     const p = visitPrep(profile, exposures, logs, [], TODAY);
     const text = buildOnePagerText(p, upcomingVisit(profile.birthDate, TODAY), TODAY);
-    expect(text.split("\n")[0]).toBe("Milo's 12-month checkup — feeding summary");
+    expect(text.split("\n")[0]).toBe("Milo's 12-month checkup: feeding summary");
     expect(text).toContain("11 months · Exploring Textures");
     expect(text).toContain("Meals: about 1.6 a day (logged 5 of the last 7 days) · 3 iron-rich days");
     expect(text).toContain("- Egg: cleared 11/10, last served 11/16");
     expect(text).toContain("- Peanut: watching, first taste 11/15");
-    expect(text).toContain("- Soy: reacted 11/12 — hives");
+    expect(text).toContain("- Soy: reacted 11/12 (hives)");
     expect(text).toContain("- Milk: on the avoid list");
     expect(text).toContain("- Tree nuts: not tried yet");
     expect(text).toContain("Reactions logged:\n- 11/12: hives on cheeks");
     expect(text).toContain("Loves: Iron-fortified infant oatmeal, Peanut butter");
     expect(text).toContain("Refuses: Sweet potato");
     expect(text).toContain("Questions for the doctor:\n- Is Milo getting enough iron?");
-    expect(text.endsWith("Educational information — not medical advice. Always check with your pediatrician.")).toBe(true);
+    expect(text.endsWith("Educational information, not medical advice. Always check with your pediatrician.")).toBe(true);
     expect(text).not.toContain("Olive oil");
   });
 
@@ -137,7 +137,7 @@ describe("visitPrep + buildOnePagerText", () => {
     expect(p).toMatchObject({ mealsPerDay: 0, loggedDays7: 0, ironDays7: 0, lovedFoods: [], refusedFoods: [], reactions: [] });
     expect(p.questions.at(-1)).toMatch(/Weight and length/);
     const text = buildOnePagerText(p, null, TODAY);
-    expect(text.split("\n")[0]).toBe("Milo — feeding summary");
+    expect(text.split("\n")[0]).toBe("Milo: feeding summary");
     expect(text).toContain("Meals: about 0 a day (logged 0 of the last 7 days) · 0 iron-rich days");
   });
 });

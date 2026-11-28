@@ -34,11 +34,11 @@ export function statusWords(s: GroupState): string {
 }
 
 export const STATUS_TEXT: Record<GroupState["status"], string> = {
-  untried: "text-fg-subtle",
+  untried: "text-fg-muted",
   observing: "text-warn",
   cleared: "text-brand",
   reacted: "text-danger",
-  avoided: "text-fg-subtle",
+  avoided: "text-fg-muted",
 };
 
 /**

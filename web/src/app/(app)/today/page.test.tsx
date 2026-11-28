@@ -147,4 +147,13 @@ describe("Today", () => {
     await screen.findByRole("region", { name: "Up next" });
     expect(screen.getAllByText(/Daycare provides lunch on/)).toHaveLength(1);
   });
+
+  it("treats a server 429 as the quota state, not an error", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "quota" }), { status: 429 })));
+    seed({ profile: profile(9) });
+    renderToday();
+    expect(await screen.findByRole("heading", { name: "Today's free plan is used up" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See Pro" })).toHaveAttribute("href", "/pricing");
+    expect(screen.queryByText(/couldn't set the table/)).not.toBeInTheDocument();
+  });
 });

@@ -87,7 +87,7 @@ export function buildNudges(input: NudgeInput): Nudge[] {
         tone: "lilac",
         mood: "excited",
         title: "First " + ALLERGEN_LABELS[pick.introducesAllergen].toLowerCase() + " taste at " + slot,
-        body: "Start small, early in the day, and watch closely — then tell me how it went.",
+        body: "Start small, early in the day, and watch closely. Then tell me how it went.",
         actions: [
           { label: "How did it go?", kind: "intent", text: "Log " + slot + ": loved it" },
           { label: "Open cook mode", kind: "link", href: "/cook/" + pick.recipeId + "?slot=" + slot },
@@ -199,7 +199,7 @@ export function buildNudges(input: NudgeInput): Nudge[] {
       tone: "lilac",
       mood: "thinking",
       title: label + " in " + m.daysSince + " days?",
-      body: label + " hasn't been served in " + m.daysSince + " days — keep it in rotation 2–3× a week.",
+      body: label + " hasn't been served in " + m.daysSince + " days. Keep it in rotation 2–3× a week.",
       actions: [{ label: "We have " + label, kind: "intent", text: "We have " + label }],
     });
   }
@@ -212,7 +212,7 @@ export function buildNudges(input: NudgeInput): Nudge[] {
       tone: "butter",
       mood: "happy",
       title: "Today's free plan is already on the table",
-      body: "Pro unlocks unlimited plans, swaps and the pantry planner — first 7 days free.",
+      body: "Pro unlocks unlimited plans, swaps and the pantry planner. First 7 days free.",
       actions: [{ label: "See Pro", kind: "link", href: "/pricing" }],
     });
   }

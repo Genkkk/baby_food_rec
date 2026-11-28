@@ -32,7 +32,7 @@ import {
   sourcesForWarning,
   verdictMessages,
 } from "@/components/explore/lookup-engine";
-import { slotToneFor } from "@/components/explore/recipe-card";
+import { RecipeCard, slotToneFor } from "@/components/explore/recipe-card";
 import { SafetyChip } from "@/components/safety/safety-chip";
 import { SourceBadge, type SourceKey } from "@/components/source-badge";
 import { RECIPES } from "@/data/recipes";
@@ -40,7 +40,7 @@ import { useApp } from "@/lib/app-state";
 import { checkRecipe } from "@/lib/domain/safety";
 import { ageInMonths } from "@/lib/domain/stages";
 import { TEXTURE_LABELS, type Nutrition, type Recipe } from "@/lib/domain/types";
-import { amountFor } from "@/lib/format";
+import { amountIn } from "@/components/recipes/amount";
 import { AddToToday } from "./add-to-today";
 import { FavouriteButton } from "./favourite-button";
 
@@ -83,12 +83,14 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
   const warnings = verdict ? verdict.warnings : [];
   const babyName = profile?.name?.trim() || "your baby";
   const servings = recipe.servingsPerBatch ?? 1;
+  const foldNutrition = nutrition.length === 1;
+  const related = relatedTo(recipe);
   const cookHref = "/cook/" + recipe.id + "?back=" + encodeURIComponent("/recipes/" + recipe.id);
 
   return (
     <article className="pb-4">
-      {/* Top bar: back to Foods, favourite */}
-      <div className="-mx-2 flex items-center justify-between">
+      {/* Top bar: back to Foods */}
+      <div className="-mx-2 flex items-center">
         <Link
           href="/explore"
           className="t-callout inline-flex min-h-11 items-center gap-1 rounded-full pl-1.5 pr-3 font-semibold text-fg-muted transition-colors hover:bg-fg/[0.05] hover:text-fg"
@@ -96,7 +98,6 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
           <CaretLeftIcon size={18} weight="bold" aria-hidden />
           Foods
         </Link>
-        <FavouriteButton recipeId={recipe.id} />
       </div>
 
       {/* Hero: the Dish, the name, the verdict */}
@@ -116,10 +117,16 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
       </header>
 
       {/* Facts */}
-      <dl className="mt-6 grid grid-cols-3 divide-x divide-hairline rounded-panel bg-surface py-4 shadow-raised">
-        <Fact label={"Prep " + recipe.prepMin + " · cook " + recipe.cookMin} value={totalMin + " min"} />
-        <Fact label={"Up to " + recipe.maxAgeMonths + " months"} value={"From " + recipe.minAgeMonths + " mo"} />
-        <Fact label={servings === 1 ? "Serving" : "Portions"} value={"Makes " + servings} />
+      <dl
+        className={
+          "mt-6 grid divide-x divide-hairline rounded-panel bg-surface py-4 shadow-raised " +
+          (foldNutrition ? "grid-cols-4" : "grid-cols-3")
+        }
+      >
+        <Fact label="Total time" value={totalMin} unit="min" />
+        <Fact label={"Ages " + recipe.minAgeMonths + " to " + recipe.maxAgeMonths + " mo"} value={recipe.minAgeMonths} unit="mo+" />
+        <Fact label={servings === 1 ? "Serving" : "Portions"} value={servings} />
+        {foldNutrition ? <Fact label={nutrition[0].name} value={nutrition[0].value} unit={nutrition[0].unit} /> : null}
       </dl>
 
       {/* Safety: the engine speaks verbatim, sources beside every line */}
@@ -163,11 +170,12 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
       </Section>
 
       {/* Actions: one primary */}
-      <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-        <ButtonLink href={cookHref} size="lg" block icon={<CookingPotIcon size={20} weight="bold" aria-hidden />}>
+      <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-[1.5fr_1fr_1fr]">
+        <ButtonLink href={cookHref} size="lg" block className="col-span-2 sm:col-span-1" icon={<CookingPotIcon size={20} weight="bold" aria-hidden />}>
           Start cooking
         </ButtonLink>
         <AddToToday recipe={recipe} />
+        <FavouriteButton recipeId={recipe.id} block />
       </div>
 
       <Section aria-labelledby="ingredients-title">
@@ -197,7 +205,7 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
                 key={ing.foodId}
                 leading={<Dish foodId={ing.foodId} size={44} />}
                 title={food?.name ?? ing.foodId}
-                subtitle={<span className="tabular">{amountFor(ing, units)}</span>}
+                subtitle={<span className="tabular">{amountIn(ing, units)}</span>}
               />
             );
           })}
@@ -208,7 +216,9 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
         <SectionHeader
           id="steps-title"
           title="Method"
-          description={recipe.steps.length === 1 ? "1 step" : recipe.steps.length + " steps"}
+          description={
+            recipe.prepMin + " min prep, " + recipe.cookMin + " min cook · " + (recipe.steps.length === 1 ? "1 step" : recipe.steps.length + " steps")
+          }
         />
         <ol className="flex flex-col gap-4">
           {recipe.steps.map((step, i) => (
@@ -246,7 +256,7 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
         </Section>
       ) : null}
 
-      {nutrition.length > 0 ? (
+      {nutrition.length > 1 ? (
         <Section aria-labelledby="nutrition-title">
           <SectionHeader id="nutrition-title" title="Nutrition" description="Per serving" />
           <dl className="grid grid-cols-3 gap-x-4 gap-y-5 rounded-panel bg-surface p-4 shadow-raised sm:grid-cols-5 md:p-5">
@@ -263,6 +273,19 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
         </Section>
       ) : null}
 
+      {related.length > 0 ? (
+        <Section aria-labelledby="related-title">
+          <SectionHeader id="related-title" title="More like this" />
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {related.map((r) => (
+              <li key={r.id}>
+                <RecipeCard recipe={r} verdict={null} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
       {recipe.sourceNote ? (
         <section aria-label="Source" className="mt-8 border-t border-hairline pt-4">
           <p className="t-footnote text-fg-subtle">
@@ -275,13 +298,28 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+/** One fact: a big number with its unit, a short label underneath. */
+function Fact({ label, value, unit }: { label: string; value: string | number; unit?: string }) {
   return (
-    <div className="flex min-w-0 flex-col-reverse px-3 text-center">
-      <dt className="t-caption mt-1 text-fg-subtle">{label}</dt>
-      <dd className="tabular font-heading text-[18px] font-semibold leading-tight text-fg">{value}</dd>
+    <div className="flex min-w-0 flex-col-reverse items-center px-2 text-center">
+      <dt className="t-caption mt-1 text-balance text-fg-subtle">{label}</dt>
+      <dd className="tabular whitespace-nowrap font-heading text-[22px] font-semibold leading-none text-fg">
+        {value}
+        {unit ? <span className="ml-0.5 text-[13px] font-medium text-fg-muted">{unit}</span> : null}
+      </dd>
     </div>
   );
+}
+
+const STAPLE_CATEGORIES = new Set(["fat_oil", "herb_spice", "pantry"]);
+
+/** Up to 4 recipes sharing a main ingredient (first two non-staples), data order. */
+function relatedTo(recipe: Recipe): Recipe[] {
+  const keys = recipe.ingredients
+    .map((i) => i.foodId)
+    .filter((id) => !STAPLE_CATEGORIES.has(FOOD_INDEX.get(id)?.category ?? ""))
+    .slice(0, 2);
+  return RECIPES.filter((r) => r.id !== recipe.id && r.ingredients.some((i) => keys.includes(i.foodId))).slice(0, 4);
 }
 
 function BadgeRow({ sources }: { sources: SourceKey[] }) {

@@ -105,9 +105,12 @@ describe("PantryScreen", () => {
   it("ticks a food on and off the pantry", () => {
     mount();
     fireEvent.change(screen.getByLabelText("Search foods"), { target: { value: "banana" } });
-    fireEvent.click(screen.getByRole("button", { name: /^banana$/i }));
+    const tile = screen.getByRole("checkbox", { name: /^banana$/i });
+    expect(tile).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(tile);
     expect(pantry()).toContain("banana");
-    fireEvent.click(screen.getByRole("button", { name: /^banana, in pantry$/i }));
+    expect(screen.getByRole("checkbox", { name: /^banana$/i })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("checkbox", { name: /^banana$/i }));
     expect(pantry()).not.toContain("banana");
   });
 
@@ -135,7 +138,7 @@ describe("PantryScreen", () => {
     const gap = screen.getByRole("list", { name: "Missing for today" });
     expect(within(gap).getByText("Sweet potato")).toBeInTheDocument();
     expect(within(gap).getByText("For lunch")).toBeInTheDocument();
-    fireEvent.click(within(gap).getByRole("button", { name: /got sweet potato/i }));
+    fireEvent.click(within(gap).getByRole("checkbox", { name: /got sweet potato/i }));
     expect(screen.getByText(/you have everything for today/i)).toBeInTheDocument();
   });
 

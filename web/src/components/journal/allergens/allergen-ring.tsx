@@ -62,7 +62,7 @@ export function AllergenRing({ states, size = 148, stroke = 14 }: { states: Grou
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="tabular font-heading text-[44px] font-semibold leading-none tracking-tight text-fg">{cleared}</span>
-        <span className="t-footnote mt-1 text-fg-subtle">of 9 cleared</span>
+        <span className="t-footnote mt-1 text-fg-muted">of 9 cleared</span>
       </div>
     </div>
   );

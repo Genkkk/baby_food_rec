@@ -43,7 +43,7 @@ function PantryEntry() {
   const { state } = useApp();
   const n = state.pantryFoodIds.length;
   return (
-    <Section aria-label="Cook from what you have" className="md:max-w-[640px]">
+    <Section aria-label="Cook from what you have">
       <List>
         <ListItem
           href="/pantry"

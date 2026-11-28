@@ -25,7 +25,7 @@ export function RewardStickers({ streak = 0 }: { streak?: number }) {
         <h2 id="stickers-heading" className="t-body-strong text-fg">
           Streak stickers
         </h2>
-        <span className="t-footnote tabular text-fg-subtle">
+        <span className="t-footnote tabular text-fg-muted">
           {earned.length} of {tiers.length}
         </span>
       </div>
@@ -52,12 +52,12 @@ export function RewardStickers({ streak = 0 }: { streak?: number }) {
                 aria-hidden
                 className={cn(
                   "tabular flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-semibold",
-                  has ? "bg-brand text-fg-inverse" : isNext ? "bg-surface text-fg ring-2 ring-inset ring-brand" : "bg-sunken text-fg-subtle",
+                  has ? "bg-brand text-fg-inverse" : isNext ? "bg-surface text-fg ring-2 ring-inset ring-brand" : "bg-sunken text-fg-muted",
                 )}
               >
                 {has ? <CheckIcon size={13} weight="bold" /> : t.days}
               </span>
-              <span aria-hidden className={cn("t-caption leading-tight", has ? "font-semibold text-fg" : "text-fg-subtle")}>
+              <span aria-hidden className={cn("t-caption leading-tight", has ? "font-semibold text-fg" : "text-fg-muted")}>
                 {t.days}d
               </span>
             </li>

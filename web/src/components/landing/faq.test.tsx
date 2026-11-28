@@ -65,11 +65,17 @@ describe("landing (TT-18)", () => {
     expect(within(lookup).getByText("Not before 12 months")).toBeInTheDocument();
     expect(within(lookup).getByText("Honey is off the table before 12 months (infant botulism risk).")).toBeInTheDocument();
     expect(within(lookup).getByRole("link", { name: /U\.S\. FDA/ })).toBeInTheDocument();
+    // Said once, in one danger callout; no restatements, no data-maintainer asides.
+    expect(within(lookup).getAllByRole("alert")).toHaveLength(1);
+    expect(within(lookup).queryByText(/honey starts at 12 months/i)).not.toBeInTheDocument();
+    expect(within(lookup).queryByText(/suited to 12/i)).not.toBeInTheDocument();
+    expect(lookup).not.toHaveTextContent(/the engine enforces/i);
 
     // At 12 months the same engine clears it.
     fireEvent.click(within(lookup).getByRole("radio", { name: "12 months" }));
     expect(within(lookup).getByText("Yes, from 12 months")).toBeInTheDocument();
     expect(within(lookup).queryByText("Honey is off the table before 12 months (infant botulism risk).")).not.toBeInTheDocument();
+    expect(lookup).not.toHaveTextContent(/the engine enforces/i);
 
     // Typing suggests foods; tapping one answers for it and links its guide.
     fireEvent.change(within(lookup).getByLabelText("Can my baby eat"), { target: { value: "strawb" } });

@@ -115,9 +115,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={openPip}
-          className="mt-6 flex h-11 items-center gap-2.5 rounded-full bg-fg px-4 text-[15px] font-semibold text-fg-inverse transition-transform active:scale-[0.97]"
+          className="mt-6 flex h-11 items-center gap-2.5 rounded-full bg-surface px-4 text-[15px] font-semibold text-fg shadow-raised transition-[transform,background-color] hover:bg-sunken/60 active:scale-[0.97]"
         >
-          <SparkleIcon size={18} weight="fill" aria-hidden />
+          <SparkleIcon size={18} weight="fill" className="text-brand" aria-hidden />
           Ask Pip
         </button>
         <div className="mt-auto border-t border-hairline pt-3">
@@ -192,7 +192,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 export function DisclaimerFooter() {
   return (
-    <footer className="px-6 pb-36 pt-6 text-center md:pb-8">
+    <footer className="px-6 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] pt-4 text-center md:pb-8">
       <p className="mx-auto max-w-md text-[12px] leading-relaxed text-fg-subtle">
         TinyTable offers educational information, not medical advice. Always check with your pediatrician, especially for allergies and
         feeding concerns.{" "}

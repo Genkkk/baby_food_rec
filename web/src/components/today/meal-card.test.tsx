@@ -99,6 +99,11 @@ describe("MealCard hero", () => {
     expect(onSwap).toHaveBeenCalledTimes(1);
   });
 
+  it("labels a missed meal plainly rather than as 'earlier'", () => {
+    render(<MealCard slot="dinner" date="2026-11-24" pick={PICK} recipe={RECIPE} state="missed" units="us" onLog={vi.fn()} />);
+    expect(screen.getByText("Not logged yet")).toBeVisible();
+  });
+
   it("shows the empty reason verbatim with a 'Loosen filters' way out", () => {
     const reason = "No snack fits your vegan + no-nuts rules at 7 months.";
     render(<MealCard slot="snack" date="2026-11-24" pick={null} recipe={null} state="upcoming" units="us" onLog={vi.fn()} emptyReason={reason} />);
@@ -114,8 +119,13 @@ describe("MealCard row", () => {
       <MealCard variant="row" slot="lunch" date="2026-11-24" pick={PICK} recipe={RECIPE} state="logged" units="us" onLog={vi.fn()} currentLog={LOG} onSelect={onSelect} />,
     );
     const row = screen.getByRole("button", { name: (name) => name.includes(RECIPE.name) });
-    expect(within(row).getByText(SAFETY_NOTE)).toBeVisible();
     expect(within(row).getByText("Ate some")).toBeVisible();
+    // Safety notes sit under the row at full width, as a warn Callout, never inside the button.
+    const notes = screen.getByRole("list", { name: "Safety notes" });
+    expect(within(notes).getByText(SAFETY_NOTE)).toBeVisible();
+    expect(row).not.toContainElement(notes);
+    // Each meta item stays whole: no separator dangling at a line end.
+    expect(within(row).getByText("Lunch").className).toContain("whitespace-nowrap");
     fireEvent.click(row);
     expect(onSelect).toHaveBeenCalledTimes(1);
   });

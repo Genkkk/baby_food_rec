@@ -76,7 +76,7 @@ export function NudgeRail({ className = "", fallback = null }: { className?: str
         {nudge.actions.length > 0 ? (
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
             {nudge.actions.map((a, i) => (
-              <Button key={a.label + i} variant={i === 0 ? "tonal" : "plain"} onClick={() => run(a)}>
+              <Button key={a.label + i} variant={i === 0 ? "tonal" : "secondary"} onClick={() => run(a)}>
                 {a.label}
               </Button>
             ))}

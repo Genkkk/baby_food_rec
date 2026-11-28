@@ -44,7 +44,7 @@ export function PaywallSheet({ open, onClose, feature }: { open: boolean; onClos
       </ul>
       <p className="tabular mt-4 font-heading text-[20px] font-semibold text-fg">
         {monthly ? formatPrice(monthly.priceCents) + "/mo" : ""}
-        {monthly && yearly ? <span className="text-fg-subtle"> or </span> : ""}
+        {monthly && yearly ? <span className="text-fg-muted"> or </span> : ""}
         {yearly ? formatPrice(yearly.priceCents) + "/yr" : ""}
       </p>
       <p className="t-callout mt-1 text-fg-muted">Tracking, reactions, the pediatrician summary and the daily plan always stay free.</p>

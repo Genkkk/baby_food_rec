@@ -95,12 +95,12 @@ describe("time budget (TT-26)", () => {
     const { plan, guardrailNotes } = generatePlan(input({ timeBudgetMin: 1 }), deps);
     for (const slot of ["breakfast", "lunch", "snack", "dinner"] as const) {
       expect(plan.meals[slot]).not.toBeNull();
-      expect(plan.slotNotes?.[slot]).toBe(`Nothing under 1 min for ${slot} — this one takes ${totalMinutes(recipe(plan.meals[slot]!.recipeId))} min.`);
+      expect(plan.slotNotes?.[slot]).toBe(`Nothing under 1 min for ${slot}. This one takes ${totalMinutes(recipe(plan.meals[slot]!.recipeId))} min.`);
     }
     // Nothing is under 1 min, so dinner takes the quickest fresh pick and says so on the card.
     expect(plan.meals.dinner?.recipeId).toBe("baby-puree");
-    expect(plan.slotNotes?.dinner).toContain("this one takes 10 min");
-    expect(plan.meals.dinner?.reason).toMatch(/^Nothing under 1 min for dinner — this one takes 10 min\. /);
+    expect(plan.slotNotes?.dinner).toContain("This one takes 10 min");
+    expect(plan.meals.dinner?.reason).toMatch(/^Nothing under 1 min for dinner\. This one takes 10 min\. /);
     expect(guardrailNotes.some((n) => n.startsWith("Nothing under 1 min for dinner"))).toBe(true);
   });
 

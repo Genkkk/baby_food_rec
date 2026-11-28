@@ -8,11 +8,12 @@
  */
 
 import { useState } from "react";
-import { ArrowsClockwiseIcon, CrownSimpleIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowsClockwiseIcon, CrownSimpleIcon } from "@phosphor-icons/react";
 import { Badge, Button, ButtonLink, Panel, Sheet } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { PLANS, formatPrice, type Entitlement } from "@/lib/domain/billing";
 import { track } from "@/lib/track";
+import { SettingsRow } from "./settings-row";
 
 /** "Trial ends in 3 days, then $79.99/yr unless canceled." */
 export function trialLine(daysLeft: number, plan: Entitlement["plan"]): string {
@@ -55,111 +56,110 @@ export function ProCard() {
     }
   }
 
-  const restoreButton = (
-    <Button
-      variant="plain"
-      size="sm"
-      loading={restoring}
-      icon={<ArrowsClockwiseIcon size={16} aria-hidden />}
-      onClick={() => void restorePurchases()}
-    >
-      {restoring ? "Checking" : "Restore purchases"}
-    </Button>
+  /** Quiet account rows under the Pro panel: restore (both tiers), downgrade (Pro). */
+  const rows = (
+    <ul className="mt-3 overflow-hidden rounded-panel bg-surface shadow-raised divide-y divide-hairline">
+      <SettingsRow
+        icon={<ArrowsClockwiseIcon size={18} />}
+        label={restoring ? "Checking purchases" : "Restore purchases"}
+        hint={restoreNote ?? "Already paid? Check the store again for this device."}
+        chevron={false}
+        disabled={restoring}
+        onClick={() => void restorePurchases()}
+      />
+      {isPro ? (
+        <SettingsRow icon={<ArrowDownIcon size={18} />} label="Downgrade to free" onClick={() => setConfirming(true)} />
+      ) : null}
+      <li className="sr-only" role="status">
+        {restoreNote ?? ""}
+      </li>
+    </ul>
   );
-
-  const note = restoreNote ? (
-    <p role="status" className="t-footnote mt-2 text-fg-muted">
-      {restoreNote}
-    </p>
-  ) : null;
 
   if (isPro) {
     return (
-      <Panel as="section" aria-labelledby="pro-title" tone="surface">
-        <div className="flex items-start gap-3">
-          <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-fg-inverse">
-            <CrownSimpleIcon size={22} weight="fill" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 id="pro-title" className="t-headline text-fg">
-                TinyTable Pro
-              </h2>
-              <Badge tone="brand">{trialDaysLeft !== null ? "Trial" : "Active"}</Badge>
+      <>
+        <Panel as="section" aria-labelledby="pro-title" tone="surface">
+          <div className="flex items-start gap-3">
+            <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-fg-inverse">
+              <CrownSimpleIcon size={22} weight="fill" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 id="pro-title" className="t-headline text-fg">
+                  TinyTable Pro
+                </h2>
+                <Badge tone="brand">{trialDaysLeft !== null ? "Trial" : "Active"}</Badge>
+              </div>
+              <p className="t-callout tabular mt-1 text-fg-muted">
+                {trialDaysLeft !== null ? trialLine(trialDaysLeft, plan) : "Thanks for backing TinyTable."}
+              </p>
+              <p className="t-footnote mt-2 text-fg-muted">
+                Unlimited plans and swaps, the pantry planner, the allergen scheduler and printable summaries are on.
+              </p>
             </div>
-            <p className="t-callout tabular mt-1 text-fg-muted">
-              {trialDaysLeft !== null ? trialLine(trialDaysLeft, plan) : "Thanks for backing TinyTable."}
-            </p>
-            <p className="t-footnote mt-2 text-fg-subtle">
-              Unlimited plans and swaps, the pantry planner, the allergen scheduler and printable summaries are on.
-            </p>
           </div>
-        </div>
-        <div className="-mb-1 mt-3 flex flex-wrap items-center gap-1 border-t border-hairline pt-2">
-          {restoreButton}
-          <Button variant="plain" size="sm" onClick={() => setConfirming(true)}>
-            Downgrade to free
-          </Button>
-        </div>
-        {note}
 
-        <Sheet
-          open={confirming}
-          onClose={() => setConfirming(false)}
-          title="Downgrade to free?"
-          footer={
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setConfirming(false)}>
-                Keep Pro
-              </Button>
-              <Button
-                variant="danger"
-                onClick={() => {
-                  downgrade();
-                  setConfirming(false);
-                }}
-              >
-                Downgrade
-              </Button>
-            </div>
-          }
-        >
-          <p className="t-body text-fg-muted">
-            You&apos;ll keep the daily plan, the whole library, the tracker and every safety check. Unlimited plans, the pantry
-            planner and the scheduler switch off.
-          </p>
-        </Sheet>
-      </Panel>
+          <Sheet
+            open={confirming}
+            onClose={() => setConfirming(false)}
+            title="Downgrade to free?"
+            footer={
+              <div className="flex justify-end gap-2">
+                <Button variant="secondary" onClick={() => setConfirming(false)}>
+                  Keep Pro
+                </Button>
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    downgrade();
+                    setConfirming(false);
+                  }}
+                >
+                  Downgrade
+                </Button>
+              </div>
+            }
+          >
+            <p className="t-body text-fg-muted">
+              You&apos;ll keep the daily plan, the whole library, the tracker and every safety check. Unlimited plans, the pantry
+              planner and the scheduler switch off.
+            </p>
+          </Sheet>
+        </Panel>
+        {rows}
+      </>
     );
   }
 
   const yearly = PLANS.find((p) => p.id === "yearly");
   return (
-    <Panel as="section" aria-labelledby="pro-title" tone="brand">
-      <div className="flex items-start gap-3">
-        <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-brand">
-          <CrownSimpleIcon size={22} weight="fill" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 id="pro-title" className="t-headline text-fg">
-            TinyTable Pro
-          </h2>
-          <p className="t-footnote tabular mt-0.5 font-semibold text-brand-fg">
-            {formatPrice(1299) + "/mo or " + formatPrice(7999) + "/yr, 7-day free trial" + (yearly?.savingsLabel ? ". " + yearly.savingsLabel : "")}
-          </p>
-          <p className="t-callout mt-2 text-fg-muted">
-            Unlimited plans and swaps, the pantry planner, the allergen scheduler and printable summaries. The daily plan, the
-            library, the tracker and safety stay free, always.
-          </p>
+    <>
+      <Panel as="section" aria-labelledby="pro-title" tone="brand">
+        <div className="flex items-start gap-3">
+          <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-brand">
+            <CrownSimpleIcon size={22} weight="fill" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="pro-title" className="t-headline text-fg">
+              TinyTable Pro
+            </h2>
+            <p className="t-footnote tabular mt-0.5 font-semibold text-brand-fg">
+              {formatPrice(1299) + "/mo or " + formatPrice(7999) + "/yr, 7-day free trial" + (yearly?.savingsLabel ? ". " + yearly.savingsLabel : "")}
+            </p>
+            <p className="t-callout mt-2 text-fg-muted">
+              Unlimited plans and swaps, the pantry planner, the allergen scheduler and printable summaries. The daily plan, the
+              library, the tracker and safety stay free, always.
+            </p>
+          </div>
         </div>
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <ButtonLink href="/pricing" variant="primary">
-          See what Pro adds
-        </ButtonLink>
-        {restoreButton}
-      </div>
-      {note}
-    </Panel>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <ButtonLink href="/pricing" variant="primary">
+            See what Pro adds
+          </ButtonLink>
+        </div>
+      </Panel>
+      {rows}
+    </>
   );
 }

@@ -1,90 +1,105 @@
 "use client";
 
 /**
- * Me: "Babies" (TT-27). Every child is a whole state document; this group
- * switches between them, starts a new one (old data stays saved), and removes
- * one behind a confirm sheet, because removal can't be undone.
+ * Me: the "Your baby" group (profile + siblings, TT-27) as ONE inset group:
+ *  - the current baby: avatar, name, age and stage, a progress line; the row
+ *    opens the edit sheet (name and birthday)
+ *  - each sibling: a row that opens a small sheet with "Switch to …" and
+ *    "Remove …" (removal confirms, because it can't be undone)
+ *  - "Add a baby": confirms, then starts a fresh onboarding (old data stays)
  */
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
-import { Badge, Button, IconButton, Sheet, cn } from "@/components/ds";
+import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
+import { Button, Sheet } from "@/components/ds";
+import { stageNameFor } from "@/components/onboarding/baby-basics";
 import { useApp } from "@/lib/app-state";
 import { formatAge } from "@/lib/format";
 import { track } from "@/lib/track";
+import { BabyEditSheet } from "./baby-card";
 import { GroupSection, SettingsRow } from "./settings-row";
+
+type Child = { id: string; name: string; birthDate: string; onboarded: boolean };
+
+const ROW =
+  "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-fg/[0.03] active:bg-fg/[0.06] focus-visible:[outline-offset:-3px]";
+
+function Avatar({ name, size, current }: { name: string; size: number; current?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={
+        "flex shrink-0 items-center justify-center rounded-full font-heading font-semibold " +
+        (current ? "bg-brand-soft text-brand-fg" : "bg-sunken text-fg-muted")
+      }
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}
+    >
+      {(name.trim()[0] ?? "B").toUpperCase()}
+    </span>
+  );
+}
 
 export function ChildrenSwitcher() {
   const { state, children, currentChildId, switchChild, startNewChild, removeChild } = useApp();
   const router = useRouter();
+  const [editing, setEditing] = useState(false);
   const [confirmingAdd, setConfirmingAdd] = useState(false);
-  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
-  // app-state's `children` can lag one render behind removeChild, so hide removed ids right away.
-  const [removedIds, setRemovedIds] = useState<string[]>([]);
-  const kids = children.filter((c) => !removedIds.includes(c.id));
+  const [acting, setActing] = useState<Child | null>(null);
+  const [removing, setRemoving] = useState<Child | null>(null);
 
-  const list =
-    kids.length > 0
-      ? kids
-      : state.profile
-        ? [{ id: currentChildId, name: state.profile.name, birthDate: state.profile.birthDate, onboarded: true }]
-        : [];
+  const profile = state.profile;
+  if (!profile) return null;
+
+  const name = profile.name.trim() || "Baby";
+  const logged = state.logs.length;
+  const cleared = state.exposures.filter((e) => e.status === "cleared").length;
+  const siblings = children.filter((c) => c.id !== currentChildId);
+  const label = (c: Child) => c.name.trim() || "New baby";
 
   return (
     <>
       <GroupSection
-        title="Babies"
+        title={siblings.length > 0 ? "Your babies" : "Your baby"}
+        id="me-babies"
         footer={
-          kids.length <= 1
-            ? "Another little one? Each baby gets their own plan, journal and allergen map, saved separately on this device."
-            : kids.length + " babies, each saved separately on this device."
+          siblings.length === 0
+            ? "Each baby gets their own plan, journal and allergen map, saved separately on this device."
+            : siblings.length + 1 + " babies, each saved separately on this device."
         }
       >
-        {list.map((child) => {
-          const active = child.id === currentChildId;
-          const name = child.name.trim() || "Baby";
-          return (
-            <li key={child.id} className="flex min-h-16 items-center gap-3 px-4 py-2.5">
-              <span
-                aria-hidden
-                className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-heading text-[17px] font-semibold",
-                  active ? "bg-brand-soft text-brand-fg" : "bg-sunken text-fg-muted",
-                )}
-              >
-                {name[0].toUpperCase()}
+        <li>
+          <button type="button" onClick={() => setEditing(true)} aria-label={"Edit " + name + "'s profile"} className={ROW + " min-h-20"}>
+            <Avatar name={name} size={56} current />
+            <span className="min-w-0 flex-1">
+              <span className="t-headline block break-words text-fg">{name}</span>
+              <span className="t-footnote tabular mt-0.5 block text-fg-muted">
+                {formatAge(profile.birthDate)}, {stageNameFor(profile.birthDate).toLowerCase()}
               </span>
+              <span className="t-footnote tabular block text-fg-muted">
+                {logged} {logged === 1 ? "meal" : "meals"} logged, {cleared} of 9 allergens cleared
+              </span>
+            </span>
+            <span className="t-callout shrink-0 text-fg-subtle">Edit</span>
+            <CaretRightIcon aria-hidden size={16} weight="bold" className="shrink-0 text-fg-subtle" />
+          </button>
+        </li>
+
+        {siblings.map((child) => (
+          <li key={child.id}>
+            <button type="button" onClick={() => setActing(child)} aria-label={label(child)} className={ROW + " min-h-14"}>
+              <Avatar name={label(child)} size={40} />
               <span className="min-w-0 flex-1">
-                <span className="t-body-strong block truncate text-fg">{name}</span>
-                <span className="t-footnote block text-fg-subtle">
+                <span className="t-body-strong block truncate text-fg">{label(child)}</span>
+                <span className="t-footnote block text-fg-muted">
                   {child.onboarded && child.birthDate ? formatAge(child.birthDate) + " old" : "Not set up yet"}
                 </span>
               </span>
-              {active ? (
-                <Badge tone="brand">Current</Badge>
-              ) : (
-                <div className="flex shrink-0 items-center gap-1">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    aria-label={"Switch to " + name}
-                    onClick={() => {
-                      switchChild(child.id);
-                      track("child_switched", { children: children.length });
-                      router.push("/today");
-                    }}
-                  >
-                    Switch
-                  </Button>
-                  <IconButton label={"Remove " + name} className="text-danger" onClick={() => setRemoving({ id: child.id, name })}>
-                    <TrashIcon size={20} aria-hidden />
-                  </IconButton>
-                </div>
-              )}
-            </li>
-          );
-        })}
+              <CaretRightIcon aria-hidden size={16} weight="bold" className="shrink-0 text-fg-subtle" />
+            </button>
+          </li>
+        ))}
+
         <SettingsRow
           icon={<PlusIcon size={18} weight="bold" />}
           iconTone="brand"
@@ -93,6 +108,44 @@ export function ChildrenSwitcher() {
           onClick={() => setConfirmingAdd(true)}
         />
       </GroupSection>
+
+      {editing ? <BabyEditSheet onClose={() => setEditing(false)} /> : null}
+
+      <Sheet
+        open={acting !== null}
+        onClose={() => setActing(null)}
+        title={acting ? label(acting) : ""}
+        description={acting?.onboarded && acting.birthDate ? formatAge(acting.birthDate) + " old" : "Not set up yet"}
+      >
+        {acting ? (
+          <div className="flex flex-col gap-2">
+            <Button
+              block
+              size="lg"
+              onClick={() => {
+                switchChild(acting.id);
+                track("child_switched", { children: children.length });
+                setActing(null);
+                router.push("/today");
+              }}
+            >
+              {"Switch to " + label(acting)}
+            </Button>
+            <Button
+              block
+              size="lg"
+              variant="plain"
+              className="text-danger"
+              onClick={() => {
+                setRemoving(acting);
+                setActing(null);
+              }}
+            >
+              {"Remove " + label(acting)}
+            </Button>
+          </div>
+        ) : null}
+      </Sheet>
 
       <Sheet
         open={confirmingAdd}
@@ -118,15 +171,14 @@ export function ChildrenSwitcher() {
         }
       >
         <p className="t-body text-fg-muted">
-          {(state.profile?.name.trim() || "Your current baby") + "'s"} journal stays saved. The new baby gets their own plan, journal
-          and allergen map. Nothing is shared between them.
+          {name}&apos;s journal stays saved. The new baby gets their own plan, journal and allergen map. Nothing is shared between them.
         </p>
       </Sheet>
 
       <Sheet
         open={removing !== null}
         onClose={() => setRemoving(null)}
-        title={"Remove " + (removing?.name ?? "this baby") + "?"}
+        title={"Remove " + (removing ? label(removing) : "this baby") + "?"}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setRemoving(null)}>
@@ -137,7 +189,6 @@ export function ChildrenSwitcher() {
               onClick={() => {
                 if (removing) {
                   removeChild(removing.id);
-                  setRemovedIds((ids) => [...ids, removing.id]);
                   track("child_removed", { children: children.length });
                 }
                 setRemoving(null);
@@ -149,8 +200,8 @@ export function ChildrenSwitcher() {
         }
       >
         <p className="t-body text-fg-muted">
-          This deletes {removing?.name}&apos;s profile, plans, journal and allergen history from this device. It can&apos;t be undone,
-          so save an encrypted backup first if you might want it back.
+          This deletes {removing ? label(removing) : "this baby"}&apos;s profile, plans, journal and allergen history from this device. It
+          can&apos;t be undone, so save an encrypted backup first if you might want it back.
         </p>
       </Sheet>
     </>

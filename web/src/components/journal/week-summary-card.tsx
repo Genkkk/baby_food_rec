@@ -16,25 +16,25 @@ export function WeekSummaryCard({ summary, className }: { summary: WeekSummary; 
 
   return (
     <section data-testid="week-summary" aria-label="This week in numbers" className={className}>
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-control bg-hairline sm:grid-cols-4">
-        <Cell label="Meals logged" value={String(total)}>
-          <dd className="t-caption mt-1.5 text-fg-subtle">
+      <dl className="grid grid-cols-2 sm:grid-cols-4">
+        <Cell label="Meals logged" value={String(total)} edge="border-r border-b sm:border-b-0">
+          <dd className="t-caption mt-1.5 text-fg-muted">
             {summary.lovedCount} loved, {summary.noneCount} not today
           </dd>
         </Cell>
 
-        <Cell label="Loved" value={lovedPct + "%"}>
+        <Cell label="Loved" value={lovedPct + "%"} edge="border-b sm:border-b-0 sm:border-r">
           <dd className="mt-2">
             <span aria-hidden className="flex h-1.5 w-full overflow-hidden rounded-full bg-sunken">
               <span className="h-full bg-brand" style={{ width: share(summary.lovedCount) + "%" }} />
               <span className="h-full bg-brand/40" style={{ width: share(summary.someCount) + "%" }} />
               <span className="h-full bg-fg/20" style={{ width: share(summary.noneCount) + "%" }} />
             </span>
-            <span className="t-caption mt-1.5 block text-fg-subtle">{summary.someCount} tried some</span>
+            <span className="t-caption mt-1.5 block text-fg-muted">{summary.someCount} ate some</span>
           </dd>
         </Cell>
 
-        <Cell label="Iron-rich days" value={String(summary.ironDays)} unit="of 7">
+        <Cell label="Iron-rich days" value={String(summary.ironDays)} unit="of 7" edge="border-r">
           <dd className="mt-2">
             <span role="img" aria-label={`Iron-rich days this week: ${summary.ironDays} of 7`} className="flex gap-1">
               {Array.from({ length: 7 }, (_, i) => (
@@ -47,7 +47,7 @@ export function WeekSummaryCard({ summary, className }: { summary: WeekSummary; 
         <Cell label="New allergens" value={String(summary.newAllergensThisWeek.length)}>
           <dd className="mt-1.5 flex flex-wrap gap-1">
             {summary.newAllergensThisWeek.length === 0 ? (
-              <span className="t-caption text-fg-subtle">None yet</span>
+              <span className="t-caption text-fg-muted">None yet</span>
             ) : (
               summary.newAllergensThisWeek.map((n) => (
                 <span key={n.group} title={formatDateShort(n.date)}>
@@ -73,13 +73,13 @@ export function WeekSummaryCard({ summary, className }: { summary: WeekSummary; 
   );
 }
 
-function Cell({ label, value, unit, children }: { label: string; value: string; unit?: string; children?: ReactNode }) {
+function Cell({ label, value, unit, edge, children }: { label: string; value: string; unit?: string; edge?: string; children?: ReactNode }) {
   return (
-    <div className="min-w-0 bg-surface p-3.5">
-      <dt className="t-footnote text-fg-subtle">{label}</dt>
+    <div className={cn("min-w-0 border-hairline p-3.5", edge)}>
+      <dt className="t-footnote text-fg-muted">{label}</dt>
       <dd className="mt-1 flex items-baseline gap-1">
         <span className="tabular font-heading text-[26px] font-semibold leading-none text-fg">{value}</span>
-        {unit ? <span className="t-footnote tabular text-fg-subtle">{unit}</span> : null}
+        {unit ? <span className="t-footnote tabular text-fg-muted">{unit}</span> : null}
       </dd>
       {children}
     </div>

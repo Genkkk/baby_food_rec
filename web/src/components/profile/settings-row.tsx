@@ -104,9 +104,9 @@ export function SettingsRow({
       {icon ? <RowIcon tone={danger ? "danger" : iconTone}>{icon}</RowIcon> : null}
       <span className="min-w-0 flex-1 text-left">
         <span className={cn("t-body-strong block", danger ? "text-danger" : "text-fg")}>{label}</span>
-        {hint ? <span className="t-footnote mt-0.5 block text-fg-subtle">{hint}</span> : null}
+        {hint ? <span className="t-footnote mt-0.5 block text-fg-muted">{hint}</span> : null}
       </span>
-      {value ? <span className="t-callout max-w-[45%] shrink-0 truncate text-right text-fg-muted">{value}</span> : null}
+      {value ? <span className="t-callout max-w-[45%] shrink-0 truncate text-right text-fg-subtle">{value}</span> : null}
       {trailing}
       {showChevron ? <CaretRightIcon aria-hidden size={16} weight="bold" className="shrink-0 text-fg-subtle" /> : null}
     </>

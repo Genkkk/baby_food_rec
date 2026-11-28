@@ -67,7 +67,7 @@ export function cookHref(recipeId: string, slot: MealSlot, date: string): string
 function defaultLabel(state: SlotState): string {
   if (state === "next") return "Up next";
   if (state === "logged") return "Logged";
-  if (state === "missed") return "Earlier today";
+  if (state === "missed") return "Not logged yet";
   return "Later today";
 }
 
@@ -297,18 +297,8 @@ function MealRow({ slot, pick, recipe, state, swapping = false, currentLog = nul
       <Dish recipeId={empty ? null : recipe.id} size={52} tone={slot} />
       <span className="min-w-0 flex-1">
         <span className="t-body-strong block text-fg">{empty ? "Nothing planned" : recipe.name}</span>
-        <span className="t-footnote tabular mt-0.5 block text-fg-subtle">{meta.join(" · ")}</span>
+        <MetaLine items={meta} />
         {empty && emptyReason ? <span className="t-footnote mt-1 block text-fg-muted">{emptyReason}</span> : null}
-        {!empty && pick.safetyNotes.length > 0 ? (
-          <span className="mt-1.5 block space-y-1" aria-label="Safety notes">
-            {pick.safetyNotes.map((note) => (
-              <span key={note} className="t-footnote flex items-start gap-1.5 text-warn">
-                <WarningIcon size={14} weight="fill" aria-hidden className="mt-[3px] shrink-0" />
-                <span className="min-w-0">{note}</span>
-              </span>
-            ))}
-          </span>
-        ) : null}
       </span>
       <span className="flex shrink-0 items-center gap-1.5">
         <RowStatus state={state} log={currentLog} rejected={rejected} />
@@ -318,7 +308,7 @@ function MealRow({ slot, pick, recipe, state, swapping = false, currentLog = nul
   );
 
   const cls = cn("flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left", swapping && "motion-safe:animate-pulse");
-  return onSelect ? (
+  const row = onSelect ? (
     <button
       type="button"
       onClick={onSelect}
@@ -331,5 +321,28 @@ function MealRow({ slot, pick, recipe, state, swapping = false, currentLog = nul
     <div className={cls} aria-busy={swapping || undefined}>
       {body}
     </div>
+  );
+  // Safety notes sit under the row at full width, verbatim, as Callouts
+  // (a sibling of the row button, never squeezed inside it).
+  return (
+    <>
+      {row}
+      {!empty ? <SafetyNotes notes={pick.safetyNotes} className="px-4 pb-4" /> : null}
+    </>
+  );
+}
+
+/** "Snack · 3:30pm–5pm · 5 min": each item stays whole, separators never end a line. */
+function MetaLine({ items }: { items: string[] }) {
+  return (
+    <span className="t-footnote tabular mt-0.5 block text-fg-subtle">
+      {items.map((item, i) => (
+        <span key={item} className="whitespace-nowrap">
+          {i > 0 ? <span aria-hidden> · </span> : null}
+          {item}
+          {i < items.length - 1 ? " " : null}
+        </span>
+      ))}
+    </span>
   );
 }

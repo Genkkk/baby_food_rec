@@ -7,8 +7,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LockSimpleIcon, TrashIcon } from "@phosphor-icons/react";
-import { Button, Sheet } from "@/components/ds";
+import { CopySimpleIcon, IdentificationCardIcon, LockSimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import { Button, Sheet, useToast } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { GroupSection, SettingsRow } from "./settings-row";
 
@@ -16,20 +16,26 @@ export function PrivacyCard() {
   const { state, reset } = useApp();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  const [showId, setShowId] = useState(false);
+  const toast = useToast();
+
+  const copyId = async () => {
+    try {
+      await navigator.clipboard.writeText(state.deviceId);
+      toast.show({ message: "Device ID copied" });
+    } catch {
+      toast.show({ message: "Couldn't copy. Select the ID and copy it instead." });
+    }
+  };
 
   return (
     <>
       <GroupSection
         title="Privacy"
-        footer={
-          <>
-            Everything about your baby stays on this device. There&apos;s no account, and plan requests only send what the planner
-            needs.
-            <span className="tabular mt-2 block break-all text-[12px]">Device ID for data requests: {state.deviceId}</span>
-          </>
-        }
+        footer="Everything about your baby stays on this device. There's no account, and plan requests only send what the planner needs."
       >
         <SettingsRow icon={<LockSimpleIcon size={18} />} label="Privacy policy" href="/privacy" />
+        <SettingsRow icon={<IdentificationCardIcon size={18} />} label="Data requests" onClick={() => setShowId(true)} />
         <SettingsRow
           icon={<TrashIcon size={18} />}
           danger
@@ -38,6 +44,23 @@ export function PrivacyCard() {
           onClick={() => setConfirming(true)}
         />
       </GroupSection>
+
+      <Sheet
+        open={showId}
+        onClose={() => setShowId(false)}
+        title="Data requests"
+        footer={
+          <Button block icon={<CopySimpleIcon size={18} aria-hidden />} onClick={() => void copyId()}>
+            Copy device ID
+          </Button>
+        }
+      >
+        <p className="t-body text-fg-muted">
+          TinyTable has no account. If you ask us to see or delete data, include this device ID so we can find the anonymous
+          records tied to this device.
+        </p>
+        <p className="t-callout tabular mt-4 select-all break-all rounded-control bg-sunken px-4 py-3 font-semibold text-fg">{state.deviceId}</p>
+      </Sheet>
 
       <Sheet
         open={confirming}

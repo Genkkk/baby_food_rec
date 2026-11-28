@@ -93,7 +93,7 @@ export function DayPicker({
               <motion.span
                 layoutId="week-day-thumb"
                 aria-hidden
-                className="absolute inset-0 rounded-full bg-fg"
+                className="absolute inset-0 rounded-full bg-brand shadow-raised"
                 transition={{ type: "spring", stiffness: 520, damping: 40 }}
               />
             ) : null}

@@ -136,7 +136,7 @@ export function DietStylePicker({
               onClick={() => onChange(style)}
               className={cn(
                 "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97]",
-                selected ? "bg-fg text-fg-inverse" : "bg-surface text-fg ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
+                selected ? "bg-brand text-fg-inverse" : "bg-surface text-fg ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
               )}
             >
               {selected ? <CheckCircleIcon aria-hidden size={18} weight="fill" /> : null}

@@ -10,7 +10,6 @@
 import { ArrowRightIcon, CookingPotIcon, MinusIcon, PlusIcon, SnowflakeIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { FoodArt } from "@/components/food-art/food-art";
 import { Badge, Button, ButtonLink, Dish, IconButton, List, ListItem, Panel, Section, SectionHeader, Sheet, useToast } from "@/components/ds";
 import type { BatchItem, FreezerPortion, ReheatHint } from "@/lib/domain/week";
 import { batchChecklist } from "@/lib/domain/week";
@@ -162,7 +161,7 @@ export function BatchSession({ queue, frozen, hints, onFreeze, primary = false }
                     checked={on}
                     onToggle={() => setTicked((t) => (on ? t.filter((x) => x !== ing.foodId) : [...t, ing.foodId]))}
                     label={ing.name}
-                    leading={<FoodArt id={ing.foodId} size={28} />}
+                    leading={<Dish foodId={ing.foodId} size={36} tone="neutral" />}
                     title={ing.name}
                     subtitle={ing.recipes.join(" · ")}
                     trailing={<span className="t-footnote tabular font-semibold text-fg">{ing.display}</span>}

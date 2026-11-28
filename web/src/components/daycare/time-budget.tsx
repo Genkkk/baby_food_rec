@@ -37,7 +37,7 @@ export function TimeBudgetPicker() {
     <GroupSection title="Cooking time" footer="Set it once. Busy weeks get quick lunches and dinners without you asking.">
       <li className="px-4 py-3.5">
         <p className="t-body-strong text-fg">Weeknight time budget</p>
-        <p className="t-footnote mb-3 mt-0.5 text-fg-subtle">Lunch and dinner pick recipes that fit.</p>
+        <p className="t-footnote mb-3 mt-0.5 text-fg-muted">Lunch and dinner pick recipes that fit.</p>
         <Segmented<BudgetValue>
           options={BUDGETS.map(({ value: v, label }) => ({ value: v, label }))}
           value={value}

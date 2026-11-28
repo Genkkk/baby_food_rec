@@ -157,8 +157,14 @@ describe("WeekScreen", () => {
     seed(); // free entitlement
     stubPlanApi();
     renderWeek();
-    expect(await screen.findByText("Monday is your free preview.")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Swap lunch on Monday" })).toBeInTheDocument());
+    // the rest of the week is a ghosted Pro preview with one unlock card
+    expect(screen.getByRole("heading", { name: "The rest of the week" })).toBeInTheDocument();
+    expect(screen.getByText(/Monday is your free preview/)).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Unlock with Pro" })).toHaveLength(1);
+    // the shopping list shows Monday's items, without weekday tags (only one day is planned)
+    const row = screen.getByRole("checkbox", { name: /sweet potato/i }).closest("li");
+    expect(row?.textContent).not.toMatch(/Mon|Every day/);
     expect(dayTabs().filter((t) => t.hasAttribute("data-locked"))).toHaveLength(6);
     expect(dayTabs()[1]).toHaveAccessibleName(/, Pro$/);
     expect(screen.queryByRole("button", { name: "Re-plan week" })).toBeNull();
@@ -168,6 +174,16 @@ describe("WeekScreen", () => {
     expect(screen.queryByRole("button", { name: /Swap .* on Thursday/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Unlock with Pro" }));
     expect(await screen.findByRole("dialog", { name: "TinyTable Pro" })).toBeInTheDocument();
+  });
+
+  it("Free, quota used: a composed state with one action, no empty list", async () => {
+    seed();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "quota" }), { status: 402 })));
+    renderWeek();
+    expect(await screen.findByText("That’s today’s free plan")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "See Pro" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Unlock with Pro" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Shopping list" })).toBeNull();
   });
 
   it("turns travel mode on and off from the week", async () => {

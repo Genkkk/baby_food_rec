@@ -168,7 +168,7 @@ export function PaywallPanel({
                 </span>
               </span>
               {plan.savingsLabel ? (
-                <span className="absolute -top-3 left-3 inline-flex h-6 items-center rounded-full bg-brand px-2.5 text-[12px] font-semibold text-fg-inverse">
+                <span className="absolute -top-3 left-3 inline-flex h-7 items-center rounded-full bg-brand px-3 text-[13px] font-semibold text-fg-inverse">
                   {plan.savingsLabel}
                 </span>
               ) : null}

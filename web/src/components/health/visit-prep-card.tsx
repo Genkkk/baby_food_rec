@@ -58,11 +58,18 @@ export function VisitPrepCard({
       title={`${visit.months}-month checkup ${whenWords(visit.daysUntil)}`}
       body={
         <>
-          <p>
-            Pip has your one-pager ready: {tried} of 9 allergens tried ({cleared} cleared), {prep.ironDays7} iron-rich
-            {prep.ironDays7 === 1 ? " day" : " days"} this week, about {prep.mealsPerDay} meals a day
-            {prep.reactions.length > 0 ? `, and ${prep.reactions.length} reaction${prep.reactions.length === 1 ? "" : "s"} logged` : ""}.
-          </p>
+          {logs.length === 0 && tried === 0 ? (
+            <p>
+              Nothing is logged yet, so the one-pager is short. Log a few meals before the visit and it fills in allergens tried,
+              iron-rich days and meals a day for {profile.name || "your baby"}&apos;s pediatrician.
+            </p>
+          ) : (
+            <p>
+              Pip has your one-pager ready: {tried} of 9 allergens tried ({cleared} cleared), {prep.ironDays7} iron-rich
+              {prep.ironDays7 === 1 ? " day" : " days"} this week, about {prep.mealsPerDay} meals a day
+              {prep.reactions.length > 0 ? `, and ${prep.reactions.length} reaction${prep.reactions.length === 1 ? "" : "s"} logged` : ""}.
+            </p>
+          )}
           {status === "copied" ? (
             <p className="t-footnote mt-2 font-semibold text-brand" role="status">
               Copied. Paste it into the patient portal or a text.

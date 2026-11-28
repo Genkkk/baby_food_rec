@@ -98,9 +98,9 @@ export function prepHints(plan: DayPlan | null): PrepHint[] {
     if (r.cookMin >= 30) {
       out.push({ slot, recipeId: r.id, recipeName: r.name, text: `Cook the ${r.name.toLowerCase()} tonight (${r.cookMin} min in the pan/oven) and reheat tomorrow.` });
     } else if (r.tags.includes("batch-cook") && r.servingsPerBatch && r.servingsPerBatch > 1) {
-      out.push({ slot, recipeId: r.id, recipeName: r.name, text: `${r.name} batch-cooks well — make a double batch tonight and freeze the rest.` });
+      out.push({ slot, recipeId: r.id, recipeName: r.name, text: `${r.name} batch-cooks well: make a double batch tonight and freeze the rest.` });
     } else if (r.tags.includes("freezer-friendly") && total <= 15) {
-      out.push({ slot, recipeId: r.id, recipeName: r.name, text: `Check the freezer for ${r.name.toLowerCase()} — it is a 10-minute reheat.` });
+      out.push({ slot, recipeId: r.id, recipeName: r.name, text: `Check the freezer for ${r.name.toLowerCase()}: it is a 10-minute reheat.` });
     }
   }
   return out;

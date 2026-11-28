@@ -164,7 +164,7 @@ export function GroupSheet({ group, onClose }: { group: AllergenGroup | null; on
             Only do this if it was a mistake, or your pediatrician says {lower} is safe to try again. TinyTable can&apos;t tell whether an allergy
             has been outgrown.
           </Callout>
-          <p className="t-footnote text-fg-subtle">{DISCLAIMER_COPY}</p>
+          <p className="t-footnote text-fg-muted">{DISCLAIMER_COPY}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -178,10 +178,16 @@ export function GroupSheet({ group, onClose }: { group: AllergenGroup | null; on
                   : status === "cleared"
                     ? `Cleared${exposure?.resolvedAt ? ` on ${formatDateShort(exposure.resolvedAt)}` : ""}. Keep serving ${lower} 2 to 3 times a week. Regular exposure keeps tolerance.`
                     : status === "reacted"
-                      ? `Reacted${exposure?.resolvedAt ? ` on ${formatDateShort(exposure.resolvedAt)}` : ""}. ${name} is on the avoid list: every plan, swap and recipe skips it until you clear the reaction.`
-                      : `${name} is on the avoid list from your baby's profile, so it never appears in a plan. You can change this in Me.`}
+                      ? `Reacted${exposure?.resolvedAt ? ` on ${formatDateShort(exposure.resolvedAt)}` : ""}. Talk to your pediatrician before offering ${lower} again.`
+                      : `Listed as an allergy in your baby's profile. You can change this in Me.`}
             </p>
           </div>
+
+          {status === "reacted" || status === "avoided" ? (
+            <Callout tone="danger" title={`${name} is on the avoid list`}>
+              Every plan, swap and recipe skips it{status === "reacted" ? " until you clear the reaction" : ""}.
+            </Callout>
+          ) : null}
 
           {status === "untried" && observingOther ? (
             <Callout tone="warn">One new group at a time. Finish watching {shortAllergenLabel(observingOther.group).toLowerCase()} first.</Callout>
@@ -191,7 +197,7 @@ export function GroupSheet({ group, onClose }: { group: AllergenGroup | null; on
             <div className="flex items-center gap-3 rounded-control bg-sunken/70 p-2.5 pr-3">
               <Dish recipeId={recipe.id} size={52} tone="brand" />
               <div className="min-w-0 flex-1">
-                <p className="t-caption text-fg-subtle">First-taste recipe</p>
+                <p className="t-caption text-fg-muted">First-taste recipe</p>
                 <p className="t-callout line-clamp-2 font-semibold text-fg">{recipe.name}</p>
               </div>
               <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" size="md" className="px-4">
@@ -202,7 +208,7 @@ export function GroupSheet({ group, onClose }: { group: AllergenGroup | null; on
 
           {status === "observing" ? <p className="t-callout text-fg-muted">Keep the rest of the menu to foods already tolerated.</p> : null}
 
-          {exposure?.note && status !== "reacted" ? <p className="t-footnote text-fg-subtle">Note: {exposure.note}</p> : null}
+          {exposure?.note && status !== "reacted" ? <p className="t-footnote text-fg-muted">Note: {exposure.note}</p> : null}
 
           {status === "reacted" ? (
             <>
@@ -212,10 +218,8 @@ export function GroupSheet({ group, onClose }: { group: AllergenGroup | null; on
                   <p className="t-callout mt-0.5 text-fg">{exposure.note}</p>
                 </Panel>
               ) : null}
-              <p className="t-callout text-fg-muted">
-                If it happens again and is severe, call emergency services. Talk to your pediatrician before offering {lower} again.
-              </p>
-              <p className="t-footnote text-fg-subtle">{DISCLAIMER_COPY}</p>
+              <p className="t-callout text-fg-muted">If it happens again and is severe, call emergency services.</p>
+              <p className="t-footnote text-fg-muted">{DISCLAIMER_COPY}</p>
             </>
           ) : null}
 

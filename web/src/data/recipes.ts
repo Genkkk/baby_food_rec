@@ -25,7 +25,7 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Preheat oven to 400°F (200°C). Prick 1 medium sweet potato and roast on a tray until a knife slides in easily, 40–50 min.",
       "Scoop the flesh into a blender; add a splash of boiled-and-cooled water, breast milk or formula.",
-      "Blend 1–2 min until completely smooth — no specks.",
+      "Blend 1–2 min until completely smooth, no specks.",
       "Serve at room temperature; refrigerate 3 days or freeze flat in ice-cube trays up to 2 months.",
     ],
     ingredients: [
@@ -34,7 +34,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 95, carbG: 20, fiberG: 3.3, vitAUg: 880 },
     tips: [
-      "BLW shape: from 6 months, roast soft wedge 'chips' instead — pass the squeeze test between two fingers.",
+      "BLW shape: from 6 months, roast soft wedge 'chips' instead. Pass the squeeze test between two fingers.",
       "The olive oil helps beta-carotene (vitamin A) absorb.",
     ],
     tags: ["first-food", "iron-free-pair-with-c", "freezer-friendly", "blw-adaptable", "budget"],
@@ -56,7 +56,7 @@ export const RECIPES: Recipe[] = [
       "Stir 2 tbsp iron-fortified infant oatmeal with 3–4 tbsp warm water, breast milk or formula.",
       "In a separate bowl, thin 1 tsp smooth peanut butter with 2 tsp warm water until it drizzles off the spoon.",
       "Swirl half the thinned peanut butter into the oatmeal. Day 1 = a small taste; increase gradually over the next days if all is well.",
-      "Keep serving peanut 2–3× per week once tolerated — regular exposure is what protects (LEAP trial).",
+      "Keep serving peanut 2–3× per week once tolerated: regular exposure is what protects (LEAP trial).",
     ],
     ingredients: [
       { foodId: "oatmeal-infant", amountUs: "2 tbsp dry", amountMetric: "15 g" },
@@ -64,8 +64,8 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 110, proteinG: 4, carbG: 12, fatG: 5, ironMg: 6 },
     tips: [
-      "Never serve peanut butter from a spoon or as a glop — always thinned or spread thin (choking).",
-      "High-eczema babies are the ones who benefit most from early peanut — ask your pediatrician about timing at the 4-month visit.",
+      "Never serve peanut butter from a spoon or as a glop. Always thinned or spread thin (choking).",
+      "High-eczema babies are the ones who benefit most from early peanut. Ask your pediatrician about timing at the 4-month visit.",
     ],
     tags: ["allergen-first", "iron-rich", "5-minute", "budget"],
     sourceNote: "Early peanut introduction per NIAID addendum guidelines (LEAP).",
@@ -86,7 +86,7 @@ export const RECIPES: Recipe[] = [
       "Simmer 4 oz beef stew chunks in just-covered water 30–35 min until shredding-tender.",
       "Steam 1 cup broccoli florets over the pot for the last 5 min.",
       "Blend beef + broccoli with 1/4 cup cooking water until silky; pass through a sieve if fibrous bits remain.",
-      "Cool to lukewarm. Freeze tablespoons on a tray, then bag — grab 2 cubes per meal.",
+      "Cool to lukewarm. Freeze tablespoons on a tray, then bag. Grab 2 cubes per meal.",
     ],
     ingredients: [
       { foodId: "beef", amountUs: "4 oz (about 115 g)", amountMetric: "115 g" },
@@ -95,7 +95,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 90, proteinG: 9, ironMg: 1.8, zincMg: 2.2 },
     tips: [
-      "Blend longer than feels necessary — fibrous meat purée is the #1 texture rejection.",
+      "Blend longer than feels necessary: fibrous meat purée is the #1 texture rejection.",
       "AAP: aim for iron-rich foods twice a day from the start of solids.",
     ],
     tags: ["iron-rich", "first-food", "freezer-friendly", "batch-cook"],
@@ -123,7 +123,7 @@ export const RECIPES: Recipe[] = [
       { foodId: "spinach", amountUs: "2 large leaves", amountMetric: "20 g" },
     ],
     nutritionPerServing: { kcal: 60, fiberG: 3, ironMg: 0.5, vitCMg: 8 },
-    tips: ["Constipation-friendly combo — pear fiber keeps things moving."],
+    tips: ["Constipation-friendly combo: pear fiber keeps things moving."],
     tags: ["first-food", "plant-iron", "5-minute", "constipation-helper", "vegetarian"],
   },
   {
@@ -139,9 +139,9 @@ export const RECIPES: Recipe[] = [
     cookMin: 3,
     servingsPerBatch: 1,
     steps: [
-      "Whisk 1 egg with 1 tbsp water (or formula) — no milk needed, no salt ever.",
+      "Whisk 1 egg with 1 tbsp water (or formula): no milk needed, no salt ever.",
       "Melt a pea of butter in a small nonstick pan on low; pour in the egg.",
-      "Stir slowly with a spatula 2–3 min into soft, glossy curds — they should still look a little wet (off heat they finish cooking).",
+      "Stir slowly with a spatula 2–3 min into soft, glossy curds. They should still look a little wet (off heat they finish cooking).",
       "Stage 1: mash the curds finer with a fork. BLW: offer an egg 'pancake' strip instead.",
     ],
     ingredients: [
@@ -150,8 +150,8 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 80, proteinG: 6.5, fatG: 5.5, cholineMg: 125 },
     tips: [
-      "Whole egg (white + yolk) from ~6 months — no evidence white needs to wait.",
-      "Egg + peanut week? Fine — but introduce each new allergen on its own day if you can.",
+      "Whole egg (white + yolk) from ~6 months: no evidence white needs to wait.",
+      "Egg + peanut week? Fine, but introduce each new allergen on its own day if you can.",
     ],
     tags: ["allergen-first", "iron-rich", "5-minute", "budget", "blw-adaptable"],
     sourceNote: "Early allergen introduction per AAP / BSACI guidance.",
@@ -171,14 +171,14 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Mash 1/4 ripe avocado and 1/4 ripe banana with a fork until mostly smooth with a few soft lumps.",
       "Loosen with a teaspoon of expressed milk or water if it holds stiff peaks.",
-      "BLW: skip mashing — give an avocado spear with peel on and a banana half-peeled like a popsicle.",
+      "BLW: skip mashing. Give an avocado spear with peel on and a banana half-peeled like a popsicle.",
     ],
     ingredients: [
       { foodId: "avocado", amountUs: "1/4 avocado", amountMetric: "50 g" },
       { foodId: "banana", amountUs: "1/4 banana", amountMetric: "30 g" },
     ],
     nutritionPerServing: { kcal: 105, fatG: 7.5, carbG: 10, fiberG: 4 },
-    tips: ["Lemon-free but still browns — cut avocado in situ or press plastic wrap onto the surface."],
+    tips: ["Lemon-free but still browns: cut avocado in situ or press plastic wrap onto the surface."],
     tags: ["first-food", "no-cook", "5-minute", "constipation-helper", "blw-adaptable", "vegetarian"],
   },
   {
@@ -207,8 +207,8 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 160, proteinG: 13, fatG: 9, omega3G: 1.1, vitDUg: 4 },
     tips: [
-      "The squeeze test: you should be able to squish each piece between thumb and forefinger — if not, cook longer.",
-      "Fish is a Big-9 allergen — first taste? Offer a small flake earlier in the day and watch.",
+      "The squeeze test: you should be able to squish each piece between thumb and forefinger. If not, cook longer.",
+      "Fish is a Big-9 allergen. First taste? Offer a small flake earlier in the day and watch.",
     ],
     tags: ["allergen-first", "omega-3", "blw", "iron-rich"],
   },
@@ -261,7 +261,7 @@ export const RECIPES: Recipe[] = [
       "Toast 1 slice whole-wheat bread lightly; cut into 3 wide strips.",
       "Smash 1/4 cup rinsed canned chickpeas with a fork, loosening with 1 tsp olive oil and 1 tsp plain yogurt.",
       "Press the smash onto the strips so pieces can't be flicked off.",
-      "Cut strips in half widthwise for smaller hands. Stay close — gumming bread takes practice.",
+      "Cut strips in half widthwise for smaller hands. Stay close: gumming bread takes practice.",
     ],
     ingredients: [
       { foodId: "bread-whole-wheat", amountUs: "1 slice", amountMetric: "1 slice (30 g)" },
@@ -270,7 +270,7 @@ export const RECIPES: Recipe[] = [
       { foodId: "yogurt-whole", amountUs: "1 tsp", amountMetric: "5 g" },
     ],
     nutritionPerServing: { kcal: 140, proteinG: 6, ironMg: 1.1, fiberG: 5 },
-    tips: ["Toast lightly — soft fresh bread gums into sticky wads; very toasted scrapes gums."],
+    tips: ["Toast lightly: soft fresh bread gums into sticky wads; very toasted scrapes gums."],
     tags: ["iron-rich", "budget", "10-minute-prep", "vegetarian", "shape-safe-prep"],
   },
   {
@@ -286,7 +286,7 @@ export const RECIPES: Recipe[] = [
     cookMin: 0,
     servingsPerBatch: 1,
     steps: [
-      "Smash 8 blueberries with the back of a fork (or quarter them) — never whole before 9–10 months.",
+      "Smash 8 blueberries with the back of a fork (or quarter them). Never whole before 9–10 months.",
       "Fold through 3 tbsp plain whole-milk yogurt.",
       "Thin to a loose slush with milk if spoon-feeding; leave thicker for preloaded-spoon self-feeding.",
     ],
@@ -295,7 +295,7 @@ export const RECIPES: Recipe[] = [
       { foodId: "yogurt-whole", amountUs: "3 tbsp", amountMetric: "45 g" },
     ],
     nutritionPerServing: { kcal: 75, proteinG: 4, calciumMg: 120 },
-    tips: ["Dairy first taste — plain, whole-fat, unsweetened only. Fruit adds all the sweetness needed."],
+    tips: ["Dairy first taste: plain, whole-fat, unsweetened only. Fruit adds all the sweetness needed."],
     tags: ["allergen-first", "no-cook", "5-minute", "calcium", "vegetarian"],
   },
   {
@@ -313,7 +313,7 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Mash 1 ripe banana until paste-like; whisk in 2 eggs.",
       "Optional fold-in: 1 tbsp finely ground oats for body, 1 pinch cinnamon.",
-      "Drop silver-dollar sized dollops onto a lightly oiled pan on medium-low; 2 min per side — fully cooked through, just gilded.",
+      "Drop silver-dollar sized dollops onto a lightly oiled pan on medium-low; 2 min per side. Fully cooked through, just gilded.",
       "Serve 2–3 mini pancakes cut in half; they freeze beautifully between parchment layers.",
     ],
     ingredients: [
@@ -324,8 +324,8 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 90, proteinG: 4, carbG: 13 },
     tips: [
-      "Egg allergy watch: this is a big egg serving for a first-timer — offer a small piece first.",
-      "BLW: cut into strips for self-feeding — soft enough for gumming from 10 months.",
+      "Egg allergy watch: this is a big egg serving for a first-timer. Offer a small piece first.",
+      "BLW: cut into strips for self-feeding, soft enough for gumming from 10 months.",
     ],
     tags: ["budget", "10-minute-prep", "freezer-friendly", "blw", "vegetarian"],
   },
@@ -343,7 +343,7 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 12,
     steps: [
       "Mix 8 oz ground turkey, 1 grated apple (squeezed dry), 2 tbsp infant oatmeal, and 1 pinch mild paprika.",
-      "Roll teaspoon-sized balls — golf-ball at most — wet hands help.",
+      "Roll teaspoon-sized balls (golf-ball at most). Wet hands help.",
       "Bake at 375°F (190°C) 14–15 min until 165°F (74°C) inside and springy.",
       "Serve 3–4 meatballs (halved for under-12s) with steamed green beans squishable between fingers.",
     ],
@@ -356,8 +356,8 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 80, proteinG: 8, ironMg: 0.8, zincMg: 1.4 },
     tips: [
-      "Grated apple keeps lean turkey moist — no salt, no breadcrumbs needed.",
-      "BLW: halve each meatball and squeeze-test — springy outside, squishable inside, never bouncy.",
+      "Grated apple keeps lean turkey moist, no salt, no breadcrumbs needed.",
+      "BLW: halve each meatball and squeeze-test. Springy outside, squishable inside, never bouncy.",
     ],
     tags: ["iron-rich", "batch-cook", "freezer-friendly", "budget", "shape-safe-prep"],
   },
@@ -388,7 +388,7 @@ export const RECIPES: Recipe[] = [
     nutritionPerServing: { kcal: 70, proteinG: 5.5, calciumMg: 60, cholineMg: 110 },
     tips: [
       "Sunday batch = two weeks of breakfast insurance.",
-      "BLW: halve each muffin and squeeze-test — no rubbery egg middles.",
+      "BLW: halve each muffin and squeeze-test. No rubbery egg middles.",
     ],
     tags: ["batch-cook", "freezer-friendly", "iron-rich", "10-minute-prep"],
   },
@@ -407,7 +407,7 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Cook 1 cup small pasta shells 2 min past package time; reserve 1/4 cup pasta water.",
       "In the same pot, gently flake 4 oz cooked salmon (double-checked for bones).",
-      "Toss pasta + salmon + 2 tbsp plain whole-milk yogurt + pasta water into a glossy sauce over low heat (never boiling — yogurt splits).",
+      "Toss pasta + salmon + 2 tbsp plain whole-milk yogurt + pasta water into a glossy sauce over low heat (never boiling: yogurt splits).",
       "Finish with a pinch of dill or finely torn basil and 1 tsp olive oil.",
     ],
     ingredients: [
@@ -419,7 +419,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 180, proteinG: 14, fatG: 7, omega3G: 0.9, calciumMg: 90 },
     tips: [
-      "From 12 months the texture world opens — this is genuinely a family dish, just salt the grown-ups' plates at the table.",
+      "From 12 months the texture world opens: this is genuinely a family dish, just salt the grown-ups' plates at the table.",
       "BLW: the shells are stab-able with a toddler fork, or load them onto a spoon for self-feeding.",
     ],
     tags: ["omega-3", "family-meal", "10-minute-prep"],
@@ -449,7 +449,7 @@ export const RECIPES: Recipe[] = [
       { foodId: "mild-paprika", amountUs: "1 pinch cumin", amountMetric: "a pinch" },
     ],
     nutritionPerServing: { kcal: 110, proteinG: 9, ironMg: 1.2, calciumMg: 130 },
-    tips: ["Soy is one of the Big 9 — first taste day? Give a spoonful in the morning and observe as you would for egg."],
+    tips: ["Soy is one of the Big 9. First taste day? Give a spoonful in the morning and observe as you would for egg."],
     tags: ["allergen-first", "plant-protein", "iron-rich", "vegetarian", "10-minute-prep"],
   },
   // ---------------- Stage 1 additions (6-8m) ----------------
@@ -468,7 +468,7 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Simmer 1/3 cup rolled oats with 2/3 cup water in a small pot, stirring, 5–6 minutes until soft and porridge-y.",
       "Stir in 3 tbsp pumpkin purée (roasted or canned 100% pumpkin) and a pinch of cinnamon.",
-      "Cook 1 more minute, then cool to lukewarm. No sugar — the pumpkin and cinnamon do the 'pie' work.",
+      "Cook 1 more minute, then cool to lukewarm. No sugar: the pumpkin and cinnamon do the 'pie' work.",
       "Blend smoother for brand-new eaters; leave lumpy from 9 months.",
     ],
     ingredients: [
@@ -479,7 +479,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 120, carbG: 18, proteinG: 4, fiberG: 3, ironMg: 1.4 },
     tips: [
-      "Make a double batch — it thickens in the fridge; loosen with a splash of milk.",
+      "Make a double batch. It thickens in the fridge; loosen with a splash of milk.",
       "Stir in a spoon of plain whole-milk yogurt to cool it fast and add protein.",
     ],
     tags: ["vegetarian", "10-minute-prep", "batch-cook", "freezer-friendly"],
@@ -500,7 +500,7 @@ export const RECIPES: Recipe[] = [
       "Peel and cube 2 small beets; steam 20–25 minutes until a fork slides in with zero resistance.",
       "Add 1 ripe peeled pear for the last 3 minutes (or use raw ripe pear).",
       "Blend until glass-smooth, loosening with cooled boiled water as needed.",
-      "Expect pink everything — bibs, clothes, tomorrow's diaper. All normal.",
+      "Expect pink everything: bibs, clothes, tomorrow's diaper. All normal.",
     ],
     ingredients: [
       { foodId: "beet", amountUs: "2 small", amountMetric: "250 g" },
@@ -508,7 +508,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 60, carbG: 14, fiberG: 2.4, vitCMg: 8 },
     tips: [
-      "Freeze in ice-cube trays — beets freeze exceptionally well.",
+      "Freeze in ice-cube trays: beets freeze exceptionally well.",
       "Earthy-sweet is a new flavor for most babies: if she pulls a face, try again in 3 days. Bitter-veg acceptance is built by repetition, not luck.",
     ],
     tags: ["first-food", "vegetarian", "batch-cook", "freezer-friendly"],
@@ -529,7 +529,7 @@ export const RECIPES: Recipe[] = [
       "Simmer the white part of 1 small leek, sliced, and 1 diced small potato in just-covered water for 8 minutes.",
       "Add a 4 oz skinless cod fillet and 1/3 cup frozen peas; poach gently 6–7 minutes until the fish flakes.",
       "Check the cod twice for bones, then blend everything with a splash of cooking water until completely smooth.",
-      "Stir in 1 tsp chopped dill if you have it. No salt — the leek brings the sweetness.",
+      "Stir in 1 tsp chopped dill if you have it. No salt: the leek brings the sweetness.",
     ],
     ingredients: [
       { foodId: "cod", amountUs: "4 oz fillet", amountMetric: "115 g" },
@@ -540,7 +540,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 85, proteinG: 9, fiberG: 2, vitCMg: 10 },
     tips: [
-      "Fish is a Big-9 allergen — first taste? Serve a small spoonful early in the day and watch for the usual 2 hours.",
+      "Fish is a Big-9 allergen. First taste? Serve a small spoonful early in the day and watch for the usual 2 hours.",
       "Freezes flat for 2 months; grab 2 cubes per meal.",
     ],
     tags: ["batch-cook", "freezer-friendly", "first-food"],
@@ -561,7 +561,7 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Put 4 oz chicken thigh (dark meat stays moister) in a pot with 1 cup water; simmer 15 minutes.",
       "Add 1 cup peeled swede/rutabaga cubes and 1/2 a carrot, sliced; simmer 15 more minutes until everything is fork-soft.",
-      "Shred the chicken, then blend all of it with cooking water until completely smooth — meat purées need a full minute.",
+      "Shred the chicken, then blend all of it with cooking water until completely smooth. Meat purées need a full minute.",
       "Swede is sweet-earthy; a teaspoon of whole-milk yogurt stirred in at serving makes it silkier.",
     ],
     ingredients: [
@@ -571,7 +571,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 90, proteinG: 11, ironMg: 0.8, zincMg: 1.1 },
     tips: [
-      "Blend longer than you think — fibrous meat bits are the #1 purée rejection.",
+      "Blend longer than you think: fibrous meat bits are the #1 purée rejection.",
       "Root-veg purées reheat from frozen without splitting, so batch hard.",
     ],
     tags: ["batch-cook", "freezer-friendly", "first-food"],
@@ -590,9 +590,9 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 2,
     steps: [
       "Prick 1 medium sweet potato and microwave 6–7 minutes until squidgy (or roast 45 minutes if you have the time).",
-      "Drain 1/3 cup canned bone-in sardines and rinse briefly; mash them into the sweet potato, soft bones and all — they crumble to nothing and are pure calcium.",
+      "Drain 1/3 cup canned bone-in sardines and rinse briefly; mash them into the sweet potato, soft bones and all. They crumble to nothing and are pure calcium.",
       "Check for any stray large bones; loosen the mash with a spoonful of yogurt or boiled-and-cooled water.",
-      "A pinch of dill if you have it. No salt — sardines carry their own seasoning, which is why you rinse them.",
+      "A pinch of dill if you have it. No salt: sardines carry their own seasoning, which is why you rinse them.",
     ],
     ingredients: [
       { foodId: "sardines", amountUs: "1/3 cup, rinsed", amountMetric: "70 g" },
@@ -601,7 +601,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 110, proteinG: 9, fatG: 4.5, calciumMg: 130, ironMg: 1.1, omega3G: 0.6 },
     tips: [
-      "One of the cheapest calcium + omega-3 + iron meals in existence — buy no-salt-added tins.",
+      "One of the cheapest calcium + omega-3 + iron meals in existence. Buy no-salt-added tins.",
       "BLW: spread the mash onto toast strips or hand over a preloaded spoon.",
     ],
     tags: ["iron-rich", "omega-3", "calcium", "budget", "10-minute-prep", "blw-adaptable"],
@@ -622,7 +622,7 @@ export const RECIPES: Recipe[] = [
       "Pour 1/4 cup just-boiled water over 1/4 cup couscous in a heat-safe bowl; cover 5 minutes, then fluff with a fork.",
       "Grate 1/2 ripe pear straight over the top (or dice and steam it 3 minutes if firm).",
       "Stir in a pinch of cinnamon and 1 tsp whole-milk yogurt for creaminess.",
-      "Wheat is a Big-9 allergen — first taste? A small spoonful early in the day, watch ~2 hours, then keep wheat in rotation 2–3× a week once OK.",
+      "Wheat is a Big-9 allergen. First taste? A small spoonful early in the day, watch ~2 hours, then keep wheat in rotation 2–3× a week once OK.",
     ],
     ingredients: [
       { foodId: "couscous", amountUs: "1/4 cup dry", amountMetric: "45 g" },
@@ -632,7 +632,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 110, carbG: 21, proteinG: 3, fiberG: 2 },
     tips: [
-      "Couscous is the fastest first-wheat there is — no stove vigilance required.",
+      "Couscous is the fastest first-wheat there is: no stove vigilance required.",
       "For brand-new eaters, blend with the pear for one smooth texture.",
     ],
     tags: ["allergen-first", "vegetarian", "10-minute-prep", "first-food"],
@@ -651,8 +651,8 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 1,
     steps: [
       "Mash 1/2 ripe banana with a fork until paste-like.",
-      "Stir in 1 tsp tahini and a pinch of cinnamon; it should drizzle off the spoon — thin with warm water if it clumps.",
-      "Sesame is the newest official Big-9 allergen and one parents accidentally skip — a deliberate small taste now beats avoidance.",
+      "Stir in 1 tsp tahini and a pinch of cinnamon; it should drizzle off the spoon. Thin with warm water if it clumps.",
+      "Sesame is the newest official Big-9 allergen and one parents accidentally skip. A deliberate small taste now beats avoidance.",
       "Once OK, keep sesame coming 2–3× a week: hummus, tahini drizzles, stir-throughs.",
     ],
     ingredients: [
@@ -662,7 +662,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 110, carbG: 15, fatG: 5, proteinG: 2, calciumMg: 40 },
     tips: [
-      "Never serve tahini as a sticky spoonful — always stirred thin into something.",
+      "Never serve tahini as a sticky spoonful. Always stirred thin into something.",
       "Out of bananas? Unsweetened applesauce works exactly as well.",
     ],
     tags: ["allergen-first", "no-cook", "5-minute", "vegetarian"],
@@ -683,7 +683,7 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 1,
     steps: [
       "Cook 1/4 cup rolled oats with 1/2 cup water for 5 minutes into a soft porridge.",
-      "Off the heat, stir in 1 tsp smooth almond butter until it fully melts through — no globs.",
+      "Off the heat, stir in 1 tsp smooth almond butter until it fully melts through, no globs.",
       "Top with 2 strawberries, mashed or sliced thin; their vitamin C helps the oats' plant iron absorb.",
       "Tree nuts are a Big-9 allergen: small first taste early in the day, then rotate almond (or cashew) 2–3× a week once cleared. One nut at a time, so reactions are traceable.",
     ],
@@ -694,7 +694,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 160, carbG: 20, proteinG: 5, fatG: 7, fiberG: 3, ironMg: 1.5 },
     tips: [
-      "Any smooth tree-nut butter works here — cashew is the mildest of all.",
+      "Any smooth tree-nut butter works here. Cashew is the mildest of all.",
       "Peanut-allergic families: talk tree-nut timing through with your pediatrician first.",
     ],
     tags: ["allergen-first", "vegetarian", "10-minute-prep", "iron-rich"],
@@ -714,7 +714,7 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Warm 1 tsp olive oil in a pan; cook 1/4 cup corn kernels and 1/2 diced zucchini 4–5 minutes until soft.",
       "Add 3 oz peeled, deveined shrimp (tails off) and cook 3 minutes until pink and firm-white throughout.",
-      "SHAPE-SAFE: chop the cooked shrimp into small pieces and halve any corn kernels — never serve the whole curled shrimp shape or whole round kernels at this age.",
+      "SHAPE-SAFE: chop the cooked shrimp into small pieces and halve any corn kernels. Never serve the whole curled shrimp shape or whole round kernels at this age.",
       "Finish with a pinch of dill. No salt, no lemon needed.",
     ],
     ingredients: [
@@ -726,7 +726,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 100, proteinG: 14, fatG: 3, zincMg: 1 },
     tips: [
-      "Shellfish is a Big-9 allergen — start with a teaspoon-sized taste in the morning and watch ~2 hours; serve it weekly once OK.",
+      "Shellfish is a Big-9 allergen: start with a teaspoon-sized taste in the morning and watch ~2 hours; serve it weekly once OK.",
       "BLW: the chopped mix clings to a preloaded spoon, or pile it onto toast strips.",
     ],
     tags: ["allergen-first", "shape-safe-prep", "blw"],
@@ -758,7 +758,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 120, proteinG: 12, fatG: 5, vitDUg: 5, omega3G: 0.4 },
     tips: [
-      "Trout is one of the best food sources of vitamin D — handy in winter.",
+      "Trout is one of the best food sources of vitamin D, handy in winter.",
       "Mash finer at 9 months, chunkier from 12; freezes well flat.",
     ],
     tags: ["omega-3", "batch-cook", "freezer-friendly"],
@@ -777,8 +777,8 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 4,
     steps: [
       "Simmer 1/2 cup corn kernels, 1 diced medium potato and 1/4 small sliced onion in just-covered water 12–14 minutes until the potato collapses.",
-      "Blend until smooth — blending is the safe route, because whole corn kernels are an airway hazard before 12 months.",
-      "Stir in 2 tbsp whole milk for chowder creaminess. No salt, no bacon — the sweet corn doesn't need them.",
+      "Blend until smooth: blending is the safe route, because whole corn kernels are an airway hazard before 12 months.",
+      "Stir in 2 tbsp whole milk for chowder creaminess. No salt, no bacon: the sweet corn doesn't need them.",
       "Pass through a sieve if you want it silkier still.",
     ],
     ingredients: [
@@ -789,7 +789,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 90, carbG: 16, proteinG: 3, fiberG: 2 },
     tips: [
-      "Frozen corn is as sweet as fresh — no shucking required.",
+      "Frozen corn is as sweet as fresh, no shucking required.",
       "From 12 months, leave it half-blended and chunky-chowder style.",
     ],
     tags: ["vegetarian", "batch-cook", "freezer-friendly", "budget"],
@@ -810,7 +810,7 @@ export const RECIPES: Recipe[] = [
       "Oven to 375°F (190°C). Sauté 1/2 grated zucchini (squeezed dry) and 1/4 finely diced soft bell pepper in an oiled 6-inch pan for 2–3 minutes.",
       "Whisk 3 eggs with 1 tbsp water and 2 tbsp grated cheddar; pour over the veg. Cook 2 minutes on low without stirring.",
       "Transfer the pan to the oven (or lid on, lowest heat) 8–10 minutes until just set and no longer wobbly.",
-      "Cool, then cut into fat fingers the width of two adult fingers — each should pass the squeeze test between two fingers.",
+      "Cool, then cut into fat fingers the width of two adult fingers. Each should pass the squeeze test between two fingers.",
     ],
     ingredients: [
       { foodId: "egg", amountUs: "3 large", amountMetric: "150 g" },
@@ -821,7 +821,7 @@ export const RECIPES: Recipe[] = [
     nutritionPerServing: { kcal: 100, proteinG: 7, fatG: 6, calciumMg: 60, cholineMg: 100 },
     tips: [
       "BLW staple: soft strips + grip-able shape = self-feeding practice with minimal mess.",
-      "Fridge 3 days, freezer 1 month — wrap fingers individually for grab-and-go.",
+      "Fridge 3 days, freezer 1 month. Wrap fingers individually for grab-and-go.",
     ],
     tags: ["blw", "vegetarian", "iron-rich", "batch-cook", "freezer-friendly"],
   },
@@ -839,8 +839,8 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 8,
     steps: [
       "Mix 8 oz ground lamb with 1/2 cup mashed roasted sweet potato, 1/4 tsp ground cumin and 1 finely grated garlic clove.",
-      "Roll into 8 small fat fingers — fingers, not balls, because they're easier to gum.",
-      "Bake at 375°F (190°C) 14–15 minutes until cooked through and springy. No salt — the lamb is flavorful enough.",
+      "Roll into 8 small fat fingers (fingers, not balls, because they're easier to gum).",
+      "Bake at 375°F (190°C) 14–15 minutes until cooked through and springy. No salt: the lamb is flavorful enough.",
       "Squeeze-test every kofta before serving: it should squish between your fingers, not bounce back.",
     ],
     ingredients: [
@@ -851,7 +851,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 70, proteinG: 6, ironMg: 1.1, zincMg: 1.3 },
     tips: [
-      "The sweet potato keeps them tender — lean meatballs turn to bricks.",
+      "The sweet potato keeps them tender. Lean meatballs turn to bricks.",
       "BLW: the finger shape was made for little fists; freeze cooked and reheat to steaming.",
     ],
     tags: ["iron-rich", "blw", "batch-cook", "freezer-friendly"],
@@ -870,9 +870,9 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 6,
     steps: [
       "Rinse 1/2 cup green split peas. Simmer them with 1/4 cup pearl barley, 1 grated carrot, 1/4 chopped onion and 3 cups water for 30 minutes until the peas collapse.",
-      "Stir often toward the end — barley likes to stick.",
+      "Stir often toward the end: barley likes to stick.",
       "Mash or blend to a thick soup; the barley gives a silky body babies love.",
-      "Loosen each serving with water at reheat — it thickens overnight.",
+      "Loosen each serving with water at reheat: it thickens overnight.",
     ],
     ingredients: [
       { foodId: "split-peas", amountUs: "1/2 cup dry", amountMetric: "110 g" },
@@ -882,7 +882,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 90, proteinG: 6, fiberG: 6, ironMg: 1.2 },
     tips: [
-      "A cupboard-clearing meal for pennies — the weekly budget hero.",
+      "A cupboard-clearing meal for pennies, the weekly budget hero.",
       "Freezes flat for 2 months; the carrot's vitamin C unlocks the peas' plant iron.",
     ],
     tags: ["vegetarian", "plant-iron", "budget", "batch-cook", "freezer-friendly"],
@@ -902,8 +902,8 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Rinse and drain 1 cup canned cannellini beans well. Warm them in a pan with 1 minced garlic clove and a splash of water for 3–4 minutes.",
       "Tear in 2 large kale leaves, stalks stripped; cover and wilt 4–5 minutes until silky.",
-      "Mash roughly (or blend half) with 1 tsp olive oil — lumpy is good from 9 months.",
-      "SHAPE-SAFE: smash any surviving whole beans with the back of the fork — whole firm beans are a no-go before 12 months.",
+      "Mash roughly (or blend half) with 1 tsp olive oil. Lumpy is good from 9 months.",
+      "SHAPE-SAFE: smash any surviving whole beans with the back of the fork. Whole firm beans are a no-go before 12 months.",
     ],
     ingredients: [
       { foodId: "white-beans", amountUs: "1 cup", amountMetric: "170 g" },
@@ -914,7 +914,7 @@ export const RECIPES: Recipe[] = [
     nutritionPerServing: { kcal: 100, proteinG: 6, fiberG: 6, ironMg: 1.6, calciumMg: 60 },
     tips: [
       "BLW: the mash grips a preloaded spoon beautifully, or scoop it onto toast strips.",
-      "Kale's vitamin C unlocks the beans' plant iron — the pairing is built in.",
+      "Kale's vitamin C unlocks the beans' plant iron. The pairing is built in.",
     ],
     tags: ["vegetarian", "plant-iron", "iron-rich", "budget", "blw-adaptable"],
   },
@@ -932,7 +932,7 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 3,
     steps: [
       "Cook 1 cup small pasta shells 2 minutes past the package time; reserve a ladle of pasta water.",
-      "Meanwhile warm 1/2 cup pumpkin purée with 2 tbsp ricotta and 1 tbsp grated parmesan, stirring into a glossy sauce. No salt — the parmesan is the seasoning.",
+      "Meanwhile warm 1/2 cup pumpkin purée with 2 tbsp ricotta and 1 tbsp grated parmesan, stirring into a glossy sauce. No salt: the parmesan is the seasoning.",
       "Toss the pasta through with a splash of pasta water to loosen.",
       "One tiny grating of nutmeg is the classic move here. Genuinely.",
     ],
@@ -945,7 +945,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 140, carbG: 22, proteinG: 6, calciumMg: 80 },
     tips: [
-      "Shells catch the sauce in their little pockets — great for spoon practice.",
+      "Shells catch the sauce in their little pockets, great for spoon practice.",
       "Orange sauce on camera-day whites: you were warned.",
     ],
     tags: ["vegetarian", "calcium", "10-minute-prep"],
@@ -963,10 +963,10 @@ export const RECIPES: Recipe[] = [
     cookMin: 6,
     servingsPerBatch: 2,
     steps: [
-      "Pit and halve 8 cherries — a cherry pitter makes this a 30-second job.",
+      "Pit and halve 8 cherries. A cherry pitter makes this a 30-second job.",
       "Simmer the cherry halves with 1/4 grated apple and 1 tbsp water for 5–6 minutes into a soft, jammy compote. No sugar; the fruit is the jam.",
       "Cool, then swirl through 1/3 cup small-curd cottage cheese.",
-      "SHAPE-SAFE: cherries are always pitted and halved — whole cherries are a top choking shape at every age under 4.",
+      "SHAPE-SAFE: cherries are always pitted and halved. Whole cherries are a top choking shape at every age under 4.",
     ],
     ingredients: [
       { foodId: "cottage-cheese", amountUs: "1/3 cup", amountMetric: "85 g" },
@@ -995,7 +995,7 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Peel and dice 1 kiwi small. Supreme 2 mandarin segments: peel off all the white pith, then cut each segment in half.",
       "Dice 1/2 cup ripe cantaloupe into baby-sized pieces.",
-      "Toss the three together in a bright little cup — no sugar, no cooking, nothing but fruit.",
+      "Toss the three together in a bright little cup: no sugar, no cooking, nothing but fruit.",
       "SHAPE-SAFE: halve the citrus segments and keep melon pieces small; slippery whole segments can clump in an airway under 12 months.",
     ],
     ingredients: [
@@ -1005,7 +1005,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 70, carbG: 17, vitCMg: 60 },
     tips: [
-      "A vitamin-C triple play — serve it alongside an iron-rich breakfast to boost absorption.",
+      "A vitamin-C triple play. Serve it alongside an iron-rich breakfast to boost absorption.",
       "Acidic fruit can cause mild diaper rash; it's normal, barrier cream helps.",
     ],
     tags: ["no-cook", "5-minute", "vegetarian", "shape-safe-prep"],
@@ -1028,7 +1028,7 @@ export const RECIPES: Recipe[] = [
       "Brown 8 oz ground beef in a dry pan 4–5 minutes, breaking it into tiny crumbles.",
       "Add 1/2 diced onion and 1/2 diced bell pepper; cook 3 minutes until soft.",
       "Stir in 1 cup passata, 1/2 cup rinsed black beans, 1/2 cup water and 1/2 tsp dried oregano; simmer 15 minutes.",
-      "SHAPE-SAFE: squash the beans against the pan wall with your spoon as you stir — whole beans stay risky in year one; halve any survivors.",
+      "SHAPE-SAFE: squash the beans against the pan wall with your spoon as you stir. Whole beans stay risky in year one; halve any survivors.",
       "Serve over rice or with soft toast strips. Salt the grown-ups' plates at the table, never the pot.",
     ],
     ingredients: [
@@ -1041,7 +1041,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 110, proteinG: 11, ironMg: 1.8, zincMg: 2.2, fiberG: 4 },
     tips: [
-      "Chili is the great freezer meal — portion cups for the next six weeknight saves.",
+      "Chili is the great freezer meal: portion cups for the next six weeknight saves.",
       "Plain whole-milk yogurt on top cools it down and adds calcium (sour cream's gentler twin).",
     ],
     tags: ["iron-rich", "family-meal", "batch-cook", "freezer-friendly", "shape-safe-prep"],
@@ -1074,7 +1074,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 90, proteinG: 8, fatG: 4, vitDUg: 3, omega3G: 0.5 },
     tips: [
-      "Freeze between parchment layers — reheat from frozen in a low oven.",
+      "Freeze between parchment layers. Reheat from frozen in a low oven.",
       "BLW classic: flat cakes are grabbable and soft inside.",
     ],
     tags: ["omega-3", "blw", "batch-cook", "freezer-friendly", "family-meal"],
@@ -1092,10 +1092,10 @@ export const RECIPES: Recipe[] = [
     cookMin: 10,
     servingsPerBatch: 3,
     steps: [
-      "Use 2 cups cold cooked rice — yesterday's is perfect because it fries drier. Warm 1 tsp oil, scramble 2 eggs in the pan and scoop them out.",
+      "Use 2 cups cold cooked rice. Yesterday's is perfect because it fries drier. Warm 1 tsp oil, scramble 2 eggs in the pan and scoop them out.",
       "SHAPE-SAFE: smash each shelled edamame bean and halve the corn kernels before they go anywhere near the pan.",
       "Stir-fry 1/2 cup shredded cabbage, the edamame, 1/4 cup corn kernels and 1/2 grated carrot for 3 minutes.",
-      "Add the rice and egg; toss 2 minutes with a splash of water. No soy sauce — ever, before 1, and after that it's just salt with a passport.",
+      "Add the rice and egg; toss 2 minutes with a splash of water. No soy sauce, ever, before 1, and after that it's just salt with a passport.",
     ],
     ingredients: [
       { foodId: "white-rice", amountUs: "2 cups cooked", amountMetric: "320 g" },
@@ -1109,7 +1109,7 @@ export const RECIPES: Recipe[] = [
 
     tips: [
       "Rice rules: cool fast, fridge within an hour, use within 24 hours, reheat until steaming all the way through.",
-      "Rice-based meals count toward the day's rice total — vary grains across the week (FDA arsenic advice).",
+      "Rice-based meals count toward the day's rice total: vary grains across the week (FDA arsenic advice).",
     ],
     tags: ["budget", "family-meal", "iron-rich", "shape-safe-prep", "10-minute-prep"],
   },
@@ -1128,9 +1128,9 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Brown 10 oz ground turkey with 1/2 diced onion and 1 grated carrot, 6–7 minutes, breaking up the meat.",
       "Stir in 1/2 cup passata and 1/2 cup frozen peas; simmer 5 minutes into a thick ragù. No salt, no stock cube.",
-      "SHAPE-SAFE: squash the peas into the sauce with the spoon as you stir — whole peas roll.",
+      "SHAPE-SAFE: squash the peas into the sauce with the spoon as you stir: whole peas roll.",
       "Top with 2 cups mashed potato (mashed with a splash of milk and a knob of butter); bake at 375°F (190°C) 20 minutes until the edges bubble.",
-      "Cool 10 minutes before serving — the filling holds heat like lava.",
+      "Cool 10 minutes before serving: the filling holds heat like lava.",
     ],
     ingredients: [
       { foodId: "turkey", amountUs: "10 oz ground", amountMetric: "280 g" },
@@ -1163,7 +1163,7 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 4,
     steps: [
       "Simmer 1 cup passata, 1 large carrot grated, 1/2 grated zucchini (squeezed dry) and 1 tbsp olive oil for 12–15 minutes until the carrot melts into the sauce.",
-      "SHAPE-SAFE: the carrot must be grated, never diced — grated carrot disappears, diced carrot stays firm and risky.",
+      "SHAPE-SAFE: the carrot must be grated, never diced: grated carrot disappears, diced carrot stays firm and risky.",
       "Blend 10 seconds for silkiness (optional at 12m+, but it's what makes it 'silky').",
       "Cook 1.5 cups small pasta 2 minutes past al dente; toss through the sauce with a spoon of pasta water and a few torn basil leaves.",
       "Grown-ups add chili flakes and parmesan at the table.",
@@ -1178,7 +1178,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 160, carbG: 28, proteinG: 5, fiberG: 3 },
     tips: [
-      "The 10-second blend is the trick — veg-skeptical toddlers never know what hit them.",
+      "The 10-second blend is the trick: veg-skeptical toddlers never know what hit them.",
       "Sauce freezes in cups for eight emergency dinners.",
     ],
     tags: ["vegetarian", "budget", "family-meal", "batch-cook", "freezer-friendly", "shape-safe-prep"],
@@ -1198,7 +1198,7 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Simmer 8 oz diced chicken thigh, 1/2 diced onion and 1/2 diced bell pepper in 1 cup water for 10 minutes.",
       "Stir in 1/2 cup coconut milk and 1/2 tsp mild curry powder; simmer gently 8 minutes until thick and fragrant.",
-      "Serve over soft-cooked rice (or quinoa). Coconut milk is rich — a little goes a long way.",
+      "Serve over soft-cooked rice (or quinoa). Coconut milk is rich: a little goes a long way.",
       "No salt needed; the curry powder does the talking. Grown-ups add heat at the table.",
     ],
     ingredients: [
@@ -1211,7 +1211,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 140, proteinG: 13, fatG: 7, carbG: 8 },
     tips: [
-      "A genuine family dinner — make it once, salt at the table, everyone eats.",
+      "A genuine family dinner: make it once, salt at the table, everyone eats.",
       "BLW at 12m+: the sauce clings to soft chicken pieces, which grip better than they look.",
     ],
     tags: ["family-meal", "batch-cook", "freezer-friendly"],
@@ -1230,7 +1230,7 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 6,
     steps: [
       "Blend 1/2 cup ricotta, 2 eggs, 1 ripe banana and 1/2 cup ground rolled oats into a batter.",
-      "Rest 5 minutes — the oats drink the liquid and thicken it.",
+      "Rest 5 minutes: the oats drink the liquid and thicken it.",
       "Drop spoonfuls into a lightly oiled pan on medium-low; 2–3 minutes per side, fully cooked through. No sugar; the banana does the sweet.",
       "Cool and cut into strips for little hands; freeze extras between parchment layers.",
     ],
@@ -1243,7 +1243,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 90, proteinG: 5, carbG: 10, calciumMg: 70 },
     tips: [
-      "Protein + calcium breakfast that eats like dessert — a reliable win.",
+      "Protein + calcium breakfast that eats like dessert, a reliable win.",
       "BLW: strips survive gripping; always check for a steaming-hot middle.",
     ],
     tags: ["vegetarian", "calcium", "freezer-friendly", "blw", "10-minute-prep"],
@@ -1263,7 +1263,7 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Oven to 350°F (175°C). Mix 1 cup ground rolled oats, 1 tsp cinnamon and 1 tsp ground flaxseed.",
       "Stir in 3/4 cup unsweetened applesauce, 2 eggs and 1 mashed ripe banana.",
-      "SHAPE-SAFE: halve 3/4 cup blueberries before folding them in — whole round berries are the classic airway plug.",
+      "SHAPE-SAFE: halve 3/4 cup blueberries before folding them in. Whole round berries are the classic airway plug.",
       "Spoon into a mini-muffin tin; bake 16–18 minutes until a pick comes out clean.",
       "Sweetness = applesauce + banana. That's it, that's the recipe.",
     ],
@@ -1278,8 +1278,8 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 60, carbG: 10, proteinG: 2, fiberG: 1.5 },
     tips: [
-      "Freezer lunchbox gold — thaw 30 seconds in the microwave and check for hot spots.",
-      "No added sugar before 24m (AAP) — and these pass the toddler taste test anyway.",
+      "Freezer lunchbox gold: thaw 30 seconds in the microwave and check for hot spots.",
+      "No added sugar before 24m (AAP), and these pass the toddler taste test anyway.",
     ],
     tags: ["vegetarian", "batch-cook", "freezer-friendly", "shape-safe-prep", "blw"],
   },
@@ -1299,7 +1299,7 @@ export const RECIPES: Recipe[] = [
       "Stir 3 tbsp chia seeds into 3/4 cup coconut milk plus 1/4 cup water. Stir again after 10 minutes so it doesn't clump, then refrigerate 2 hours or overnight.",
       "Blend 1/2 cup mango and 1/2 cup pineapple into a sunny purée.",
       "Ripple the fruit through the set pudding.",
-      "Top with a teaspoon of finely diced soft fresh coconut. Sweet enough as-is — no sugar, ever.",
+      "Top with a teaspoon of finely diced soft fresh coconut. Sweet enough as-is: no sugar, ever.",
     ],
     ingredients: [
       { foodId: "chia", amountUs: "3 tbsp", amountMetric: "30 g" },
@@ -1311,7 +1311,7 @@ export const RECIPES: Recipe[] = [
     nutritionPerServing: { kcal: 140, fatG: 8, carbG: 15, fiberG: 6 },
     tips: [
       "Chia must be soaked and swollen, never dry-sprinkled at this age.",
-      "Make three jars on Sunday — breakfast handled till Wednesday.",
+      "Make three jars on Sunday: breakfast handled till Wednesday.",
     ],
     tags: ["no-cook", "5-minute", "vegetarian", "batch-cook", "omega-3"],
   },
@@ -1331,7 +1331,7 @@ export const RECIPES: Recipe[] = [
       "Mix 1 cup mashed sweet potato with 1/2 cup rinsed black beans. SHAPE-SAFE: squash each bean flat with a fork as you mix.",
       "Spread over 2 small flour tortillas, sprinkle 1/4 cup grated cheddar on top, fold in half.",
       "Dry-fry (or 1 tsp oil) on medium-low, 2–3 minutes per side, until golden and the cheese glues it shut.",
-      "Cool, then cut each into 3 strips — strips beat triangles for little fists.",
+      "Cool, then cut each into 3 strips: strips beat triangles for little fists.",
     ],
     ingredients: [
       { foodId: "tortilla-flour", amountUs: "2 small", amountMetric: "60 g" },
@@ -1341,7 +1341,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 120, proteinG: 5, carbG: 18, fiberG: 4, calciumMg: 100 },
     tips: [
-      "A complete handheld meal — beans + veg + dairy + grain in one grip.",
+      "A complete handheld meal: beans + veg + dairy + grain in one grip.",
       "Choking note: cheese grated or melted, never cubed, at this age.",
     ],
     tags: ["vegetarian", "blw", "family-meal", "budget", "shape-safe-prep", "calcium"],
@@ -1360,7 +1360,7 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 5,
     steps: [
       "Steam 2 cups butternut squash cubes 12–14 minutes until collapsing.",
-      "Blend with 1/4 cup whole milk, 1/2 cup grated cheddar and 1 tsp butter into a velvety orange sauce. No salt — the cheddar brings it.",
+      "Blend with 1/4 cup whole milk, 1/2 cup grated cheddar and 1 tsp butter into a velvety orange sauce. No salt: the cheddar brings it.",
       "Fold in 3 cups cooked small pasta (cooked 2 minutes past al dente).",
       "Optional: bake 20 more minutes at 375°F (190°C) with extra cheese on top. Toddlers rarely wait that long.",
     ],
@@ -1373,7 +1373,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 160, carbG: 22, proteinG: 8, calciumMg: 150 },
     tips: [
-      "Half the sauce is vegetable — nobody needs to know.",
+      "Half the sauce is vegetable: nobody needs to know.",
       "Sauce freezes; pasta is best cooked fresh (it drinks sauce in the freezer).",
     ],
     tags: ["vegetarian", "calcium", "family-meal", "batch-cook", "freezer-friendly"],
@@ -1394,7 +1394,7 @@ export const RECIPES: Recipe[] = [
       "Line a small tray with parchment. Spread 1 cup whole-milk Greek yogurt into a 1/4-inch layer.",
       "SHAPE-SAFE: halve or roughly chop 1/2 cup thawed mixed berries, then press them into the top.",
       "Freeze 3 hours, then break or cut into shards small enough for a fist to hold.",
-      "Serve straight from the freezer — teething relief with actual nutrition.",
+      "Serve straight from the freezer: teething relief with actual nutrition.",
     ],
     ingredients: [
       { foodId: "greek-yogurt", amountUs: "1 cup", amountMetric: "250 g" },
@@ -1423,7 +1423,7 @@ export const RECIPES: Recipe[] = [
       "Mash 1/3 cup thawed mixed berries with a fork (or blend smooth).",
       "Swirl through 1/3 cup mascarpone and 2 tbsp plain cream cheese until rippled and cloud-like.",
       "Cut 1 ripe pear into wide, soft spears for dipping.",
-      "Dessert energy, breakfast macros — no sugar added, none needed.",
+      "Dessert energy, breakfast macros: no sugar added, none needed.",
     ],
     ingredients: [
       { foodId: "mascarpone", amountUs: "1/3 cup", amountMetric: "75 g" },
@@ -1433,7 +1433,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 140, fatG: 11, carbG: 10, calciumMg: 60 },
     tips: [
-      "Also a fruit-platter dip for the grown-ups' table — universally stolen.",
+      "Also a fruit-platter dip for the grown-ups' table, universally stolen.",
       "Ripe pear = thumb-soft at the neck; if it's firm, steam the spears 2 minutes.",
     ],
     tags: ["no-cook", "5-minute", "vegetarian", "calcium"],
@@ -1453,8 +1453,8 @@ export const RECIPES: Recipe[] = [
     steps: [
       "Simmer 1/2 cup white rice with 1 cup water for 10 minutes.",
       "Add 2 cups whole milk, 1 small peeled apple diced small, a pinch of cinnamon and a pinch of vanilla bean powder; simmer 20 minutes, stirring often, until thick.",
-      "SHAPE-SAFE: the apple must be diced small and cooked until squishable between two fingers — cook longer if it isn't.",
-      "Cool well — rice holds heat. No sugar: the apple and cinnamon carry it.",
+      "SHAPE-SAFE: the apple must be diced small and cooked until squishable between two fingers. Cook longer if it isn't.",
+      "Cool well: rice holds heat. No sugar: the apple and cinnamon carry it.",
     ],
     ingredients: [
       { foodId: "white-rice", amountUs: "1/2 cup dry", amountMetric: "100 g" },
@@ -1465,8 +1465,8 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 130, carbG: 20, proteinG: 5, calciumMg: 140 },
     tips: [
-      "Rice pudding is rice — count it in the day's rice tally and vary grains across the week (FDA arsenic advice).",
-      "Fridge 3 days; it thickens — loosen with milk.",
+      "Rice pudding is rice: count it in the day's rice tally and vary grains across the week (FDA arsenic advice).",
+      "Fridge 3 days; it thickens. Loosen with milk.",
     ],
     tags: ["vegetarian", "budget", "batch-cook", "freezer-friendly", "calcium", "shape-safe-prep"],
   },
@@ -1488,7 +1488,7 @@ export const RECIPES: Recipe[] = [
       "Mix 12 oz ground beef with 1/2 grated onion, 1 egg and 2 tbsp ground oats. Shape 6 small flat burgers.",
       "Bake at 400°F (200°C) 15–18 minutes, flipping once, until no pink inside (160°F / 71°C).",
       "Roast 2 cups sweet potato wedges alongside, tossed in 1 tsp oil, until squidgy-soft, about 25 minutes.",
-      "Serve in a halved, lightly toasted whole-wheat bun or as a deconstructed plate. No salt in the mix — ketchup-crazy toddlers meet sodium later in life.",
+      "Serve in a halved, lightly toasted whole-wheat bun or as a deconstructed plate. No salt in the mix: ketchup-crazy toddlers meet sodium later in life.",
     ],
     ingredients: [
       { foodId: "beef", amountUs: "12 oz ground", amountMetric: "340 g" },
@@ -1500,7 +1500,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 160, proteinG: 14, ironMg: 2.1, zincMg: 3 },
     tips: [
-      "BLW graduation moment: a whole mini burger in a soft bun — stay close.",
+      "BLW graduation moment: a whole mini burger in a soft bun. Stay close.",
       "Freeze cooked patties; wedges are best fresh.",
     ],
     tags: ["iron-rich", "blw", "family-meal", "freezer-friendly"],
@@ -1519,7 +1519,7 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 4,
     steps: [
       "Oven to 400°F (200°C). Toss 8 oz boneless chicken thighs, 3 diced small potatoes, 1 sliced bell pepper and 1 wedged onion in 1 tbsp olive oil.",
-      "Scatter over 1/2 tsp chopped thyme and 1/2 tsp finely chopped rosemary — no salt, the herbs are the point.",
+      "Scatter over 1/2 tsp chopped thyme and 1/2 tsp finely chopped rosemary. No salt, the herbs are the point.",
       "Roast 30–35 minutes until the chicken hits 165°F (74°C) and the potatoes squish.",
       "Deconstruct for toddler: shred the chicken, crush the potatoes slightly, trim any too-crispy edges.",
     ],
@@ -1534,7 +1534,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 180, proteinG: 15, carbG: 20, fiberG: 3 },
     tips: [
-      "One tray, whole family, minimal washing up — the 6pm dream.",
+      "One tray, whole family, minimal washing up: the 6pm dream.",
       "Crispy browned edges can be too firm for toddlers; pinch-test everything before it leaves the kitchen.",
     ],
     tags: ["family-meal", "batch-cook"],
@@ -1552,10 +1552,10 @@ export const RECIPES: Recipe[] = [
     cookMin: 10,
     servingsPerBatch: 4,
     steps: [
-      "Brown 8 oz ground turkey with 1 tsp mild paprika and a pinch of cumin, 6–7 minutes, until no pink. No salt — the spices carry it.",
-      "Warm 4 small corn tortillas in a dry pan until bendy — soft, never crisped.",
-      "SHAPE-SAFE: build the plate deconstructed — turkey crumbles, black beans squashed flat with a fork, mashed avocado spread thin, grated cheddar.",
-      "Let the toddler assemble or wreck it — tacos are a texture adventure, not a tidy food.",
+      "Brown 8 oz ground turkey with 1 tsp mild paprika and a pinch of cumin, 6–7 minutes, until no pink. No salt: the spices carry it.",
+      "Warm 4 small corn tortillas in a dry pan until bendy: soft, never crisped.",
+      "SHAPE-SAFE: build the plate deconstructed: turkey crumbles, black beans squashed flat with a fork, mashed avocado spread thin, grated cheddar.",
+      "Let the toddler assemble or wreck it: tacos are a texture adventure, not a tidy food.",
     ],
     ingredients: [
       { foodId: "turkey", amountUs: "8 oz ground", amountMetric: "225 g" },
@@ -1567,8 +1567,8 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 170, proteinG: 14, carbG: 15, fiberG: 6, ironMg: 1.6 },
     tips: [
-      "Iron ×2 (turkey + beans) with vitamin C from the pepper family — absorption on absorption.",
-      "Beans flat, cheese grated, avocado spread — never cubes or globs.",
+      "Iron ×2 (turkey + beans) with vitamin C from the pepper family: absorption on absorption.",
+      "Beans flat, cheese grated, avocado spread. Never cubes or globs.",
     ],
     tags: ["family-meal", "iron-rich", "shape-safe-prep", "blw"],
   },
@@ -1586,9 +1586,9 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 4,
     steps: [
       "Soften 1 diced onion in 1 tsp olive oil, 4 minutes. Add 2 cups passata, 1/2 cup low-sodium vegetable stock and 1/2 tsp dried oregano.",
-      "Simmer 15 minutes, then blend silky. Taste — rich from the oregano, not salt.",
+      "Simmer 15 minutes, then blend silky. Taste: rich from the oregano, not salt.",
       "Grill thin whole-wheat bread sandwiches with a thin layer of grated cheddar until golden; cut into dippable fingers.",
-      "Cheese pulls can gag — cut fingers small and model biting, not tearing.",
+      "Cheese pulls can gag: cut fingers small and model biting, not tearing.",
     ],
     ingredients: [
       { foodId: "tomato-passata", amountUs: "2 cups", amountMetric: "480 g" },
@@ -1602,7 +1602,7 @@ export const RECIPES: Recipe[] = [
     nutritionPerServing: { kcal: 180, proteinG: 9, carbG: 22, calciumMg: 180 },
     tips: [
       "The grown-up version is the same plus hot sauce and salt at the table.",
-      "Even 'low sodium' stock counts toward the day's total — compare labels, or go half stock, half water.",
+      "Even 'low sodium' stock counts toward the day's total: compare labels, or go half stock, half water.",
     ],
     tags: ["vegetarian", "family-meal", "batch-cook", "freezer-friendly"],
   },
@@ -1620,9 +1620,9 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 3,
     steps: [
       "Mix one 5 oz can drained light tuna with 1/3 cup corn kernels, 2 tbsp plain whole-milk yogurt and 1 tsp olive oil. No salt, no mayo needed.",
-      "SHAPE-SAFE: halve the corn kernels before mixing — whole kernels are exactly airway-sized.",
+      "SHAPE-SAFE: halve the corn kernels before mixing: whole kernels are exactly airway-sized.",
       "Warm 3 small flour tortillas until pliable.",
-      "Spread, roll thin, and cut in half widthwise — pinwheels show the filling and grip well.",
+      "Spread, roll thin, and cut in half widthwise: pinwheels show the filling and grip well.",
     ],
     ingredients: [
       { foodId: "light-tuna-canned", amountUs: "1 can (5 oz), drained", amountMetric: "140 g" },
@@ -1632,7 +1632,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 150, proteinG: 16, carbG: 16, fiberG: 2 },
     tips: [
-      "The pantry 6-minute dinner — keep tuna and tortillas on permanent standby.",
+      "The pantry 6-minute dinner: keep tuna and tortillas on permanent standby.",
       "Canned light tuna = skipjack, the lower-mercury choice; about one serving a week at this age.",
     ],
     tags: ["budget", "family-meal", "shape-safe-prep", "omega-3"],
@@ -1652,8 +1652,8 @@ export const RECIPES: Recipe[] = [
     servingsPerBatch: 6,
     steps: [
       "Brown 12 oz diced lamb in 1 tsp oil; add 1 sliced onion, 1 tsp ground turmeric and 1 tsp grated ginger; cook 2 minutes.",
-      "Add 2 cups water, 1/2 cup chopped ripe apricot (dried apricots, chopped small, work too — same amount) and 1/2 cup rinsed chickpeas. Simmer covered 40–45 minutes until the lamb shreds with a fork.",
-      "SHAPE-SAFE: squash the chickpeas flat against the pan — whole chickpeas are still a risk for new chewers.",
+      "Add 2 cups water, 1/2 cup chopped ripe apricot (dried apricots, chopped small, work too, same amount) and 1/2 cup rinsed chickpeas. Simmer covered 40–45 minutes until the lamb shreds with a fork.",
+      "SHAPE-SAFE: squash the chickpeas flat against the pan: whole chickpeas are still a risk for new chewers.",
       "Serve over fluffy couscous. A pinch of cinnamon in the pot is not wrong.",
     ],
     ingredients: [
@@ -1667,7 +1667,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 220, proteinG: 18, ironMg: 2.2, fiberG: 4 },
     tips: [
-      "Sweet-savory toddler catnip — apricots do what sugar never should.",
+      "Sweet-savory toddler catnip: apricots do what sugar never should.",
       "Freezes beautifully; the sauce only improves.",
     ],
     tags: ["family-meal", "iron-rich", "batch-cook", "freezer-friendly", "shape-safe-prep"],
@@ -1698,8 +1698,8 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 130, proteinG: 19, carbG: 6 },
     tips: [
-      "Dip-able in tomato soup, on the side of the tagine, or plain — goujons go with everything.",
-      "Real breadcrumbs (not panko) stay softer — better for new chewers.",
+      "Dip-able in tomato soup, on the side of the tagine, or plain: goujons go with everything.",
+      "Real breadcrumbs (not panko) stay softer, better for new chewers.",
     ],
     tags: ["family-meal", "blw"],
   },
@@ -1719,7 +1719,7 @@ export const RECIPES: Recipe[] = [
       "Simmer 3 pitted, halved plums with 1 tbsp water for 5–6 minutes into a loose glaze; mash with a fork.",
       "Sear 10 oz pork tenderloin strips in 1 tsp oil until golden; add 1 grated garlic clove and 1 tsp grated ginger for the last minute.",
       "Pour in the plum glaze; simmer 5 minutes until the pork is cooked through (145°F / 63°C) and sticky.",
-      "Cut the pork across the grain into small chewable pieces — across the grain is the difference between chewing and struggling.",
+      "Cut the pork across the grain into small chewable pieces: across the grain is the difference between chewing and struggling.",
     ],
     ingredients: [
       { foodId: "pork", amountUs: "10 oz tenderloin", amountMetric: "280 g" },
@@ -1729,7 +1729,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 170, proteinG: 24, carbG: 9 },
     tips: [
-      "Sticky-sweet glaze with zero added sugar — plums are saucy little liars.",
+      "Sticky-sweet glaze with zero added sugar: plums are saucy little liars.",
       "New chewers: shred rather than slice, and stay close.",
     ],
     tags: ["family-meal", "batch-cook"],
@@ -1747,10 +1747,10 @@ export const RECIPES: Recipe[] = [
     cookMin: 35,
     servingsPerBatch: 6,
     steps: [
-      "Oven to 375°F (190°C). Mix 1 cup ricotta, 1 egg, 1 cup chopped wilted spinach, 1/3 cup grated parmesan and one tiny grating of nutmeg — the 400-year-old flavor trio.",
-      "Spoon into 15 cooked jumbo shells (or just stir the mix through regular small shells — toddler honesty).",
+      "Oven to 375°F (190°C). Mix 1 cup ricotta, 1 egg, 1 cup chopped wilted spinach, 1/3 cup grated parmesan and one tiny grating of nutmeg: the 400-year-old flavor trio.",
+      "Spoon into 15 cooked jumbo shells (or just stir the mix through regular small shells: toddler honesty).",
       "Spread 1 cup passata in the dish, nestle the shells on top, and bake 20 minutes until bubbling.",
-      "Cool 10 minutes — molten ricotta is a mouth-burner.",
+      "Cool 10 minutes: molten ricotta is a mouth-burner.",
     ],
     ingredients: [
       { foodId: "ricotta", amountUs: "1 cup", amountMetric: "250 g" },
@@ -1763,7 +1763,7 @@ export const RECIPES: Recipe[] = [
     ],
     nutritionPerServing: { kcal: 180, proteinG: 12, carbG: 18, calciumMg: 220 },
     tips: [
-      "Assemble one dish, freeze one — the make-ahead dinner that impresses guests.",
+      "Assemble one dish, freeze one: the make-ahead dinner that impresses guests.",
       "Spinach + nutmeg is a 400-year-old pairing; babies get it.",
     ],
     tags: ["vegetarian", "calcium", "family-meal", "batch-cook", "freezer-friendly"],
@@ -1781,10 +1781,10 @@ export const RECIPES: Recipe[] = [
     cookMin: 0,
     servingsPerBatch: 12,
     steps: [
-      "Pit 8 medjool dates. Blend to a sticky, completely smooth paste — SHAPE-SAFE: sticky date chunks are a chewing hazard, so no chunks.",
+      "Pit 8 medjool dates. Blend to a sticky, completely smooth paste. SHAPE-SAFE: sticky date chunks are a chewing hazard, so no chunks.",
       "Pulse in 3/4 cup rolled oats, 2 tbsp smooth peanut butter, 1 tbsp ground pumpkin seeds and 1 tsp cinnamon.",
       "Roll teaspoon-sized balls with wet hands; chill 20 minutes to firm.",
-      "No-cook, no-sugar, portable — the diaper-bag snack that saves grocery-store meltdowns.",
+      "No-cook, no-sugar, portable: the diaper-bag snack that saves grocery-store meltdowns.",
     ],
     ingredients: [
       { foodId: "dried-fruit", amountUs: "8 medjool dates", amountMetric: "140 g" },
@@ -1796,7 +1796,7 @@ export const RECIPES: Recipe[] = [
     nutritionPerServing: { kcal: 70, carbG: 11, fiberG: 2, proteinG: 2 },
     tips: [
       "Peanut-allergic house: swap the peanut butter for sunflower seed butter, 1:1.",
-      "Still sticky by nature — serve with water, seated, as always.",
+      "Still sticky by nature: serve with water, seated, as always.",
     ],
     tags: ["no-cook", "vegetarian", "budget", "batch-cook", "shape-safe-prep", "blw", "10-minute-prep"],
   },

@@ -11,7 +11,7 @@ import { displayGroupStates } from "./allergens/allergen-grid";
 import { ProgressHeader, ProgressSkeleton } from "./progress-header";
 import { WeekStrip } from "./week-strip";
 import { WeekSummaryCard } from "./week-summary-card";
-import { JournalHero, TastingPassport, foodsTried } from "./journal-hero";
+import { JournalHero, JournalWelcome, TastingPassport, foodsTried } from "./journal-hero";
 import { RewardStickers } from "./reward-stickers";
 import { LearnedCard } from "./learned-card";
 import { InsightList } from "./insight-list";
@@ -73,6 +73,7 @@ export function JournalScreen() {
   const toGo = allergenStates.filter((s) => s.status === "untried").length;
   const todayLogged = state.logs.some((l) => l.date === today);
   const name = state.profile?.name;
+  const fresh = state.logs.length === 0;
 
   const openDay = (date: string, logId?: string) => {
     if (logId) {
@@ -95,16 +96,22 @@ export function JournalScreen() {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-8">
-          <JournalHero tried={tried.length} summary={summary} babyName={name} />
+          {fresh ? (
+            <JournalWelcome babyName={name} birthDate={state.profile?.birthDate} onAdd={() => addMeal(today)} />
+          ) : (
+            <JournalHero tried={tried.length} summary={summary} babyName={name} />
+          )}
 
           <section aria-labelledby="week-heading">
-            <SectionHeader id="week-heading" title="This week" description={range ? `${range}. Tap a day or a meal to log or edit.` : undefined} />
+            <SectionHeader id="week-heading" title="This week" description={range || undefined} />
             <Panel padded={false} className="p-2 sm:p-3">
               <WeekStrip days={summary.days} selectedDate={day} onSelect={openDay} />
-              <WeekSummaryCard summary={summary} className="mt-4 border-t border-hairline px-1 pt-4 sm:px-0" />
+              {summary.mealsLogged > 0 ? (
+                <WeekSummaryCard summary={summary} className="mt-4 border-t border-hairline px-1 pt-4 sm:px-0" />
+              ) : null}
             </Panel>
 
-            {summary.mealsLogged === 0 && !todayLogged ? (
+            {!fresh && summary.mealsLogged === 0 && !todayLogged ? (
               <Panel tone="sunken" className="mt-3">
                 <p className="t-body-strong text-fg">Nothing logged this week</p>
                 <p className="t-callout mt-1 text-fg-muted">
@@ -113,15 +120,20 @@ export function JournalScreen() {
               </Panel>
             ) : null}
 
-            <Button size="lg" block className="mt-4 md:w-auto" icon={<PlusIcon size={18} weight="bold" />} onClick={() => addMeal(today)}>
-              Add a meal
-            </Button>
+            {fresh ? (
+              <p className="t-footnote mt-3 text-fg-muted">Tap any day or meal above to log it.</p>
+            ) : (
+              <Button size="lg" block className="mt-4 md:w-auto" icon={<PlusIcon size={18} weight="bold" />} onClick={() => addMeal(today)}>
+                Add a meal
+              </Button>
+            )}
           </section>
 
-          <InsightList insights={insights} onVerdict={setVerdict} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-8">
+          <InsightList insights={insights} onVerdict={setVerdict} />
+
           <LearnedCard />
 
           <TastingPassport tried={tried} birthDate={state.profile?.birthDate} />

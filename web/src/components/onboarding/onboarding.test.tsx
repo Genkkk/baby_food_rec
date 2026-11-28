@@ -53,6 +53,20 @@ async function heading(name: RegExp) {
   return screen.findByRole("heading", { level: 1, name });
 }
 
+/** Pick a birthday through the Month / Day / Year selects. */
+function setBirth(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  fireEvent.change(screen.getByLabelText("Birth year"), { target: { value: String(y) } });
+  fireEvent.change(screen.getByLabelText("Birth month"), { target: { value: String(m) } });
+  fireEvent.change(screen.getByLabelText("Birth day"), { target: { value: String(d) } });
+}
+
+function tomorrowIso(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return String(d.getFullYear()) + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
 const cont = () => fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
 describe("OnboardingWizard", () => {
@@ -66,7 +80,11 @@ describe("OnboardingWizard", () => {
     await heading(/who's at the table\?/i);
     expect(screen.getByRole("progressbar", { name: /setup progress/i })).toHaveAttribute("aria-valuetext", "Question 1 of 7");
 
-    fireEvent.change(screen.getByLabelText(/birthday/i), { target: { value: isoMonthsAway(2) } });
+    // A locale-proof picker: Month / Day / Year, not the OS date input.
+    expect(screen.getByRole("group", { name: "Birthday" })).toBeInTheDocument();
+    const future = tomorrowIso();
+    if (future.slice(0, 4) !== String(new Date().getFullYear())) return; // Dec 31: no future day selectable this year
+    setBirth(future);
     expect(await screen.findByText("Birth date can't be in the future")).toBeInTheDocument();
 
     // Continuing is blocked: still on the first question.
@@ -88,7 +106,7 @@ describe("OnboardingWizard", () => {
 
     const birth = isoMonthsAway(-8);
     fireEvent.change(screen.getByLabelText(/baby's name/i), { target: { value: "Milo" } });
-    fireEvent.change(screen.getByLabelText(/birthday/i), { target: { value: birth } });
+    setBirth(birth);
     cont();
 
     // Feeding approach: pick finger foods.
@@ -144,7 +162,7 @@ describe("OnboardingWizard", () => {
   it("lets every food rule be skipped, keeping safe defaults", async () => {
     renderWizard();
     await heading(/who's at the table\?/i);
-    fireEvent.change(screen.getByLabelText(/birthday/i), { target: { value: isoMonthsAway(-10) } });
+    setBirth(isoMonthsAway(-10));
     cont();
 
     await heading(/how will your baby eat\?/i);
@@ -173,7 +191,7 @@ describe("OnboardingWizard", () => {
     renderWizard();
     await heading(/who's at the table\?/i);
     fireEvent.change(screen.getByLabelText(/baby's name/i), { target: { value: "Ada" } });
-    fireEvent.change(screen.getByLabelText(/birthday/i), { target: { value: isoMonthsAway(-9) } });
+    setBirth(isoMonthsAway(-9));
     cont();
     await heading(/how will ada eat\?/i);
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
@@ -185,7 +203,7 @@ describe("OnboardingWizard", () => {
     renderWizard();
     await heading(/who's at the table\?/i);
 
-    fireEvent.change(screen.getByLabelText(/birthday/i), { target: { value: isoMonthsAway(-2) } });
+    setBirth(isoMonthsAway(-2));
     cont();
 
     await heading(/not quite at the table yet/i);

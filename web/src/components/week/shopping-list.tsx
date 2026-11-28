@@ -1,8 +1,7 @@
 "use client";
 
-import { BasketIcon, CheckIcon, CopyIcon } from "@phosphor-icons/react";
-import { Button, Section, SectionHeader } from "@/components/ds";
-import { FoodArt } from "@/components/food-art/food-art";
+import { BasketIcon, CheckIcon, CopyIcon, PlusIcon } from "@phosphor-icons/react";
+import { Button, Dish, Section, SectionHeader } from "@/components/ds";
 import type { WeekShoppingSection } from "@/lib/domain/week";
 import { CheckRow } from "./check-row";
 
@@ -23,6 +22,7 @@ export function ShoppingList({
   copied,
   onAddAll,
   planned,
+  showDays,
   className,
 }: {
   sections: WeekShoppingSection[];
@@ -33,6 +33,8 @@ export function ShoppingList({
   onAddAll: () => void;
   /** Any day of the week is planned (decides the empty copy). */
   planned: boolean;
+  /** Weekday tags only mean something when more than one day is planned. */
+  showDays: boolean;
   className?: string;
 }) {
   const total = sections.reduce((n, s) => n + s.items.length, 0);
@@ -67,12 +69,12 @@ export function ShoppingList({
                         checked={on}
                         onToggle={() => onToggle(it.foodId)}
                         label={it.name}
-                        leading={<FoodArt id={it.foodId} size={28} />}
+                        leading={<Dish foodId={it.foodId} size={40} tone="neutral" />}
                         title={shortName(it.name)}
                         trailing={
-                          <span className="t-footnote tabular text-fg-subtle" title={"Needed on " + it.days.join(", ")}>
+                          showDays ? <span className="t-footnote tabular text-fg-subtle" title={"Needed on " + it.days.join(", ")}>
                             {it.days.length === 7 ? "Every day" : it.days.join(" ")}
-                          </span>
+                          </span> : undefined
                         }
                       />
                     );
@@ -81,16 +83,17 @@ export function ShoppingList({
               </div>
             ))}
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 grid grid-cols-2 gap-2">
             <Button
               variant="secondary"
+              block
               icon={copied ? <CheckIcon size={18} weight="bold" aria-hidden /> : <CopyIcon size={18} weight="bold" aria-hidden />}
               onClick={onCopy}
             >
               {copied ? "Copied" : "Copy list"}
             </Button>
-            <Button variant="plain" onClick={onAddAll}>
-              Add all to pantry
+            <Button variant="secondary" block icon={<PlusIcon size={18} weight="bold" aria-hidden />} onClick={onAddAll}>
+              Add to pantry
             </Button>
           </div>
         </>

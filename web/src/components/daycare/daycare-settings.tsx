@@ -55,7 +55,7 @@ export function DaycareSettings() {
         <p className="t-body-strong text-fg" id="daycare-days-label">
           Daycare days
         </p>
-        <p className="t-footnote mt-0.5 text-fg-subtle">Someone else feeds lunch on these days.</p>
+        <p className="t-footnote mt-0.5 text-fg-muted">Someone else feeds lunch on these days.</p>
         <div role="group" aria-labelledby="daycare-days-label" className="mt-3 flex flex-wrap gap-2">
           {WEEKDAYS.map(({ day, label }) => (
             <Chip key={day} selected={days.includes(day)} onClick={() => toggleDay(day)} className="min-w-[3.25rem] justify-center">
@@ -71,7 +71,7 @@ export function DaycareSettings() {
           <div className="flex min-h-14 items-center gap-3 px-4 py-3">
             <span className="min-w-0 flex-1">
               <span className="t-body-strong block text-fg">Nut-free classroom</span>
-              <span className="t-footnote mt-0.5 block text-fg-subtle">Pip keeps peanut and tree nuts off daycare-day plans.</span>
+              <span className="t-footnote mt-0.5 block text-fg-muted">Pip keeps peanut and tree nuts off daycare-day plans.</span>
             </span>
             <Switch
               checked={nutFree}
@@ -91,7 +91,7 @@ export function DaycareSettings() {
               onChange={(v) => write({ days, nutFree, lunch: v })}
               label="Who provides lunch on daycare days"
             />
-            {!hasDays ? <p className="t-footnote mt-2 text-fg-subtle">Pick daycare days first. These apply on those days.</p> : null}
+            {!hasDays ? <p className="t-footnote mt-2 text-fg-muted">Pick daycare days first. These apply on those days.</p> : null}
           </div>
         </fieldset>
       </li>

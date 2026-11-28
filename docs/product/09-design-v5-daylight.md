@@ -112,3 +112,12 @@ Column widths: 720px for reading/task screens, 1040px for Foods, Week and Progre
 * 390px phone: no horizontal overflow, targets >= 44px, primary action reachable by thumb. 1280px desktop looks intentional.
 * Contrast AA. `npm run typecheck`, `npm test`, `npm run build` pass. `node scripts/ui-audit.mjs` clean for the route.
 * Copy: American English, warm and brief, sentence case, no em dashes, no exclamation stacking, no fake stats.
+
+## 7. Rules added after the first visual QA pass
+
+* **One selection language.** Selected chips, pills, day pickers, filter tabs: `bg-brand text-fg-inverse` (ds `Chip` does this). Segmented controls keep the white thumb. Ink (`bg-fg`) is reserved for the cook room, toasts and tooltips, never for "selected".
+* **No emoji anywhere in UI chrome** (lists, chips, staples, shopping rows). Use `Dish`/`FoodArt` for foods and Phosphor for everything else.
+* **Text fits, it doesn't get cut.** Recipe and food names wrap to 2 lines (`line-clamp-2`), never a mid-word single-line ellipsis. Selects/labels must not be hard-clipped.
+* **Safety hierarchy.** Engine "blocked"/redline copy (honey under 12 months, choking shapes not allowed yet, avoid list) uses `Callout tone="danger"`; cautions use `tone="warn"`. Safety copy is never an inline colored text line.
+* **Degraded states are designed screens**, not leftovers: plan error, quota, locked Pro days, zero-data accounts each get a composed state with one clear action.
+* **Desktop** uses the column width (1040px on Foods/Week/Progress): sections align to the same grid edges; no 600px islands with dead space beside them.

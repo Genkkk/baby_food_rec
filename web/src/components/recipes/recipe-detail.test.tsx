@@ -99,12 +99,14 @@ describe("RecipeDetail", () => {
     );
   });
 
-  it("switches ingredient units in place", () => {
+  it("shows each amount once, in the chosen units", () => {
     mount();
     const list = screen.getByRole("list", { name: "Ingredients" });
-    const before = list.textContent;
+    expect(within(list).getByText("1 medium (about 8 oz / 230 g)")).toBeInTheDocument();
+    expect(list.textContent).not.toContain("(1 medium (about 230 g))");
     fireEvent.click(screen.getByRole("radio", { name: "Metric" }));
-    expect(list.textContent).not.toBe(before);
+    expect(within(list).getByText("1 medium (about 230 g)")).toBeInTheDocument();
+    expect(list.textContent).not.toContain("8 oz");
   });
 
   it("speaks a blocking verdict verbatim for a recipe too old for the baby", () => {

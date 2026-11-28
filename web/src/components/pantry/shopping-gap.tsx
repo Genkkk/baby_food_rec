@@ -7,10 +7,10 @@
  * item as bought (it joins the pantry).
  */
 
-import { CheckCircleIcon, PlusIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Dish, IconButton, List, ListItem, Panel, Section, SectionHeader } from "@/components/ds";
+import { Dish, List, ListItem, Panel, Section, SectionHeader, useToast } from "@/components/ds";
 import { FOOD_INDEX } from "@/components/explore/lookup-engine";
 import { RECIPES } from "@/data/recipes";
 import { useApp } from "@/lib/app-state";
@@ -20,6 +20,7 @@ import { slotLabel } from "@/lib/format";
 
 export function ShoppingGap() {
   const app = useApp();
+  const toast = useToast();
   const { state } = app;
   const today = localIsoDate();
   const plan = state.plan?.date === today ? state.plan : null;
@@ -59,7 +60,7 @@ export function ShoppingGap() {
       );
     } else {
       const entries = [...missing.entries()];
-      description = entries.length === 1 ? "1 thing" : entries.length + " things";
+      description = (entries.length === 1 ? "1 thing" : entries.length + " things") + ". Tick what you've got.";
       body = (
         <List label="Missing for today">
           {entries.map(([foodId, slots]) => (
@@ -69,9 +70,22 @@ export function ShoppingGap() {
               title={foodName(foodId)}
               subtitle={"For " + joinSlots(slots)}
               trailing={
-                <IconButton label={"Got " + foodName(foodId) + ", add to pantry"} variant="tonal" size="sm" onClick={() => app.togglePantryFood(foodId)}>
-                  <PlusIcon size={18} weight="bold" aria-hidden />
-                </IconButton>
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={false}
+                  aria-label={"Got " + foodName(foodId) + ", add to pantry"}
+                  onClick={() => {
+                    app.togglePantryFood(foodId);
+                    toast.show({
+                      message: foodName(foodId) + " added to your pantry",
+                      action: { label: "Undo", onClick: () => app.togglePantryFood(foodId) },
+                    });
+                  }}
+                  className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-fg/[0.05] active:scale-95"
+                >
+                  <span aria-hidden className="h-6 w-6 rounded-full ring-2 ring-inset ring-hairline-strong" />
+                </button>
               }
             />
           ))}

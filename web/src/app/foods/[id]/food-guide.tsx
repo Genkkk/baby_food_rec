@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircleIcon, ClockCountdownIcon, MagnifyingGlassIcon, ProhibitIcon } from "@phosphor-icons/react/dist/ssr";
+import type { ReactNode } from "react";
 import { Badge, ButtonLink, Callout, Dish, Panel, type BadgeTone } from "@/components/ds";
 import { RecipeCard } from "@/components/explore/recipe-card";
 import { SourceBadge, type SourceKey } from "@/components/source-badge";
 import { FOODS } from "@/data/foods";
 import { ALLERGEN_LABELS, CATEGORY_LABELS, type Food, type Nutrition } from "@/lib/domain/types";
 import {
+  AGE_BANDS,
   chokingGuidance,
   firstSafeAge,
   firstTasteGuidance,
@@ -14,6 +16,7 @@ import {
   shortName,
   summaryLine,
   verdictRows,
+  type AgeRow,
   type BandVerdict,
 } from "./_lib";
 
@@ -39,11 +42,49 @@ const NUTRITION_LABELS: { key: keyof Nutrition; label: string }[] = [
   { key: "omega3G", label: "g omega-3" },
 ];
 
-const VERDICT: Record<BandVerdict, { label: string; tone: BadgeTone; track: string }> = {
-  safe: { label: "Safe", tone: "brand", track: "bg-brand" },
-  not_yet: { label: "Not yet", tone: "warn", track: "bg-warn/70" },
-  never: { label: "Never", tone: "danger", track: "bg-danger" },
+const VERDICT: Record<BandVerdict, { label: string; tone: BadgeTone; track: string; text: string }> = {
+  safe: { label: "Safe", tone: "brand", track: "bg-brand", text: "text-brand" },
+  not_yet: { label: "Not yet", tone: "danger", track: "bg-danger/60", text: "text-danger" },
+  never: { label: "Never", tone: "danger", track: "bg-danger", text: "text-danger" },
 };
+
+const VERDICT_ICON: Record<BandVerdict, ReactNode> = {
+  safe: <CheckCircleIcon size={22} weight="fill" aria-hidden />,
+  not_yet: <ClockCountdownIcon size={22} weight="fill" aria-hidden />,
+  never: <ProhibitIcon size={22} weight="bold" aria-hidden />,
+};
+
+const VERDICT_ICON_SM: Record<BandVerdict, ReactNode> = {
+  safe: <CheckCircleIcon size={13} weight="fill" aria-hidden />,
+  not_yet: <ClockCountdownIcon size={13} weight="fill" aria-hidden />,
+  never: <ProhibitIcon size={13} weight="bold" aria-hidden />,
+};
+
+interface AgeGroup {
+  from: number;
+  to: number;
+  verdict: BandVerdict;
+  /** The first band's engine message, verbatim (null when safe). */
+  message: string | null;
+  sources: SourceKey[];
+}
+
+/**
+ * Merge neighbouring age bands with the same verdict into one row ("6 to 9
+ * months: Not yet"), keeping the earliest band's engine sentence verbatim.
+ */
+function groupRows(rows: AgeRow[]): AgeGroup[] {
+  const out: AgeGroup[] = [];
+  for (const r of rows) {
+    const last = out[out.length - 1];
+    if (last && last.verdict === r.verdict) {
+      last.to = r.ageMonths;
+      continue;
+    }
+    out.push({ from: r.ageMonths, to: r.ageMonths, verdict: r.verdict, message: r.message, sources: r.sources });
+  }
+  return out;
+}
 
 export function FoodGuide({ food }: { food: Food }) {
   const rows = verdictRows(food);
@@ -53,6 +94,9 @@ export function FoodGuide({ food }: { food: Food }) {
   const recipes = relatedRecipes(food);
   const readyAt = firstSafeAge(food);
   const nutrition = nutritionStats(food);
+  const groups = groupRows(rows);
+  // The hero line: green only when it's fine from the first band, red otherwise.
+  const heroVerdict: BandVerdict = readyAt === null ? "never" : readyAt === AGE_BANDS[0] ? "safe" : "not_yet";
   const more = FOODS.filter((f) => f.category === food.category && f.id !== food.id).slice(0, 10);
 
   return (
@@ -64,7 +108,10 @@ export function FoodGuide({ food }: { food: Food }) {
           <h1 id="guide-title" className="t-display mt-2 max-w-[16ch] text-fg">
             Can baby eat {name.toLowerCase()}?
           </h1>
-          <p className="t-body mt-3 max-w-[44ch] text-fg-muted">{summaryLine(food)}</p>
+          <p className={"t-headline mt-3 flex max-w-[34ch] items-start gap-2 " + VERDICT[heroVerdict].text}>
+            <span className="mt-[3px] shrink-0">{VERDICT_ICON[heroVerdict]}</span>
+            <span className="text-fg">{summaryLine(food)}</span>
+          </p>
 
           <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-5">
             <div>
@@ -109,23 +156,26 @@ export function FoodGuide({ food }: { food: Food }) {
           ))}
         </div>
         <ol className="mt-4 divide-y divide-hairline overflow-hidden rounded-panel bg-surface shadow-raised">
-          {rows.map((row) => (
-            <li key={row.ageMonths} className="grid grid-cols-[72px_1fr] gap-3 px-4 py-4 md:grid-cols-[96px_1fr] md:px-5">
-              <p className="tabular pt-0.5 font-heading text-[22px] font-semibold leading-none text-fg">
-                {row.ageMonths}
-                <span className="t-caption mt-1 block font-sans text-fg-subtle">months</span>
+          {groups.map((g) => (
+            <li key={g.from} className="grid grid-cols-[88px_1fr] gap-3 px-4 py-4 md:grid-cols-[120px_1fr] md:px-5">
+              <p className="tabular pt-0.5 font-heading text-[20px] font-semibold leading-tight text-fg">
+                {g.from === g.to ? g.from : g.from + " to " + g.to}
+                <span className="t-caption mt-0.5 block font-sans text-fg-subtle">months</span>
               </p>
               <div className="min-w-0">
-                <Badge tone={VERDICT[row.verdict].tone}>{VERDICT[row.verdict].label}</Badge>
-                {row.message !== null ? (
-                  <Callout tone={row.verdict === "never" ? "danger" : "warn"} className="mt-2">
-                    <span className="text-fg">{row.message}</span>
-                    <BadgeRow sources={row.sources} />
+                <Badge tone={VERDICT[g.verdict].tone} icon={VERDICT_ICON_SM[g.verdict]}>
+                  {VERDICT[g.verdict].label}
+                </Badge>
+                {g.message !== null ? (
+                  <Callout tone="danger" className="mt-2">
+                    <span className="text-fg">{g.message}</span>
+                    <BadgeRow sources={g.sources} />
                   </Callout>
                 ) : (
                   <p className="t-callout mt-1.5 text-fg-muted">
-                    Fine at this age
-                    {row.ageMonths === readyAt ? <span>, from {food.minAgeMonths} months</span> : null}
+                    {g.to === AGE_BANDS[AGE_BANDS.length - 1]
+                      ? "Fine to serve from " + g.from + " months on" + (shape !== null ? ", in the safe shape below." : ".")
+                      : "Fine to serve at " + (g.from === g.to ? g.from + " months." : g.from + " to " + g.to + " months.")}
                   </p>
                 )}
               </div>

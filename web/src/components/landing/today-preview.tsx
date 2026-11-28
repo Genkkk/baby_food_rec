@@ -1,4 +1,4 @@
-import { CheckCircleIcon, ClockIcon, ForkKnifeIcon, SnowflakeIcon } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircleIcon, ClockIcon, CookingPotIcon, SnowflakeIcon } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
 import { Dish } from "@/components/ds/dish";
 import { cn } from "@/components/ds/cn";
@@ -39,7 +39,7 @@ export function TodayPreview({ className }: { className?: string }) {
     <div
       role="img"
       aria-label="A preview of the Today screen: breakfast is logged, lunch is up next with a recipe, and snack and dinner are planned."
-      className={cn("relative mx-auto w-full max-w-[440px] select-none", className)}
+      className={cn("relative mx-auto mb-5 w-full max-w-[440px] select-none", className)}
     >
       <div className={cn("rounded-modal bg-surface p-4 shadow-floating sm:p-5", a.className)} style={a.style}>
         <p className="t-footnote text-fg-subtle">Tuesday · Mia, 9 months</p>
@@ -54,7 +54,7 @@ export function TodayPreview({ className }: { className?: string }) {
                 key={slot}
                 className={cn(
                   "flex flex-col gap-1 rounded-control px-2 py-2",
-                  s === "next" ? "bg-fg text-fg-inverse" : "bg-sunken",
+                  s === "next" ? "bg-brand text-fg-inverse" : "bg-sunken",
                 )}
               >
                 <span className={cn("t-caption", s === "next" ? "text-fg-inverse" : "text-fg-muted")}>{MEAL_SLOT_LABELS[slot]}</span>
@@ -88,7 +88,7 @@ export function TodayPreview({ className }: { className?: string }) {
             </span>
           </div>
           <span className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-surface text-[15px] font-semibold text-brand-fg">
-            <ForkKnifeIcon size={18} />
+            <CookingPotIcon size={18} weight="bold" />
             How to make it
           </span>
           <div className="mt-2 grid grid-cols-3 gap-1.5">
@@ -121,7 +121,7 @@ export function TodayPreview({ className }: { className?: string }) {
       {/* undo over confirm: logging is instant */}
       <div
         className={cn(
-          "absolute -left-3 top-[118px] hidden items-center gap-3 rounded-full bg-fg py-2 pl-3 pr-4 text-fg-inverse shadow-floating sm:flex lg:-left-12",
+          "absolute -bottom-5 left-4 hidden items-center gap-3 rounded-full bg-fg py-2 pl-3 pr-4 text-fg-inverse shadow-floating sm:flex lg:-left-8",
           t.className,
         )}
         style={t.style}
