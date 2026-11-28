@@ -19,7 +19,7 @@ export function Segmented<T extends string>({ options, value, onChange, ariaLabe
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className={"flex w-full gap-1 rounded-full border-2 border-line bg-cream p-1 " + className}
+      className={"flex w-full gap-1 rounded-full bg-cream-deep p-1 " + className}
     >
       {options.map((o) => {
         const active = o.value === value;
@@ -31,8 +31,8 @@ export function Segmented<T extends string>({ options, value, onChange, ariaLabe
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={
-              "min-h-11 flex-1 rounded-full px-3 font-display text-[14px] font-bold leading-tight transition-colors " +
-              (active ? "btn-edge-primary bg-peach text-white shadow-pop" : "text-cocoa-soft hover:bg-cream-deep hover:text-cocoa")
+              "min-h-10 flex-1 rounded-full px-3 font-display text-[14px] font-bold leading-tight transition-[background-color,color,box-shadow] duration-200 ease-out " +
+              (active ? "bg-paper text-cocoa shadow-card" : "text-cocoa-soft hover:text-cocoa")
             }
           >
             {o.label}
@@ -55,7 +55,7 @@ export function Toggle({ checked, onChange, label, hint }: ToggleProps) {
   return (
     <div className="flex items-center justify-between gap-4">
       <div>
-        <label htmlFor={id} className="block text-[15px] font-bold text-cocoa">
+        <label htmlFor={id} className="block text-[15px] font-semibold text-cocoa">
           {label}
         </label>
         {hint ? <p className="text-[12px] text-cocoa-soft">{hint}</p> : null}
@@ -67,15 +67,15 @@ export function Toggle({ checked, onChange, label, hint }: ToggleProps) {
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={
-          "relative h-8 w-14 shrink-0 rounded-full border-2 transition-colors " +
-          (checked ? "border-mint-deep bg-mint" : "border-line bg-cream-deep")
+          "relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 " +
+          (checked ? "bg-mint-deep" : "bg-cocoa/15")
         }
       >
         <span
           aria-hidden
           className={
-            "absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-white shadow-sticker transition-all " +
-            (checked ? "left-[calc(100%-1.75rem)]" : "left-1")
+            "absolute top-1/2 h-[27px] w-[27px] -translate-y-1/2 rounded-full bg-white shadow-[0_2px_6px_rgba(42,29,23,0.25)] transition-[left] duration-200 ease-out " +
+            (checked ? "left-[22px]" : "left-[2px]")
           }
         />
       </button>
@@ -108,7 +108,7 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label}
-      className="h-3 w-full overflow-hidden rounded-full border-2 border-line bg-cream"
+      className="h-2.5 w-full overflow-hidden rounded-full bg-cocoa/10"
     >
       <div className={"h-full rounded-full transition-[width] duration-500 ease-out " + BAR[tone]} style={{ width: pct + "%" }} />
     </div>

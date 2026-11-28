@@ -1,21 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Nunito } from "next/font/google";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { AppStateProvider } from "@/lib/app-state";
 import { PwaRegister } from "@/components/pwa/pwa-register";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-const baloo = Baloo_2({
+// v4 type: a characterful grotesque for display, a friendly humanist sans for reading.
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-baloo",
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-const nunito = Nunito({
+const figtree = Figtree({
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  variable: "--font-nunito",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-figtree",
   display: "swap",
 });
 
@@ -35,14 +35,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFF9F0",
+  themeColor: "#F5EEE3",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={baloo.variable + " " + nunito.variable}>
+    <html lang="en" className={bricolage.variable + " " + figtree.variable}>
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

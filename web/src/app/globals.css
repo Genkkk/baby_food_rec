@@ -12,63 +12,77 @@
  */
 
 @theme {
+  /* v4 "Kitchen Table" (docs/product/08-design-v4-kitchen-table.md).
+     Names are kept from v3 so every utility still compiles; values re-tuned. */
+
   /* Surfaces */
-  --color-cream: #fff9f0;
-  --color-cream-deep: #fbeedc;
-  --color-paper: #ffffff;
+  --color-cream: #f5eee3;        /* oat: the table */
+  --color-oat: #f5eee3;
+  --color-cream-deep: #ece2d3;   /* wells, inactive fills */
+  --color-paper: #fffbf5;        /* raised surfaces */
+  --color-white: #fffdf9;
 
   /* Ink */
-  --color-cocoa: #3f2e27;
-  --color-cocoa-soft: #6b564d;
-  --color-cocoa-faint: #9c8a80;
+  --color-cocoa: #2a1d17;
+  --color-cocoa-soft: #5b4a41;
+  --color-cocoa-faint: #6f5d52;
+  --color-ink: #2a1d17;
+  --color-ink-2: #3a2a22;        /* raised ink surface */
 
-  /* Peach — primary action, lunch, highlights */
-  --color-peach: #ff8a5b;
-  --color-peach-deep: #e8602f;
-  --color-peach-soft: #ffe4d6;
+  /* Persimmon: THE accent. Primary actions, lunch placemat. */
+  --color-peach: #cc4b1e;
+  --color-peach-deep: #a33a14;
+  --color-peach-soft: #fbdccb;
 
-  /* Butter — today, breakfast, observing, Pip, "tried some" */
-  --color-butter: #ffd66b;
-  --color-butter-deep: #a86b00;
-  --color-butter-soft: #fff1c9;
+  /* Saffron: breakfast, "tried some" */
+  --color-butter: #f2b43c;
+  --color-butter-deep: #8a5a00;
+  --color-butter-soft: #fbebc4;
 
-  /* Mint — safe / success / cleared / snack */
-  --color-mint: #8dddb9;
-  --color-mint-deep: #1e7f5c;
-  --color-mint-soft: #ddf6ea;
+  /* Sage: safe / cleared, snack */
+  --color-mint: #8cc5a0;
+  --color-mint-deep: #22684a;
+  --color-mint-soft: #dcefe2;
 
-  /* Sky — info, BLW, dinner, "not today" */
-  --color-sky: #9ed5ff;
-  --color-sky-deep: #2563a8;
-  --color-sky-soft: #e3f2ff;
+  /* Sky: info */
+  --color-sky: #9ccbea;
+  --color-sky-deep: #1f5f8f;
+  --color-sky-soft: #e1eff8;
 
-  /* Berry — reaction / danger, and "loved it" (pink = love) */
-  --color-berry: #ff7a90;
-  --color-berry-deep: #c4304f;
-  --color-berry-soft: #ffe3e8;
+  /* Berry: reaction / danger only, and "loved it" */
+  --color-berry: #c73a52;
+  --color-berry-deep: #a92a43;
+  --color-berry-soft: #fbdde2;
 
-  /* Lilac — allergens, first taste */
-  --color-lilac: #c9b6ff;
-  --color-lilac-deep: #5b3fc4;
-  --color-lilac-soft: #eee7ff;
+  /* Lilac: first taste / allergen accents */
+  --color-lilac: #b9a6e8;
+  --color-lilac-deep: #55399e;
+  --color-lilac-soft: #ece5fa;
 
-  /* Hairlines */
-  --color-line: #f0e2d2;
-  --color-line-strong: #e2cfb8;
+  /* Plum: the evening placemat (dinner), allergen hero */
+  --color-plum: #46325f;
+  --color-plum-deep: #2f2042;
+  --color-plum-soft: #e6def0;
+
+  /* Hairlines: ink at low alpha, never beige-on-beige */
+  --color-line: rgba(42, 29, 23, 0.09);
+  --color-line-strong: rgba(42, 29, 23, 0.18);
 
   /* Fonts */
-  --font-display: var(--font-baloo), ui-rounded, system-ui, sans-serif;
-  --font-body: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-rounded, system-ui, sans-serif;
+  --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 
   /* Radii */
-  --radius-card: 28px;
+  --radius-card: 24px;
   --radius-sheet: 32px;
-  --radius-input: 18px;
+  --radius-input: 16px;
 
-  /* Shadows */
-  --shadow-card: 0 6px 0 rgba(63, 46, 39, 0.05), 0 12px 28px rgba(63, 46, 39, 0.06);
-  --shadow-sticker: 0 2px 0 rgba(63, 46, 39, 0.08);
-  --shadow-pop: 0 4px 0 var(--pop-under, rgba(63, 46, 39, 0.18));
+  /* Shadows: soft, layered, ink-tinted. No offset "3D" edges. */
+  --shadow-card: 0 0 0 1px rgba(42, 29, 23, 0.06), 0 1px 2px rgba(42, 29, 23, 0.05), 0 8px 24px -8px rgba(42, 29, 23, 0.12);
+  --shadow-float: 0 0 0 1px rgba(42, 29, 23, 0.05), 0 18px 40px -12px rgba(42, 29, 23, 0.28);
+  --shadow-plate: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 22px -10px rgba(42, 29, 23, 0.35), 0 2px 4px rgba(42, 29, 23, 0.08);
+  --shadow-sticker: 0 1px 2px rgba(42, 29, 23, 0.1);
+  --shadow-pop: 0 1px 2px rgba(42, 29, 23, 0.12), 0 6px 14px -6px var(--pop-under, rgba(42, 29, 23, 0.3));
 
   /* Easings */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -76,9 +90,9 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   /* Motion */
-  --animate-pop: pop-in 260ms var(--ease-spring) both;
-  --animate-pop-in: pop-in 260ms var(--ease-spring) both;
-  --animate-rise: rise 300ms var(--ease-spring) both;
+  --animate-pop: pop-in 240ms var(--ease-out) both;
+  --animate-pop-in: pop-in 240ms var(--ease-out) both;
+  --animate-rise: rise 320ms var(--ease-out) both;
   --animate-stamp: stamp 360ms var(--ease-spring) both;
   --animate-pip-bob: pip-bob 3s ease-in-out infinite;
   --animate-float: float 5s ease-in-out infinite;
@@ -95,6 +109,10 @@
   from { transform: scale(0.95) translateY(6px); opacity: 0; }
   to { transform: scale(1) translateY(0); opacity: 1; }
 }
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes rise {
   from { transform: translateY(14px) scale(0.98); opacity: 0; }
   to { transform: translateY(0) scale(1); opacity: 1; }
@@ -104,10 +122,9 @@
   50% { transform: translateY(-3px); }
 }
 @keyframes stamp {
-  0% { transform: scale(1.9) rotate(-10deg); opacity: 0; }
-  55% { transform: scale(0.9) rotate(3deg); opacity: 1; }
-  78% { transform: scale(1.06) rotate(-1deg); opacity: 1; }
-  100% { transform: scale(1) rotate(0); opacity: 1; }
+  0% { transform: scale(1.35); opacity: 0; }
+  60% { transform: scale(0.94); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }
 @keyframes float {
   0%, 100% { transform: translateY(0) rotate(-1deg); }
@@ -178,16 +195,37 @@ html {
 }
 
 body {
-  background-color: var(--color-cream);
+  background-color: var(--color-oat);
   color: var(--color-cocoa);
   font-family: var(--font-body);
-  /* faint dot grid, 6% cocoa */
-  background-image: radial-gradient(rgba(63, 46, 39, 0.06) 1.3px, transparent 1.3px);
-  background-size: 18px 18px;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  /* paper grain: a whisper of fractal noise, no dot grid */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .11 0 0 0 0 .09 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 
 .font-display {
   font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+
+/* Small uppercase label above titles. */
+.kicker {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The ink "stove" room (cook mode, dark heroes). */
+.theme-ink {
+  background-color: var(--color-ink);
+  color: #f7efe4;
 }
 
 .nums {
@@ -196,8 +234,8 @@ body {
 
 /* keyboard focus — 3px peach ring */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid var(--color-peach);
-  outline-offset: 2px;
+  outline: 2.5px solid var(--color-peach);
+  outline-offset: 3px;
   border-radius: 12px;
 }
 
@@ -249,7 +287,7 @@ body {
 /* ---------- staggered entrances (Today timeline, chat messages, card grids) ---------- */
 
 .stagger > * {
-  animation: rise 420ms var(--ease-spring) both;
+  animation: rise 420ms var(--ease-out) both;
 }
 .stagger > *:nth-child(1) { animation-delay: 30ms; }
 .stagger > *:nth-child(2) { animation-delay: 80ms; }

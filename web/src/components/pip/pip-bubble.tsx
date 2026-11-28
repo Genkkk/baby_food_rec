@@ -33,7 +33,7 @@ export interface PipBubbleProps {
 
 export function PipBubble({
   mood = "happy",
-  size = 56,
+  size = 44,
   tone = "paper",
   className = "",
   children,
@@ -45,21 +45,18 @@ export function PipBubble({
       <Pip mood={mood} size={size} className="shrink-0" />
       <div
         className={
-          "relative min-w-0 flex-1 rounded-card border-2 border-line px-4 py-3 shadow-card " + TONE_BG[tone]
+          "relative min-w-0 flex-1 rounded-[20px] rounded-tl-md px-4 py-3 " +
+          TONE_BG[tone] +
+          (tone === "paper" ? " shadow-card" : "")
         }
       >
-        {/* tail pointing at Pip */}
-        <span
-          aria-hidden
-          className="absolute -left-[9px] top-[26%] h-3.5 w-3.5 rotate-45 border-b-2 border-l-2 border-line bg-inherit"
-        />
-        {children ? <div className="text-[14px] leading-relaxed text-cocoa">{children}</div> : null}
+        {children ? <div className="text-[15px] leading-relaxed text-cocoa">{children}</div> : null}
         {actionLabel && onAction ? (
           <div className="mt-2 flex justify-end">
             <button
               type="button"
               onClick={onAction}
-              className="btn-edge-primary min-h-9 rounded-full bg-peach px-3.5 font-display text-[13px] font-bold text-white shadow-pop transition-[transform,box-shadow,background-color] duration-150 ease-out hover:bg-peach-deep active:translate-y-[4px] active:shadow-none"
+              className="min-h-10 rounded-full bg-ink px-4 font-display text-[13px] font-bold text-cream transition-[transform,background-color] duration-150 ease-out hover:bg-ink-2 active:scale-[0.97]"
             >
               {actionLabel}
             </button>

@@ -6,7 +6,7 @@ export function Logo({ compact = false, className = "" }: { compact?: boolean; c
     return (
       <span
         className={
-          "inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-butter bg-butter-soft " + className
+          "inline-flex h-10 w-10 items-center justify-center rounded-full bg-butter " + className
         }
       >
         <Pip mood="happy" size={30} />
@@ -14,10 +14,12 @@ export function Logo({ compact = false, className = "" }: { compact?: boolean; c
     );
   }
   return (
-    <span className={"inline-flex items-center gap-1.5 " + className}>
-      <Pip mood="wave" size={34} />
-      <span className="font-display text-[22px] font-extrabold tracking-tight text-cocoa">
-        Tiny<span className="text-peach-deep">Table</span>
+    <span className={"inline-flex items-center gap-2 " + className}>
+      <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-butter">
+        <Pip mood="wave" size={28} />
+      </span>
+      <span className="font-display text-[21px] font-extrabold tracking-[-0.03em] text-cocoa">
+        tiny<span className="text-peach">table</span>
       </span>
     </span>
   );

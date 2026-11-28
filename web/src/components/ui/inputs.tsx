@@ -13,7 +13,7 @@ export function TextInput({ label, hint, error, className = "", id, ...rest }: T
   return (
     <div className="w-full">
       {label ? (
-        <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-bold text-cocoa-soft">
+        <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-semibold text-cocoa-soft">
           {label}
         </label>
       ) : null}
@@ -21,8 +21,8 @@ export function TextInput({ label, hint, error, className = "", id, ...rest }: T
         id={inputId}
         aria-invalid={error ? true : undefined}
         className={
-          "h-11 w-full rounded-input border-2 border-line bg-paper px-4 text-[15px] text-cocoa placeholder:text-cocoa-faint focus:border-peach focus:outline-none " +
-          (error ? " border-berry " : "") +
+          "h-12 w-full rounded-input bg-paper px-4 text-[16px] text-cocoa ring-1 ring-line-strong focus:ring-2 focus:ring-peach placeholder:text-cocoa-faint focus:outline-none " +
+          (error ? " ring-2 ring-berry " : "") +
           className
         }
         {...rest}
@@ -47,14 +47,14 @@ export function Select({ label, className = "", id, children, ...rest }: SelectP
   return (
     <div className="w-full">
       {label ? (
-        <label htmlFor={selectId} className="mb-1.5 block text-[13px] font-bold text-cocoa-soft">
+        <label htmlFor={selectId} className="mb-1.5 block text-[13px] font-semibold text-cocoa-soft">
           {label}
         </label>
       ) : null}
       <select
         id={selectId}
         className={
-          "h-11 w-full appearance-none rounded-input border-2 border-line bg-paper px-4 text-[15px] text-cocoa focus:border-peach focus:outline-none " +
+          "h-12 w-full appearance-none rounded-input bg-paper px-4 text-[16px] text-cocoa ring-1 ring-line-strong focus:ring-2 focus:ring-peach focus:outline-none " +
           className
         }
         {...rest}

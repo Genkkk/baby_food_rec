@@ -1,9 +1,14 @@
-/** UI primitives — buttons with a Duolingo-style 3D edge in the colour's own darker shade. */
+/**
+ * UI primitives — v4 "Kitchen Table" buttons: solid pills, no 3D edge.
+ * The press is a quick scale (feedback), never a translate (no fake depth).
+ */
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "mint" | "berry" | "lilac";
-type Size = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "ink" | "secondary" | "ghost" | "mint" | "berry" | "lilac";
+type Variant = ButtonVariant;
+export type ButtonSize = "sm" | "md" | "lg";
+type Size = ButtonSize;
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -12,24 +17,25 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   full?: boolean;
 }
 
-const VARIANT: Record<Variant, string> = {
-  primary:
-    "btn-edge-primary bg-peach text-white shadow-pop hover:bg-peach-deep active:translate-y-[4px] active:shadow-none",
-  secondary:
-    "btn-edge-secondary bg-paper text-cocoa border-2 border-line-strong shadow-pop hover:border-peach active:translate-y-[4px] active:shadow-none",
-  ghost: "bg-transparent text-cocoa-soft hover:bg-cream-deep hover:text-cocoa active:scale-[0.97]",
-  mint: "btn-edge-mint bg-mint text-cocoa shadow-pop hover:brightness-95 active:translate-y-[4px] active:shadow-none",
-  berry:
-    "btn-edge-berry bg-berry text-white shadow-pop hover:bg-berry-deep active:translate-y-[4px] active:shadow-none",
-  lilac:
-    "btn-edge-lilac bg-lilac text-cocoa shadow-pop hover:brightness-95 active:translate-y-[4px] active:shadow-none",
+/** Shared with ButtonLink so a link and a button never drift apart. */
+export const BUTTON_VARIANT: Record<Variant, string> = {
+  primary: "bg-peach text-white shadow-pop [--pop-under:rgba(163,58,20,0.45)] hover:bg-peach-deep",
+  ink: "bg-ink text-cream shadow-pop hover:bg-ink-2",
+  secondary: "bg-paper text-cocoa ring-1 ring-line-strong hover:ring-cocoa/30 hover:bg-white",
+  ghost: "bg-transparent text-cocoa-soft hover:bg-cocoa/[0.06] hover:text-cocoa",
+  mint: "bg-mint-soft text-mint-deep hover:bg-mint/50",
+  berry: "bg-berry text-white shadow-pop [--pop-under:rgba(169,42,67,0.45)] hover:bg-berry-deep",
+  lilac: "bg-lilac-soft text-lilac-deep hover:bg-lilac/50",
 };
 
-const SIZE: Record<Size, string> = {
-  sm: "h-9 px-3.5 text-[13px] gap-1.5",
-  md: "h-11 px-4 text-[15px] gap-2",
-  lg: "h-13 px-6 text-[17px] gap-2",
+export const BUTTON_SIZE: Record<Size, string> = {
+  sm: "h-9 px-4 text-[13px] gap-1.5",
+  md: "h-11 px-5 text-[15px] gap-2",
+  lg: "h-14 px-7 text-[17px] gap-2",
 };
+
+export const BUTTON_BASE =
+  "inline-flex select-none items-center justify-center whitespace-nowrap rounded-full font-display font-bold tracking-[-0.01em] transition-[transform,background-color,box-shadow,color] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45";
 
 export function Button({
   variant = "primary",
@@ -45,10 +51,11 @@ export function Button({
     <button
       type={type}
       className={
-        "inline-flex select-none items-center justify-center rounded-full font-display font-bold tracking-tight transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out disabled:pointer-events-none disabled:opacity-50 " +
-        VARIANT[variant] +
+        BUTTON_BASE +
         " " +
-        SIZE[size] +
+        BUTTON_VARIANT[variant] +
+        " " +
+        BUTTON_SIZE[size] +
         (full ? " w-full" : "") +
         (className ? " " + className : "")
       }
@@ -67,12 +74,13 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const ICON_TONE: Record<Variant, string> = {
-  primary: "bg-peach-soft text-peach-deep hover:bg-peach hover:text-white",
-  secondary: "bg-paper text-cocoa border-2 border-line hover:border-line-strong",
-  ghost: "bg-transparent text-cocoa-soft hover:bg-cream-deep hover:text-cocoa",
-  mint: "bg-mint-soft text-mint-deep hover:bg-mint hover:text-white",
+  primary: "bg-peach text-white hover:bg-peach-deep",
+  ink: "bg-ink text-cream hover:bg-ink-2",
+  secondary: "bg-paper text-cocoa ring-1 ring-line hover:ring-line-strong",
+  ghost: "bg-transparent text-cocoa-soft hover:bg-cocoa/[0.06] hover:text-cocoa",
+  mint: "bg-mint-soft text-mint-deep hover:bg-mint/50",
   berry: "bg-berry-soft text-berry-deep hover:bg-berry hover:text-white",
-  lilac: "bg-lilac-soft text-lilac-deep hover:bg-lilac hover:text-white",
+  lilac: "bg-lilac-soft text-lilac-deep hover:bg-lilac/50",
 };
 
 export function IconButton({ label, tone = "secondary", size = 44, className = "", children, ...rest }: IconButtonProps) {
@@ -83,7 +91,7 @@ export function IconButton({ label, tone = "secondary", size = 44, className = "
       title={label}
       style={{ width: size, height: size }}
       className={
-        "inline-flex items-center justify-center rounded-full transition-[transform,background-color,color] duration-150 ease-out active:scale-90 " +
+        "inline-flex shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-150 ease-out active:scale-90 " +
         ICON_TONE[tone] +
         (className ? " " + className : "")
       }

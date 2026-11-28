@@ -1,9 +1,11 @@
-export { Button, IconButton, type ButtonProps } from "./button";
+export { Button, IconButton, type ButtonProps, type ButtonVariant } from "./button";
 export { ButtonLink } from "./button-link";
 export { Card, CardTitle, type CardProps } from "./card";
 export { Chip, Sticker, type ChipTone } from "./chip";
 export { Sheet, type SheetProps } from "./sheet";
 export { TextInput, Select } from "./inputs";
 export { Segmented, Toggle, ProgressBar } from "./controls";
-export { SectionTitle, EmptyState, Stack, Row } from "./layout";
+export { SectionTitle, PageTitle, Kicker, Group, EmptyState, Stack, Row } from "./layout";
+export { Plate, type PlateTone } from "./plate";
+export { Ring, type RingSegment } from "./ring";
 export { Confetti } from "./confetti";
