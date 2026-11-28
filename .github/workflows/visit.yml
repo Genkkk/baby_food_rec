@@ -1,0 +1,30 @@
+# Visit production in a headless browser so Vercel Web Analytics gets real
+# page views (run after enabling Analytics or anytime you want fresh data):
+#   gh workflow run visit.yml -R Genkkk/baby_food_rec
+name: visit
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Production URL to visit"
+        required: false
+        default: "https://tinytable-josephwq24-2020s-projects.vercel.app"
+
+permissions:
+  contents: read
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: node scripts/visit.mjs "${{ inputs.url }}"
+        working-directory: web
