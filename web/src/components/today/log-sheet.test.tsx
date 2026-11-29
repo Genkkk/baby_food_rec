@@ -4,6 +4,10 @@ import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EMERGENCY_COPY, LogSheet, type LogSheetProps } from "@/components/today/log-sheet";
 import { AppStateProvider, useApp } from "@/lib/app-state";
+import { RECIPES } from "@/data/recipes";
+import { foodsInRecipe } from "@/lib/domain/tracking";
+
+const RECIPE_ID = RECIPES[0].id;
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
@@ -29,7 +33,7 @@ function renderSheet(props?: Partial<LogSheetProps>) {
   return render(
     <AppStateProvider>
       <Probe />
-      <LogSheet open slot="lunch" date="2026-11-24" recipeId="sweet-potato-puree" presetAmount="loved" onClose={vi.fn()} {...props} />
+      <LogSheet open slot="lunch" date="2026-11-24" recipeId={RECIPE_ID} presetAmount="loved" onClose={vi.fn()} {...props} />
     </AppStateProvider>,
   );
 }
@@ -50,8 +54,8 @@ describe("LogSheet", () => {
     expect(logMealSpy).toHaveBeenCalledWith({
       date: "2026-11-24",
       mealSlot: "lunch",
-      recipeId: "sweet-potato-puree",
-      foodIds: ["sweet-potato", "olive-oil"],
+      recipeId: RECIPE_ID,
+      foodIds: foodsInRecipe(RECIPE_ID, []),
       amount: "some",
       reaction: false,
       reactionNote: undefined,

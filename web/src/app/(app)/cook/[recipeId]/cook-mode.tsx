@@ -25,7 +25,6 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge, Button, ButtonLink, Callout, Dish, EmptyState, Ring, cn } from "@/components/ds";
 import { SafetyChip } from "@/components/safety/safety-chip";
-import { SourceBadge, type SourceKey } from "@/components/source-badge";
 import { LogSheet } from "@/components/today/log-sheet";
 import { foodIndex } from "@/data/foods";
 import { RECIPES } from "@/data/recipes";
@@ -35,6 +34,7 @@ import { ageInMonths } from "@/lib/domain/stages";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { SLOT_ORDER, TEXTURE_LABELS, type MealSlot } from "@/lib/domain/types";
 import { amountIn } from "@/components/recipes/amount";
+import { ingredientLine, isStorageTip, recipeSource, timeStated } from "@/components/recipes/recipe-source";
 import { track } from "@/lib/track";
 
 type ScreenWakeLock = { release: () => Promise<void> };
@@ -116,20 +116,6 @@ function mmss(seconds: number): string {
   return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
 
-const SOURCE_KEYS: SourceKey[] = ["AAP", "NHS", "FDA", "WHO", "LEAP", "USDA"];
-
-/** Source badges named inside an engine string, rendered next to it verbatim. */
-function badgesFor(text: string) {
-  const found = SOURCE_KEYS.filter((k) => new RegExp("\\b" + k + "\\b").test(text));
-  return found.length > 0 ? (
-    <span className="ml-1.5 inline-flex gap-1 align-middle">
-      {found.map((k) => (
-        <SourceBadge key={k} source={k} />
-      ))}
-    </span>
-  ) : null;
-}
-
 type Phase = "prep" | "cook" | "serve";
 const PHASES: { id: Phase; label: string }[] = [
   { id: "prep", label: "Prep" },
@@ -139,7 +125,8 @@ const PHASES: { id: Phase; label: string }[] = [
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-const STORAGE_TIP = /fridge|refrigerat|freez|store|shelf|reheat|keeps? |hours?|days?/i;
+/** Age-only blocks are a calm "not yet", not a hazard. */
+const AGE_CODES = new Set(["food_under_min_age", "recipe_age_out_of_range"]);
 
 export function CookMode() {
   const params = useParams<{ recipeId: string }>();
@@ -273,7 +260,9 @@ export function CookMode() {
   const units = app.state.profile?.units ?? "us";
   const servings = recipe.servingsPerBatch ?? 1;
   const totalMin = recipe.prepMin + recipe.cookMin;
-  const storageTips = (recipe.tips ?? []).filter((t) => STORAGE_TIP.test(t));
+  const storageTips = (recipe.tips ?? []).filter(isStorageTip);
+  const source = recipeSource(recipe);
+  const hasTime = timeStated(recipe);
   const servingTips = (recipe.tips ?? []).filter((t) => !storageTips.includes(t));
   const readyCount = recipe.ingredients.filter((i) => checked.has(i.foodId)).length;
   const allReady = readyCount === recipe.ingredients.length;
@@ -381,8 +370,9 @@ export function CookMode() {
                     You&rsquo;ll need
                   </h2>
                   <p className="t-callout tabular mt-0.5 text-white/70">
-                    Then {recipe.steps.length} {recipe.steps.length === 1 ? "step" : "steps"}, about {totalMin} min. Makes{" "}
-                    {servings} {servings === 1 ? "serving" : "servings"}.
+                    Then {recipe.steps.length} {recipe.steps.length === 1 ? "step" : "steps"}
+                    {hasTime ? ", about " + totalMin + " min" : ""}.
+                    {recipe.servingsPerBatch ? " Makes " + servings + (servings === 1 ? " serving." : " servings.") : ""}
                   </p>
                   {verdict ? <SafetyChip verdict={verdict} className="mt-2 inline-block" /> : null}
                 </div>
@@ -394,7 +384,6 @@ export function CookMode() {
                     {verdict.messages.map((m) => (
                       <li key={m} className="text-fg">
                         {m}
-                        {badgesFor(m)}
                       </li>
                     ))}
                   </ul>
@@ -410,7 +399,7 @@ export function CookMode() {
                         type="button"
                         role="checkbox"
                         aria-checked={on}
-                        aria-label={(food?.name ?? ing.foodId) + ", " + amountIn(ing, units)}
+                        aria-label={ingredientLine(ing, food?.name) + ", " + amountIn(ing, units)}
                         onClick={() => toggleIngredient(ing.foodId)}
                         className={cn(
                           "flex min-h-16 w-full items-center gap-3 rounded-panel px-3 py-2 text-left transition-colors duration-150 active:scale-[0.99]",
@@ -420,7 +409,7 @@ export function CookMode() {
                         <Dish foodId={ing.foodId} size={48} halo={false} className={on ? "opacity-60" : ""} />
                         <span className="min-w-0 flex-1">
                           <span className={cn("block text-[17px] font-semibold leading-snug", on ? "text-white/75 line-through decoration-2" : "text-white")}>
-                            {food?.name ?? ing.foodId}
+                            {ingredientLine(ing, food?.name)}
                           </span>
                           <span className="tabular block text-[14px] text-white/70">{amountIn(ing, units)}</span>
                         </span>
@@ -428,7 +417,7 @@ export function CookMode() {
                           aria-hidden
                           className={cn(
                             "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-150",
-                            on ? "bg-brand-soft text-brand-fg" : "ring-2 ring-inset ring-white/35",
+                            on ? "bg-ok-soft text-ok-fg" : "ring-2 ring-inset ring-white/35",
                           )}
                         >
                           {on ? <CheckIcon size={16} weight="bold" /> : null}
@@ -474,13 +463,13 @@ export function CookMode() {
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.25}
                   onDragEnd={onSwipe}
-                  className="flex flex-1 touch-pan-y flex-col"
+                  className="mt-3 flex flex-1 touch-pan-y flex-col rounded-modal bg-white/[0.07] p-5 ring-1 ring-inset ring-white/10 md:p-7"
                 >
                   <p
-                    className="tabular mt-4 flex items-baseline gap-3 font-heading font-semibold leading-none"
+                    className="tabular flex items-baseline gap-3 font-heading font-semibold leading-none"
                     aria-label={"Step " + (currentStep + 1) + " of " + recipe.steps.length}
                   >
-                    <span aria-hidden className="text-[112px] tracking-[-0.04em] text-white">
+                    <span aria-hidden className="text-[96px] tracking-[-0.04em] text-white">
                       {two(currentStep + 1)}
                     </span>
                     <span aria-hidden className="text-[24px] text-white/75">
@@ -488,18 +477,18 @@ export function CookMode() {
                     </span>
                   </p>
 
-                  <p className="mt-5 text-[26px] font-medium leading-[1.35] text-white" aria-live="polite">
+                  <p className="mt-4 text-[26px] font-medium leading-[1.35] text-white md:text-[30px]" aria-live="polite">
                     {step}
                   </p>
 
                   {stepMins != null ? (
-                    <div className="mt-8 flex items-center gap-5">
+                    <div className="mt-auto flex items-center gap-5 pt-8">
                       <Ring
                         size={128}
                         stroke={9}
                         value={running || doneHere ? secondsLeft / Math.max(1, timerTotal) : 1}
                         trackClass="text-white/15"
-                        barClass={doneHere ? "text-white" : "text-brand-soft"}
+                        barClass={doneHere ? "text-ok-soft" : "text-brand-soft"}
                         label={running ? "Timer: " + mmss(secondsLeft) + " left" : doneHere ? "Timer done" : stepMins + " minute timer"}
                       >
                         <span className="tabular font-heading text-[26px] font-semibold leading-none text-white">
@@ -517,7 +506,7 @@ export function CookMode() {
                             </Button>
                           </>
                         ) : doneHere ? (
-                          <p className="font-heading text-[22px] font-semibold text-brand-soft" role="status">
+                          <p className="font-heading text-[22px] font-semibold text-ok-soft" role="status">
                             Timer done
                           </p>
                         ) : (
@@ -534,7 +523,7 @@ export function CookMode() {
                     </div>
                   ) : null}
 
-                  <p className="t-footnote mt-auto pt-8 text-white/75 max-md:hidden">Use the arrow keys to move between steps.</p>
+                  <p className="t-footnote pt-6 text-white/75 max-md:hidden">Swipe or use the arrow keys to move between steps.</p>
                 </motion.div>
             </section>
           ) : null}
@@ -546,7 +535,6 @@ export function CookMode() {
               </h2>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Badge tone="neutral">{TEXTURE_LABELS[recipe.texture]}</Badge>
-                <Badge tone="neutral">Stage {recipe.stage}</Badge>
                 {verdict ? <SafetyChip verdict={verdict} /> : null}
               </div>
 
@@ -557,16 +545,14 @@ export function CookMode() {
                   <Callout tone="safe">Screened for your baby&rsquo;s age, allergens and choking rules.</Callout>
                 ) : (
                   <>
-                    {verdict.messages.map((m) => (
-                      <Callout key={m} tone="danger">
+                    {verdict.messages.map((m, i) => (
+                      <Callout key={m} tone={AGE_CODES.has(verdict.codes[i] ?? "") ? "info" : "danger"}>
                         <span className="text-fg">{m}</span>
-                        {badgesFor(m)}
                       </Callout>
                     ))}
                     {verdict.warnings.map((m) => (
                       <Callout key={m} tone="warn">
                         <span className="text-fg">{m}</span>
-                        {badgesFor(m)}
                       </Callout>
                     ))}
                   </>
@@ -574,10 +560,26 @@ export function CookMode() {
               </div>
 
               {servingTips.length > 0 ? <TipList title="Serving tips" tips={servingTips} /> : null}
-              {storageTips.length > 0 ? <TipList title="Storage" tips={storageTips} /> : null}
+              {storageTips.length > 0 ? (
+                <Callout tone="warn" title="Storing it safely" className="mt-7">
+                  <ul className="space-y-1">
+                    {storageTips.map((t) => (
+                      <li key={t} className="text-fg">
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </Callout>
+              ) : null}
 
-              {recipe.sourceNote ? (
-                <p className="t-footnote mt-6 border-t border-white/15 pt-4 text-white/70">{recipe.sourceNote}</p>
+              {source ? (
+                <p className="t-footnote mt-6 border-t border-white/15 pt-4 text-white/75">
+                  Recipe from{" "}
+                  <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-2">
+                    {source.publisher}
+                  </a>
+                  .
+                </p>
               ) : null}
             </section>
           ) : null}

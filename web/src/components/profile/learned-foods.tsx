@@ -1,12 +1,13 @@
 "use client";
 
 /**
- * Me: "Learned from your logs". Liked and disliked foods as removable rows of food
- * chips, editable in place. Removing acts immediately and offers Undo in a
+ * Settings: "Learned from your logs". Foods loved in the logs as removable
+ * chips; hidden until there is something to show. Refusals live in the
+ * "Foods to skip" editor. Removing acts immediately and offers Undo in a
  * toast (undo over confirm).
  */
 
-import { HeartIcon, ThumbsDownIcon, XIcon } from "@phosphor-icons/react";
+import { HeartIcon, XIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Dish, useToast } from "@/components/ds";
 import { foodIndex } from "@/data/foods";
@@ -62,36 +63,26 @@ export function LearnedFoodsCard() {
   const toast = useToast();
   const profile = state.profile;
 
-  if (!profile) return null;
+  // Hidden until the logs have taught us something (no empty states in Settings).
+  if (!profile || profile.likedFoodIds.length === 0) return null;
 
-  const remove = (kind: "likedFoodIds" | "dislikedFoodIds", id: string) => {
-    const before = profile[kind];
-    updateProfile({ [kind]: before.filter((x) => x !== id) });
-    track("learned_removed", { kind: kind === "likedFoodIds" ? "like" : "dislike" });
+  const remove = (id: string) => {
+    const before = profile.likedFoodIds;
+    updateProfile({ likedFoodIds: before.filter((x) => x !== id) });
+    track("learned_removed", { kind: "like" });
     toast.show({
       message: foodName(id) + " removed",
-      action: { label: "Undo", onClick: () => updateProfile({ [kind]: before }) },
+      action: { label: "Undo", onClick: () => updateProfile({ likedFoodIds: before }) },
     });
   };
 
   return (
     <GroupSection
       title="Learned from your logs"
-      footer="Loved twice becomes a favorite, refused twice gets a rest from plans. Remove anything that looks wrong."
+      footer="Foods loved twice show up more often. Foods refused twice rest for a while and appear under Foods to skip."
     >
-      <Block icon={<HeartIcon size={16} weight="fill" className="text-brand" aria-hidden />} title="Loves">
-        <FoodChips
-          ids={profile.likedFoodIds}
-          onRemove={(id) => remove("likedFoodIds", id)}
-          empty="Nothing yet. Favorites show up after a few logged meals."
-        />
-      </Block>
-      <Block icon={<ThumbsDownIcon size={16} weight="fill" className="text-fg-subtle" aria-hidden />} title="Not a fan of">
-        <FoodChips
-          ids={profile.dislikedFoodIds}
-          onRemove={(id) => remove("dislikedFoodIds", id)}
-          empty="Nothing resting right now."
-        />
+      <Block icon={<HeartIcon size={16} weight="fill" className="text-ok" aria-hidden />} title="Loves">
+        <FoodChips ids={profile.likedFoodIds} onRemove={remove} empty="" />
       </Block>
     </GroupSection>
   );

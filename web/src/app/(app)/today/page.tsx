@@ -16,7 +16,7 @@
 
 "use client";
 
-import { BowlFoodIcon, CalendarDotsIcon, CheckCircleIcon, CloudWarningIcon, PrinterIcon } from "@phosphor-icons/react";
+import { BowlFoodIcon, CheckCircleIcon, CloudWarningIcon, PrinterIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NudgeRail } from "@/components/agent/nudge-rail";
 import { PackNote } from "@/components/daycare/pack-note";
@@ -29,6 +29,7 @@ import {
   List,
   Panel,
   SectionHeader,
+  Sheet,
   Skeleton,
   useToast,
 } from "@/components/ds";
@@ -43,7 +44,6 @@ import { LogSheet } from "@/components/today/log-sheet";
 import { MealCard } from "@/components/today/meal-card";
 import { shortAllergen } from "@/components/today/meal-facts";
 import { PraiseCard } from "@/components/today/praise-card";
-import { SummaryStrip } from "@/components/today/summary-strip";
 import { TodayHeader } from "@/components/today/today-header";
 import { EVENING_HOUR, TomorrowCard } from "@/components/today/tomorrow-card";
 import { RECIPES } from "@/data/recipes";
@@ -172,6 +172,7 @@ export default function TodayPage() {
   const { startObserving } = useAllergenActions();
   const [logSheet, setLogSheet] = useState<LogSheetState>({ open: false, slot: "lunch" });
   /** The meal in the hero: picked by the parent, or the one just logged (so it doesn't jump away under her thumb). */
+  const [moreOpen, setMoreOpen] = useState(false);
   const [focus, setFocus] = useState<{ slot: MealSlot; by: "user" | "log" } | null>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const generatedFor = useRef<string | null>(null);
@@ -295,10 +296,14 @@ export default function TodayPage() {
   };
 
   const handleSwap = async (slot: MealSlot) => {
+    const before = state.plan?.date === today ? state.plan.meals[slot] ?? null : null;
     const pick = await planner.swap(slot);
     if (pick) {
       track("meal_swapped", { slot });
-      toast.show({ message: `${slotLabel(slot)} is now ${recipeName(pick.recipeId) || "another safe pick"}` });
+      toast.show({
+        message: "Swapped",
+        action: before ? { label: "Undo", onClick: () => app.swapMealInPlan(slot, before) } : undefined,
+      });
     } else {
       toast.show({ message: `No other safe recipe for ${slotLabel(slot).toLowerCase()} right now. Keeping this one.` });
     }
@@ -377,6 +382,7 @@ export default function TodayPage() {
           if (nextSlot) bringToHero(nextSlot);
         }}
         extra={variant === "hero" && recipe ? <PackNote slot={slot} recipe={recipe} date={today} onSwap={() => void handleSwap(slot)} /> : undefined}
+        onMore={variant === "hero" ? () => setMoreOpen(true) : undefined}
       />
     );
   };
@@ -384,7 +390,7 @@ export default function TodayPage() {
   return (
     <div>
       <style>{PRINT_CSS}</style>
-      <TodayHeader subtitle={plan ? <SummaryStrip plan={plan} /> : undefined} />
+      <TodayHeader />
 
       {plan ? (
         <div className="no-print -mx-1">
@@ -408,123 +414,128 @@ export default function TodayPage() {
         </div>
       ) : null}
 
-      {/* ---- the hero ---- */}
-      <section aria-label="Up next" className="mt-4">
-        {generating ? (
-          <TableSkeleton label="Setting today's table" />
-        ) : heroSlot ? (
-          <div ref={heroRef} id={"meal-" + heroSlot} key={heroSlot} className="scroll-mt-20 animate-enter">
-            {renderMeal(heroSlot, "hero")}
-          </div>
-        ) : dayDone ? (
-          <div ref={heroRef} className="no-print space-y-3">
-            <PraiseCard />
-            <TomorrowCard />
-            {new Date().getHours() < EVENING_HOUR ? (
-              <Panel tone="sunken" className="flex items-center gap-3">
-              <CheckCircleIcon size={24} weight="fill" aria-hidden className="shrink-0 text-brand" />
-              <p className="t-callout text-fg">
-                All four meals logged today.{" "}
-                <span className="text-fg-muted">Tomorrow&apos;s table appears here this evening.</span>
-              </p>
-              </Panel>
-            ) : null}
-          </div>
-        ) : !plan ? (
-          <DegradedState
-            icon={<CloudWarningIcon size={28} weight="duotone" aria-hidden />}
-            title="Couldn't set today's table"
-            body={planner.error ?? "Something went wrong while picking meals. Your profile and logs are safe on this phone."}
-            primary={
-              <Button loading={planner.loading} onClick={() => void generateToday()}>
-                Try again
-              </Button>
-            }
-            secondary={
-              <ButtonLink href="/explore" variant="secondary">
-                Browse recipes
-              </ButtonLink>
-            }
-          />
-        ) : null}
-      </section>
-
-      {/* ---- one tip ---- */}
-      {!generating ? (
-        <div className="no-print mt-5">
-          <NudgeRail
-            fallback={plan?.summary ? plan.summary : null}
-            onLog={(slot, amount) => (amount ? logSlot(slot, amount) : openSheet(slot))}
-            onSwap={(slot) => void handleSwap(slot)}
-          />
-        </div>
-      ) : null}
-
-      {/* ---- the rest of the day ---- */}
-      {plan && !generating ? (
-        <section className="mt-8" aria-labelledby="rest-of-day">
-          <SectionHeader id="rest-of-day" title={dayDone ? "Today's meals" : "Also today"} />
-          <List>
-            {restSlots.map((slot) => (
-              <li key={slot} id={"meal-" + slot} className="scroll-mt-20">
-                {renderMeal(slot, "row")}
-                {plan.meals[slot] && recipesById.get(plan.meals[slot]!.recipeId) ? (
-                  // Daycare lunch note (TT-10): a sibling of the row button, never nested in it.
-                  <div className="-mt-1 px-4 pb-3 pl-[80px] empty:hidden">
-                    <PackNote
-                      slot={slot}
-                      recipe={recipesById.get(plan.meals[slot]!.recipeId)!}
-                      date={today}
-                      onSwap={() => void handleSwap(slot)}
-                    />
-                  </div>
+      {/* Phone: one column. Desktop: hero and log on the left; tip and the rest of the day on the right. */}
+      <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
+        <div className="min-w-0">
+          {/* ---- the hero ---- */}
+          <section aria-label="Up next">
+            {generating ? (
+              <TableSkeleton label="Setting today's table" />
+            ) : heroSlot ? (
+              <div ref={heroRef} id={"meal-" + heroSlot} key={heroSlot} className="scroll-mt-20 animate-enter">
+                {renderMeal(heroSlot, "hero")}
+              </div>
+            ) : dayDone ? (
+              <div ref={heroRef} className="no-print space-y-3">
+                <PraiseCard />
+                <TomorrowCard />
+                {new Date().getHours() < EVENING_HOUR ? (
+                  <Panel tone="sunken" className="flex items-center gap-3">
+                  <CheckCircleIcon size={24} weight="fill" aria-hidden className="shrink-0 text-ok" />
+                  <p className="t-callout text-fg">
+                    All four meals logged today.{" "}
+                    <span className="text-fg-muted">Tomorrow&apos;s table appears here this evening.</span>
+                  </p>
+                  </Panel>
                 ) : null}
-              </li>
-            ))}
-          </List>
-        </section>
+              </div>
+            ) : !plan ? (
+              <DegradedState
+                icon={<CloudWarningIcon size={28} weight="duotone" aria-hidden />}
+                title="Couldn't set today's table"
+                body={planner.error ?? "Something went wrong while picking meals. Your profile and logs are safe on this phone."}
+                primary={
+                  <Button loading={planner.loading} onClick={() => void generateToday()}>
+                    Try again
+                  </Button>
+                }
+                secondary={
+                  <ButtonLink href="/explore" variant="secondary">
+                    Browse recipes
+                  </ButtonLink>
+                }
+              />
+            ) : null}
+          </section>
+
+        </div>
+        <div className="min-w-0 lg:sticky lg:top-8">
+          {/* ---- one tip ---- */}
+          {!generating ? (
+            <div className="no-print mt-5 lg:mt-0">
+              <NudgeRail
+                fallback={plan?.summary ? plan.summary : null}
+                onLog={(slot, amount) => (amount ? logSlot(slot, amount) : openSheet(slot))}
+                onSwap={(slot) => void handleSwap(slot)}
+              />
+            </div>
+          ) : null}
+
+          {/* ---- the rest of the day ---- */}
+          {plan && !generating ? (
+            <section className="mt-8 lg:mt-6" aria-labelledby="rest-of-day">
+              <SectionHeader id="rest-of-day" title={dayDone ? "Today's meals" : "Also today"} />
+              <List>
+                {restSlots.map((slot) => (
+                  <li key={slot} id={"meal-" + slot} className="scroll-mt-20">
+                    {renderMeal(slot, "row")}
+                    {plan.meals[slot] && recipesById.get(plan.meals[slot]!.recipeId) ? (
+                      // Daycare lunch note (TT-10): a sibling of the row button, never nested in it.
+                      <div className="-mt-1 px-4 pb-3 pl-[80px] empty:hidden">
+                        <PackNote
+                          slot={slot}
+                          recipe={recipesById.get(plan.meals[slot]!.recipeId)!}
+                          date={today}
+                          onSwap={() => void handleSwap(slot)}
+                        />
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </List>
+            </section>
+          ) : null}
+
+          {/* Quieter moments live below the meals: the table comes first. */}
+          <div className="no-print mt-10 space-y-3 empty:hidden lg:mt-6">
+            {dayDone ? null : <PraiseCard />}
+            {dayDone ? null : <TomorrowCard />}
+            <WelcomeBackMount />
+            <HealthMoments />
+            <InstallCard />
+          </div>
+        </div>
+      </div>
+
+      {plan ? (
+        <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More for today">
+          <div className="grid gap-2">
+            <ShareButton
+              title={`Today's table for ${profile.name || "baby"}`}
+              days={[plan]}
+              babyName={profile.name || "baby"}
+              date={today}
+              profileUnits={profile.units}
+              label="Share today's meals"
+              size="lg"
+              className="w-full [&>button]:w-full"
+            />
+            <Button
+              variant="secondary"
+              size="lg"
+              block
+              icon={<PrinterIcon size={20} aria-hidden />}
+              onClick={() => {
+                track("print", { screen: "today" });
+                setMoreOpen(false);
+                window.setTimeout(() => window.print(), 250);
+              }}
+            >
+              Print today
+            </Button>
+          </div>
+        </Sheet>
       ) : null}
-
-      {/* Three equal tools: one row, equal widths on phones. */}
-      <div className="no-print mt-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
-        <ButtonLink href="/week" variant="secondary" className="w-full sm:w-auto" icon={<CalendarDotsIcon size={18} aria-hidden />}>
-          Week
-        </ButtonLink>
-        {plan ? (
-          <ShareButton
-            title={`Today's table for ${profile.name || "baby"}`}
-            days={[plan]}
-            babyName={profile.name || "baby"}
-            date={today}
-            profileUnits={profile.units}
-            label="Share"
-            size="md"
-            className="w-full sm:w-auto [&>button]:w-full"
-          />
-        ) : null}
-        {plan ? (
-          <Button
-            variant="secondary"
-            className="w-full sm:w-auto"
-            icon={<PrinterIcon size={18} aria-hidden />}
-            onClick={() => {
-              track("print", { screen: "today" });
-              window.print();
-            }}
-          >
-            Print
-          </Button>
-        ) : null}
-      </div>
-
-      {/* Quieter moments live below the meals: the table comes first. */}
-      <div className="no-print mt-10 space-y-3 empty:hidden">
-        {dayDone ? null : <PraiseCard />}
-        {dayDone ? null : <TomorrowCard />}
-        <WelcomeBackMount />
-        <HealthMoments />
-        <InstallCard />
-      </div>
 
       <LogSheet
         open={logSheet.open}

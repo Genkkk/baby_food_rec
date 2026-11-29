@@ -3,7 +3,7 @@
 import { ShuffleIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
-import { Badge, Dish, IconButton, Skeleton, cn } from "@/components/ds";
+import { Badge, Button, Dish, Skeleton, cn } from "@/components/ds";
 import { shortAllergen } from "@/components/today/meal-facts";
 import { RECIPES } from "@/data/recipes";
 import { SLOT_ORDER, TEXTURE_LABELS, type MealSlot } from "@/lib/domain/types";
@@ -33,8 +33,8 @@ const listCls = "divide-y divide-hairline overflow-hidden rounded-panel bg-surfa
 
 /**
  * One day's four meals as an inset list: Dish thumbnail, slot and time, the
- * recipe (tap opens cook mode for that date), and a Swap button on the right
- * edge where the thumb rests. Days being planned show shape-matched
+ * recipe (tap opens cook mode for that date), and a labelled "Swap" button on
+ * the right edge where the thumb rests (Undo lives in the toast). Days being planned show shape-matched
  * skeletons; locked Pro days are drawn by ProDayPreview.
  */
 export function DayMeals({
@@ -99,7 +99,7 @@ export function DayMeals({
         const swapping = swappingSlot === slot;
         const total = recipe.prepMin + recipe.cookMin;
         return (
-          <li key={slot} className="flex items-center gap-1 pr-2">
+          <li key={slot} className="flex items-center gap-1 pr-3">
             <Link
               href={"/cook/" + recipe.id + "?slot=" + slot + "&date=" + day.date}
               className="group flex min-h-[76px] min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-1 transition-colors duration-150 hover:bg-fg/[0.03] active:bg-fg/[0.06]"
@@ -112,21 +112,25 @@ export function DayMeals({
                 <span className="t-body-strong mt-0.5 line-clamp-2 text-fg">{recipe.name}</span>
                 <span className="t-footnote tabular mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-fg-subtle">
                   <span>
-                    {total} min · {TEXTURE_LABELS[recipe.texture]}
+                    {recipe.timeNotStated ? "" : total + " min · "}
+                    {TEXTURE_LABELS[recipe.texture]}
                   </span>
                   {pick.introducesAllergen ? <Badge tone="info">First {shortAllergen(pick.introducesAllergen)}</Badge> : null}
                 </span>
               </span>
             </Link>
-            <IconButton
-              label={"Swap " + slotLabel(slot).toLowerCase() + " on " + dayName}
+            <Button
+              variant="plain"
+              size="sm"
+              aria-label={"Swap " + slotLabel(slot).toLowerCase() + " on " + dayName}
               onClick={() => onSwap(slot)}
               disabled={swappingSlot !== null}
-              aria-busy={swapping || undefined}
-              className="text-fg-muted"
+              loading={swapping}
+              icon={<ShuffleIcon size={16} weight="bold" aria-hidden />}
+              className="shrink-0 text-fg-muted"
             >
-              <ShuffleIcon size={20} weight="bold" aria-hidden className={swapping ? "motion-safe:animate-spin" : undefined} />
-            </IconButton>
+              Swap
+            </Button>
           </li>
         );
       })}

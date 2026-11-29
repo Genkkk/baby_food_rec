@@ -2,6 +2,7 @@ import { awaitingVerdict, maintenanceDue } from "./allergens";
 import { RECIPES } from "@/data/recipes";
 import { foodIndex } from "@/data/foods";
 import { localIsoDate, slotWindowStatus, weekSummary } from "./tracking";
+import { NOT_SHOPPED } from "./tomorrow";
 import {
   ALLERGEN_LABELS,
   SLOT_ORDER,
@@ -94,7 +95,7 @@ export function buildNudges(input: NudgeInput): Nudge[] {
         body: "Start small, early in the day, and watch closely. Log how it went afterward.",
         actions: [
           { label: "How did it go?", kind: "log", slot },
-          { label: "Open cook mode", kind: "link", href: "/cook/" + pick.recipeId + "?slot=" + slot },
+          { label: "Start cooking", kind: "link", href: "/cook/" + pick.recipeId + "?slot=" + slot },
         ],
       });
       break;
@@ -116,7 +117,7 @@ export function buildNudges(input: NudgeInput): Nudge[] {
         title: due.charAt(0).toUpperCase() + due.slice(1) + "time!",
         body: name + " is on the table. Log how it went when you're done.",
         actions: [
-          { label: "Open cook mode", kind: "link", href: "/cook/" + pick.recipeId + "?slot=" + due },
+          { label: "Start cooking", kind: "link", href: "/cook/" + pick.recipeId + "?slot=" + due },
           { label: "Log: loved it", kind: "log", slot: due, amount: "loved" },
         ],
       });
@@ -131,7 +132,7 @@ export function buildNudges(input: NudgeInput): Nudge[] {
       const pick = plan.meals[slot]!;
       const recipe = RECIPES.find((r) => r.id === pick.recipeId);
       if (recipe) {
-        const missing = recipe.ingredients.filter((i) => !pantryFoodIds.includes(i.foodId));
+        const missing = recipe.ingredients.filter((i) => !pantryFoodIds.includes(i.foodId) && !NOT_SHOPPED.has(i.foodId));
         if (missing.length > 0 && missing.length <= 2) {
           const names = missing.map((m) => foodIndex().get(m.foodId)?.name.split(/[,(]/)[0].trim() ?? m.foodId);
           nudges.push({

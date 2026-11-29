@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppStateProvider } from "@/lib/app-state";
 import { recipeName } from "@/lib/format";
+import { RECIPES } from "@/data/recipes";
 import { track } from "@/lib/track";
 import {
   buildScheduleMessage,
@@ -38,13 +39,21 @@ const STATE_KEY = "tinytable.state.v2";
 const today = localIsoDate(new Date());
 const yesterday = localIsoDate(new Date(Date.now() - 86_400_000));
 
+// Recipe ids come from the generated library, so the fixture survives library rebuilds.
+const pick = (slot: "breakfast" | "lunch" | "snack" | "dinner", skip: string[] = []) =>
+  (RECIPES.find((r) => r.mealSlots.includes(slot) && !skip.includes(r.id)) ?? RECIPES[0]).id;
+const BREAKFAST = pick("breakfast");
+const LUNCH = pick("lunch", [BREAKFAST]);
+const SNACK = pick("snack", [BREAKFAST, LUNCH]);
+const DINNER = pick("dinner", [BREAKFAST, LUNCH, SNACK]);
+
 const plan: DayPlan = {
   date: today,
   meals: {
-    breakfast: { recipeId: "peanut-oatmeal", reason: "", safetyNotes: [], introducesAllergen: null },
-    lunch: { recipeId: "cod-pea-leek-puree", reason: "", safetyNotes: [], introducesAllergen: null },
-    snack: { recipeId: "blueberry-yogurt-bowl", reason: "", safetyNotes: [], introducesAllergen: null },
-    dinner: { recipeId: "sweet-potato-puree", reason: "", safetyNotes: [], introducesAllergen: null },
+    breakfast: { recipeId: BREAKFAST, reason: "", safetyNotes: [], introducesAllergen: null },
+    lunch: { recipeId: LUNCH, reason: "", safetyNotes: [], introducesAllergen: null },
+    snack: { recipeId: SNACK, reason: "", safetyNotes: [], introducesAllergen: null },
+    dinner: { recipeId: DINNER, reason: "", safetyNotes: [], introducesAllergen: null },
   },
   summary: "",
   stageId: 2,
@@ -184,10 +193,10 @@ describe("pwa helpers", () => {
 
   it("names the plan's meals and lists their recipe + cook pages", () => {
     const names = planMealNames(plan);
-    expect(names.lunch).toBe(recipeName("cod-pea-leek-puree"));
+    expect(names.lunch).toBe(recipeName(LUNCH));
     expect(Object.keys(names).sort()).toEqual(["breakfast", "dinner", "lunch", "snack"]);
-    expect(planPageUrls(plan)).toContain("/cook/cod-pea-leek-puree");
-    expect(planPageUrls(plan)).toContain("/recipes/peanut-oatmeal");
+    expect(planPageUrls(plan)).toContain("/cook/" + LUNCH);
+    expect(planPageUrls(plan)).toContain("/recipes/" + BREAKFAST);
     expect(planPageUrls(null)).toEqual([]);
   });
 });
@@ -196,14 +205,15 @@ describe("scheduleMealtimeReminders", () => {
   it("hands the schedule to the service worker once the browser allows notifications", async () => {
     const postMessage = mockServiceWorker();
     mockNotifications("granted");
-    writeTodayDoc({ date: today, meals: { lunch: recipeName("cod-pea-leek-puree") } });
+    writeTodayDoc({ date: today, meals: { lunch: recipeName(LUNCH) } });
     const ok = await scheduleMealtimeReminders({ breakfast: false, lunch: true, dinner: false });
     expect(ok).toBe(true);
     expect(postMessage).toHaveBeenCalledTimes(1);
     const msg = postMessage.mock.calls[0][0] as ReturnType<typeof buildScheduleMessage>;
     expect(msg.type).toBe("schedule");
     expect(msg.slots).toEqual({ breakfast: false, lunch: true, dinner: false });
-    expect(msg.texts.lunch?.body).toBe(recipeName("cod-pea-leek-puree") + " is on the table.");
+    expect(msg.texts.lunch?.body).toBe(reminderText("lunch", recipeName(LUNCH)).body);
+    expect(msg.texts.lunch?.body).toContain(recipeName(LUNCH));
   });
 
   it("is an honest no-op without permission (nothing is posted)", async () => {
@@ -222,7 +232,7 @@ describe("PwaRegister", () => {
         <PwaRegister />
       </AppStateProvider>,
     );
-    await waitFor(() => expect(JSON.parse(window.localStorage.getItem(TODAY_KEY) ?? "{}").meals?.lunch).toBe(recipeName("cod-pea-leek-puree")));
+    await waitFor(() => expect(JSON.parse(window.localStorage.getItem(TODAY_KEY) ?? "{}").meals?.lunch).toBe(recipeName(LUNCH)));
   });
 
   it("mirrors no meals when the saved plan is from another day", async () => {
@@ -304,7 +314,7 @@ describe("ReminderSettings", () => {
     const schedule = postMessage.mock.calls.map((c) => c[0] as { type: string }).find((m) => m.type === "schedule");
     expect(schedule).toBeTruthy();
     // The toggle shows what today's nudge will name.
-    expect(screen.getByText("Today: " + recipeName("cod-pea-leek-puree"))).toBeInTheDocument();
+    expect(screen.getByText("Today: " + recipeName(LUNCH))).toBeInTheDocument();
   });
 
   it("keeps the toggle off and says so when the browser blocks notifications", async () => {

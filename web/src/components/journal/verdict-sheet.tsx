@@ -5,7 +5,7 @@ import { useApp } from "@/lib/app-state";
 import { ALLERGEN_LABELS, type AllergenGroup } from "@/lib/domain/types";
 import { formatDateShort } from "@/lib/format";
 import { Button, Callout, Sheet, useToast } from "@/components/ds";
-import { SourceLine } from "@/components/source-badge";
+import { CheckedAgainst } from "@/components/safety/checked-against";
 import { ReactionNotice } from "./reaction-notice";
 import { useAllergenActions } from "./use-allergen-actions";
 
@@ -102,7 +102,7 @@ export function VerdictSheet({
           <Callout tone="safe" title="Once cleared">
             Keep serving {lower} 2 to 3 times a week. Regular exposure is what keeps tolerance, not a one-off taste.
           </Callout>
-          <SourceLine sources={["AAP", "LEAP"]}>Early, regular introduction of allergens is the current guidance.</SourceLine>
+          <CheckedAgainst sources={["AAP", "LEAP"]} />
         </div>
       ) : shown ? (
         <ReactionNotice

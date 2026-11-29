@@ -1,8 +1,9 @@
-import { CheckCircleIcon, ClockIcon, CookingPotIcon, SnowflakeIcon } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircleIcon, ClockIcon, CookingPotIcon } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
 import { Dish } from "@/components/ds/dish";
 import { cn } from "@/components/ds/cn";
 import { RECIPES } from "@/data/recipes";
+import { statedMinutes } from "@/lib/domain/recipe-time";
 import { MEAL_SLOT_LABELS, SLOT_ORDER, type MealSlot } from "@/lib/domain/types";
 
 /**
@@ -11,16 +12,27 @@ import { MEAL_SLOT_LABELS, SLOT_ORDER, type MealSlot } from "@/lib/domain/types"
  * the product, so it is one labelled image with nothing focusable inside.
  */
 
-const DAY: Record<MealSlot, { recipeId: string; state: "logged" | "next" | "later" }> = {
-  breakfast: { recipeId: "blueberry-yogurt-bowl", state: "logged" },
-  lunch: { recipeId: "lentil-veggie-dahl", state: "next" },
-  snack: { recipeId: "avocado-banana-smash", state: "later" },
-  dinner: { recipeId: "salmon-sweet-potato-blw", state: "later" },
+/** Preferred plates for the picture; any id missing from the recipe data falls back to a real recipe for that slot. */
+const PREFERRED: Record<MealSlot, string> = {
+  breakfast: "blueberry-porridge",
+  lunch: "autumn-lentil-soup",
+  snack: "fruity-sticks-banana",
+  dinner: "simple-baked-salmon",
 };
 
-function recipe(id: string) {
-  const r = RECIPES.find((x) => x.id === id);
-  return { name: r?.name ?? "", minutes: (r?.prepMin ?? 0) + (r?.cookMin ?? 0) };
+const STATE: Record<MealSlot, "logged" | "next" | "later"> = { breakfast: "logged", lunch: "next", snack: "later", dinner: "later" };
+
+/** A 9-month-old's day from the live recipe data (used by the hero and "how it works"). */
+export function previewDay(): Record<MealSlot, { recipeId: string; name: string; minutes: number | null; ironRich: boolean }> {
+  const used = new Set<string>();
+  const out = {} as Record<MealSlot, { recipeId: string; name: string; minutes: number | null; ironRich: boolean }>;
+  for (const slot of SLOT_ORDER) {
+    const fits = (r: (typeof RECIPES)[number]) => r.mealSlots.includes(slot) && r.minAgeMonths <= 9 && r.maxAgeMonths >= 9 && !used.has(r.id);
+    const r = RECIPES.find((x) => x.id === PREFERRED[slot] && fits(x)) ?? RECIPES.find(fits) ?? RECIPES[0];
+    used.add(r.id);
+    out[slot] = { recipeId: r.id, name: r.name, minutes: statedMinutes(r), ironRich: r.tags.includes("iron-rich") };
+  }
+  return out;
 }
 
 function enter(delayMs: number): { className: string; style: CSSProperties } {
@@ -28,8 +40,9 @@ function enter(delayMs: number): { className: string; style: CSSProperties } {
 }
 
 export function TodayPreview({ className }: { className?: string }) {
-  const next = recipe(DAY.lunch.recipeId);
-  const later = (["snack", "dinner"] as const).map((slot) => ({ slot, ...recipe(DAY[slot].recipeId) }));
+  const day = previewDay();
+  const next = day.lunch;
+  const later = (["snack", "dinner"] as const).map((slot) => ({ slot, ...day[slot] }));
   const a = enter(60);
   const b = enter(160);
   const c = enter(260);
@@ -48,7 +61,7 @@ export function TodayPreview({ className }: { className?: string }) {
         {/* the day at a glance */}
         <ol className="mt-4 grid grid-cols-4 gap-1.5">
           {SLOT_ORDER.map((slot) => {
-            const s = DAY[slot].state;
+            const s = STATE[slot];
             return (
               <li
                 key={slot}
@@ -58,8 +71,8 @@ export function TodayPreview({ className }: { className?: string }) {
                 )}
               >
                 <span className={cn("t-caption", s === "next" ? "text-fg-inverse" : "text-fg-muted")}>{MEAL_SLOT_LABELS[slot]}</span>
-                <span className={cn("flex items-center gap-1 text-[11px] font-semibold", s === "next" ? "text-fg-inverse/80" : "text-fg-subtle")}>
-                  {s === "logged" ? <CheckCircleIcon size={13} weight="fill" className="text-brand" /> : null}
+                <span className={cn("flex items-center gap-1 text-[11px] font-semibold", s === "next" ? "text-fg-inverse" : "text-fg-subtle")}>
+                  {s === "logged" ? <CheckCircleIcon size={13} weight="fill" className="text-ok" /> : null}
                   {s === "logged" ? "Logged" : s === "next" ? "Up next" : "Later"}
                 </span>
               </li>
@@ -70,22 +83,20 @@ export function TodayPreview({ className }: { className?: string }) {
         {/* up next: the one hero */}
         <div className={cn("mt-3 rounded-panel bg-lunch-soft p-4", b.className)} style={b.style}>
           <div className="flex items-start gap-4">
-            <Dish recipeId={DAY.lunch.recipeId} size={96} halo={false} />
+            <Dish recipeId={next.recipeId} size={96} halo={false} />
             <div className="min-w-0 flex-1 pt-1">
               <p className="t-caption text-lunch">Lunch · up next</p>
               <p className="t-headline mt-1 text-fg">{next.name}</p>
-              <p className="t-footnote mt-1 text-fg-muted">Plant iron with vitamin C from squash, for better absorption.</p>
+              <p className="t-footnote mt-1 text-fg-muted">{next.ironRich ? "Iron-rich, and suited to 9 months." : "Suited to 9 months."}</p>
             </div>
           </div>
           <div className="t-footnote mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-fg-muted">
-            <span className="tabular inline-flex items-center gap-1">
-              <ClockIcon size={15} />
-              {next.minutes} min
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <SnowflakeIcon size={15} />
-              Freezes well
-            </span>
+            {next.minutes !== null ? (
+              <span className="tabular inline-flex items-center gap-1">
+                <ClockIcon size={15} />
+                {next.minutes} min
+              </span>
+            ) : null}
           </div>
           <span className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-surface text-[15px] font-semibold text-brand-fg">
             <CookingPotIcon size={18} weight="bold" />
@@ -107,12 +118,12 @@ export function TodayPreview({ className }: { className?: string }) {
         <ul className={cn("mt-3 divide-y divide-hairline", c.className)} style={c.style}>
           {later.map((m) => (
             <li key={m.slot} className="flex items-center gap-3 py-2.5">
-              <Dish recipeId={DAY[m.slot].recipeId} size={44} tone={m.slot} />
+              <Dish recipeId={m.recipeId} size={44} tone={m.slot} />
               <span className="min-w-0 flex-1">
                 <span className="t-callout line-clamp-2 font-semibold leading-snug text-fg">{m.name}</span>
                 <span className="t-caption block text-fg-subtle">{MEAL_SLOT_LABELS[m.slot]}</span>
               </span>
-              <span className="tabular t-caption text-fg-subtle">{m.minutes} min</span>
+              {m.minutes !== null ? <span className="tabular t-caption text-fg-subtle">{m.minutes} min</span> : null}
             </li>
           ))}
         </ul>
@@ -126,7 +137,7 @@ export function TodayPreview({ className }: { className?: string }) {
         )}
         style={t.style}
       >
-        <CheckCircleIcon size={18} weight="fill" className="text-brand-soft" />
+        <CheckCircleIcon size={18} weight="fill" className="text-ok-soft" />
         <span className="text-[13px] font-semibold">Breakfast logged: loved it</span>
         <span className="text-[13px] font-semibold text-brand-soft">Undo</span>
       </div>

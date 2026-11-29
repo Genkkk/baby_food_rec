@@ -83,22 +83,23 @@ describe("CookMode", () => {
     expect(box).toHaveAttribute("aria-checked", "false");
     fireEvent.click(box);
     expect(box).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("button", { name: /prep\s*1\/2/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /prep\s*1\/1/i })).toBeInTheDocument();
   });
 
   it("walks the steps one per view with buttons and arrow keys", () => {
+    nav.id = "african-stew"; // 6 steps
     mount();
     fireEvent.click(screen.getByRole("button", { name: /start cooking/i }));
-    expect(stepLabel()).toBe("Step 1 of 4");
+    expect(stepLabel()).toBe("Step 1 of 6");
     expect(screen.getByRole("button", { name: "Previous step" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /next step/i }));
-    expect(stepLabel()).toBe("Step 2 of 4");
+    expect(stepLabel()).toBe("Step 2 of 6");
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(stepLabel()).toBe("Step 3 of 4");
+    expect(stepLabel()).toBe("Step 3 of 6");
     fireEvent.keyDown(window, { key: "ArrowLeft" });
-    expect(stepLabel()).toBe("Step 2 of 4");
-    fireEvent.click(screen.getByRole("button", { name: "Go to step 4" }));
-    expect(stepLabel()).toBe("Step 4 of 4");
+    expect(stepLabel()).toBe("Step 2 of 6");
+    fireEvent.click(screen.getByRole("button", { name: "Go to step 6" }));
+    expect(stepLabel()).toBe("Step 6 of 6");
     expect(screen.getByRole("button", { name: /serve it/i })).toBeInTheDocument();
   });
 
@@ -108,17 +109,17 @@ describe("CookMode", () => {
     vi.setSystemTime(NOW);
     mount();
     fireEvent.click(screen.getByRole("button", { name: /start cooking/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Go to step 3" })); // "Blend 1–2 min"
-    fireEvent.click(screen.getByRole("button", { name: "Start 2 minute timer" }));
+    // Step 1: "…microwave … for 5 to 8 minutes"
+    fireEvent.click(screen.getByRole("button", { name: "Start 8 minute timer" }));
     expect(screen.getByText("Timer running")).toBeInTheDocument();
     for (let i = 0; i < 3; i++) {
       act(() => {
         vi.advanceTimersByTime(1000);
       });
     }
-    expect(screen.getByRole("img", { name: "Timer: 01:57 left" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Timer: 07:57 left" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Stop timer" }));
-    expect(screen.getByRole("button", { name: "Start 2 minute timer" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start 8 minute timer" })).toBeInTheDocument();
   });
 
   it("serves with the safety check and opens the log for the right slot and date", () => {
@@ -126,15 +127,17 @@ describe("CookMode", () => {
     fireEvent.click(screen.getByRole("button", { name: /^serve$/i }));
     expect(screen.getByRole("heading", { name: "Serve it safe" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Safety check" })).toHaveTextContent(/screened for your baby/i);
+    expect(screen.getByText("Storing it safely")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /university of illinois/i })).toHaveAttribute("href", expect.stringContaining("illinois.edu"));
     fireEvent.click(screen.getByRole("button", { name: /all done\. how did it go/i }));
     expect(screen.getByTestId("log-sheet")).toHaveTextContent("dinner|2026-11-24|sweet-potato-puree");
   });
 
   it("warns before cooking and speaks the verdict verbatim when the recipe is blocked", () => {
-    nav.id = "salmon-pasta-toddler";
+    nav.id = "ham-flatbread";
     mount();
     expect(screen.getByRole("alert")).toHaveTextContent(/check before you cook/i);
-    expect(screen.getByRole("alert")).toHaveTextContent("your baby is 8 months");
+    expect(screen.getByRole("alert")).toHaveTextContent("Added salt isn't used in the first year");
   });
 
   it("counts cook_started on entering the steps and cook_finished at the end, once each", () => {

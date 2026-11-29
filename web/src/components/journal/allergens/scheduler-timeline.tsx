@@ -42,10 +42,10 @@ export function SchedulerTimeline({
           {d.introduce ? (
             <span className="t-body-strong text-fg">New: {label(d.introduce)}</span>
           ) : (
-            <span className="t-callout text-fg-muted">{hasPending ? "Watch day" : "No new group"}</span>
+            <span className="t-callout text-fg-muted">{hasPending ? "Keep watching" : "No new group"}</span>
           )}
           {d.maintenance.map((g, i) => (
-            <Badge key={g + i} tone="brand">
+            <Badge key={g + i} tone="ok">
               Keep: {label(g).toLowerCase()}
             </Badge>
           ))}

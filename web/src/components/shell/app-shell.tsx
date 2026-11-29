@@ -41,7 +41,7 @@ export const NAV: NavItem[] = [
 ];
 
 /** Routes whose content benefits from a wider column on desktop. */
-const WIDE = ["/explore", "/week", "/journal", "/allergens", "/pantry"];
+const WIDE = ["/today", "/explore", "/week", "/journal", "/allergens", "/pantry"];
 
 function isActive(item: NavItem, pathname: string) {
   return item.match.some((m) => pathname === m || pathname.startsWith(m + "/"));

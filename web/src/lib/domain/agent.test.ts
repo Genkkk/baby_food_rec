@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generatePlan, swapSlot, ALL_MEAL_SLOTS, type AgentInput } from "./agent";
+import { generatePlan, swapSlot, ALL_MEAL_SLOTS, nutFreeDaycareDay, type AgentInput } from "./agent";
 import { checkRecipe } from "./safety";
 import type { AllergenExposure, BabyProfile, Food, PlanHistoryEntry, Recipe } from "./types";
 
@@ -44,6 +44,7 @@ const r = (over: Partial<Recipe> & Pick<Recipe, "id" | "name" | "ingredients">):
   steps: [],
   nutritionPerServing: {},
   tags: [],
+  source: { publisher: "Test fixture", title: "Test", url: "https://example.test", accessed: "2026-11-29" },
   ...over,
 });
 
@@ -296,5 +297,45 @@ describe("rules + random planner", () => {
   it("older baby (14m) still gets plans from the fixture pool", () => {
     const { plan } = generatePlan(input({ profile: profile({ birthDate: "2025-09-10" }) }), deps);
     expect(Object.values(plan.meals).filter(Boolean).length).toBeGreaterThan(0);
+  });
+});
+
+describe("nut-free daycare (TT-10)", () => {
+  // 2026-11-20 is a Friday (weekday 5).
+  const nutLunch = r({ id: "pb-lunch", name: "Peanut lunch", ingredients: [{ foodId: "peanut", amountUs: "1", amountMetric: "1" }], mealSlots: ["lunch"] });
+  const world = { recipes: [...RECIPES, nutLunch], foods: FOODS };
+  const cleared = [{ group: "peanut" as const, firstTriedDate: "2026-11-01", status: "cleared" as const }];
+
+  it("knows which dates are nut-free daycare days", () => {
+    expect(nutFreeDaycareDay("2026-11-20", { days: [5], nutFree: true })).toBe(true);
+    expect(nutFreeDaycareDay("2026-11-21", { days: [5], nutFree: true })).toBe(false);
+    expect(nutFreeDaycareDay("2026-11-20", { days: [5], nutFree: false })).toBe(false);
+    expect(nutFreeDaycareDay("2026-11-20", null)).toBe(false);
+  });
+
+  it("never puts peanut or tree nuts in lunch on a nut-free daycare day", () => {
+    for (const v of [0, 0.3, 0.6, 0.999]) {
+      const { plan } = generatePlan(input({ slotFocus: "lunch", exposures: cleared, daycare: { days: [5], nutFree: true }, random: () => v }), world);
+      expect(plan.meals.lunch).not.toBeNull();
+      expect(plan.meals.lunch!.recipeId).not.toBe("pb-lunch");
+    }
+  });
+
+  it("leaves other days, other slots and non-nut-free daycare alone", () => {
+    const pick = (daycare: AgentInput["daycare"], date = "2026-11-20") =>
+      generatePlan(input({ date, slotFocus: "lunch", exposures: cleared, daycare, random: () => 0.999 }), world).plan.meals.lunch!.recipeId;
+    expect(pick({ days: [5], nutFree: false })).toBe("pb-lunch"); // last candidate
+    expect(pick({ days: [1], nutFree: true })).toBe("pb-lunch"); // Friday is not a daycare day
+    expect(pick(null)).toBe("pb-lunch");
+    // Breakfast on a daycare day may still be the peanut oatmeal.
+    const bf = generatePlan(input({ slotFocus: "breakfast", daycare: { days: [5], nutFree: true }, random: () => 0 }), world).plan.meals.breakfast!;
+    expect(bf.recipeId).toBe("r1");
+  });
+
+  it("says so when the rule empties lunch", () => {
+    const onlyNuts = { recipes: [nutLunch], foods: FOODS };
+    const { plan } = generatePlan(input({ slotFocus: "lunch", exposures: cleared, daycare: { days: [5], nutFree: true } }), onlyNuts);
+    expect(plan.meals.lunch).toBeNull();
+    expect(plan.slotNotes?.lunch).toMatch(/Peanut and tree nuts stay off daycare-day lunches/);
   });
 });

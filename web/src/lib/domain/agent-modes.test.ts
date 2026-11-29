@@ -44,6 +44,7 @@ const r = (over: Partial<Recipe> & Pick<Recipe, "id" | "name" | "ingredients" | 
   steps: [],
   nutritionPerServing: {},
   tags: [],
+  source: { publisher: "Test fixture", title: "Test", url: "https://example.test", accessed: "2026-11-29" },
   ...over,
 });
 

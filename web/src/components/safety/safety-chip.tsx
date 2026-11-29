@@ -1,28 +1,39 @@
-import { Badge } from "@/components/ds/controls";
+import { Badge, type BadgeTone } from "@/components/ds/controls";
 import type { SafetyVerdict } from "@/lib/domain/types";
 
 /**
- * The personal verdict chip: Safe / Heads-up / Not yet, rendered from the
- * engine's verdict, never reworded. Hover shows the full messages.
+ * The personal verdict chip, derived from the engine's verdict (never
+ * reworded: the full messages are on hover and in the Callouts beside it).
+ *  - blocked by the avoid list  → danger "On your avoid list"
+ *  - blocked otherwise          → info  "Not yet" (a normal "later", not a hazard)
+ *  - a warning                  → warn, named specifically ("Has egg", "Rice-based")
+ *  - clear                      → ok    "Safe for your baby"
  */
-export function SafetyChip({ verdict, className = "" }: { verdict: SafetyVerdict; size?: "sm" | "md"; className?: string }) {
+export function verdictChip(verdict: SafetyVerdict): { label: string; tone: BadgeTone; title: string } {
   if (verdict.blocked) {
-    return (
-      <span title={verdict.messages.join(" ")} className={className}>
-        <Badge tone="danger">{verdict.codes.some((c) => c === "allergen_match") ? "On your avoid list" : "Not yet"}</Badge>
-      </span>
-    );
+    const avoided = verdict.codes.some((c) => c === "allergen_match");
+    return { label: avoided ? "On your avoid list" : "Not yet", tone: avoided ? "danger" : "info", title: verdict.messages.join(" ") };
   }
   if (verdict.warnings.length > 0) {
-    return (
-      <span title={verdict.warnings.join(" ")} className={className}>
-        <Badge tone="warn">Heads-up</Badge>
-      </span>
-    );
+    const w = verdict.warnings[0];
+    const taste = w.match(/^First (.+?) taste/i);
+    const label = taste
+      ? "Has " + taste[1]
+      : /^Rice-based/i.test(w)
+        ? "Rice-based"
+        : /reaction/i.test(w)
+          ? "Logged reaction"
+          : "Check the notes";
+    return { label, tone: "warn", title: verdict.warnings.join(" ") };
   }
+  return { label: "Safe for your baby", tone: "ok", title: "Screened for your baby's age, allergens and choking rules" };
+}
+
+export function SafetyChip({ verdict, className = "" }: { verdict: SafetyVerdict; size?: "sm" | "md"; className?: string }) {
+  const chip = verdictChip(verdict);
   return (
-    <span title="Screened for your baby's age, allergens and choking rules" className={className}>
-      <Badge tone="ok">Safe for your baby</Badge>
+    <span title={chip.title} className={className}>
+      <Badge tone={chip.tone}>{chip.label}</Badge>
     </span>
   );
 }

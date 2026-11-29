@@ -1,33 +1,32 @@
 "use client";
 
 /**
- * /me (spec §5 Me, v6 free + rules-only): inset grouped settings. The baby
- * and siblings in one group (TT-27), food rules and units, cooking time and
- * daycare (TT-26/TT-10), reminders, foods learned from logs (TT-03), the
- * pediatrician summary and allergen order (TT-15), encrypted backup (TT-13),
- * About (free, rules-based, anonymous stats) with "Taking a break?", privacy
- * and reset. The exit survey (TT-25) also opens by itself after a week away.
- * The disclaimer footer lives in the (app) shell, so it is not repeated here.
+ * /me = Settings (v6 simplification plan). Not a tab: reached from the baby
+ * chip (with gear) in the header and sidebar. Order: Baby (profile, siblings,
+ * food rules incl. allergies, allergen order, foods to skip, cooking time,
+ * units; foods learned from logs once there are some) -> Reminders ->
+ * Daycare -> Data (pediatrician summary, backup/restore, data requests,
+ * clear) -> About (about, privacy policy, taking a break). The exit survey
+ * (TT-25) is only offered from About and before clearing data. The
+ * disclaimer footer lives in the (app) shell.
  */
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CoffeeIcon, InfoIcon } from "@phosphor-icons/react";
+import { CoffeeIcon, InfoIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { Button, PageHeader, Sheet, Skeleton } from "@/components/ds";
-import { BackupCard } from "@/components/profile/backup-card";
+import { BACKUP_FOOTER, BackupRows } from "@/components/profile/backup-card";
 import { ChildrenSwitcher } from "@/components/profile/children-switcher";
+import { PediatricianSummaryRow } from "@/components/profile/pediatrician-card";
+import { ClearDataRow, DataRequestsRow } from "@/components/profile/privacy-card";
 import { LearnedFoodsCard } from "@/components/profile/learned-foods";
-import { PediatricianCard } from "@/components/profile/pediatrician-card";
-import { PrivacyCard } from "@/components/profile/privacy-card";
 import { FoodRulesGroup } from "@/components/profile/quick-editors";
 import { GroupSection, SettingsRow } from "@/components/profile/settings-row";
 import { DaycareSettings } from "@/components/daycare/daycare-settings";
-import { TimeBudgetPicker } from "@/components/daycare/time-budget";
 import { ReminderSettings } from "@/components/pwa/reminder-settings";
-import { ExitSurvey, shouldAskExitSurvey } from "@/components/habit/exit-survey";
+import { ExitSurvey } from "@/components/habit/exit-survey";
 import { useApp } from "@/lib/app-state";
-import { localIsoDate } from "@/lib/domain/tracking";
 
 function MeSkeleton() {
   return (
@@ -80,14 +79,11 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
-export default function MePage() {
-  const { hydrated, state, lastSeenAt, lapse } = useApp();
+export default function SettingsPage() {
+  const { hydrated, state } = useApp();
   const router = useRouter();
-  // The automatic exit-survey question shows once per visit, however it's closed.
-  const [surveyDismissed, setSurveyDismissed] = useState(false);
-  const [surveyRequested, setSurveyRequested] = useState(false);
+  const [surveyOpen, setSurveyOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const askExitSurvey = !surveyDismissed && shouldAskExitSurvey(lastSeenAt, localIsoDate(), lapse?.askedAt);
 
   useEffect(() => {
     if (hydrated && !state.profile) router.replace("/onboarding");
@@ -97,23 +93,23 @@ export default function MePage() {
 
   return (
     <div className="flex flex-col pb-8">
-      <PageHeader title="Me" />
+      <PageHeader title="Settings" />
 
+      {/* Baby: profile + siblings, then the food rules that refine the plan. */}
       <ChildrenSwitcher />
-
       <FoodRulesGroup />
-
-      <TimeBudgetPicker />
-
-      <DaycareSettings />
+      <LearnedFoodsCard />
 
       <ReminderSettings />
 
-      <LearnedFoodsCard />
+      <DaycareSettings />
 
-      <PediatricianCard />
-
-      <BackupCard />
+      <GroupSection title="Data" footer={BACKUP_FOOTER}>
+        <PediatricianSummaryRow />
+        <BackupRows />
+        <DataRequestsRow />
+        <ClearDataRow onTakeBreak={() => setSurveyOpen(true)} />
+      </GroupSection>
 
       <GroupSection title="About">
         <SettingsRow
@@ -122,25 +118,19 @@ export default function MePage() {
           hint="Free, rules-based, anonymous stats"
           onClick={() => setAboutOpen(true)}
         />
+        <SettingsRow icon={<LockSimpleIcon size={18} />} label="Privacy policy" href="/privacy" />
         <SettingsRow
           icon={<CoffeeIcon size={18} />}
           label="Taking a break?"
           hint="Tell us what changed, or pause for a while. Nothing is deleted."
-          onClick={() => setSurveyRequested(true)}
+          onClick={() => setSurveyOpen(true)}
         />
       </GroupSection>
 
-      <PrivacyCard />
-
       <AboutSheet open={aboutOpen} onClose={() => setAboutOpen(false)} />
 
-      <ExitSurvey
-        open={askExitSurvey || surveyRequested}
-        onClose={() => {
-          setSurveyDismissed(true);
-          setSurveyRequested(false);
-        }}
-      />
+      {/* Offered only from About and before clearing data; never opens on its own. */}
+      <ExitSurvey open={surveyOpen} onClose={() => setSurveyOpen(false)} />
     </div>
   );
 }

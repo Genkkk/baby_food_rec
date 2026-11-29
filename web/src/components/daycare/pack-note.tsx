@@ -59,7 +59,7 @@ export function PackNote({ slot, recipe, date, onSwap }: PackNoteProps) {
   if (isPackableRecipe(recipe)) {
     return (
       <div className="mt-2">
-        <Badge tone="brand" icon={<BackpackIcon size={13} weight="bold" aria-hidden />} className="h-auto min-h-6 max-w-full whitespace-normal py-0.5 leading-snug">
+        <Badge tone="ok" icon={<BackpackIcon size={13} weight="bold" aria-hidden />} className="h-auto min-h-6 max-w-full whitespace-normal py-0.5 leading-snug">
           Pack for daycare: {recipe.name} travels well
         </Badge>
       </div>

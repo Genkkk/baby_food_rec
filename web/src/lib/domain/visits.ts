@@ -1,6 +1,6 @@
 import { FOODS } from "@/data/foods";
 import { ageInMonths, stageForAge } from "./stages";
-import { foodsInRecipe, isIronRichLog, localIsoDate } from "./tracking";
+import { foodsInRecipe, isIronRichLog, learnable, localIsoDate } from "./tracking";
 import {
   ALLERGEN_GROUPS,
   ALLERGEN_LABELS,
@@ -86,9 +86,9 @@ export interface VisitPrep {
 const label = (g: AllergenGroup) => ALLERGEN_LABELS[g].replace(/\s*\([^)]*\)/, "");
 
 /** Foods a parent would name to a doctor — never a seasoning or a pure oil. */
+/** Same set the learning loop uses: no herbs, oils, water or cooking bases. */
 function worthMentioning(foodId: string): boolean {
-  const f = FOODS.find((x) => x.id === foodId);
-  return f !== undefined && f.category !== "herb_spice" && foodId !== "olive-oil" && foodId !== "avocado-oil";
+  return FOODS.some((x) => x.id === foodId) && learnable(foodId);
 }
 
 /**

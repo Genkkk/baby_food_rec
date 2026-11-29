@@ -6,7 +6,8 @@ import { track } from "@/lib/track";
 
 vi.mock("@/lib/track", () => ({ track: vi.fn(), setTrackDeviceId: vi.fn(), flush: vi.fn() }));
 import { localIsoDate } from "@/lib/domain/tracking";
-import { nextDay } from "@/lib/domain/tomorrow";
+import { missingForPlan, nextDay, prepHints } from "@/lib/domain/tomorrow";
+import { RECIPES } from "@/data/recipes";
 import type { DayPlan } from "@/lib/domain/types";
 
 const KEY = "tinytable.state.v2";
@@ -16,18 +17,27 @@ const today = localIsoDate(new Date());
 const tomorrow = nextDay(today);
 const NOW = new Date(today + "T20:30:00");
 
+// Data-agnostic: the first library recipe for each slot, and the longest cook at dinner.
+const pickFor = (slot: "breakfast" | "lunch" | "snack" | "dinner") =>
+  slot === "dinner"
+    ? [...RECIPES].sort((a, b) => b.prepMin + b.cookMin - (a.prepMin + a.cookMin))[0].id
+    : (RECIPES.find((r) => r.mealSlots.includes(slot)) ?? RECIPES[0]).id;
 const plan: DayPlan = {
   date: today,
   meals: {
-    breakfast: { recipeId: "peanut-oatmeal", reason: "", safetyNotes: [], introducesAllergen: null },
-    lunch: { recipeId: "cod-pea-leek-puree", reason: "", safetyNotes: [], introducesAllergen: null },
-    snack: { recipeId: "blueberry-yogurt-bowl", reason: "", safetyNotes: [], introducesAllergen: null },
-    dinner: { recipeId: "sweet-potato-puree", reason: "", safetyNotes: [], introducesAllergen: null },
+    breakfast: { recipeId: pickFor("breakfast"), reason: "", safetyNotes: [], introducesAllergen: null },
+    lunch: { recipeId: pickFor("lunch"), reason: "", safetyNotes: [], introducesAllergen: null },
+    snack: { recipeId: pickFor("snack"), reason: "", safetyNotes: [], introducesAllergen: null },
+    dinner: { recipeId: pickFor("dinner"), reason: "", safetyNotes: [], introducesAllergen: null },
   },
   summary: "",
   stageId: 2,
 };
 const tomorrowPlan: DayPlan = { ...plan, date: tomorrow };
+// One food is "already in the pantry"; the rest of what tomorrow needs goes on the list.
+const allMissing = missingForPlan(tomorrowPlan, []);
+const PANTRY = allMissing[0].foodId;
+const missing = missingForPlan(tomorrowPlan, [PANTRY]);
 
 function seed(over: Record<string, unknown> = {}) {
   const logs = (["breakfast", "lunch", "snack", "dinner"] as const).map((s) => ({
@@ -37,7 +47,7 @@ function seed(over: Record<string, unknown> = {}) {
     version: 2, deviceId: "t",
     profile: { name: "Milo", birthDate: "2026-02-24", feedingApproach: "mixed", dietStyle: "none", allergenAvoid: [], dislikedFoodIds: [], likedFoodIds: [], units: "us" },
     onboardedAt: today, consentAcceptedAt: today, plan, history: [], logs, exposures: [],
-    savedRecipeIds: [], pantryFoodIds: ["sweet-potato"],
+    savedRecipeIds: [], pantryFoodIds: [PANTRY],
     rejected: null, praise: { dismissedOn: today, earned: [1] },
     tomorrowPlan, shopping: { date: tomorrow, checked: [] },
     ...over,
@@ -60,24 +70,24 @@ describe("TomorrowCard", () => {
     render(<AppStateProvider><TomorrowCard now={NOW} /><Probe /></AppStateProvider>);
     expect(await screen.findByText("Tomorrow's table")).toBeInTheDocument();
     const boxes = screen.getAllByRole("checkbox");
+    expect(boxes).toHaveLength(missing.length);
     const names = boxes.map((b) => b.textContent ?? "");
-    expect(names.some((n) => /cod/i.test(n))).toBe(true); // shopping item
-    expect(names.some((n) => /sweet potato/i.test(n))).toBe(false); // already in the pantry
-    // a long cook becomes a do-tonight hint
-    expect(screen.getByText(/Cook the roasted sweet potato purée tonight/)).toBeInTheDocument();
+    expect(names.some((n) => n.includes(missing[0].name))).toBe(true); // shopping item
+    expect(names.some((n) => n.includes(allMissing[0].name + "for"))).toBe(false); // already in the pantry
+    for (const h of prepHints(tomorrowPlan)) expect(screen.getAllByText(h.text, { exact: false }).length).toBeGreaterThan(0);
   });
 
   it("checks items and 'I've got them all' moves the list into the pantry", async () => {
     seed();
     render(<AppStateProvider><TomorrowCard now={NOW} /><Probe /></AppStateProvider>);
-    const cod = await screen.findByRole("checkbox", { name: /Cod/ });
-    fireEvent.click(cod);
-    await waitFor(() => expect(screen.getByTestId("probe").textContent).toContain('"checked":["cod"]'));
+    const first = await screen.findByRole("checkbox", { name: new RegExp(missing[0].name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) });
+    fireEvent.click(first);
+    await waitFor(() => expect(screen.getByTestId("probe").textContent).toContain(`"checked":["${missing[0].foodId}"]`));
     fireEvent.click(screen.getByRole("button", { name: /got them all/i }));
     await waitFor(() => {
       const probe = screen.getByTestId("probe").textContent || "";
-      expect(probe).toContain('"pantry":["sweet-potato"');
-      expect(probe).toContain("cod");
+      expect(probe).toContain(`"pantry":["${PANTRY}"`);
+      expect(probe).toContain(missing[0].foodId);
     });
   });
 

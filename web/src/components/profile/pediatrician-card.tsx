@@ -1,15 +1,13 @@
 "use client";
 
 /**
- * Me: the pediatrician group (free: safety is never paywalled).
- *  - Pediatrician summary: prints a hidden one-pager built from
- *    pediatricianSummary() (pure, @/lib/domain/tracking).
- *  - Allergen order: shows whether a pediatrician's introduction order is in
- *    use (TT-15) and links to the allergen map where it is set.
+ * Settings: the pediatrician summary (in the Data group). Prints a hidden
+ * one-pager built from pediatricianSummary() (pure, @/lib/domain/tracking).
+ * The allergen order row lives with the food rules.
  */
 
 import { useEffect, useState } from "react";
-import { ListNumbersIcon, PrinterIcon } from "@phosphor-icons/react";
+import { PrinterIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { track } from "@/lib/track";
@@ -18,8 +16,9 @@ import { ALLERGEN_LABELS } from "@/lib/domain/types";
 import { formatDateLong, slotLabel } from "@/lib/format";
 import { GroupSection, SettingsRow } from "./settings-row";
 
-export function PediatricianCard() {
-  const { state, allergenOrder } = useApp();
+/** One inset-list row (an <li>) with a Print button, plus the print-only page. */
+export function PediatricianSummaryRow() {
+  const { state } = useApp();
   const [printing, setPrinting] = useState(false);
   const profile = state.profile;
 
@@ -34,17 +33,19 @@ export function PediatricianCard() {
   if (!profile) return null;
 
   const summary = pediatricianSummary(profile, state.exposures, state.logs, state.history);
-  const first = allergenOrder && allergenOrder.length > 0 ? ALLERGEN_LABELS[allergenOrder[0]].split(" (")[0] : null;
 
   return (
-    <GroupSection title="Pediatrician" footer="Free, always: safety is never paywalled.">
+    <>
       <SettingsRow
         icon={<PrinterIcon size={18} />}
-        iconTone="brand"
         label="Pediatrician summary"
         hint="Allergen introductions, flagged reactions and the last two weeks, on one page."
         trailing={
-          <Button variant="secondary" size="sm" aria-label="Print summary" onClick={() => {
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label="Print summary"
+            onClick={() => {
               track("pediatrician_summary_opened");
               track("print", { what: "pediatrician_summary" });
               setPrinting(true);
@@ -54,18 +55,20 @@ export function PediatricianCard() {
           </Button>
         }
       />
-      <SettingsRow
-        icon={<ListNumbersIcon size={18} />}
-        label="Allergen order"
-        hint={first ? "Your pediatrician's order, " + first + " first" : "Recommended order. Change it if your pediatrician has one."}
-        value={first ? "Custom" : "Recommended"}
-        href="/allergens"
-      />
       {printing ? (
         <li aria-hidden className="hidden print:block">
           <PediatricianPrintout summary={summary} />
         </li>
       ) : null}
+    </>
+  );
+}
+
+/** Standalone group (kept for other surfaces). */
+export function PediatricianCard() {
+  return (
+    <GroupSection title="Pediatrician">
+      <PediatricianSummaryRow />
     </GroupSection>
   );
 }

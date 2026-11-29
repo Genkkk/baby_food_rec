@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SourceBadge } from "@/components/source-badge";
+import { CheckedAgainst } from "@/components/safety/checked-against";
 
 /** Section anchors, in order (the page renders them as an "On this page" index). */
 export const PRIVACY_SECTIONS: { id: string; title: string }[] = [
@@ -13,6 +13,7 @@ export const PRIVACY_SECTIONS: { id: string; title: string }[] = [
   { id: "your-rights", title: "Your choices and rights" },
   { id: "we-never-collect", title: "What we never collect" },
   { id: "changes", title: "Changes and contact" },
+  { id: "credits", title: "Credits and recipe sources" },
 ];
 
 /**
@@ -25,7 +26,7 @@ export const PRIVACY_SECTIONS: { id: string; title: string }[] = [
 function H({ id, children }: { id: string; children: ReactNode }) {
   return (
     <h2 id={id} className="t-headline mt-10 scroll-mt-24 border-t border-hairline pt-6 text-fg">
-      <a href={"#" + id} className="no-underline hover:text-brand">
+      <a href={"#" + id} className="no-underline hover:text-brand-fg">
         {children}
       </a>
     </h2>
@@ -61,13 +62,13 @@ export function PrivacyPolicy({ updatedAt = "November 29, 2026" }: { updatedAt?:
       </p>
       <p>
         This data never leaves the device on its own. Clearing the browser&apos;s site data for TinyTable, or tapping{" "}
-        <strong>Me → Clear all my data</strong>, deletes it permanently. There is no server copy to restore from
+        <strong>Settings → Clear all my data</strong>, deletes it permanently. There is no server copy to restore from
         unless you saved an encrypted backup.
       </p>
 
       <H id="what-we-receive">2. What our server receives, and why</H>
       <p>Only two things ever reach our server, and neither carries your baby&apos;s details:</p>
-      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand">
+      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand-fg">
         <li>
           <strong>Share links</strong> (<code>/api/share</code>), only when you create one: a snapshot of one or two days
           of meals, your baby&apos;s first name if you set one, and nothing else: no birthday, no allergies, no logs. It
@@ -89,16 +90,16 @@ export function PrivacyPolicy({ updatedAt = "November 29, 2026" }: { updatedAt?:
         TinyTable is operated by a parent or legal guardian, who confirms this at onboarding before any profile is
         created. We ask only for an optional first name and a birthday; there are no accounts, no photos, no location,
         no contacts, no health records. The service provides educational information, not medical advice, and every
-        safety message cites its source.{" "}
-        <SourceBadge source="AAP" /> <SourceBadge source="CDC" />
+        safety message cites its source.
       </p>
+      <CheckedAgainst sources={["AAP", "CDC"]} />
 
       <H id="analytics">4. Anonymous usage statistics</H>
       <p>
         TinyTable is free, and we want to know whether it is actually useful. So we count how the app is used, not who
         uses it:
       </p>
-      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand">
+      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand-fg">
         <li>
           <strong>A random device id</strong>, created on your phone the first time you open TinyTable. It is not tied to
           a name, email, phone number or advertising id. Clearing site data gives you a new one.
@@ -136,13 +137,13 @@ export function PrivacyPolicy({ updatedAt = "November 29, 2026" }: { updatedAt?:
       </p>
 
       <H id="your-rights">8. Your choices and rights</H>
-      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand">
-        <li><strong>Access &amp; portability:</strong> Me → Backup &amp; restore (encrypted file); Journal → pediatrician summary (print/PDF).</li>
-        <li><strong>Delete on-device data:</strong> Me → Clear all my data.</li>
+      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand-fg">
+        <li><strong>Access &amp; portability:</strong> Settings → Backup &amp; restore (encrypted file); Journal → pediatrician summary (print/PDF).</li>
+        <li><strong>Delete on-device data:</strong> Settings → Clear all my data.</li>
         <li>
           <strong>Delete server records:</strong> email{" "}
-          <a href="mailto:privacy@tinytable.app" className="font-semibold text-brand underline underline-offset-2">privacy@tinytable.app</a>{" "}
-          with the device id shown at the bottom of Me (Settings → Privacy) or a share link you created; we delete
+          <a href="mailto:privacy@tinytable.app" className="font-semibold text-brand-fg underline underline-offset-2">privacy@tinytable.app</a>{" "}
+          with the device id shown at the bottom of Settings (Privacy) or a share link you created; we delete
           usage events and share snapshots within 30 days.
         </li>
         <li>
@@ -157,8 +158,22 @@ export function PrivacyPolicy({ updatedAt = "November 29, 2026" }: { updatedAt?:
       <H id="changes">10. Changes and contact</H>
       <p>
         If we change what leaves your phone, we will say so in the app before the change takes effect. Questions:{" "}
-        <a href="mailto:privacy@tinytable.app" className="font-semibold text-brand underline underline-offset-2">privacy@tinytable.app</a>.
+        <a href="mailto:privacy@tinytable.app" className="font-semibold text-brand-fg underline underline-offset-2">privacy@tinytable.app</a>.
         Source links (AAP, NHS, FDA, CDC, WHO) open third-party sites with their own policies.
+      </p>
+
+      <H id="credits">11. Credits and recipe sources</H>
+      <p>
+        <strong>Food illustrations:</strong> Fluent Emoji by Microsoft, MIT License.{" "}
+        <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-fg underline underline-offset-2">
+          github.com/microsoft/fluentui-emoji
+        </a>
+      </p>
+      <p>
+        <strong>Recipes</strong> are adapted from trusted public-health and university sources, including NHS Best Start
+        in Life, First Steps Nutrition Trust, US university extension programs, the American Academy of Pediatrics
+        (HealthyChildren.org) and eatright.org (Academy of Nutrition and Dietetics). Each recipe page names and links
+        its source. TinyTable is not affiliated with or endorsed by these organizations.
       </p>
     </article>
   );

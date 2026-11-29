@@ -2,7 +2,7 @@
 
 /**
  * WeekScreen: "Plan the week" (TT-09), the weekend batch session (TT-23)
- * and the travel-mode switch (TT-24). Seven days plan themselves lazily, one
+ * and the sick/travel modes behind "A different week?" (TT-21, TT-24). Seven days plan themselves lazily, one
  * date at a time, through /api/plan; the cache lives in localStorage so
  * revisits are instant. Everything is free: all seven days plan for everyone.
  *
@@ -11,30 +11,24 @@
  * shopping list sits in a right-hand column.
  */
 
-import { AirplaneTiltIcon, ArrowsClockwiseIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   ButtonLink,
   Callout,
-  Chip,
   EmptyState,
   IconButton,
-  List,
-  ListItem,
   PageHeader,
   Panel,
-  Section,
   SectionHeader,
   Sheet,
   Skeleton,
-  Switch,
   TextArea,
   useToast,
 } from "@/components/ds";
 import { ShareButton } from "@/components/share/share-button";
-import { foodIndex } from "@/data/foods";
 import { useApp } from "@/lib/app-state";
 import { ageInMonths } from "@/lib/domain/stages";
 import { localIsoDate } from "@/lib/domain/tracking";
@@ -45,18 +39,18 @@ import {
   freezerList,
   mergeWeek,
   reheatHints,
-  staplesRow,
   weekRange,
   weekShoppingText,
   weekdayLongOf,
   type WeekDay,
 } from "@/lib/domain/week";
-import { SLOT_ORDER, type DayPlan, type MealSlot, type PlanHistoryEntry, type PlanPick } from "@/lib/domain/types";
+import { SLOT_ORDER, type AppMode, type DayPlan, type MealSlot, type PlanHistoryEntry, type PlanPick } from "@/lib/domain/types";
 import { formatDateLong, formatDateShort, slotLabel } from "@/lib/format";
 import { track } from "@/lib/track";
 import { BatchSession } from "./batch-session";
 import { DayMeals } from "./day-meals";
 import { DayPicker } from "./day-picker";
+import { DifferentWeek } from "./different-week";
 import { ShoppingList } from "./shopping-list";
 import { useWeekPlanner } from "./week-planner";
 import {
@@ -183,11 +177,9 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
   const days = useMemo(() => mergeWeek(allPlans, today, dates), [allPlans, today, dates]);
   const shopping = useMemo(() => consolidatedShopping(allPlans, state.pantryFoodIds), [allPlans, state.pantryFoodIds]);
   const sections = useMemo(() => consolidatedSections(shopping), [shopping]);
-  const staples = useMemo(() => staplesRow(allPlans, []), [allPlans]);
   const queue = useMemo(() => batchQueue(allPlans), [allPlans]);
   const hints = useMemo(() => reheatHints(freezer, allPlans), [freezer, allPlans]);
   const frozen = useMemo(() => freezerList(freezer), [freezer]);
-  const foods = useMemo(() => foodIndex(), []);
 
   const toggleChecked = useCallback(
     (foodId: string) =>
@@ -224,12 +216,6 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
       message: ids.length + (ids.length === 1 ? " item" : " items") + " added to your pantry",
       action: { label: "Undo", onClick: () => app.setPantry(before) },
     });
-  };
-
-  const toggleStaple = (id: string) => {
-    const adding = !state.pantryFoodIds.includes(id);
-    app.togglePantryFood(id);
-    if (adding) track("week_staple_added");
   };
 
   const applyPick = (date: string, slot: MealSlot, pick: PlanPick) => {
@@ -273,9 +259,11 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
     track("week_replanned");
   };
 
-  const setTravel = (on: boolean) => {
-    app.setMode(on ? "travel" : null);
-    track(on ? "travel_mode_on" : "travel_mode_off");
+  const setMode = (next: AppMode | null) => {
+    const prev = app.mode;
+    app.setMode(next);
+    if (next) track(next + "_mode_on");
+    else if (prev) track(prev + "_mode_off");
   };
 
   const freeze = useCallback((recipeId: string, portions: number) => {
@@ -330,7 +318,6 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
     );
   }
 
-  const travel = app.mode === "travel";
   const setDays = wanted.filter((d) => d in (plans ?? {}) || state.plan?.date === d).length;
   const totalMeals = days.reduce((n, d) => n + SLOT_ORDER.filter((s) => d.plan?.meals[s]).length, 0);
   const done = wanted.length - missing.length;
@@ -344,7 +331,6 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
   const dayWaiting = !day.plan && !day.isPast && !planError;
   const plannedDays = days.filter((d) => d.plan).map((d) => d.plan as DayPlan);
   const dayMeals = day.plan ? SLOT_ORDER.filter((s) => day.plan?.meals[s]).length : 0;
-  const plannedCount = days.filter((d) => d.plan).length;
   const hasList = sections.length > 0;
 
   // Composed states for a day the planner can't reach right now (§7: degraded states are designed screens).
@@ -488,7 +474,7 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
         </div>
 
         {hasList ? (
-          <div className="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-2 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-2 lg:pr-2 lg:[scrollbar-width:thin]">
+          <div className="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <ShoppingList
               sections={sections}
               checked={checkedList}
@@ -497,48 +483,13 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
               copied={copied}
               onAddAll={addAllToPantry}
               planned={setDays > 0}
-              showDays={plannedCount > 1}
               className="lg:mt-0"
             />
           </div>
         ) : null}
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-          {staples.length > 0 ? (
-            <Section aria-labelledby="week-staples">
-              <SectionHeader id="week-staples" title="Staples" description="What the week keeps coming back to. Tap to keep it in your pantry." />
-              <div className="flex flex-wrap gap-2">
-                {staples.map((id) => {
-                  const name = (foods.get(id)?.name ?? id).split(/[,(]/)[0].trim();
-                  const inPantry = state.pantryFoodIds.includes(id);
-                  return (
-                    <Chip key={id} selected={inPantry} onClick={() => toggleStaple(id)} ariaLabel={name + " in pantry"}>
-                      {name}
-                    </Chip>
-                  );
-                })}
-              </div>
-            </Section>
-          ) : null}
-
-          <Section aria-label="Travel mode">
-            <List>
-              <ListItem
-                leading={
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-info-soft text-info">
-                    <AirplaneTiltIcon size={18} weight="bold" aria-hidden />
-                  </span>
-                }
-                title="Travel mode"
-                subtitle={
-                  travel
-                    ? "Travel mode is on. Meals stay no-cook and pouch-friendly until you’re back. Logging works offline."
-                    : "Away this week? Switch to no-cook, pouch-friendly meals."
-                }
-                trailing={<Switch checked={travel} onChange={setTravel} label="Travel mode" />}
-              />
-            </List>
-          </Section>
+          <DifferentWeek mode={app.mode} onChange={setMode} />
         </div>
       </div>
 

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { PageHeader, Segmented, Skeleton } from "@/components/ds";
 
 /**
- * The Progress tab is one destination with two views: Meals (/journal) and
+ * The Journal tab is one destination with two views: Meals (/journal) and
  * Allergens (/allergens). Both routes share this large-title header and a
  * Segmented switch that navigates between them, so the two pages read as
  * one place with a toggle rather than two unrelated screens.
@@ -25,9 +25,9 @@ export function ProgressHeader({ view, overline, actions }: { view: ProgressView
 
   return (
     <div className="pb-2">
-      <PageHeader overline={overline} title="Progress" actions={actions} className="pb-4" />
+      <PageHeader overline={overline} title="Journal" actions={actions} className="pb-4" />
       <Segmented<ProgressView>
-        label="Progress view"
+        label="Journal view"
         value={view}
         onChange={(v) => {
           if (v !== view) router.push(HREF[v]);
@@ -42,10 +42,10 @@ export function ProgressHeader({ view, overline, actions }: { view: ProgressView
   );
 }
 
-/** Shape-matched loading state shared by both Progress views. */
+/** Shape-matched loading state shared by both Journal views. */
 export function ProgressSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading progress">
+    <div aria-busy="true" aria-label="Loading journal">
       <div className="pb-4 pt-2">
         <Skeleton className="h-3.5 w-36" />
         <Skeleton className="mt-2 h-8 w-40" />

@@ -26,7 +26,8 @@ import {
   SearchField,
   type BadgeTone,
 } from "@/components/ds";
-import { SourceBadge, type SourceKey } from "@/components/source-badge";
+import { CheckedAgainst } from "@/components/safety/checked-against";
+import type { SourceKey } from "@/components/source-badge";
 import { FOODS } from "@/data/foods";
 import { useApp } from "@/lib/app-state";
 import { track } from "@/lib/track";
@@ -68,9 +69,9 @@ const CATEGORY_PAGE = 8;
 export function verdictBadge(answer: LookupAnswer, food: Food): { label: string; tone: BadgeTone } {
   switch (answer.kind) {
     case "yes":
-      return { label: "Yes, from " + food.minAgeMonths + " months", tone: "brand" };
+      return { label: "Yes, from " + food.minAgeMonths + " months", tone: "ok" };
     case "not_yet":
-      return { label: "Not yet, starts at " + food.minAgeMonths + " months", tone: "warn" };
+      return { label: "Not yet, starts at " + food.minAgeMonths + " months", tone: "info" };
     case "avoided":
       return { label: answer.headline, tone: "danger" };
     case "redline":
@@ -87,9 +88,22 @@ export function shapeGuidanceFor(food: Food): string | null {
   return null;
 }
 
+/**
+ * False on the first (hydrating) render, true after mount. This block sits
+ * in a Suspense boundary that can hydrate after the app state has loaded
+ * from storage; rendering the stored profile in that first pass would not
+ * match the server HTML (which never has a profile).
+ */
+function useMounted(): boolean {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted;
+}
+
 function useSafetyContext(): SafetyContext | null {
   const { state } = useApp();
-  const profile = state.profile;
+  const mounted = useMounted();
+  const profile = mounted ? state.profile : null;
   return useMemo(() => {
     if (!profile) return null;
     return {
@@ -103,7 +117,8 @@ function useSafetyContext(): SafetyContext | null {
 export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
   const { state } = useApp();
   const ctx = useSafetyContext();
-  const babyName = state.profile?.name?.trim() || "";
+  const mounted = useMounted();
+  const babyName = (mounted && state.profile?.name?.trim()) || "";
   const question = "Can " + (babyName || "my baby") + " eat…";
 
   const [query, setQuery] = useState(initialQuery);
@@ -195,7 +210,7 @@ export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
                     <button
                       type="button"
                       onClick={() => setShowAll(true)}
-                      className="t-footnote mt-1 inline-flex min-h-11 items-center px-1 font-semibold text-brand hover:underline"
+                      className="t-footnote mt-1 inline-flex min-h-11 items-center px-1 font-semibold text-brand-fg hover:underline"
                     >
                       Show all {results.length} {category !== null ? CATEGORY_LABELS[category].toLowerCase() : "foods"}
                     </button>
@@ -298,7 +313,7 @@ function AnswerPanel({
   return (
     <Panel role="region" aria-label={food.name + ": the answer"} aria-live="polite" padded={false} className="overflow-hidden">
       <div className="flex items-start gap-4 p-4 md:p-5">
-        <Dish foodId={food.id} size={88} tone={answer.kind === "yes" ? "brand" : "neutral"} title={food.name} />
+        <Dish foodId={food.id} size={88} tone="neutral" title={food.name} />
         <div className="min-w-0 flex-1 pt-1">
           <h3 className="t-headline text-fg">{food.name}</h3>
           <Badge tone={badge.tone} className="mt-1.5">
@@ -310,12 +325,11 @@ function AnswerPanel({
 
       <div className="flex flex-col gap-3 px-4 pb-4 md:px-5 md:pb-5">
         {blocked ? (
-          <Callout tone="danger">
+          <Callout tone={answer.kind === "not_yet" ? "info" : "danger"}>
             <ul className="space-y-1.5">
               {verdictMessages(answer.verdict).map(({ code, message }) => (
                 <li key={code + message} className="font-semibold text-fg">
                   {message}
-                  <SourceList sources={sourcesForCode(code)} />
                 </li>
               ))}
             </ul>
@@ -325,38 +339,33 @@ function AnswerPanel({
         {shape ? (
           <Callout tone="warn" title="Safe shape">
             {shape}
-            <SourceList sources={["AAP"]} />
           </Callout>
         ) : null}
 
         {answer.verdict.warnings.map((warning) => (
           <Callout key={warning} tone="warn">
             <span className="font-semibold text-fg">{warning}</span>
-            <SourceList sources={sourcesForWarning(warning)} />
           </Callout>
         ))}
 
         {food.notes ? <p className="t-callout text-fg-muted">{food.notes}</p> : null}
+        <CheckedAgainst
+          sources={[
+            ...(blocked ? answer.verdict.codes.flatMap((c) => sourcesForCode(c)) : []),
+            ...(shape ? (["AAP"] as SourceKey[]) : []),
+            ...answer.verdict.warnings.flatMap((w) => sourcesForWarning(w)),
+            ...(blocked || shape || answer.verdict.warnings.length > 0 ? [] : (["AAP"] as SourceKey[])),
+          ]}
+        />
       </div>
 
       <Link
         href={"/foods/" + food.id}
-        className="t-callout flex min-h-12 items-center justify-between gap-3 border-t border-hairline px-4 py-3 font-semibold text-brand transition-colors hover:bg-fg/[0.03] md:px-5"
+        className="t-callout flex min-h-12 items-center justify-between gap-3 border-t border-hairline px-4 py-3 font-semibold text-brand-fg transition-colors hover:bg-fg/[0.03] md:px-5"
       >
         Read the full {food.name.toLowerCase()} guide
         <ArrowRightIcon size={18} aria-hidden />
       </Link>
     </Panel>
-  );
-}
-
-function SourceList({ sources }: { sources: SourceKey[] }) {
-  if (sources.length === 0) return null;
-  return (
-    <span className="ml-1.5 inline-flex gap-1 align-middle">
-      {sources.map((s) => (
-        <SourceBadge key={s} source={s} />
-      ))}
-    </span>
   );
 }

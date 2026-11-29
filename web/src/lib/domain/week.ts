@@ -1,7 +1,7 @@
 import { RECIPES } from "@/data/recipes";
 import { foodIndex } from "@/data/foods";
 import { localIsoDate } from "./tracking";
-import { missingForPlan, nextDay, sectionShopping } from "./tomorrow";
+import { missingForPlan, nextDay, NOT_SHOPPED, sectionShopping } from "./tomorrow";
 import { SLOT_ORDER, type DayPlan, type FoodCategory, type MealSlot, type Recipe } from "./types";
 
 /**
@@ -152,7 +152,7 @@ export function staplesRow(plans: DayPlan[], pantryFoodIds: string[], limit = 8)
       const pick = plan.meals[slot];
       const r = pick ? RECIPES.find((x) => x.id === pick.recipeId) : null;
       if (!r) continue;
-      for (const ing of r.ingredients) if (!pantryFoodIds.includes(ing.foodId)) used.add(ing.foodId);
+      for (const ing of r.ingredients) if (!pantryFoodIds.includes(ing.foodId) && !NOT_SHOPPED.has(ing.foodId)) used.add(ing.foodId);
     }
     for (const id of used) counts.set(id, (counts.get(id) ?? 0) + 1);
   }
@@ -168,6 +168,7 @@ export function staplesRow(plans: DayPlan[], pantryFoodIds: string[], limit = 8)
 export interface BatchItem {
   recipeId: string;
   name: string;
+  /** Stated minutes; 0 when the source gives no time (see recipe-time.ts). */
   totalMin: number;
   servingsPerBatch: number;
   /** Weekdays this recipe is planned, in week order. */
@@ -194,7 +195,9 @@ export function batchQueue(plans: DayPlan[]): BatchItem[] {
   }
   const out = [...byRecipe.values()];
   for (const b of out) b.days.sort((a, b2) => dayIndex(a) - dayIndex(b2));
-  return out.sort((a, b) => a.totalMin - b.totalMin || a.name.localeCompare(b.name));
+  // Unknown times (0) sort after every stated time.
+  const key = (b: BatchItem) => (b.totalMin > 0 ? b.totalMin : Number.POSITIVE_INFINITY);
+  return out.sort((a, b) => key(a) - key(b) || a.name.localeCompare(b.name));
 }
 
 // --- amounts: "1/2 cup (60 g)" → { qty: 1/2, unit: "cup" } so like units can be summed ---

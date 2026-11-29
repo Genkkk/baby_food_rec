@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * FavouriteButton: save a recipe (brief §4.5). Free for everyone; saving is
- * instant with an Undo toast, and saved recipes show up behind the library's
- * "Saved" chip.
+ * FavouriteButton: the heart + "Favorite" (brief §4.5). Free for everyone;
+ * instant with an Undo toast; favorites show up behind the library's
+ * "Favorites" chip. (File and event names keep the original spelling.)
  */
 
 import { HeartIcon } from "@phosphor-icons/react";
@@ -20,7 +20,7 @@ export function FavouriteButton({ recipeId, block = false }: { recipeId: string;
     app.toggleSavedRecipe(recipeId);
     if (!saved) track("favourite_added");
     toast.show({
-      message: saved ? "Removed from saved" : "Saved to your recipes",
+      message: saved ? "Removed from favorites" : "Added to favorites",
       action: { label: "Undo", onClick: () => app.toggleSavedRecipe(recipeId) },
     });
   };
@@ -31,12 +31,12 @@ export function FavouriteButton({ recipeId, block = false }: { recipeId: string;
       size="lg"
       block={block}
       className="px-4"
-      aria-label={saved ? "Remove from favourites" : "Save to favourites"}
+      aria-label={saved ? "Remove from favorites" : "Add to favorites"}
       aria-pressed={saved}
       onClick={onTap}
       icon={<HeartIcon size={20} weight={saved ? "fill" : "regular"} className={cn(saved && "text-danger")} aria-hidden />}
     >
-      {saved ? "Saved" : "Save"}
+      {saved ? "Favorited" : "Favorite"}
     </Button>
   );
 }

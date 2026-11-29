@@ -20,7 +20,8 @@ import {
   verdictMessages,
   type LookupAnswer,
 } from "@/components/explore/lookup-engine";
-import { SourceBadge, type SourceKey } from "@/components/source-badge";
+import { CheckedAgainst } from "@/components/safety/checked-against";
+import type { SourceKey } from "@/components/source-badge";
 import { FOODS } from "@/data/foods";
 import type { Food } from "@/lib/domain/types";
 import { track } from "@/lib/track";
@@ -43,7 +44,7 @@ function shortName(name: string): string {
 
 /** The verdict as a short label (the engine's headline, punctuated for v5). */
 function verdictLabel(answer: LookupAnswer, food: Food): { text: string; tone: BadgeTone } {
-  if (answer.kind === "yes") return { text: "Yes, from " + food.minAgeMonths + " months", tone: "brand" };
+  if (answer.kind === "yes") return { text: "Yes, from " + food.minAgeMonths + " months", tone: "ok" };
   if (answer.kind === "not_yet") return { text: "Not yet, starts at " + food.minAgeMonths + " months", tone: "warn" };
   if (answer.kind === "avoided") return { text: "On your avoid list", tone: "danger" };
   return { text: answer.headline, tone: "danger" };
@@ -156,17 +157,6 @@ function cleanNotes(notes?: string): string | null {
   return out || null;
 }
 
-function Sources({ sources }: { sources: SourceKey[] }) {
-  if (sources.length === 0) return null;
-  return (
-    <span className="ml-1 inline-flex flex-wrap gap-1 align-middle">
-      {sources.map((s) => (
-        <SourceBadge key={s} source={s} />
-      ))}
-    </span>
-  );
-}
-
 function Answer({ food, answer, age }: { food: Food; answer: LookupAnswer; age: number }) {
   const label = verdictLabel(answer, food);
   const primary = answer.verdict.blocked ? primaryMessage(answer) : null;
@@ -178,10 +168,15 @@ function Answer({ food, answer, age }: { food: Food; answer: LookupAnswer; age: 
         ? food.name + " must be fully puréed, mashed or spread thin, never served whole or by the spoonful."
         : null;
 
+  const sources: SourceKey[] = [
+    ...(primary ? sourcesForCode(primary.code) : []),
+    ...(shapeGuidance && answer.kind !== "redline" ? (["AAP"] as SourceKey[]) : []),
+    ...answer.verdict.warnings.flatMap((w) => sourcesForWarning(w)),
+  ];
   return (
     <div className="overflow-hidden rounded-panel bg-surface shadow-raised">
       <div className="flex items-center gap-4 p-4 md:p-5">
-        <Dish foodId={food.id} size={80} tone={answer.kind === "yes" ? "brand" : "neutral"} />
+        <Dish foodId={food.id} size={80} />
         <div className="min-w-0">
           <p className="t-footnote text-fg-subtle">At {age} months</p>
           <h3 className="t-headline text-fg">{food.name}</h3>
@@ -195,29 +190,27 @@ function Answer({ food, answer, age }: { food: Food; answer: LookupAnswer; age: 
         {primary ? (
           <Callout tone="danger">
             {primary.message}
-            <Sources sources={sourcesForCode(primary.code)} />
           </Callout>
         ) : null}
         {shapeGuidance && answer.kind !== "redline" ? (
           <Callout tone="info" title="Safe shape">
             {shapeGuidance}
-            <Sources sources={["AAP"]} />
           </Callout>
         ) : null}
         {answer.verdict.warnings.map((w) => (
           <Callout key={w} tone="warn">
             {w}
-            <Sources sources={sourcesForWarning(w)} />
           </Callout>
         ))}
         {notes && !primary ? <p className="t-footnote text-fg-muted">{notes}</p> : null}
+        <CheckedAgainst sources={sources} />
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <ButtonLink href={"/foods/" + food.id} variant="secondary" size="md" trailingIcon={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
             Full {shortName(food.name).toLowerCase()} guide
           </ButtonLink>
           <Link
             href={"/explore?q=" + encodeURIComponent(food.name)}
-            className="t-footnote inline-flex min-h-11 items-center rounded-full px-3 font-semibold text-brand hover:underline"
+            className="t-footnote inline-flex min-h-11 items-center rounded-full px-3 font-semibold text-brand-fg hover:underline"
           >
             Ask about another food in the app
           </Link>

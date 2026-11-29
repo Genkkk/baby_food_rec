@@ -86,7 +86,7 @@ export function AddToToday({ recipe }: { recipe: Recipe }) {
         size="lg"
         block
         className="px-4"
-        icon={added !== null ? <CheckCircleIcon size={20} weight="fill" className="text-brand" aria-hidden /> : <CalendarPlusIcon size={20} aria-hidden />}
+        icon={added !== null ? <CheckCircleIcon size={20} weight="fill" className="text-ok" aria-hidden /> : <CalendarPlusIcon size={20} aria-hidden />}
         onClick={() => setOpen(true)}
       >
         {added !== null ? "Added" : "Add to today"}

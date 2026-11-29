@@ -122,7 +122,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
                   <span className="t-body-strong block truncate text-fg">{r?.name ?? pick.recipeId}</span>
                   <span className="t-footnote tabular block text-fg-subtle">
                     {slotLabel(slot)}
-                    {r ? " · " + totalMinutes(r) + " min" : ""}
+                    {r && totalMinutes(r) > 0 ? " · " + totalMinutes(r) + " min" : ""}
                   </span>
                 </span>
               </Link>
@@ -148,7 +148,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
           <h3 className="t-body-strong text-fg">Tonight</h3>
           <ul className="mt-1.5 space-y-1.5">
             {hints.map((h) => (
-              <li key={h.recipeId} className="t-callout text-fg-muted">
+              <li key={h.slot + h.recipeId} className="t-callout text-fg-muted">
                 <span className="font-semibold text-fg">{slotLabel(h.slot)}:</span> {h.text}
               </li>
             ))}

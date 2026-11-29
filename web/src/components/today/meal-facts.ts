@@ -42,3 +42,30 @@ export function shortAllergen(group: AllergenGroup): string {
 export function totalMinutes(recipe: Recipe): number {
   return recipe.prepMin + recipe.cookMin;
 }
+
+/** How urgent a safety note reads: hazards first, then first-taste watch notes, then tips. */
+function safetyWeight(note: string): number {
+  if (/chok|never|do not|don't|avoid|not safe|honey|whole (nut|grape)|hazard|swallow/i.test(note)) return 3;
+  if (/first .*taste|allergen|reaction|watch/i.test(note)) return 2;
+  return 1;
+}
+
+/**
+ * One callout per meal (simplification plan): de-duplicate the pick's safety
+ * notes and order them by urgency. `lead` goes in the Callout; `rest` stays
+ * on the card as plain lines. Every note is kept verbatim; nothing is dropped.
+ */
+export function prioritizeSafety(notes: readonly string[]): { lead: string | null; rest: string[] } {
+  const seen = new Set<string>();
+  const unique = notes.filter((n) => {
+    const key = n.trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const ordered = unique
+    .map((note, i) => ({ note, i, w: safetyWeight(note) }))
+    .sort((a, b) => b.w - a.w || a.i - b.i)
+    .map((x) => x.note);
+  return { lead: ordered[0] ?? null, rest: ordered.slice(1) };
+}

@@ -85,28 +85,30 @@ describe("FoodLookup: engine answers for this baby", () => {
     expect(alert).toHaveTextContent("Honey is off the table before 12 months (infant botulism risk).");
     expect(alert).toHaveTextContent("Honey starts at 12 months; your baby is 8 months.");
 
-    // One badge set per redline line.
-    expect(screen.getAllByText("FDA").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("AAP").length).toBeGreaterThan(0);
+    // One plain source line, with links.
+    expect(within(answer).getByText(/checked against/i)).toHaveTextContent(/FDA/);
+    expect(within(answer).getByRole("link", { name: /^FDA:/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /full honey guide/i })).toHaveAttribute("href", "/foods/honey");
   });
 
-  it("puts a not-yet age block in a danger Callout, verbatim", () => {
+  it("puts a not-yet age block in a calm info Callout (not red), verbatim", () => {
     seed();
     mount();
-    askAbout("grape", "grapes");
-    const answer = screen.getByRole("region", { name: "Grapes: the answer" });
-    expect(within(answer).getByRole("alert")).toHaveTextContent("Grapes starts at 9 months; your baby is 8 months.");
+    askAbout("edamame", "edamame");
+    const answer = screen.getByRole("region", { name: "Edamame: the answer" });
+    expect(within(answer).queryByRole("alert")).toBeNull();
+    expect(answer).toHaveTextContent("Edamame starts at 9 months; your baby is 8 months.");
+    expect(within(answer).getByText(/^Not yet, starts at 9 months$/).className).toContain("info");
   });
 
-  it("answers strawberries at 8 months with the brand yes-from-age badge", () => {
+  it("answers strawberries at 8 months with the ok (sage) yes-from-age badge", () => {
     seed();
     mount();
     askAbout("strawb", "strawberries");
 
     const answer = screen.getByRole("region", { name: "Strawberries: the answer" });
     const badge = within(answer).getByText("Yes, from 6 months");
-    expect(badge.className).toContain("brand");
+    expect(badge.className).toContain("ok");
     // No redline text leaked in.
     expect(screen.queryByText(/off the table/i)).toBeNull();
   });

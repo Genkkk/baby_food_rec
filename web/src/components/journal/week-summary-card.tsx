@@ -26,32 +26,26 @@ export function WeekSummaryCard({ summary, className }: { summary: WeekSummary; 
         <Cell label="Loved" value={lovedPct + "%"} edge="border-b sm:border-b-0 sm:border-r">
           <dd className="mt-2">
             <span aria-hidden className="flex h-1.5 w-full overflow-hidden rounded-full bg-sunken">
-              <span className="h-full bg-brand" style={{ width: share(summary.lovedCount) + "%" }} />
-              <span className="h-full bg-brand/40" style={{ width: share(summary.someCount) + "%" }} />
+              <span className="h-full bg-ok" style={{ width: share(summary.lovedCount) + "%" }} />
+              <span className="h-full bg-ok/40" style={{ width: share(summary.someCount) + "%" }} />
               <span className="h-full bg-fg/20" style={{ width: share(summary.noneCount) + "%" }} />
             </span>
             <span className="t-caption mt-1.5 block text-fg-muted">{summary.someCount} ate some</span>
           </dd>
         </Cell>
 
-        <Cell label="Iron-rich days" value={String(summary.ironDays)} unit="of 7" edge="border-r">
-          <dd className="mt-2">
-            <span role="img" aria-label={`Iron-rich days this week: ${summary.ironDays} of 7`} className="flex gap-1">
-              {Array.from({ length: 7 }, (_, i) => (
-                <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < summary.ironDays ? "bg-brand" : "bg-sunken")} />
-              ))}
-            </span>
-          </dd>
+        <Cell label="Iron-rich days" value={String(summary.ironDays)} unit={summary.ironDays === 1 ? "day" : "days"} edge="border-r">
+          <dd className="t-caption mt-1.5 text-fg-muted">{summary.ironDays === 0 ? "Try meat, beans or fortified cereal" : "Aim for iron most days"}</dd>
         </Cell>
 
         <Cell label="New allergens" value={String(summary.newAllergensThisWeek.length)}>
           <dd className="mt-1.5 flex flex-wrap gap-1">
             {summary.newAllergensThisWeek.length === 0 ? (
-              <span className="t-caption text-fg-muted">None yet</span>
+              <span className="t-caption text-fg-muted">None this week</span>
             ) : (
               summary.newAllergensThisWeek.map((n) => (
                 <span key={n.group} title={formatDateShort(n.date)}>
-                  <Badge tone="info">{ALLERGEN_LABELS[n.group]}</Badge>
+                  <Badge tone="neutral">{ALLERGEN_LABELS[n.group]}</Badge>
                 </span>
               ))
             )}
@@ -63,7 +57,7 @@ export function WeekSummaryCard({ summary, className }: { summary: WeekSummary; 
         <p className="t-footnote mt-3 flex flex-wrap items-center gap-1.5 text-fg-muted">
           Cleared this week
           {summary.clearedThisWeek.map((c) => (
-            <Badge key={c.group} tone="brand">
+            <Badge key={c.group} tone="ok">
               {ALLERGEN_LABELS[c.group]}
             </Badge>
           ))}

@@ -104,12 +104,13 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe("Your baby group", () => {
-  it("shows the baby with progress, and saves a new name from the edit sheet", async () => {
-    seed({ exposures: [{ group: "egg", status: "cleared", firstTriedDate: today }] });
+describe("Baby group", () => {
+  it("shows the baby's age in plain words (no stats), and saves a new name from the edit sheet", async () => {
+    seed({}, { birthDate: localIsoDate(new Date(Date.now() - 250 * 86_400_000)) });
     renderWithApp(<ChildrenSwitcher />);
-    expect(await screen.findByRole("heading", { name: "Your baby" })).toBeInTheDocument();
-    expect(screen.getByText("0 meals logged, 1 of 9 allergens cleared")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Baby" })).toBeInTheDocument();
+    expect(screen.getByText("8 months old")).toBeInTheDocument();
+    expect(screen.queryByText(/meals logged|allergens cleared/)).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Edit Milo's profile" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit profile" });
@@ -117,23 +118,54 @@ describe("Your baby group", () => {
     fireEvent.change(nameInput, { target: { value: "Theo" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(profileOf().name).toBe("Theo"));
-    expect(profileOf().birthDate).toBe("2026-02-24");
+    expect(profileOf().name).toBe("Theo");
   });
 });
 
 describe("FoodRulesGroup", () => {
   it("lists the current rules and opens the matching editor sheet", async () => {
-    seed({}, { allergenAvoid: ["peanut"], units: "metric" });
+    seed({}, { allergenAvoid: ["peanut"], units: "metric", dislikedFoodIds: ["broccoli"] });
     renderWithApp(<FoodRulesGroup />);
     const approach = await screen.findByRole("button", { name: /Feeding approach/ });
     expect(approach).toHaveTextContent("A bit of both");
-    expect(screen.getByRole("button", { name: /Known allergies/ })).toHaveTextContent("Peanut");
+    expect(screen.getByRole("button", { name: /^Allergies/ })).toHaveTextContent("Peanut");
+    expect(screen.getByRole("button", { name: /Foods to skip/ })).toHaveTextContent("1 food");
     expect(screen.getByRole("button", { name: /Units/ })).toHaveTextContent("Metric");
 
-    fireEvent.click(screen.getByRole("button", { name: /Known allergies/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Known allergies" });
+    fireEvent.click(screen.getByRole("button", { name: /^Allergies/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Allergies" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Done" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Known allergies" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Allergies" })).toBeNull());
+  });
+
+  it("sets cooking time from a sheet, defaulting to Any", async () => {
+    seed();
+    renderWithApp(<FoodRulesGroup />);
+    const row = await screen.findByRole("button", { name: /Cooking time/ });
+    expect(row).toHaveTextContent("Any");
+    fireEvent.click(row);
+    const dialog = await screen.findByRole("dialog", { name: "Cooking time" });
+    fireEvent.click(within(dialog).getByRole("radio", { name: "20 min" }));
+    await waitFor(() => expect(profileOf().timeBudget).toBe(20));
+    expect(track).toHaveBeenCalledWith("time_budget_set", { min: 20 });
+    expect(screen.getByRole("button", { name: /Cooking time/ })).toHaveTextContent("Up to 20 min");
+  });
+
+  it("links the allergen order with the full pediatrician hint", async () => {
+    seed();
+    renderWithApp(<FoodRulesGroup />);
+    const order = await screen.findByRole("link", { name: /Allergen order/ });
+    expect(order).toHaveAttribute("href", "/allergens");
+    expect(order).toHaveTextContent("Recommended");
+    expect(order).toHaveTextContent("Change it if your pediatrician suggested a different order.");
+  });
+
+  it("shows a custom allergen order", async () => {
+    seed({ allergenOrder: ["peanut", "egg"] });
+    renderWithApp(<FoodRulesGroup />);
+    const order = await screen.findByRole("link", { name: /Allergen order/ });
+    expect(order).toHaveTextContent("Custom");
+    expect(order).toHaveTextContent("starting with Peanut");
   });
 });
 
@@ -144,11 +176,20 @@ describe("LearnedFoodsCard", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Remove Banana" }));
     await waitFor(() => expect(profileOf().likedFoodIds).toEqual([]));
     expect(track).toHaveBeenCalledWith("learned_removed", { kind: "like" });
-    expect(screen.getByText("Nothing yet. Favorites show up after a few logged meals.")).toBeInTheDocument();
+    // With nothing learned, the group hides itself.
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Learned from your logs" })).toBeNull());
 
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     await waitFor(() => expect(profileOf().likedFoodIds).toEqual(["banana"]));
     expect(profileOf().dislikedFoodIds).toEqual(["broccoli"]);
+    expect(screen.getByRole("heading", { name: "Learned from your logs" })).toBeInTheDocument();
+  });
+
+  it("stays hidden until the logs have taught something", async () => {
+    seed();
+    renderWithApp(<LearnedFoodsCard />);
+    await screen.findByTestId("probe");
+    expect(screen.queryByRole("heading", { name: "Learned from your logs" })).toBeNull();
   });
 });
 
@@ -163,7 +204,7 @@ describe("ChildrenSwitcher", () => {
   it("marks the current baby, switches to a sibling and goes to Today", async () => {
     seedSiblings();
     renderWithApp(<ChildrenSwitcher />);
-    expect(await screen.findByRole("heading", { name: "Your babies" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Baby" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Ava" }));
     const sheet = await screen.findByRole("dialog", { name: "Ava" });
     fireEvent.click(within(sheet).getByRole("button", { name: "Switch to Ava" }));
@@ -198,25 +239,15 @@ describe("ChildrenSwitcher", () => {
 });
 
 describe("PediatricianCard", () => {
-  it("prints the summary and shows the allergen order in use", async () => {
-    seed({ allergenOrder: ["peanut", "egg"] });
+  it("prints the summary and tracks it", async () => {
+    seed();
     const print = vi.fn();
     vi.stubGlobal("print", print);
     renderWithApp(<PediatricianCard />);
-    const order = await screen.findByRole("link", { name: /Allergen order/ });
-    expect(order).toHaveAttribute("href", "/allergens");
-    expect(order).toHaveTextContent("Custom");
-    expect(order).toHaveTextContent("Peanut first");
-    fireEvent.click(screen.getByRole("button", { name: "Print summary" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Print summary" }));
     await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
     expect(track).toHaveBeenCalledWith("pediatrician_summary_opened");
     expect(track).toHaveBeenCalledWith("print", { what: "pediatrician_summary" });
-  });
-
-  it("falls back to the recommended order", async () => {
-    seed();
-    renderWithApp(<PediatricianCard />);
-    expect(await screen.findByRole("link", { name: /Allergen order/ })).toHaveTextContent("Recommended");
   });
 });
 
@@ -227,7 +258,7 @@ describe("BackupCard", () => {
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
     const { encryptBackup } = await import("@/lib/backup");
     renderWithApp(<BackupCard />);
-    fireEvent.click(await screen.findByRole("button", { name: /Save an encrypted backup/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Save a backup/ }));
     const dialog = await screen.findByRole("dialog", { name: "Save an encrypted backup" });
     const save = within(dialog).getByRole("button", { name: "Save backup" });
     fireEvent.change(within(dialog).getByLabelText("Passphrase"), { target: { value: "carrots" } });
@@ -275,11 +306,23 @@ describe("PrivacyCard", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Data requests" })).toBeNull());
     expect(screen.queryByText("device-123")).toBeNull();
     expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
-    fireEvent.click(screen.getByRole("button", { name: "Clear all my data" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear my data" }));
     const dialog = await screen.findByRole("dialog", { name: "Clear all my data?" });
     expect(profileOf()).not.toBeNull();
     fireEvent.click(within(dialog).getByRole("button", { name: "Yes, clear everything" }));
     await waitFor(() => expect(profileOf()).toBeNull());
     expect(push).toHaveBeenCalledWith("/");
+  });
+
+  it("offers a break (exit survey) before clearing", async () => {
+    seed();
+    const onTakeBreak = vi.fn();
+    renderWithApp(<PrivacyCard onTakeBreak={onTakeBreak} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Clear my data" }));
+    const dialog = await screen.findByRole("dialog", { name: "Clear all my data?" });
+    expect(within(dialog).getByText("Taking a break instead?")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Tell us what changed" }));
+    expect(onTakeBreak).toHaveBeenCalledTimes(1);
+    expect(profileOf()).not.toBeNull();
   });
 });

@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Me: the "Your baby" group (profile + siblings, TT-27) as ONE inset group:
- *  - the current baby: avatar, name, age and stage, a progress line; the row
- *    opens the edit sheet (name and birthday)
+ * Settings: the "Baby" group (profile + siblings, TT-27) as ONE inset group:
+ *  - the current baby: avatar, name and age in plain words ("8 months old");
+ *    the row opens the edit sheet (name and birthday)
  *  - each sibling: a row that opens a small sheet with "Switch to …" and
  *    "Remove …" (removal confirms, because it can't be undone)
  *  - "Add a baby": confirms, then starts a fresh onboarding (old data stays)
@@ -13,12 +13,21 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { Button, Sheet } from "@/components/ds";
-import { stageNameFor } from "@/components/onboarding/baby-basics";
 import { useApp } from "@/lib/app-state";
-import { formatAge } from "@/lib/format";
+import { ageInMonths } from "@/lib/domain/stages";
 import { track } from "@/lib/track";
 import { BabyEditSheet } from "./baby-card";
 import { GroupSection, SettingsRow } from "./settings-row";
+
+/** "8 months old", "2 years old"; never day counts. */
+export function ageLabel(birthDate: string): string {
+  if (!birthDate) return "";
+  const m = ageInMonths(birthDate);
+  if (m < 1) return "Under 1 month old";
+  if (m < 24) return m + (m === 1 ? " month old" : " months old");
+  const y = Math.floor(m / 12);
+  return y + " years old";
+}
 
 type Child = { id: string; name: string; birthDate: string; onboarded: boolean };
 
@@ -52,33 +61,21 @@ export function ChildrenSwitcher() {
   if (!profile) return null;
 
   const name = profile.name.trim() || "Baby";
-  const logged = state.logs.length;
-  const cleared = state.exposures.filter((e) => e.status === "cleared").length;
   const siblings = children.filter((c) => c.id !== currentChildId);
   const label = (c: Child) => c.name.trim() || "New baby";
 
   return (
     <>
       <GroupSection
-        title={siblings.length > 0 ? "Your babies" : "Your baby"}
+        title="Baby"
         id="me-babies"
-        footer={
-          siblings.length === 0
-            ? "Each baby gets their own plan, journal and allergen map, saved separately on this device."
-            : siblings.length + 1 + " babies, each saved separately on this device."
-        }
       >
         <li>
-          <button type="button" onClick={() => setEditing(true)} aria-label={"Edit " + name + "'s profile"} className={ROW + " min-h-20"}>
+          <button type="button" onClick={() => setEditing(true)} aria-label={"Edit " + name + "'s profile"} className={ROW + " min-h-[72px]"}>
             <Avatar name={name} size={56} current />
             <span className="min-w-0 flex-1">
               <span className="t-headline block break-words text-fg">{name}</span>
-              <span className="t-footnote tabular mt-0.5 block text-fg-muted">
-                {formatAge(profile.birthDate)}, {stageNameFor(profile.birthDate).toLowerCase()}
-              </span>
-              <span className="t-footnote tabular block text-fg-muted">
-                {logged} {logged === 1 ? "meal" : "meals"} logged, {cleared} of 9 allergens cleared
-              </span>
+              <span className="t-footnote tabular mt-0.5 block text-fg-muted">{ageLabel(profile.birthDate)}</span>
             </span>
             <span className="t-callout shrink-0 text-fg-subtle">Edit</span>
             <CaretRightIcon aria-hidden size={16} weight="bold" className="shrink-0 text-fg-subtle" />
@@ -92,7 +89,7 @@ export function ChildrenSwitcher() {
               <span className="min-w-0 flex-1">
                 <span className="t-body-strong block truncate text-fg">{label(child)}</span>
                 <span className="t-footnote block text-fg-muted">
-                  {child.onboarded && child.birthDate ? formatAge(child.birthDate) + " old" : "Not set up yet"}
+                  {child.onboarded && child.birthDate ? ageLabel(child.birthDate) : "Not set up yet"}
                 </span>
               </span>
               <CaretRightIcon aria-hidden size={16} weight="bold" className="shrink-0 text-fg-subtle" />
@@ -115,7 +112,7 @@ export function ChildrenSwitcher() {
         open={acting !== null}
         onClose={() => setActing(null)}
         title={acting ? label(acting) : ""}
-        description={acting?.onboarded && acting.birthDate ? formatAge(acting.birthDate) + " old" : "Not set up yet"}
+        description={acting?.onboarded && acting.birthDate ? ageLabel(acting.birthDate) : "Not set up yet"}
       >
         {acting ? (
           <div className="flex flex-col gap-2">

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Me: "Backup and restore" (TT-13). Account-free: the whole state is sealed
+ * Settings: backup and restore (TT-13), part of the Data group. Account-free: the whole state is sealed
  * with the parent's passphrase (lib/backup) and downloaded as a file; restore
  * replaces everything on this device behind a confirm sheet that says so.
  */
@@ -27,7 +27,20 @@ function download(bytes: Uint8Array, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
+/** Standalone group (kept for other surfaces). */
 export function BackupCard() {
+  return (
+    <GroupSection title="Backup and restore" footer={BACKUP_FOOTER}>
+      <BackupRows />
+    </GroupSection>
+  );
+}
+
+export const BACKUP_FOOTER =
+  "There's no account, so a backup is your safety net. It's locked with a passphrase only you know: we can never read it or recover it.";
+
+/** Backup + restore rows (<li>s) with their sheets, for an inset list. */
+export function BackupRows() {
   const { state, replaceState } = useApp();
   const [passphrase, setPassphrase] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
@@ -96,14 +109,10 @@ export function BackupCard() {
 
   return (
     <>
-      <GroupSection
-        title="Backup and restore"
-        footer="TinyTable has no account, so a backup is your safety net. It's encrypted with a passphrase only you know: we can never read it, and we can never recover it."
-      >
         <SettingsRow
           icon={<DownloadSimpleIcon size={18} />}
-          iconTone="brand"
-          label="Save an encrypted backup"
+          label="Save a backup"
+          hint="Locked with a passphrase you choose"
           onClick={() => {
             setNote(null);
             setError(null);
@@ -126,15 +135,16 @@ export function BackupCard() {
             ) : null}
           </li>
         ) : null}
-      </GroupSection>
-      <input
-        ref={fileInput}
-        type="file"
-        accept="application/json,.json"
-        className="hidden"
-        aria-label="Backup file"
-        onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-      />
+      <li hidden>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          aria-label="Backup file"
+          onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+        />
+      </li>
 
       <Sheet
         open={saving}
@@ -154,7 +164,7 @@ export function BackupCard() {
             value={passphrase}
             placeholder="Something only you know"
             onChange={(e) => setPassphrase(e.target.value)}
-            hint="At least 4 characters. If you forget it, the backup can't be opened."
+            hint="At least 4 characters. Save this phrase somewhere safe. It's the only way to restore on a new phone."
             autoComplete="new-password"
           />
           <TextField

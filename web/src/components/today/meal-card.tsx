@@ -1,35 +1,28 @@
 /**
- * MealCard: one slot on today's table (spec v5 §5 "Today").
+ * MealCard: one slot on today's table (spec v5 §5, v6 simplification).
  *
  *  - `hero` (default): the Up next panel. A big Dish, the recipe name, the
- *    rule-based reason, prep time, the one primary action ("How to make it"),
- *    Swap, and the one-tap log row (Loved it / Ate some / Not today).
+ *    rule-based reason, ONE safety callout (the most urgent note; any others
+ *    stay as plain lines), "How to make it", Shuffle, a More menu, and the
+ *    one-tap log row (Loved it / Ate some / Not today).
  *  - `row`: one row of the "rest of the day" List. The whole row is the
  *    target and brings that meal into the hero.
  *
- * Safety notes from the pick render verbatim and in full, in both shapes,
- * never reworded or truncated.
+ * Safety notes render verbatim and in full in both shapes, never reworded,
+ * truncated or dropped.
  */
 
 "use client";
 
-import {
-  ArrowRightIcon,
-  CaretRightIcon,
-  ClockIcon,
-  CookingPotIcon,
-  NotePencilIcon,
-  ShuffleIcon,
-  WarningIcon,
-} from "@phosphor-icons/react";
+import { ArrowRightIcon, CaretRightIcon, CookingPotIcon, DotsThreeIcon, NotePencilIcon, ShuffleIcon, WarningIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
-import { Badge, Button, ButtonLink, Callout, Dish, cn } from "@/components/ds";
+import { Badge, Button, ButtonLink, Callout, Dish, IconButton, cn } from "@/components/ds";
 import type { SlotState } from "@/lib/domain/tracking";
 import type { LogAmount, MealLog, MealSlot, PlanPick, Recipe } from "@/lib/domain/types";
-import { slotLabel, slotWindowLabel } from "@/lib/format";
+import { slotLabel } from "@/lib/format";
 import { LOG_ICONS, LOG_LABELS, LogChoices } from "./log-choices";
-import { isIronRichRecipe, shortAllergen, totalMinutes } from "./meal-facts";
+import { isIronRichRecipe, prioritizeSafety, shortAllergen, totalMinutes } from "./meal-facts";
 
 export interface MealCardProps {
   slot: MealSlot;
@@ -45,19 +38,21 @@ export interface MealCardProps {
   /** Open the LogSheet for a note or a reaction. */
   onAddNote?(): void;
   emptyReason?: string | null;
-  /** The parent marked this slot "not this" today: offer a swap. */
+  /** The parent marked this slot "not this" today: offer a shuffle. */
   rejected?: boolean;
   /** `hero` = the Up next panel; `row` = one row of the day list. */
   variant?: "hero" | "row";
-  /** Hero: the short line above the dish ("Up next"). Defaults from `state`. */
+  /** Hero: the short word above the dish ("Up next"). Defaults from `state`. */
   label?: string;
   /** Row: bring this meal into the hero. */
   onSelect?(): void;
   /** Hero, once logged: the next meal to move on to. */
   nextSlot?: MealSlot | null;
   onNext?(): void;
-  /** Hero: extra context under the facts (e.g. the daycare pack note). */
+  /** Hero: extra context under the reason (e.g. the daycare pack note). */
   extra?: ReactNode;
+  /** Hero: open the More menu (share, print). */
+  onMore?(): void;
 }
 
 export function cookHref(recipeId: string, slot: MealSlot, date: string): string {
@@ -71,28 +66,27 @@ function defaultLabel(state: SlotState): string {
   return "Later today";
 }
 
-/** Safety notes, verbatim and full length. */
-function SafetyNotes({ notes, className }: { notes: string[]; className?: string }) {
-  if (notes.length === 0) return null;
-  return (
-    <ul className={cn("space-y-2", className)} aria-label="Safety notes">
-      {notes.map((note) => (
-        <li key={note}>
-          <Callout tone="warn">{note}</Callout>
-        </li>
-      ))}
-    </ul>
-  );
+/** "Lunch · 10 min": slot and duration, never a clock window. */
+function slotMeta(slot: MealSlot, recipe: Recipe | null): string[] {
+  const min = recipe ? totalMinutes(recipe) : 0;
+  return min > 0 ? [slotLabel(slot), min + " min"] : [slotLabel(slot)];
 }
 
-function Facts({ pick, recipe, className }: { pick: PlanPick; recipe: Recipe; className?: string }) {
+/** One callout (the most urgent note), the rest as plain verbatim lines. */
+function Safety({ notes, className, compact = false }: { notes: string[]; className?: string; compact?: boolean }) {
+  const { lead, rest } = prioritizeSafety(notes);
+  if (!lead) return null;
   return (
-    <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
-      <Badge icon={<ClockIcon size={14} weight="bold" aria-hidden />}>
-        <span className="tabular">{totalMinutes(recipe)}</span> min
-      </Badge>
-      {isIronRichRecipe(recipe) ? <Badge tone="brand">Iron-rich</Badge> : null}
-      {pick.introducesAllergen ? <Badge tone="info">First {shortAllergen(pick.introducesAllergen)} taste</Badge> : null}
+    <div className={cn("space-y-2", className)} role="group" aria-label="Safety notes">
+      <Callout tone="warn" className={compact ? "py-3" : undefined}>
+        {lead}
+      </Callout>
+      {rest.map((note) => (
+        <p key={note} className="t-footnote flex items-start gap-1.5 px-1 text-fg-muted">
+          <WarningIcon size={14} weight="fill" aria-hidden className="mt-[3px] shrink-0 text-warn" />
+          <span className="min-w-0">{note}</span>
+        </p>
+      ))}
     </div>
   );
 }
@@ -122,16 +116,21 @@ function MealHero({
   nextSlot = null,
   onNext,
   extra,
+  onMore,
 }: MealCardProps) {
   const titleId = useId();
   const askId = useId();
   const overline = (
-    <div className="flex items-baseline justify-between gap-3">
+    <div className="flex min-h-11 items-center justify-between gap-3">
       <p className="t-footnote font-semibold text-brand">
         {label ?? defaultLabel(state)}
-        <span className="text-fg-subtle"> · {slotLabel(slot)}</span>
+        <span className="tabular font-medium text-fg-subtle"> · {slotMeta(slot, pick && recipe ? recipe : null).join(" · ")}</span>
       </p>
-      <p className="t-footnote tabular text-fg-subtle">{slotWindowLabel(slot)}</p>
+      {onMore ? (
+        <IconButton label="More for today" className="-mr-2" onClick={onMore}>
+          <DotsThreeIcon size={22} weight="bold" aria-hidden />
+        </IconButton>
+      ) : null}
     </div>
   );
 
@@ -140,7 +139,7 @@ function MealHero({
     return (
       <article className="rounded-panel bg-surface p-5 shadow-raised" aria-busy={swapping || undefined} aria-labelledby={titleId}>
         {overline}
-        <div className="mt-4 flex items-center gap-4">
+        <div className="mt-3 flex items-center gap-4">
           <Dish size={88} tone={slot} />
           <div className="min-w-0 flex-1">
             <h3 id={titleId} className="t-body-strong text-fg">
@@ -168,16 +167,21 @@ function MealHero({
   const href = cookHref(pick.recipeId, slot, date);
   const logged = currentLog != null;
   const reactionAsk = logged && !currentLog.reaction && pick.introducesAllergen != null;
+  const { lead } = prioritizeSafety(pick.safetyNotes);
+  // The first-taste badge only when the safety callout doesn't already say it.
+  const tasteBadge =
+    pick.introducesAllergen && !(lead && /first .*taste/i.test(lead)) ? `First ${shortAllergen(pick.introducesAllergen)} taste` : null;
+  const iron = isIronRichRecipe(recipe);
 
   return (
     <article
-      className={cn("rounded-panel bg-surface p-5 shadow-raised md:p-6", swapping && "motion-safe:animate-pulse")}
+      className={cn("rounded-panel bg-surface px-5 pb-5 pt-3 shadow-raised md:px-6 md:pb-6", swapping && "motion-safe:animate-pulse")}
       aria-busy={swapping || undefined}
       aria-labelledby={titleId}
     >
       {overline}
 
-      <div className="mt-4 flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
+      <div className="mt-1 flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
         {/* The dish is a second door to the recipe for thumbs; the button below is the accessible one. */}
         <Link
           href={href}
@@ -185,19 +189,24 @@ function MealHero({
           aria-hidden
           className="shrink-0 rounded-full transition-transform duration-200 ease-[var(--ease-snappy)] hover:scale-[1.02] active:scale-[0.98]"
         >
-          <Dish recipeId={recipe.id} size={152} tone={slot} />
+          <Dish recipeId={recipe.id} size={208} tone={slot} />
         </Link>
         <div className="min-w-0 flex-1">
           <h3 id={titleId} className="t-title text-balance text-fg">
             {recipe.name}
           </h3>
           {pick.reason ? <p className="t-callout mt-1.5 text-fg-muted">{pick.reason}</p> : null}
-          <Facts pick={pick} recipe={recipe} className="mt-3 justify-center sm:justify-start" />
+          {iron || tasteBadge ? (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+              {iron ? <Badge>Iron-rich</Badge> : null}
+              {tasteBadge ? <Badge tone="info">{tasteBadge}</Badge> : null}
+            </div>
+          ) : null}
           {extra ? <div className="text-left">{extra}</div> : null}
         </div>
       </div>
 
-      <SafetyNotes notes={pick.safetyNotes} className="mt-4" />
+      <Safety notes={pick.safetyNotes} className="mt-4" />
 
       {rejected ? (
         <Callout
@@ -235,14 +244,7 @@ function MealHero({
 
       <div className="mt-5 border-t border-hairline pt-4">
         <p id={askId} className="t-footnote mb-2 font-semibold text-fg-muted">
-          {logged ? (
-            <>
-              Logged: {LOG_LABELS[currentLog.amount].toLowerCase()}
-              <span className="font-medium text-fg-subtle">. Tap to change.</span>
-            </>
-          ) : (
-            "How did it go?"
-          )}
+          {logged ? "Tap to change" : "How did it go?"}
         </p>
         <LogChoices value={currentLog?.amount ?? null} onPick={onLog} disabled={swapping} labelledBy={askId} />
         {logged ? (
@@ -253,7 +255,7 @@ function MealHero({
               </Button>
             ) : null}
             {reactionAsk && onAddNote ? (
-              <Button variant="plain" onClick={onAddNote} icon={<WarningIcon size={16} weight="fill" aria-hidden className="text-danger" />}>
+              <Button variant="plain" onClick={onAddNote} icon={<WarningIcon size={16} weight="fill" aria-hidden className="text-warn" />}>
                 Log a reaction
               </Button>
             ) : null}
@@ -277,27 +279,25 @@ function RowStatus({ state, log, rejected }: { state: SlotState; log: MealLog | 
   if (log) {
     const IconCmp = LOG_ICONS[log.amount];
     return (
-      <Badge tone="brand" icon={<IconCmp size={14} weight="fill" aria-hidden />}>
+      <Badge tone="ok" icon={<IconCmp size={14} weight="fill" aria-hidden />}>
         {LOG_LABELS[log.amount]}
       </Badge>
     );
   }
   if (rejected) return <Badge tone="warn">Shuffle suggested</Badge>;
   if (state === "next") return <Badge tone="brand">Up next</Badge>;
-  if (state === "missed") return <Badge>Not logged</Badge>;
   return null;
 }
 
 function MealRow({ slot, pick, recipe, state, swapping = false, currentLog = null, emptyReason = null, rejected = false, onSelect }: MealCardProps) {
   const empty = pick == null || recipe == null;
-  const meta = [slotLabel(slot), slotWindowLabel(slot)];
-  if (!empty) meta.push(totalMinutes(recipe) + " min");
+  const meta = slotMeta(slot, empty ? null : recipe);
 
   const body = (
     <>
-      <Dish recipeId={empty ? null : recipe.id} size={52} tone={slot} />
+      <Dish recipeId={empty ? null : recipe.id} size={56} tone={slot} />
       <span className="min-w-0 flex-1">
-        <span className="t-body-strong block text-fg">{empty ? "Nothing planned" : recipe.name}</span>
+        <span className="t-body-strong line-clamp-2 block text-fg">{empty ? "Nothing planned" : recipe.name}</span>
         <MetaLine items={meta} />
         {empty && emptyReason ? <span className="t-footnote mt-1 block text-fg-muted">{emptyReason}</span> : null}
       </span>
@@ -323,17 +323,17 @@ function MealRow({ slot, pick, recipe, state, swapping = false, currentLog = nul
       {body}
     </div>
   );
-  // Safety notes sit under the row at full width, verbatim, as Callouts
-  // (a sibling of the row button, never squeezed inside it).
+  // One safety callout under the row at full width (a sibling of the row
+  // button, never squeezed inside it); further notes as plain lines.
   return (
     <>
       {row}
-      {!empty ? <SafetyNotes notes={pick.safetyNotes} className="px-4 pb-4" /> : null}
+      {!empty ? <Safety notes={pick.safetyNotes} compact className="px-4 pb-4" /> : null}
     </>
   );
 }
 
-/** "Snack · 3:30pm–5pm · 5 min": each item stays whole, separators never end a line. */
+/** "Snack · 5 min": each item stays whole, separators never end a line. */
 function MetaLine({ items }: { items: string[] }) {
   return (
     <span className="t-footnote tabular mt-0.5 block text-fg-subtle">

@@ -1,15 +1,17 @@
 "use client";
 
 /**
- * RecipeDetail (/recipes/[id]): everything in the data, read-only (§4.5,
- * v5 spec §5): a hero Dish with the personal verdict, the safety check
- * (engine strings verbatim in Callouts, source badges beside every line),
- * Start cooking, Add to today, Save and Print, then ingredients with
- * units, method, tips, nutrition and the source note. Unknown id is a
- * teaching empty state, never a dead end.
+ * RecipeDetail (/recipes/[id]): everything in the data, read-only. A hero
+ * Dish with the recipe's published source right under the title ("From NHS
+ * …", linked, plus "Also in…"), one facts row (time, age, portions), the
+ * safety check (engine strings verbatim in Callouts: danger only for true
+ * hazards, "not yet" is info, a clear check is ok) with one plain source
+ * line, Start cooking / Add to today / Favorite / Print, then ingredients
+ * with units, method, storage safety, tips, related recipes and a Source
+ * section. Unknown id is a teaching empty state, never a dead end.
  */
 
-import { CaretLeftIcon, CookingPotIcon, ForkKnifeIcon, PrinterIcon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, BookOpenTextIcon, CaretLeftIcon, CookingPotIcon, ForkKnifeIcon, PrinterIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -29,14 +31,13 @@ import {
 import {
   FOOD_INDEX,
   sourcesForCode,
-  sourcesForText,
   sourcesForWarning,
   verdictMessages,
 } from "@/components/explore/lookup-engine";
 import { splitName } from "@/components/explore/display";
 import { RecipeCard, slotToneFor } from "@/components/explore/recipe-card";
-import { SafetyChip } from "@/components/safety/safety-chip";
-import { SourceBadge, type SourceKey } from "@/components/source-badge";
+import { CheckedAgainst } from "@/components/safety/checked-against";
+import type { SourceKey } from "@/components/source-badge";
 import { RECIPES } from "@/data/recipes";
 import { useApp } from "@/lib/app-state";
 import { checkRecipe } from "@/lib/domain/safety";
@@ -45,6 +46,7 @@ import { TEXTURE_LABELS, type Nutrition, type Recipe } from "@/lib/domain/types"
 import { amountIn } from "@/components/recipes/amount";
 import { track } from "@/lib/track";
 import { AddToToday } from "./add-to-today";
+import { ingredientLine, isStorageTip, legacySourceNote, recipeAlsoIn, recipeSource, timeStated, type RecipeSourceInfo } from "./recipe-source";
 import { FavouriteButton } from "./favourite-button";
 
 export function RecipeDetail() {
@@ -85,9 +87,23 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
   }, [recipe, profile, state.exposures]);
 
   const totalMin = recipe.prepMin + recipe.cookMin;
+  const hasTime = timeStated(recipe);
+  const source = recipeSource(recipe);
+  const alsoIn = recipeAlsoIn(recipe);
+  const legacyNote = legacySourceNote(recipe);
+  const storageTips = (recipe.tips ?? []).filter(isStorageTip);
+  const otherTips = (recipe.tips ?? []).filter((t) => !isStorageTip(t));
   const nutrition = nutritionStats(recipe);
-  const issues = verdict ? verdictMessages(verdict) : [];
+  const allIssues = verdict ? verdictMessages(verdict) : [];
+  // Red is for true hazards (redlines, avoid list, choking); "too young for it" is a calm "not yet".
+  const hazards = allIssues.filter((i) => !AGE_CODES.has(i.code));
+  const notYet = allIssues.filter((i) => AGE_CODES.has(i.code));
   const warnings = verdict ? verdict.warnings : [];
+  const safetySources: SourceKey[] = [
+    ...allIssues.flatMap((i) => sourcesForCode(i.code)),
+    ...warnings.flatMap((w) => sourcesForWarning(w)),
+  ];
+  const ageMonths = profile ? ageInMonths(profile.birthDate) : null;
   const babyName = profile?.name?.trim() || "your baby";
   const servings = recipe.servingsPerBatch ?? 1;
   const foldNutrition = nutrition.length === 1;
@@ -122,14 +138,35 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
       <header className="mt-2 flex flex-col items-center text-center sm:flex-row sm:items-center sm:gap-8 sm:text-left">
         <Dish recipeId={recipe.id} tone={slotToneFor(recipe)} size={184} title={recipe.name} />
         <div className="mt-5 min-w-0 sm:mt-0">
-          <p className="t-footnote text-fg-subtle">
-            Stage {recipe.stage} · {TEXTURE_LABELS[recipe.texture]}
-          </p>
+          <p className="t-footnote text-fg-subtle">{TEXTURE_LABELS[recipe.texture]}</p>
           <h1 className="t-title mt-1 text-fg md:text-[2rem]">{recipe.name}</h1>
-          {verdict ? (
-            <div className="mt-3">
-              <SafetyChip verdict={verdict} />
-            </div>
+          {source ? (
+            <p className="t-callout mt-2 text-fg-muted">
+              From{" "}
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-fg underline decoration-brand-fg/30 underline-offset-2 hover:decoration-current"
+              >
+                {source.publisher}
+                <ArrowSquareOutIcon size={14} className="ml-0.5 inline align-[-2px]" aria-hidden />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              {alsoIn.length > 0 ? (
+                <span className="block t-footnote mt-0.5 text-fg-subtle">
+                  Also in{" "}
+                  {alsoIn.map((a, i) => (
+                    <span key={a.url}>
+                      {i > 0 ? (i === alsoIn.length - 1 ? " and " : ", ") : null}
+                      <a href={a.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-fg-muted underline underline-offset-2">
+                        {a.publisher}
+                      </a>
+                    </span>
+                  ))}
+                </span>
+              ) : null}
+            </p>
           ) : null}
         </div>
       </header>
@@ -141,13 +178,13 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
           (foldNutrition ? "grid-cols-4" : "grid-cols-3")
         }
       >
-        <Fact label="Total time" value={totalMin} unit="min" />
-        <Fact label={"Ages " + recipe.minAgeMonths + " to " + recipe.maxAgeMonths + " mo"} value={recipe.minAgeMonths} unit="mo+" />
-        <Fact label={servings === 1 ? "Serving" : "Portions"} value={servings} />
+        {hasTime ? <Fact label="Total time" value={totalMin} unit="min" /> : <Fact label="Time" value="Not stated" small />}
+        <Fact label="Age" value={recipe.minAgeMonths} unit="mo+" />
+        {recipe.servingsPerBatch ? <Fact label="Portions" value={servings} /> : <Fact label="Portions" value="Not stated" small />}
         {foldNutrition ? <Fact label={nutrition[0].name} value={nutrition[0].value} unit={nutrition[0].unit} /> : null}
       </dl>
 
-      {/* Safety: the engine speaks verbatim, sources beside every line */}
+      {/* Safety: the engine speaks verbatim; one plain source line for the section */}
       <Section aria-label="Safety check" className="mt-5 flex flex-col gap-2.5 md:mt-6">
         {verdict === null ? (
           <Callout
@@ -161,17 +198,29 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
           >
             Add your baby&rsquo;s birthday and every recipe is screened for age, allergens and choking rules.
           </Callout>
-        ) : issues.length === 0 && warnings.length === 0 ? (
-          <Callout tone="safe">Screened for {babyName}&rsquo;s age, allergens and choking rules.</Callout>
+        ) : allIssues.length === 0 && warnings.length === 0 ? (
+          <Callout tone="safe">
+            Fine for {babyName} at {ageMonths} months. Screened for age, allergens and choking rules.
+          </Callout>
         ) : (
           <>
-            {issues.length > 0 ? (
+            {hazards.length > 0 ? (
               <Callout tone="danger" title={"Not for " + babyName + " right now"}>
                 <ul className="space-y-1.5">
-                  {issues.map(({ code, message }) => (
+                  {hazards.map(({ code, message }) => (
                     <li key={code + message} className="text-fg">
                       {message}
-                      <BadgeRow sources={sourcesForCode(code)} />
+                    </li>
+                  ))}
+                </ul>
+              </Callout>
+            ) : null}
+            {notYet.length > 0 ? (
+              <Callout tone="info" title="Not yet">
+                <ul className="space-y-1.5">
+                  {notYet.map(({ code, message }) => (
+                    <li key={code + message} className="text-fg">
+                      {message}
                     </li>
                   ))}
                 </ul>
@@ -180,11 +229,11 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
             {warnings.map((warning) => (
               <Callout key={warning} tone="warn">
                 <span className="text-fg">{warning}</span>
-                <BadgeRow sources={sourcesForWarning(warning)} />
               </Callout>
             ))}
           </>
         )}
+        {verdict !== null ? <CheckedAgainst sources={safetySources.length > 0 ? safetySources : ["AAP"]} className="px-1" /> : null}
       </Section>
 
       {/* Actions: one primary */}
@@ -196,7 +245,7 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
         <FavouriteButton recipeId={recipe.id} block />
       </div>
 
-      <Section aria-labelledby="ingredients-title">
+      <Section aria-labelledby="ingredients-title" className="scroll-mt-24">
         <div className="mb-3 flex items-end justify-between gap-3">
           <SectionHeader
             id="ingredients-title"
@@ -222,7 +271,7 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
               <ListItem
                 key={ing.foodId}
                 leading={<Dish foodId={ing.foodId} size={44} />}
-                title={food?.name ?? ing.foodId}
+                title={ingredientLine(ing, food?.name)}
                 subtitle={<span className="tabular">{amountIn(ing, units)}</span>}
               />
             );
@@ -235,7 +284,8 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
           id="steps-title"
           title="Method"
           description={
-            recipe.prepMin + " min prep, " + recipe.cookMin + " min cook · " + (recipe.steps.length === 1 ? "1 step" : recipe.steps.length + " steps")
+            (hasTime ? recipe.prepMin + " min prep, " + recipe.cookMin + " min cook · " : "") +
+            (recipe.steps.length === 1 ? "1 step" : recipe.steps.length + " steps")
           }
         />
         <ol className="flex flex-col gap-4">
@@ -256,14 +306,28 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
         </ol>
       </Section>
 
-      {recipe.tips && recipe.tips.length > 0 ? (
+      {storageTips.length > 0 ? (
+        <Section aria-label="Storing it safely" className="mt-6 md:mt-6">
+          <Callout tone="warn" title="Storing it safely">
+            <ul className="space-y-1.5">
+              {storageTips.map((tip) => (
+                <li key={tip} className="text-fg">
+                  {tip}
+                </li>
+              ))}
+            </ul>
+          </Callout>
+        </Section>
+      ) : null}
+
+      {otherTips.length > 0 ? (
         <Section aria-labelledby="tips-title">
           <Panel tone="sunken">
             <h2 id="tips-title" className="t-headline text-fg">
               Tips
             </h2>
             <ul className="mt-3 space-y-2.5">
-              {recipe.tips.map((tip, i) => (
+              {otherTips.map((tip, i) => (
                 <li key={i} className="t-callout flex items-start gap-3 text-fg">
                   <ForkKnifeIcon size={16} className="mt-[3px] shrink-0 text-fg-subtle" aria-hidden />
                   {tip}
@@ -304,24 +368,71 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
         </Section>
       ) : null}
 
-      {recipe.sourceNote ? (
-        <section aria-label="Source" className="mt-8 border-t border-hairline pt-4">
-          <p className="t-footnote text-fg-subtle">
-            {recipe.sourceNote}
-            <BadgeRow sources={sourcesForText(recipe.sourceNote)} />
-          </p>
-        </section>
+      {source || legacyNote ? (
+        <Section aria-labelledby="source-title">
+          <SectionHeader id="source-title" title="Source" />
+          <Panel className="flex gap-3">
+            <BookOpenTextIcon size={22} className="mt-0.5 shrink-0 text-fg-subtle" aria-hidden />
+            <div className="min-w-0 space-y-2">
+              {source ? <SourceRow s={source} /> : null}
+              {alsoIn.map((a) => (
+                <p key={a.url} className="t-footnote text-fg-muted">
+                  Also in{" "}
+                  <a href={a.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-fg underline underline-offset-2">
+                    {a.publisher}
+                    {a.title ? ", " + a.title : ""}
+                  </a>
+                  {a.stage ? " (" + a.stage + ")" : ""}
+                </p>
+              ))}
+              {legacyNote ? <p className="t-footnote text-fg-muted">{legacyNote}</p> : null}
+              <p className="t-footnote text-fg-subtle">Tips are paraphrased from the source. Safety checks are TinyTable&rsquo;s own.</p>
+            </div>
+          </Panel>
+        </Section>
       ) : null}
     </article>
   );
 }
 
+/** Age-only blocks: a calm "not yet", never red. */
+const AGE_CODES = new Set(["food_under_min_age", "recipe_age_out_of_range"]);
+
+function SourceRow({ s }: { s: RecipeSourceInfo }) {
+  const accessed = s.accessed ? formatAccessed(s.accessed) : null;
+  return (
+    <div>
+      <p className="t-body-strong text-fg">{s.publisher}</p>
+      <a
+        href={s.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="t-callout inline-flex min-h-11 items-center gap-1 font-semibold text-brand-fg underline decoration-brand-fg/30 underline-offset-2 hover:decoration-current"
+      >
+        {s.title || "View the original recipe"}
+        <ArrowSquareOutIcon size={14} aria-hidden />
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+      {s.page || accessed ? (
+        <p className="t-footnote text-fg-subtle">
+          {[s.page ? "Page " + s.page : null, accessed ? "Accessed " + accessed : null].filter(Boolean).join(" · ")}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function formatAccessed(iso: string): string {
+  const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
 /** One fact: a big number with its unit, a short label underneath. */
-function Fact({ label, value, unit }: { label: string; value: string | number; unit?: string }) {
+function Fact({ label, value, unit, small = false }: { label: string; value: string | number; unit?: string; small?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col-reverse items-center px-2 text-center">
       <dt className="t-caption mt-1 text-balance text-fg-subtle">{label}</dt>
-      <dd className="tabular whitespace-nowrap font-heading text-[22px] font-semibold leading-none text-fg">
+      <dd className={"tabular whitespace-nowrap font-heading font-semibold leading-none text-fg " + (small ? "text-[17px]" : "text-[22px]")}>
         {value}
         {unit ? <span className="ml-0.5 text-[13px] font-medium text-fg-muted">{unit}</span> : null}
       </dd>
@@ -349,17 +460,6 @@ function relatedTo(recipe: Recipe): Recipe[] {
     if (out.length === 4) break;
   }
   return out;
-}
-
-function BadgeRow({ sources }: { sources: SourceKey[] }) {
-  if (sources.length === 0) return null;
-  return (
-    <span className="ml-1.5 inline-flex gap-1 align-middle">
-      {sources.map((s) => (
-        <SourceBadge key={s} source={s} />
-      ))}
-    </span>
-  );
 }
 
 function num(v: number): string {

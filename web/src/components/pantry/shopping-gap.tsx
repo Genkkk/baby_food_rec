@@ -7,10 +7,8 @@
  * item as bought (it joins the pantry).
  */
 
-import { CheckCircleIcon } from "@phosphor-icons/react";
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { Dish, List, ListItem, Panel, Section, SectionHeader, useToast } from "@/components/ds";
+import { Callout, Dish, List, ListItem, Section, SectionHeader, useToast } from "@/components/ds";
 import { FOOD_INDEX } from "@/components/explore/lookup-engine";
 import { RECIPES } from "@/data/recipes";
 import { useApp } from "@/lib/app-state";
@@ -25,18 +23,12 @@ export function ShoppingGap() {
   const today = localIsoDate();
   const plan = state.plan?.date === today ? state.plan : null;
 
+  // Nothing planned yet: nothing to compare against, so say nothing.
+  if (!plan) return null;
+
   let body: ReactNode;
   let description: string | undefined;
-  if (!plan) {
-    body = (
-      <Panel tone="sunken" className="t-callout text-fg-muted">
-        Once today&rsquo;s table is set, anything you&rsquo;re missing shows up here.{" "}
-        <Link href="/today" className="font-semibold text-brand underline underline-offset-2">
-          Set today&rsquo;s plan
-        </Link>
-      </Panel>
-    );
-  } else {
+  {
     const pantry = new Set(state.pantryFoodIds);
     const missing = new Map<string, MealSlot[]>();
     for (const slot of SLOT_ORDER) {
@@ -52,12 +44,7 @@ export function ShoppingGap() {
       }
     }
     if (missing.size === 0) {
-      body = (
-        <Panel tone="brand" className="t-callout flex items-center gap-3 font-semibold">
-          <CheckCircleIcon size={22} weight="fill" className="shrink-0 text-brand" aria-hidden />
-          You have everything for today&rsquo;s plan.
-        </Panel>
-      );
+      body = <Callout tone="safe">You have everything for today&rsquo;s plan.</Callout>;
     } else {
       const entries = [...missing.entries()];
       description = (entries.length === 1 ? "1 thing" : entries.length + " things") + ". Tick what you've got.";

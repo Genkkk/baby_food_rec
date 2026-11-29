@@ -4,7 +4,8 @@
  * InstallCard (TT-01): the one ask, "Keep TinyTable on your home screen".
  * Renders only when the browser has actually offered installation
  * (beforeinstallprompt), never when already installed, and stays quiet for
- * the session once dismissed. Lives in Today's quieter secondary content.
+ * the session once dismissed, and appears at most once a week. Lives in
+ * Today's quieter secondary content.
  */
 
 import { DeviceMobileIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
@@ -15,9 +16,21 @@ import { track } from "@/lib/track";
 
 let shownTracked = false;
 
+/** The ask appears at most once a week: the day it is first shown, then not again for 7 days. */
+const LAST_SHOWN_KEY = "tinytable.install.lastShown";
+const WEEK_MS = 7 * 86400000;
+
+function todayIso(): string {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 function isDismissed(): boolean {
   try {
-    return window.sessionStorage.getItem(INSTALL_DISMISSED_KEY) === "1";
+    if (window.sessionStorage.getItem(INSTALL_DISMISSED_KEY) === "1") return true;
+    const last = window.localStorage.getItem(LAST_SHOWN_KEY);
+    if (!last || last === todayIso()) return false;
+    return Date.parse(todayIso()) - Date.parse(last) < WEEK_MS;
   } catch {
     return false;
   }
@@ -29,7 +42,14 @@ export function InstallCard() {
   const show = canInstall && !dismissed;
 
   useEffect(() => {
-    if (show && !shownTracked) {
+    if (!show) return;
+    try {
+      // Showing means the week is up (or it's the same day): start a new week.
+      if (window.localStorage.getItem(LAST_SHOWN_KEY) !== todayIso()) window.localStorage.setItem(LAST_SHOWN_KEY, todayIso());
+    } catch {
+      /* storage blocked: the weekly cap can't hold, the session cap still does */
+    }
+    if (!shownTracked) {
       shownTracked = true;
       track("install_prompt_shown");
     }

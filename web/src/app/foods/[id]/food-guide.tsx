@@ -3,7 +3,9 @@ import { CheckCircleIcon, ClockCountdownIcon, MagnifyingGlassIcon, ProhibitIcon 
 import type { ReactNode } from "react";
 import { Badge, ButtonLink, Callout, Dish, Panel, type BadgeTone } from "@/components/ds";
 import { RecipeCard } from "@/components/explore/recipe-card";
-import { SourceBadge, type SourceKey } from "@/components/source-badge";
+import { answerFor } from "@/components/explore/lookup-engine";
+import { CheckedAgainst } from "@/components/safety/checked-against";
+import type { SourceKey } from "@/components/source-badge";
 import { FOODS } from "@/data/foods";
 import { ALLERGEN_LABELS, CATEGORY_LABELS, type Food, type Nutrition } from "@/lib/domain/types";
 import {
@@ -42,9 +44,12 @@ const NUTRITION_LABELS: { key: keyof Nutrition; label: string }[] = [
   { key: "omega3G", label: "g omega-3" },
 ];
 
+/** The guide speaks for a neutral 6-month-old: no avoid list, nothing tried yet. */
+const NEUTRAL_6M = { ageMonths: 6, profile: { allergenAvoid: [] }, exposures: [] };
+
 const VERDICT: Record<BandVerdict, { label: string; tone: BadgeTone; track: string; text: string }> = {
   safe: { label: "Safe", tone: "ok", track: "bg-ok", text: "text-ok" },
-  not_yet: { label: "Not yet", tone: "danger", track: "bg-danger/60", text: "text-danger" },
+  not_yet: { label: "Not yet", tone: "info", track: "bg-info/45", text: "text-info" },
   never: { label: "Never", tone: "danger", track: "bg-danger", text: "text-danger" },
 };
 
@@ -95,8 +100,15 @@ export function FoodGuide({ food }: { food: Food }) {
   const readyAt = firstSafeAge(food);
   const nutrition = nutritionStats(food);
   const groups = groupRows(rows);
-  // The hero verdict: a danger Callout when the first band is blocked.
+  // The page verdict, said once. A true hazard (honey, salt, never-foods) is a
+  // danger Callout with the rule verbatim; "too young for it yet" is a calm info line.
   const firstBlocked = rows[0].verdict !== "safe" && rows[0].message !== null ? rows[0] : null;
+  const hazard = firstBlocked !== null && (readyAt === null || answerFor(food, NEUTRAL_6M).kind === "redline");
+  const pageSources: SourceKey[] = [
+    ...rows.flatMap((r) => r.sources),
+    ...(shape !== null ? (["AAP"] as SourceKey[]) : []),
+    ...firstTasteSources(food),
+  ];
   const more = FOODS.filter((f) => f.category === food.category && f.id !== food.id).slice(0, 10);
 
   return (
@@ -112,22 +124,23 @@ export function FoodGuide({ food }: { food: Food }) {
             // Blocked first, then when it opens up: the danger line leads.
             <>
               <Callout
-                tone="danger"
+                tone={hazard ? "danger" : "info"}
                 className="mt-4 max-w-[46ch]"
                 title={readyAt === null ? "Not for babies" : "Not before " + readyAt + " months"}
               >
-                <span className="text-fg">{firstBlocked.message}</span>
-                <BadgeRow sources={firstBlocked.sources} />
+                <span className="text-fg">
+                  {hazard ? firstBlocked.message : "Usually offered from " + readyAt + " months, once babies are ready for it."}
+                </span>
               </Callout>
               {readyAt !== null ? (
-                <p className="t-headline mt-3 flex max-w-[34ch] items-start gap-2 text-brand">
+                <p className="t-headline mt-3 flex max-w-[34ch] items-start gap-2 text-ok">
                   <span className="mt-[3px] shrink-0">{VERDICT_ICON.safe}</span>
                   <span className="text-fg">{summaryLine(food)}</span>
                 </p>
               ) : null}
             </>
           ) : (
-            <p className="t-headline mt-3 flex max-w-[34ch] items-start gap-2 text-brand">
+            <p className="t-headline mt-3 flex max-w-[34ch] items-start gap-2 text-ok">
               <span className="mt-[3px] shrink-0">{VERDICT_ICON.safe}</span>
               <span className="text-fg">{summaryLine(food)}</span>
             </p>
@@ -157,7 +170,7 @@ export function FoodGuide({ food }: { food: Food }) {
           </div>
         </div>
         <div className="order-first flex justify-center sm:order-none">
-          <Dish foodId={food.id} size={208} tone={readyAt === 6 ? "brand" : "neutral"} title={food.name} />
+          <Dish foodId={food.id} size={208} tone="neutral" title={food.name} />
         </div>
       </section>
 
@@ -166,7 +179,7 @@ export function FoodGuide({ food }: { food: Food }) {
         <h2 id="by-age-title" className="t-headline text-fg">
           By age
         </h2>
-        <p className="t-footnote mt-0.5 text-fg-subtle">From TinyTable&rsquo;s safety engine, at each well-visit age.</p>
+        <p className="t-footnote mt-0.5 text-fg-subtle">At each well-child checkup age.</p>
         <div aria-hidden className="mt-4 flex gap-1">
           {rows.map((row) => (
             <div key={row.ageMonths} className="flex-1">
@@ -187,10 +200,9 @@ export function FoodGuide({ food }: { food: Food }) {
                   {VERDICT[g.verdict].label}
                 </Badge>
                 {g.message !== null ? (
-                  <Callout tone="danger" className="mt-2">
-                    <span className="text-fg">{g.message}</span>
-                    <BadgeRow sources={g.sources} />
-                  </Callout>
+                  <p className="t-callout mt-1.5 text-fg-muted">
+                    {g.verdict === "never" || readyAt === null ? "Not served to babies or toddlers." : "Wait until " + readyAt + " months."}
+                  </p>
                 ) : (
                   <p className="t-callout mt-1.5 text-fg-muted">
                     {g.to === AGE_BANDS[AGE_BANDS.length - 1]
@@ -209,7 +221,6 @@ export function FoodGuide({ food }: { food: Food }) {
           {shape !== null ? (
             <Callout tone="warn" title="Safe shape">
               <span className="text-fg">{shape}</span>
-              <BadgeRow sources={["AAP"]} />
             </Callout>
           ) : null}
           {firstTaste !== null ? (
@@ -218,7 +229,6 @@ export function FoodGuide({ food }: { food: Food }) {
               title={"First taste" + (food.allergenGroup ? ": " + ALLERGEN_LABELS[food.allergenGroup].toLowerCase() : "")}
             >
               <span className="font-semibold text-fg">{firstTaste}</span>
-              <BadgeRow sources={firstTasteSources(food)} />
               <span className="mt-2 block">
                 TinyTable watches the window for you and asks how it went, then keeps serving it 2 to 3 times a week once it
                 goes well.
@@ -263,6 +273,8 @@ export function FoodGuide({ food }: { food: Food }) {
         </section>
       ) : null}
 
+      <CheckedAgainst sources={pageSources.length > 0 ? pageSources : ["AAP"]} className="-mt-6" />
+
       <Panel tone="brand" as="section" aria-label="Get the plan" className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <p className="t-headline text-brand-fg">Four meals a day, screened and explained.</p>
@@ -296,17 +308,6 @@ export function FoodGuide({ food }: { food: Food }) {
         </nav>
       ) : null}
     </main>
-  );
-}
-
-function BadgeRow({ sources }: { sources: SourceKey[] }) {
-  if (sources.length === 0) return null;
-  return (
-    <span className="ml-1.5 inline-flex gap-1 align-middle">
-      {sources.map((s) => (
-        <SourceBadge key={s} source={s} />
-      ))}
-    </span>
   );
 }
 

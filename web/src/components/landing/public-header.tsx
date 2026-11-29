@@ -54,6 +54,10 @@ export function PublicFooter() {
             TinyTable offers educational information, not medical advice. Always check with your pediatrician,
             especially for allergies and feeding concerns. Baby data stays on your device.
           </p>
+          <p className="t-caption mt-2 font-medium text-fg-subtle">
+            Recipes adapted from NHS, First Steps Nutrition Trust, US university extension and AAP sources. Food
+            illustrations: Fluent Emoji by Microsoft, MIT License.
+          </p>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap items-start gap-x-1 md:justify-end">
           {[

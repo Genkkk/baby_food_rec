@@ -2,10 +2,11 @@
 
 import { motion } from "motion/react";
 import type { GroupState } from "@/lib/domain/allergens";
+import type { AllergenGroup } from "@/lib/domain/types";
 import { cn } from "@/components/ds";
 import { shortAllergenLabel, statusWords } from "./allergen-grid";
 
-/** Segment colour per status: brand cleared, warn observing, danger reacted, quiet otherwise. */
+/** Segment colour per status: sage cleared, warn observing, danger reacted, quiet otherwise. */
 const SEGMENT: Record<GroupState["status"], string> = {
   cleared: "text-ok",
   observing: "text-warn",
@@ -25,7 +26,7 @@ function polar(c: number, r: number, deg: number) {
  * then still). Its accessible name is the summary; the grid below carries
  * the per-group detail.
  */
-export function AllergenRing({ states, size = 148, stroke = 14 }: { states: GroupState[]; size?: number; stroke?: number }) {
+export function AllergenRing({ states, next = null, size = 148, stroke = 14 }: { states: GroupState[]; next?: AllergenGroup | null; size?: number; stroke?: number }) {
   const cleared = states.filter((s) => s.status === "cleared").length;
   const c = size / 2;
   const r = (size - stroke) / 2;
@@ -36,7 +37,7 @@ export function AllergenRing({ states, size = 148, stroke = 14 }: { states: Grou
   return (
     <div
       role="img"
-      aria-label={`${cleared} of 9 allergen groups cleared. ${states.map((s) => `${shortAllergenLabel(s.group)}: ${statusWords(s)}`).join(", ")}`}
+      aria-label={`${cleared > 0 ? `${cleared} of 9 allergen groups cleared` : next ? `${shortAllergenLabel(next)} is next` : "All groups started"}. ${states.map((s) => `${shortAllergenLabel(s.group)}: ${statusWords(s)}`).join(", ")}`}
       className="relative shrink-0"
       style={{ width: size, height: size }}
     >
@@ -61,8 +62,19 @@ export function AllergenRing({ states, size = 148, stroke = 14 }: { states: Grou
         })}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="tabular font-heading text-[44px] font-semibold leading-none tracking-tight text-fg">{cleared}</span>
-        <span className="t-footnote mt-1 text-fg-muted">of 9 cleared</span>
+        {cleared > 0 ? (
+          <>
+            <span className="tabular font-heading text-[44px] font-semibold leading-none tracking-tight text-fg">{cleared}</span>
+            <span className="t-footnote mt-1 text-fg-muted">cleared</span>
+          </>
+        ) : next ? (
+          <>
+            <span className="font-heading text-[20px] font-semibold leading-tight text-fg">{shortAllergenLabel(next)}</span>
+            <span className="t-footnote text-fg-muted">is next</span>
+          </>
+        ) : (
+          <span className="t-footnote px-4 text-center text-fg-muted">All started</span>
+        )}
       </div>
     </div>
   );

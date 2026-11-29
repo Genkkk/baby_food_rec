@@ -8,9 +8,9 @@ import { cn } from "@/components/ds";
  * the label next to it carries the meaning.
  */
 const MARK: Record<LogAmount, { cls: string; Icon: typeof HeartIcon; weight: "fill" | "bold" }> = {
-  loved: { cls: "bg-brand text-fg-inverse", Icon: HeartIcon, weight: "fill" },
-  some: { cls: "bg-surface text-brand ring-1 ring-inset ring-brand/45", Icon: CheckIcon, weight: "bold" },
-  none: { cls: "bg-sunken text-fg-muted", Icon: MinusIcon, weight: "bold" },
+  loved: { cls: "bg-ok text-fg-inverse", Icon: HeartIcon, weight: "fill" },
+  some: { cls: "bg-ok text-fg-inverse", Icon: CheckIcon, weight: "bold" },
+  none: { cls: "bg-ok-soft text-ok-fg", Icon: MinusIcon, weight: "bold" },
 };
 
 export function AmountMark({ amount, size = 28, className }: { amount: LogAmount; size?: number; className?: string }) {

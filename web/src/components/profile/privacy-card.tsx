@@ -1,8 +1,10 @@
 "use client";
 
 /**
- * Me: data and privacy. On-device by default; one-tap wipe behind a confirm
- * sheet that spells out the implication (it can't be undone, so it confirms).
+ * Settings: data rows. Everything lives on the device; "Data requests" shows
+ * the anonymous device ID on demand, and "Clear my data" wipes everything
+ * behind a confirm sheet (it can't be undone, so it confirms). Before the
+ * wipe, the sheet offers the exit survey ("Taking a break instead?").
  */
 
 import { useState } from "react";
@@ -12,10 +14,9 @@ import { Button, Sheet, useToast } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { GroupSection, SettingsRow } from "./settings-row";
 
-export function PrivacyCard() {
-  const { state, reset } = useApp();
-  const router = useRouter();
-  const [confirming, setConfirming] = useState(false);
+/** "Data requests" row (<li>) + the device ID sheet. */
+export function DataRequestsRow() {
+  const { state } = useApp();
   const [showId, setShowId] = useState(false);
   const toast = useToast();
 
@@ -30,21 +31,7 @@ export function PrivacyCard() {
 
   return (
     <>
-      <GroupSection
-        title="Privacy"
-        footer="Everything about your baby stays on this device. There's no account, and plan requests only send what the planner needs."
-      >
-        <SettingsRow icon={<LockSimpleIcon size={18} />} label="Privacy policy" href="/privacy" />
-        <SettingsRow icon={<IdentificationCardIcon size={18} />} label="Data requests" onClick={() => setShowId(true)} />
-        <SettingsRow
-          icon={<TrashIcon size={18} />}
-          danger
-          label="Clear all my data"
-          chevron={false}
-          onClick={() => setConfirming(true)}
-        />
-      </GroupSection>
-
+      <SettingsRow icon={<IdentificationCardIcon size={18} />} label="Data requests" onClick={() => setShowId(true)} />
       <Sheet
         open={showId}
         onClose={() => setShowId(false)}
@@ -61,7 +48,19 @@ export function PrivacyCard() {
         </p>
         <p className="t-callout tabular mt-4 select-all break-all rounded-control bg-sunken px-4 py-3 font-semibold text-fg">{state.deviceId}</p>
       </Sheet>
+    </>
+  );
+}
 
+/** "Clear my data" row (<li>) + confirm sheet. `onTakeBreak` offers the exit survey instead. */
+export function ClearDataRow({ onTakeBreak }: { onTakeBreak?: () => void }) {
+  const { reset } = useApp();
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+
+  return (
+    <>
+      <SettingsRow icon={<TrashIcon size={18} />} danger label="Clear my data" chevron={false} onClick={() => setConfirming(true)} />
       <Sheet
         open={confirming}
         onClose={() => setConfirming(false)}
@@ -90,8 +89,39 @@ export function PrivacyCard() {
           <p className="t-callout text-fg-muted">
             It can&apos;t be undone, and nothing was stored anywhere else. You&apos;d start over with a fresh setup.
           </p>
+          {onTakeBreak ? (
+            <div className="mt-1 rounded-control bg-sunken px-4 py-3">
+              <p className="t-callout text-fg">Taking a break instead?</p>
+              <p className="t-footnote mt-0.5 text-fg-muted">You can pause for a while and keep everything.</p>
+              <Button
+                variant="plain"
+                size="sm"
+                className="-ml-3.5 mt-1"
+                onClick={() => {
+                  setConfirming(false);
+                  onTakeBreak();
+                }}
+              >
+                Tell us what changed
+              </Button>
+            </div>
+          ) : null}
         </div>
       </Sheet>
     </>
+  );
+}
+
+/** Standalone group (kept for other surfaces). */
+export function PrivacyCard({ onTakeBreak }: { onTakeBreak?: () => void } = {}) {
+  return (
+    <GroupSection
+      title="Privacy"
+      footer="Everything about your baby stays on this device. There's no account, and plan requests only send what the planner needs."
+    >
+      <SettingsRow icon={<LockSimpleIcon size={18} />} label="Privacy policy" href="/privacy" />
+      <DataRequestsRow />
+      <ClearDataRow onTakeBreak={onTakeBreak} />
+    </GroupSection>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * TodayHeader: the large-title header (spec v5 §5). The date as the
- * overline, a "Good morning, Mia" greeting as the title, and one quiet line
+ * overline (no stage jargon), a "Good morning, Mia" greeting as the title, and one quiet line
  * about the day beneath (passed in as `subtitle`).
  */
 
@@ -9,7 +9,6 @@
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
-import { ageInMonths, stageForAge } from "@/lib/domain/stages";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { formatDateLong } from "@/lib/format";
 
@@ -27,17 +26,11 @@ export function TodayHeader({ subtitle, actions }: { subtitle?: ReactNode; actio
   if (!profile) return null;
 
   const now = new Date();
-  const stage = stageForAge(ageInMonths(profile.birthDate, now));
   const name = profile.name?.trim();
 
   return (
     <PageHeader
-      overline={
-        <>
-          {formatDateLong(localIsoDate(now))}
-          {stage ? <span> · Stage {stage.id}</span> : null}
-        </>
-      }
+      overline={formatDateLong(localIsoDate(now))}
       title={name ? `${greeting(now.getHours())}, ${name}` : greeting(now.getHours())}
       subtitle={subtitle}
       actions={actions}

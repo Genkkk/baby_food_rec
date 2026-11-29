@@ -81,10 +81,11 @@ describe("OnboardingWizard", () => {
   });
   afterEach(() => cleanup());
 
-  it("shows progress and rejects a future birthday inline", async () => {
+  it("shows 3-step progress, the on-device promise, and rejects a future birthday inline", async () => {
     renderWizard();
     await heading(/who's at the table\?/i);
-    expect(screen.getByRole("progressbar", { name: /setup progress/i })).toHaveAttribute("aria-valuetext", "Question 1 of 7");
+    expect(screen.getByRole("progressbar", { name: /setup progress/i })).toHaveAttribute("aria-valuetext", "Step 1 of 3");
+    expect(screen.getByText("Everything stays on this device.")).toBeInTheDocument();
 
     // A locale-proof picker: Month / Day / Year, not the OS date input.
     expect(screen.getByRole("group", { name: "Birthday" })).toBeInTheDocument();
@@ -93,7 +94,7 @@ describe("OnboardingWizard", () => {
     setBirth(future);
     expect(await screen.findByText("Birth date can't be in the future")).toBeInTheDocument();
 
-    // Continuing is blocked: still on the first question.
+    // Continuing is blocked: still on the first screen.
     cont();
     expect(screen.getByRole("heading", { level: 1, name: /who's at the table\?/i })).toBeInTheDocument();
   });
@@ -106,7 +107,7 @@ describe("OnboardingWizard", () => {
     expect(screen.getByRole("heading", { level: 1, name: /who's at the table\?/i })).toBeInTheDocument();
   });
 
-  it("asks one question per screen, gates finishing on consent, and saves the profile", async () => {
+  it("takes three screens, makes consent the CTA, and saves the profile with defaults", async () => {
     renderWizard();
     await heading(/who's at the table\?/i);
 
@@ -115,39 +116,18 @@ describe("OnboardingWizard", () => {
     setBirth(birth);
     cont();
 
-    // Feeding approach: pick finger foods.
-    await heading(/how will milo eat\?/i);
-    fireEvent.click(screen.getByRole("radio", { name: /finger foods/i }));
-    cont();
-
     // Allergies: avoid egg.
-    await heading(/any allergies to avoid\?/i);
+    await heading(/any allergies\?/i);
     fireEvent.click(screen.getByRole("button", { name: /^egg, no allergy$/i }));
     expect(screen.getByRole("button", { name: /^egg, avoiding$/i })).toHaveAttribute("aria-pressed", "true");
     cont();
 
-    // Diet style: vegetarian.
-    await heading(/does your family follow a diet\?/i);
-    fireEvent.click(screen.getByRole("radio", { name: /vegetarian/i }));
-    cont();
-
-    // Dislikes: peas.
-    await heading(/anything milo pushes away\?/i);
-    fireEvent.click(screen.getByRole("button", { name: /peas/i }));
-    cont();
-
-    // Units: metric.
-    await heading(/how do you measure\?/i);
-    fireEvent.click(screen.getByRole("radio", { name: /metric/i }));
-    cont();
-
-    // Consent gates the finish button.
-    await heading(/one last thing/i);
-    const finish = screen.getByRole("button", { name: "Set the table" });
-    expect(finish).toBeDisabled();
-    fireEvent.click(screen.getByLabelText(/parent or legal guardian/i));
-    expect(finish).toBeEnabled();
-    fireEvent.click(finish);
+    // Ready: the setup summary and the verbatim consent line above the CTA.
+    await heading(/milo's table is ready/i);
+    expect(screen.getByText("Egg")).toBeInTheDocument();
+    expect(screen.getByText(/parent or legal guardian of this child and consent to TinyTable storing this profile/i)).toBeInTheDocument();
+    expect(readState().consentAcceptedAt).toBeFalsy();
+    fireEvent.click(screen.getByRole("button", { name: "Set the table" }));
 
     expect(push).toHaveBeenCalledWith("/today");
     // Anonymous funnel events: started on arrival, completed with the age in months only.
@@ -157,42 +137,31 @@ describe("OnboardingWizard", () => {
       expect(readState().profile).toEqual({
         name: "Milo",
         birthDate: birth,
-        feedingApproach: "blw",
-        dietStyle: "vegetarian",
+        feedingApproach: "mixed",
+        dietStyle: "none",
         allergenAvoid: ["egg"],
-        dislikedFoodIds: ["peas"],
+        dislikedFoodIds: [],
         likedFoodIds: [],
-        units: "metric",
+        units: "us",
       });
       expect(readState().consentAcceptedAt).toBeTruthy();
     });
   });
 
-  it("lets every food rule be skipped, keeping safe defaults", async () => {
+  it("lets allergies be skipped, keeping none", async () => {
     renderWizard();
     await heading(/who's at the table\?/i);
     setBirth(isoMonthsAway(-10));
     cont();
 
-    await heading(/how will your baby eat\?/i);
-    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    await heading(/any allergies\?/i);
+    fireEvent.click(screen.getByRole("button", { name: /^egg, no allergy$/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Not sure? Skip for now." }));
 
-    await heading(/one last thing/i);
-    // Consent cannot be skipped.
-    expect(screen.queryByRole("button", { name: "Skip" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText(/parent or legal guardian/i));
+    await heading(/your table is ready/i);
     fireEvent.click(screen.getByRole("button", { name: "Set the table" }));
-
-    expect(push).toHaveBeenCalledWith("/today");
     await waitFor(() => {
-      expect(readState().profile).toMatchObject({
-        name: "Little one",
-        feedingApproach: "mixed",
-        dietStyle: "none",
-        allergenAvoid: [],
-        dislikedFoodIds: [],
-        units: "us",
-      });
+      expect(readState().profile).toMatchObject({ name: "Little one", allergenAvoid: [], units: "us" });
     });
   });
 
@@ -202,7 +171,7 @@ describe("OnboardingWizard", () => {
     fireEvent.change(screen.getByLabelText(/baby's name/i), { target: { value: "Ada" } });
     setBirth(isoMonthsAway(-9));
     cont();
-    await heading(/how will ada eat\?/i);
+    await heading(/any allergies\?/i);
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     await heading(/who's at the table\?/i);
     expect(screen.getByLabelText(/baby's name/i)).toHaveValue("Ada");
@@ -218,13 +187,11 @@ describe("OnboardingWizard", () => {
     await heading(/not quite at the table yet/i);
     expect(screen.getByText("Sits with support")).toBeInTheDocument();
     expect(screen.getByText("Lost the tongue-push reflex")).toBeInTheDocument();
-    expect(screen.getByText("WHO")).toBeInTheDocument();
-    expect(screen.getByText("AAP")).toBeInTheDocument();
-    // Consent still gates this path's finish button.
-    const finish = screen.getByRole("button", { name: "Finish setup" });
-    expect(finish).toBeDisabled();
-    fireEvent.click(screen.getByLabelText(/parent or legal guardian/i));
-    fireEvent.click(finish);
+    expect(screen.getByRole("link", { name: /^WHO:/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^AAP:/ })).toBeInTheDocument();
+    expect(screen.getByText(/parent or legal guardian/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Finish setup" }));
     expect(push).toHaveBeenCalledWith("/today");
+    await waitFor(() => expect(readState().consentAcceptedAt).toBeTruthy());
   });
 });

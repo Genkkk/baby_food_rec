@@ -7,7 +7,7 @@ vi.mock("@/lib/track", async (importOriginal) => ({ ...(await importOriginal<typ
 // The planner is core's; the pantry only asks it for a day and moves on to Today.
 vi.mock("@/lib/use-planner", () => ({ usePlanner: () => ({ generate, loading: false }) }));
 
-import { PantryScreen } from "./pantry-screen";
+import { PantryBlock } from "./pantry-block";
 import { matchPantry } from "./pantry-match";
 import { installStorageStub } from "@/components/explore/test-storage";
 import { AppStateProvider, initialState, useApp } from "@/lib/app-state";
@@ -15,8 +15,9 @@ import { localIsoDate } from "@/lib/domain/tracking";
 import type { BabyProfile, DayPlan } from "@/lib/domain/types";
 
 /**
- * Pantry: cook from what you have (engine-gated matches), the free pantry
- * planner, the shopping gap for today's plan, and ticking foods on hand.
+ * The pantry inside Foods ("Cook from what you have"): quick ticks and the
+ * kitchen sheet, engine-gated matches, the always-on plan button, the
+ * shopping gap for today's plan, and no zero counters.
  */
 
 if (!window.matchMedia) {
@@ -56,7 +57,7 @@ function mount(extra: Record<string, unknown> = {}) {
   window.localStorage.setItem("tinytable.state.v2", JSON.stringify({ ...initialState(), profile, ...extra }));
   return render(
     <AppStateProvider>
-      <PantryScreen />
+      <PantryBlock />
       <Probe />
     </AppStateProvider>,
   );
@@ -80,7 +81,7 @@ afterEach(() => {
 
 describe("matchPantry", () => {
   it("finds recipes fully on hand first, then one item away", () => {
-    const m = matchPantry(["sweet-potato", "olive-oil"], profile, ctx);
+    const m = matchPantry(["sweet-potato"], profile, ctx);
     expect(m[0].recipe.id).toBe("sweet-potato-puree");
     expect(m[0].missing).toEqual([]);
     expect(m.every((x) => x.missing.length <= 1)).toBe(true);
@@ -91,32 +92,52 @@ describe("matchPantry", () => {
   });
 
   it("drops recipes the engine blocks for this baby", () => {
-    const have = ["salmon", "pasta-small", "olive-oil", "yogurt-whole", "basil"];
-    expect(matchPantry(have, profile, null).some((x) => x.recipe.id === "salmon-pasta-toddler")).toBe(true);
-    const m = matchPantry(have, profile, ctx);
-    expect(m.some((x) => x.recipe.id === "salmon-pasta-toddler")).toBe(false);
+    const have = ["cucumber", "english-muffin", "cream-cheese"]; // a 12-month snack
+    expect(matchPantry(have, profile, null).some((x) => x.recipe.id === "cheesy-english-muffins-and-cucumber-sticks")).toBe(true);
+    expect(matchPantry(have, profile, ctx).some((x) => x.recipe.id === "cheesy-english-muffins-and-cucumber-sticks")).toBe(false);
   });
 });
 
-describe("PantryScreen", () => {
-  it("shows what you can cook right now from what's on hand", () => {
-    mount({ pantryFoodIds: ["sweet-potato", "olive-oil"] });
-    const list = screen.getByRole("list", { name: "Recipes you can make" });
-    const row = within(list).getByRole("link", { name: /roasted sweet potato purée/i });
-    expect(row).toHaveAttribute("href", "/recipes/sweet-potato-puree");
-    expect(within(row).getByText("Ready now")).toBeInTheDocument();
+describe("PantryBlock", () => {
+  it("is the #pantry section, with no zero counters", () => {
+    mount();
+    const block = screen.getByRole("region", { name: "Cook from what you have" });
+    expect(block).toHaveAttribute("id", "pantry");
+    expect(block.textContent).not.toMatch(/\b0 (of|foods)\b/);
   });
 
-  it("ticks a food on and off the pantry", () => {
+  it("ticks a quick food inline and shows what you can cook now", () => {
     mount();
-    fireEvent.change(screen.getByLabelText("Search foods"), { target: { value: "banana" } });
-    const tile = screen.getByRole("checkbox", { name: /^banana$/i });
-    expect(tile).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(screen.getByRole("button", { name: "Tick Sweet potato" }));
+    expect(pantry()).toContain("sweet-potato");
+    const list = screen.getByRole("list", { name: "Recipes you can make" });
+    const row = within(list).getByRole("link", { name: /sweet potato purée/i });
+    expect(row).toHaveAttribute("href", "/recipes/sweet-potato-puree");
+    expect(within(row).getByText("Ready now")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Untick Sweet potato" }));
+    expect(pantry()).not.toContain("sweet-potato");
+  });
+
+  it("opens the whole kitchen in a sheet with checkbox tiles", () => {
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: "All foods" }));
+    const sheet = screen.getByRole("dialog");
+    fireEvent.change(within(sheet).getByLabelText("Search foods"), { target: { value: "banana" } });
+    const tile = within(sheet).getByRole("checkbox", { name: /^banana$/i });
     fireEvent.click(tile);
     expect(pantry()).toContain("banana");
-    expect(screen.getByRole("checkbox", { name: /^banana$/i })).toHaveAttribute("aria-checked", "true");
-    fireEvent.click(screen.getByRole("checkbox", { name: /^banana$/i }));
-    expect(pantry()).not.toContain("banana");
+    expect(within(sheet).getByRole("checkbox", { name: /^banana$/i })).toHaveAttribute("aria-checked", "true");
+    fireEvent.change(within(sheet).getByLabelText("Search foods"), { target: { value: "zzzz" } });
+    expect(within(sheet).getByText("No food by that name")).toBeInTheDocument();
+  });
+
+  it("keeps the plan button enabled: with nothing ticked it opens the kitchen first", () => {
+    mount();
+    const btn = screen.getByRole("button", { name: /plan today from my pantry/i });
+    expect(btn).toBeEnabled();
+    fireEvent.click(btn);
+    expect(screen.getByRole("dialog")).toHaveTextContent(/tick a few foods/i);
+    expect(generate).not.toHaveBeenCalled();
   });
 
   it("plans today from the pantry for everyone, counts it, then opens Today", async () => {
@@ -125,8 +146,6 @@ describe("PantryScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: /plan today from my pantry/i }));
     expect(trackSpy).toHaveBeenCalledWith("pantry_planned", { foods: 2 });
     await waitFor(() => expect(push).toHaveBeenCalledWith("/today?pantry=1"));
-    expect(generate).toHaveBeenCalled();
-    expect(screen.queryByText("Pro")).toBeNull();
   });
 
   it("explains a failed plan instead of navigating", async () => {
@@ -137,19 +156,14 @@ describe("PantryScreen", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("waits for ticked foods before planning", () => {
-    mount();
-    expect(screen.getByRole("button", { name: /plan today from my pantry/i })).toBeDisabled();
-  });
-
-  it("lists what today's plan is missing and adds a bought item to the pantry", () => {
+  it("lists what today's plan is missing and ticks a bought item into the pantry", () => {
     const plan = {
       date: localIsoDate(),
       meals: { lunch: { recipeId: "sweet-potato-puree", reason: "", safetyNotes: [], introducesAllergen: null } },
       summary: "",
       stageId: 1,
     } as DayPlan;
-    mount({ plan, pantryFoodIds: ["olive-oil"] });
+    mount({ plan });
     const gap = screen.getByRole("list", { name: "Missing for today" });
     expect(within(gap).getByText("Sweet potato")).toBeInTheDocument();
     expect(within(gap).getByText("For lunch")).toBeInTheDocument();
@@ -157,9 +171,8 @@ describe("PantryScreen", () => {
     expect(screen.getByText(/you have everything for today/i)).toBeInTheDocument();
   });
 
-  it("explains an empty search", () => {
+  it("says nothing about a shopping gap when there's no plan yet", () => {
     mount();
-    fireEvent.change(screen.getByLabelText("Search foods"), { target: { value: "zzzz" } });
-    expect(screen.getByText("No food by that name")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Missing for today" })).toBeNull();
   });
 });

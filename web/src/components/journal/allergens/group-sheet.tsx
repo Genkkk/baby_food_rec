@@ -8,7 +8,7 @@ import type { AllergenGroup } from "@/lib/domain/types";
 import { formatDateShort } from "@/lib/format";
 import { Button, ButtonLink, Callout, Dish, Panel, Sheet, useToast } from "@/components/ds";
 import { AllergenSticker } from "@/components/safety/allergen-sticker";
-import { SourceLine } from "@/components/source-badge";
+import { CheckedAgainst } from "@/components/safety/checked-against";
 import { DISCLAIMER_COPY, ReactionNotice } from "../reaction-notice";
 import { useAllergenActions } from "../use-allergen-actions";
 import { shortAllergenLabel } from "./allergen-grid";
@@ -224,11 +224,11 @@ export function GroupSheet({ group, onClose }: { group: AllergenGroup | null; on
           ) : null}
 
           {status === "untried" ? (
-            <SourceLine sources={["AAP", "LEAP"]}>Early introduction, one group at a time, then keep serving it regularly.</SourceLine>
+            <CheckedAgainst sources={["AAP", "LEAP"]} />
           ) : status === "observing" ? (
-            <SourceLine sources={["AAP", "NHS"]}>Watch closely after a new allergen; serve it early in the day.</SourceLine>
+            <CheckedAgainst sources={["AAP", "NHS"]} />
           ) : status === "cleared" ? (
-            <SourceLine sources={["LEAP"]}>Sustained tolerance comes from continued exposure, not a single taste.</SourceLine>
+            <CheckedAgainst sources={["LEAP"]} />
           ) : null}
         </div>
       )}

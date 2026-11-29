@@ -30,8 +30,8 @@
   --color-hairline-strong: rgba(43, 33, 28, 0.17);
 
   /* Brand: Caramel. THE one accent: primary actions, selection. */
-  --color-brand: #b05f22;         /* white text 4.6:1 */
-  --color-brand-strong: #944d19;  /* hover / pressed */
+  --color-brand: #a85a1f;         /* white text 5.1:1, 4.7:1 on canvas */
+  --color-brand-strong: #8f4a17;  /* hover / pressed */
   --color-brand-soft: #fbe9d7;    /* tonal fills */
   --color-brand-fg: #6e3b12;      /* text on brand-soft */
 

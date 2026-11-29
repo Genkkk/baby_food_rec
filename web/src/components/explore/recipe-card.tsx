@@ -1,15 +1,18 @@
 /**
- * RecipeCard: one library tile (v5). A white panel with the recipe's Dish
- * on its first meal's soft halo, the name, stage and time, the personal
- * safety verdict and an iron mark. The whole tile links to the recipe
- * (one tap). Server-safe: used by the static food guides too.
+ * RecipeCard: one library tile. A white panel with the recipe's Dish on its
+ * first meal's soft halo, the name, texture and time, and at most one or two
+ * quiet chips: "Iron-rich", and a verdict only when it's NOT a plain yes
+ * ("Not yet" muted, "Has egg", "On your avoid list"). "Safe for your baby"
+ * lives on the recipe page, not on every card. Whole tile is one link.
+ * Server-safe: used by the static food guides too.
  */
 
 import Link from "next/link";
-import { ClockIcon, DropIcon } from "@phosphor-icons/react/dist/ssr";
+import { ClockIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge, Dish, cn } from "@/components/ds";
-import { SafetyChip } from "@/components/safety/safety-chip";
-import type { MealSlot, Recipe, SafetyVerdict } from "@/lib/domain/types";
+import { timeLabel } from "@/components/recipes/recipe-source";
+import { verdictChip } from "@/components/safety/safety-chip";
+import { TEXTURE_LABELS, type MealSlot, type Recipe, type SafetyVerdict } from "@/lib/domain/types";
 import { splitName } from "./display";
 import { isIronRichRecipe } from "./lookup-engine";
 
@@ -29,7 +32,7 @@ export function RecipeCard({
   /** Wide horizontal layout (spans the grid row). */
   feature?: boolean;
 }) {
-  const totalMin = recipe.prepMin + recipe.cookMin;
+  const chip = verdict && (verdict.blocked || verdict.warnings.length > 0) ? verdictChip(verdict) : null;
   const iron = isIronRichRecipe(recipe);
   const tone = slotToneFor(recipe);
   const name = splitName(recipe.name);
@@ -55,19 +58,19 @@ export function RecipeCard({
         <span className={cn("text-fg", feature ? "t-headline" : "t-body-strong line-clamp-2 min-h-[2.9em]")}>{name.main}</span>
         <span className="t-footnote mt-0.5 line-clamp-2 min-h-[1.45em] text-fg-muted">{name.note ?? ""}</span>
         <span className="t-footnote tabular mt-1 flex items-center gap-1.5 text-fg-subtle">
-          <span>Stage {recipe.stage}</span>
+          <span>{TEXTURE_LABELS[recipe.texture]}</span>
           <span aria-hidden>·</span>
           <ClockIcon size={14} aria-hidden />
-          <span>{totalMin} min</span>
+          <span>{timeLabel(recipe)}</span>
         </span>
-        {verdict || iron ? (
-          <span className="mt-auto flex min-h-[2.1rem] flex-wrap content-end gap-1.5 pt-2.5">
-            {verdict ? <SafetyChip verdict={verdict} size="sm" /> : null}
-            {iron ? (
-              <Badge tone="neutral" icon={<DropIcon size={12} weight="fill" aria-hidden />}>
-                Iron-rich
-              </Badge>
+        {chip || iron ? (
+          <span className="mt-auto flex flex-wrap content-end gap-1.5 pt-2.5">
+            {chip ? (
+              <span title={chip.title}>
+                <Badge tone={chip.tone}>{chip.label}</Badge>
+              </span>
             ) : null}
+            {iron ? <Badge tone="neutral">Iron-rich</Badge> : null}
           </span>
         ) : null}
       </span>

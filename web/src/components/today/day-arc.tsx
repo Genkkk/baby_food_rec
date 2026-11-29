@@ -14,7 +14,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/components/ds";
 import type { SlotState } from "@/lib/domain/tracking";
 import { SLOT_ORDER, SLOT_WINDOWS, type LogAmount, type MealSlot } from "@/lib/domain/types";
-import { slotLabel, slotWindowLabel } from "@/lib/format";
+import { slotLabel } from "@/lib/format";
 import { LOG_LABELS } from "./log-choices";
 
 function mins(t: string): number {
@@ -90,9 +90,9 @@ export function DayTimeline({
 
   return (
     <section aria-label="Today's meals" className="relative">
-      <div aria-hidden className="pointer-events-none absolute inset-x-[12.5%] top-[22px] h-[3px] rounded-full bg-sunken">
+      <div aria-hidden className="pointer-events-none absolute inset-x-[12.5%] top-[26px] h-[3px] rounded-full bg-sunken">
         <div
-          className="h-full rounded-full bg-brand/35 transition-[width] duration-500 ease-[var(--ease-snappy)]"
+          className="h-full rounded-full bg-ok/35 transition-[width] duration-500 ease-[var(--ease-snappy)]"
           style={{ width: `${fill * 100}%` }}
         />
       </div>
@@ -100,7 +100,6 @@ export function DayTimeline({
         {nodes.map((n) => {
           const done = n.state === "logged";
           const next = n.state === "next";
-          const missed = n.state === "missed";
           const active = selected === n.slot;
           return (
             <li key={n.slot} className="flex justify-center">
@@ -114,23 +113,25 @@ export function DayTimeline({
                   active ? "bg-surface shadow-raised" : "hover:bg-fg/[0.04]",
                 )}
               >
+                {/* A small plate seen from above: empty rim until logged, then a sage check. */}
                 <span
                   aria-hidden
                   className={cn(
-                    "flex h-7 w-7 items-center justify-center rounded-full transition-[background-color,box-shadow,transform] duration-200 ease-[var(--ease-snappy)] group-active:scale-90",
-                    done && "bg-brand text-fg-inverse",
-                    next && "bg-surface ring-[3px] ring-inset ring-brand",
-                    missed && "bg-canvas ring-[1.5px] ring-inset ring-hairline-strong",
-                    !done && !next && !missed && "bg-surface ring-[1.5px] ring-inset ring-hairline-strong",
+                    "flex h-9 w-9 items-center justify-center rounded-full transition-[background-color,box-shadow,transform] duration-200 ease-[var(--ease-snappy)] group-active:scale-90",
+                    done
+                      ? "bg-ok-soft text-ok ring-1 ring-inset ring-ok/25"
+                      : cn("bg-surface ring-1 ring-inset ring-hairline-strong", next && "ring-2 ring-brand"),
                   )}
                 >
-                  {done ? <CheckIcon size={15} weight="bold" /> : next ? <span className="h-2.5 w-2.5 rounded-full bg-brand" /> : null}
+                  {done ? (
+                    <CheckIcon size={16} weight="bold" />
+                  ) : (
+                    <span className={cn("h-5 w-5 rounded-full ring-1 ring-inset", next ? "ring-brand/40" : "ring-hairline")} />
+                  )}
                 </span>
-                <span className={cn("t-caption leading-none", next || active ? "text-fg" : missed ? "text-fg-subtle" : "text-fg-muted")}>
-                  {slotLabel(n.slot)}
-                </span>
-                <span className={cn("t-caption tabular font-medium leading-none", next ? "text-brand" : "text-fg-subtle")}>
-                  {done && n.logged ? LOG_LABELS[n.logged] : next ? "Next" : missed ? "Not logged" : slotWindowLabel(n.slot)}
+                <span className={cn("t-caption leading-none", next || active ? "text-fg" : "text-fg-muted")}>{slotLabel(n.slot)}</span>
+                <span className={cn("t-caption min-h-3 font-medium leading-none", done ? "text-ok-fg" : "text-brand")}>
+                  {done && n.logged ? LOG_LABELS[n.logged] : next ? "Next" : null}
                 </span>
               </button>
             </li>

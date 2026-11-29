@@ -8,8 +8,8 @@ import { cn } from "@/components/ds";
 /**
  * One checklist row (shopping list, batch checklist). The whole row is the
  * target; a real checkbox covers the full row for pointer, keyboard and
- * screen readers, the square tick is the visual (brand fill + check, the
- * same selection language as Chip). Checked rows fade and strike through in place
+ * screen readers, the square tick is the visual (sage `ok` fill + check: "done"; the
+ * same check language as the rest of the app). Checked rows fade and strike through in place
  * (no reordering under her thumb).
  */
 export function CheckRow({
@@ -35,7 +35,7 @@ export function CheckRow({
       <label
         className={cn(
           "relative flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 transition-colors duration-150",
-          "hover:bg-fg/[0.03] active:bg-fg/[0.06] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-brand",
+          "hover:bg-fg/[0.03] active:bg-fg/[0.06] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-ok",
         )}
       >
         <input
@@ -49,7 +49,7 @@ export function CheckRow({
           aria-hidden
           className={cn(
             "flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] transition-colors duration-150",
-            checked ? "bg-brand text-fg-inverse" : "bg-surface ring-[1.5px] ring-inset ring-hairline-strong",
+            checked ? "bg-ok text-fg-inverse" : "bg-surface ring-[1.5px] ring-inset ring-hairline-strong",
           )}
         >
           <AnimatePresence initial={false}>

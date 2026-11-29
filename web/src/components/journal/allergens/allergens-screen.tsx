@@ -5,7 +5,7 @@ import { useApp } from "@/lib/app-state";
 import { awaitingVerdict, nextToIntroduce, orderWithFirst, type GroupState } from "@/lib/domain/allergens";
 import type { AllergenGroup } from "@/lib/domain/types";
 import { Panel, SectionHeader, cn, useToast } from "@/components/ds";
-import { SourceLine } from "@/components/source-badge";
+import { CheckedAgainst } from "@/components/safety/checked-against";
 import { ProgressHeader, ProgressSkeleton } from "../progress-header";
 import { useAllergenActions } from "../use-allergen-actions";
 import { VerdictSheet } from "../verdict-sheet";
@@ -62,31 +62,10 @@ export function AllergensScreen() {
 
   return (
     <div>
-      <ProgressHeader view="allergens" overline={state.profile?.name ? `${state.profile.name}, the Big 9` : "The Big 9"} />
+      <ProgressHeader view="allergens" overline="The Big 9" />
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-10">
         <div className="flex min-w-0 flex-col gap-8">
-          <Panel as="section" aria-label="Introduction progress" className="p-5 md:p-6">
-            <div className="flex items-center gap-5">
-              <AllergenRing states={states} />
-              <dl className="flex min-w-0 flex-1 flex-col gap-3">
-                <LegendRow status="cleared" label="Cleared" value={cleared} />
-                <LegendRow status="observing" label="Observing" value={watching} />
-                {reacted > 0 ? <LegendRow status="reacted" label="Reacted" value={reacted} /> : null}
-                {avoided > 0 ? <LegendRow status="avoided" label="Avoid list" value={avoided} /> : null}
-                <LegendRow status="untried" label="Untried" value={toGo} />
-              </dl>
-            </div>
-            <div className="mt-5 border-t border-hairline pt-4">
-              <p className="t-callout text-fg-muted" data-testid="allergen-explainer">
-                Introduce the Big 9 early and one at a time. Each first taste is watched for 2 days, then you say how it went. CDC suggests 3 to
-                5 days before the next new food, and the plan below spaces them for you. Then keep serving each one 2 to 3 times a week.
-              </p>
-              <div className="mt-2">
-                <SourceLine sources={["AAP", "CDC", "LEAP", "NHS"]}>Early, gradual introduction is the current guidance.</SourceLine>
-              </div>
-            </div>
-          </Panel>
 
           <NextUpCard
             awaiting={awaiting}
@@ -110,11 +89,31 @@ export function AllergensScreen() {
             onReorder={(group) => setAllergenOrder(orderWithFirst(group))}
             onResetOrder={() => setAllergenOrder(null)}
           />
+
+          <Panel as="section" aria-label="Introduction progress" className="p-5 md:p-6">
+            <div className="flex items-center gap-5">
+              <AllergenRing states={states} next={next} />
+              <dl className="flex min-w-0 flex-1 flex-col gap-3">
+                {cleared > 0 ? <LegendRow status="cleared" label="Cleared" value={cleared} /> : null}
+                {watching > 0 ? <LegendRow status="observing" label="Watching" value={watching} /> : null}
+                {reacted > 0 ? <LegendRow status="reacted" label="Reacted" value={reacted} /> : null}
+                {avoided > 0 ? <LegendRow status="avoided" label="Avoid list" value={avoided} /> : null}
+                {toGo > 0 ? <LegendRow status="untried" label="To try" value={toGo} /> : null}
+              </dl>
+            </div>
+            <div className="mt-5 border-t border-hairline pt-4">
+              <p className="t-callout text-fg-muted" data-testid="allergen-explainer">
+                Introduce the Big 9 early and one at a time. Each first taste is watched for 2 days, then you say how it went. Leave 3 to 5
+                days before the next new food; the plan below spaces them for you. Then keep serving each one 2 to 3 times a week.
+              </p>
+              <CheckedAgainst sources={["AAP", "CDC", "NHS"]} className="mt-2" />
+            </div>
+          </Panel>
         </div>
 
         <div className="flex min-w-0 flex-col gap-8">
           <section aria-labelledby="big9-heading">
-            <SectionHeader id="big9-heading" title="All nine groups" description="Tap a group for details and actions" />
+            <SectionHeader id="big9-heading" title="All nine groups" />
             <AllergenGrid states={states} onSelect={setSelected} />
           </section>
 

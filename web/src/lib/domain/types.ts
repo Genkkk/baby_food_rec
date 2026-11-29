@@ -187,6 +187,8 @@ export const DIET_STYLE_LABELS: Record<DietStyle, string> = {
 
 export interface RecipeIngredient {
   foodId: string;
+  /** The ingredient line as the source wrote it (e.g. "cherry tomatoes, quartered"). */
+  item?: string;
   /** e.g. "1/2 cup (60 g)" US customary first, metric in parens. */
   amountUs: string;
   amountMetric: string;
@@ -203,18 +205,48 @@ export interface Recipe {
   mealSlots: MealSlot[];
   /** Feeding approaches this recipe suits. */
   approach: FeedingApproach[];
+  /** Minutes as stated by the source; 0 with `timeNotStated` when the source gives none. */
   prepMin: number;
   cookMin: number;
-  /** Batch size in toddler servings (omitted = single serving). */
+  /** True when the source states no prep/cook time (show "Time not stated", never "0 min"). */
+  timeNotStated?: boolean;
+  /** Batch size in servings when the source states a number (omitted = not stated). */
   servingsPerBatch?: number;
+  /** The source's own servings wording, e.g. "4 baby portions". */
+  servingsText?: string;
   steps: string[];
   ingredients: RecipeIngredient[];
   nutritionPerServing: Partial<Nutrition>;
   /** Serving / BLW-shape / storage tips. */
   tips?: string[];
   tags: string[];
-  /** Guidance source note, e.g. "Aligned with NHS Start4Life". */
+  /** @deprecated never set by the sourced library; use `source`. */
   sourceNote?: string;
+  /** Where this recipe comes from (owner rule: every recipe is sourced). */
+  source: RecipeSource;
+  /** The source's own age/stage label, e.g. "7 to 9 months". */
+  sourceStage?: string;
+  /** The same recipe published elsewhere (other publishers or stage versions). */
+  alsoIn?: RecipeAlsoIn[];
+}
+
+export interface RecipeSource {
+  publisher: string;
+  title: string;
+  url: string;
+  /** ISO date the page was opened. */
+  accessed: string;
+  /** PDF page reference, e.g. "PDF page 64 (printed page 65)". */
+  page?: string | null;
+}
+
+export interface RecipeAlsoIn {
+  publisher: string;
+  title?: string;
+  url: string;
+  page?: string | null;
+  /** Stage label at that link, e.g. "10 to 12 months". */
+  stage?: string;
 }
 
 export interface BabyProfile {

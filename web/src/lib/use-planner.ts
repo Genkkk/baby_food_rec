@@ -56,6 +56,7 @@ export function usePlanner(): Planner {
         timeBudgetMin: profile.timeBudget,
         textureStep: profile.textureStep,
         mode: state.mode?.kind,
+        daycare: state.daycare ? { days: state.daycare.days, nutFree: state.daycare.nutFree } : null,
       };
       try {
         return generatePlan(input);
@@ -64,7 +65,7 @@ export function usePlanner(): Planner {
         return null;
       }
     },
-    [state.profile, state.history, state.exposures, state.pantryFoodIds, state.mode],
+    [state.profile, state.history, state.exposures, state.pantryFoodIds, state.mode, state.daycare],
   );
 
   const generate = useCallback(

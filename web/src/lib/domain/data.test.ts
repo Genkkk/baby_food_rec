@@ -84,15 +84,70 @@ describe("recipe database integrity", () => {
     }
   });
 
-  it("launch gate: at least 30 recipes, 5+ per stage, 9 allergen spotlights", () => {
-    expect(RECIPES.length).toBeGreaterThanOrEqual(30);
-    for (const s of STAGES) {
-      expect(
-        RECIPES.filter((r) => r.stage === s.id).length,
-        "stage " + s.id + " too thin",
-      ).toBeGreaterThanOrEqual(5);
+  it("launch gate: 100+ sourced recipes, 5+ starting in each of stages 1-3, 9 allergen spotlights", () => {
+    expect(RECIPES.length).toBeGreaterThanOrEqual(100);
+    // Sources label recipes from 6, 7, 10 and 12 months, so no recipe STARTS in
+    // stage 4 (18+ months); toddlers are covered by recipes running to 36 months
+    // (see the coverage matrix below).
+    for (const s of STAGES.filter((x) => x.id !== 4)) {
+      expect(RECIPES.filter((r) => r.stage === s.id).length, "stage " + s.id + " too thin").toBeGreaterThanOrEqual(5);
     }
+    expect(RECIPES.filter((r) => r.maxAgeMonths >= 36).length).toBeGreaterThanOrEqual(30);
     expect(RECIPES.filter((r) => r.tags.includes("allergen-first")).length).toBeGreaterThanOrEqual(9);
+  });
+});
+
+describe("sourced recipe library (owner rule: every recipe is citable)", () => {
+  it("every recipe carries a complete citation", () => {
+    for (const r of RECIPES) {
+      expect(r.source.publisher.length, r.id).toBeGreaterThan(2);
+      expect(r.source.title.length, r.id).toBeGreaterThan(2);
+      expect(r.source.url, r.id).toMatch(/^https:\/\//);
+      expect(r.source.accessed, r.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      for (const a of r.alsoIn ?? []) {
+        expect(a.publisher.length, r.id).toBeGreaterThan(2);
+        expect(a.url, r.id).toMatch(/^https:\/\//);
+      }
+    }
+  });
+
+  it("only cites allowed publishers", () => {
+    const allowed = /NHS|First Steps Nutrition Trust|Extension|USDA|WIC|CDC|American Academy of Pediatrics|HealthyChildren|eatright|Academy of Nutrition and Dietetics/i;
+    for (const r of RECIPES) expect(r.source.publisher, r.id).toMatch(allowed);
+  });
+
+  it("never shows an invented time: unstated times are 0 and flagged", () => {
+    for (const r of RECIPES) {
+      if (r.timeNotStated) expect(r.prepMin + r.cookMin, r.id).toBe(0);
+      expect(r.steps.length, r.id).toBeGreaterThan(0);
+      expect(r.ingredients.length, r.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps the sweet potato purée id used by fixtures and screenshots", () => {
+    expect(RECIPES.some((r) => r.id === "sweet-potato-puree")).toBe(true);
+  });
+});
+
+describe("coverage matrix (age band x meal slot, live safety rules)", () => {
+  const SLOTS = ["breakfast", "lunch", "dinner", "snack"] as const;
+  const AGES = [6, 7, 8, 9, 10, 11, 12, 15, 18, 24, 30, 36];
+  const count = (age: number, slot: (typeof SLOTS)[number], approach: "puree" | "blw" | "mixed") =>
+    RECIPES.filter(
+      (r) =>
+        r.mealSlots.includes(slot) &&
+        r.approach.includes(approach) &&
+        !checkRecipe(r, foods, { ageMonths: age, profile: noAllergens, exposures: [] }).blocked,
+    ).length;
+
+  it("every band has at least 4 safe candidates per slot for mixed feeding, and 3 for purée-only or BLW-only", () => {
+    for (const age of AGES) {
+      for (const slot of SLOTS) {
+        expect(count(age, slot, "mixed"), `${age}m ${slot} mixed`).toBeGreaterThanOrEqual(4);
+        expect(count(age, slot, "puree"), `${age}m ${slot} puree`).toBeGreaterThanOrEqual(3);
+        expect(count(age, slot, "blw"), `${age}m ${slot} blw`).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 });
 
@@ -164,5 +219,17 @@ describe("live engine over live data (golden path)", () => {
     // 6-month pool is small; week-level variety is soft, within-day uniqueness
     // is the hard invariant. Expect >= 9 distinct recipes across 28 picks.
     expect(new Set(flat).size).toBeGreaterThanOrEqual(9);
+  });
+});
+
+describe("allergen spotlights over the sourced library", () => {
+  it("finds a recipe for every group the sources cover", async () => {
+    const { spotlightRecipeIdFor } = await import("./allergens");
+    for (const g of ["peanut", "egg", "milk", "wheat", "soy", "sesame", "fish"] as const) {
+      expect(spotlightRecipeIdFor(g, RECIPES), g).not.toBeNull();
+    }
+    // No sourced recipe uses tree nuts or shellfish.
+    expect(spotlightRecipeIdFor("tree_nut", RECIPES)).toBeNull();
+    expect(spotlightRecipeIdFor("shellfish", RECIPES)).toBeNull();
   });
 });

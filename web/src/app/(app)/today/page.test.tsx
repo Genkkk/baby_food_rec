@@ -18,18 +18,22 @@ import { addMonthsClamped } from "@/lib/domain/visits";
 import { localIsoDate } from "@/lib/domain/tracking";
 import type { DayPlan } from "@/lib/domain/types";
 import { track } from "@/lib/track";
+import { RECIPES } from "@/data/recipes";
 import TodayPage from "./page";
 
 const KEY = "tinytable.state.v2";
 const today = localIsoDate(new Date());
 
+// Data-agnostic: four different library recipes; breakfast is flagged as the first peanut taste.
+const [B, L, S, D] = RECIPES.slice(0, 4);
+const esc = (t: string) => new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 const plan: DayPlan = {
   date: today,
   meals: {
-    breakfast: { recipeId: "peanut-oatmeal", reason: "First taste of peanut.", safetyNotes: [], introducesAllergen: "peanut" },
-    lunch: { recipeId: "cod-pea-leek-puree", reason: "Suited to 9 months.", safetyNotes: [], introducesAllergen: null },
-    snack: { recipeId: "blueberry-yogurt-bowl", reason: "No cook.", safetyNotes: [], introducesAllergen: null },
-    dinner: { recipeId: "sweet-potato-puree", reason: "Iron-rich.", safetyNotes: [], introducesAllergen: null },
+    breakfast: { recipeId: B.id, reason: "First taste of peanut.", safetyNotes: [], introducesAllergen: "peanut" },
+    lunch: { recipeId: L.id, reason: "Suited to 9 months.", safetyNotes: [], introducesAllergen: null },
+    snack: { recipeId: S.id, reason: "No cook.", safetyNotes: [], introducesAllergen: null },
+    dinner: { recipeId: D.id, reason: "Iron-rich.", safetyNotes: [], introducesAllergen: null },
   },
   summary: "A gentle day with one new taste.",
   stageId: 2,
@@ -113,7 +117,7 @@ describe("Today", () => {
       seed({ profile: profile(9), plan });
       renderToday();
       const hero = await screen.findByRole("region", { name: "Up next" });
-      expect(within(hero).getByRole("heading", { name: /peanut/i })).toBeInTheDocument();
+      expect(within(hero).getByRole("heading", { name: esc(B.name) })).toBeInTheDocument();
 
       fireEvent.click(within(hero).getByRole("button", { name: "Loved it" }));
       await waitFor(() => expect(probe().logs).toEqual([["breakfast", "loved"]]));
@@ -136,7 +140,7 @@ describe("Today", () => {
     await screen.findByRole("region", { name: "Up next" });
     fireEvent.click(screen.getByRole("button", { name: /^Dinner, / }));
     const hero = screen.getByRole("region", { name: "Up next" });
-    expect(within(hero).getByRole("heading", { name: /sweet potato/i })).toBeInTheDocument();
+    expect(within(hero).getByRole("heading", { name: esc(D.name) })).toBeInTheDocument();
     fireEvent.click(within(hero).getByRole("button", { name: "Not today" }));
     fireEvent.click(await within(hero).findByRole("button", { name: "Add a note" }));
     expect(await screen.findByRole("dialog", { name: "How did dinner go?" })).toBeInTheDocument();
@@ -157,24 +161,32 @@ describe("Today", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("shuffles the hero meal to another safe recipe and tracks meal_swapped", async () => {
+  it("shuffles the hero meal, says just 'Swapped' with Undo, and tracks meal_swapped", async () => {
     seed({ profile: profile(9), plan });
     renderToday();
     const hero = await screen.findByRole("region", { name: "Up next" });
     const before = within(hero).getByRole("heading", { level: 3 }).textContent;
     fireEvent.click(within(hero).getByRole("button", { name: /^Shuffle .*: pick another safe recipe$/ }));
     await waitFor(() => expect(track).toHaveBeenCalledWith("meal_swapped", expect.objectContaining({ slot: expect.any(String) })));
-    expect(within(screen.getByRole("region", { name: "Up next" })).getByRole("heading", { level: 3 }).textContent).not.toBe(before);
+    expect(await screen.findByText("Swapped")).toBeInTheDocument();
+    await waitFor(() => expect(within(screen.getByRole("region", { name: "Up next" })).getByRole("heading", { level: 3 }).textContent).not.toBe(before));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Undo" })));
+    await waitFor(() => expect(within(screen.getByRole("region", { name: "Up next" })).getByRole("heading", { level: 3 }).textContent).toBe(before));
   });
 
-  it("is free and assistant-free: no Pro, no Pip, print for everyone (tracked)", async () => {
+  it("is free and simple: no Pro, no Pip, no tool row; share and print live in the hero's More menu", async () => {
     seed({ profile: profile(9), plan });
     const print = vi.fn();
     vi.stubGlobal("print", print);
     renderToday();
     await screen.findByRole("region", { name: "Up next" });
-    expect(document.body.textContent).not.toMatch(/\bPro\b|\bPip\b|upgrade|free trial|See Pro/i);
-    fireEvent.click(screen.getByRole("button", { name: "Print" }));
+    expect(document.body.textContent).not.toMatch(/\bPro\b|\bPip\b|upgrade|free trial|See Pro|Stage \d/i);
+    expect(screen.queryByRole("link", { name: "Week" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "More for today" }));
+    const sheet = await screen.findByRole("dialog", { name: "More for today" });
+    expect(within(sheet).getByRole("button", { name: /Share today's meals/ })).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Print today" }));
     expect(track).toHaveBeenCalledWith("print", { screen: "today" });
+    await waitFor(() => expect(print).toHaveBeenCalled());
   });
 });

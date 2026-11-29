@@ -11,6 +11,7 @@ const { trackSpy } = vi.hoisted(() => ({ trackSpy: vi.fn() }));
 vi.mock("@/lib/track", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/track")>()), track: trackSpy }));
 
 import { RecipeDetail } from "./recipe-detail";
+import { RECIPES } from "@/data/recipes";
 import { installStorageStub } from "@/components/explore/test-storage";
 import { AppStateProvider, initialState, useApp } from "@/lib/app-state";
 import { localIsoDate } from "@/lib/domain/tracking";
@@ -53,8 +54,8 @@ function plan(): DayPlan {
   return {
     date: localIsoDate(),
     meals: {
-      breakfast: { recipeId: "peanut-oatmeal", reason: "", safetyNotes: [], introducesAllergen: null },
-      lunch: { recipeId: "broccoli-beef-puree", reason: "", safetyNotes: [], introducesAllergen: null },
+      breakfast: { recipeId: "blueberry-porridge", reason: "", safetyNotes: [], introducesAllergen: null },
+      lunch: { recipeId: "beef-curry-with-rice", reason: "", safetyNotes: [], introducesAllergen: null },
     },
     summary: "",
     stageId: 2,
@@ -94,8 +95,10 @@ afterEach(() => {
 describe("RecipeDetail", () => {
   it("shows the hero, the screened verdict, ingredients with units and the cook link", () => {
     mount();
-    expect(screen.getByRole("heading", { level: 1, name: "Roasted sweet potato purée" })).toBeInTheDocument();
-    expect(screen.getByText(/screened for milo/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Sweet potato purée" })).toBeInTheDocument();
+    // Age said once: the facts row and one ok callout, no extra verdict badge.
+    expect(screen.getByText(/fine for milo at 8 months/i)).toBeInTheDocument();
+    expect(screen.queryByText("Safe for your baby")).toBeNull();
     const list = screen.getByRole("list", { name: "Ingredients" });
     expect(within(list).getByText("Sweet potato")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /start cooking/i }).getAttribute("href")).toBe(
@@ -106,20 +109,47 @@ describe("RecipeDetail", () => {
   it("shows each amount once, in the chosen units", () => {
     mount();
     const list = screen.getByRole("list", { name: "Ingredients" });
-    expect(within(list).getByText("1 medium (about 8 oz / 230 g)")).toBeInTheDocument();
-    expect(list.textContent).not.toContain("(1 medium (about 230 g))");
+    expect(within(list).getByText("1 large")).toBeInTheDocument();
+    expect(list.textContent).not.toContain("1 large (1 large");
     fireEvent.click(screen.getByRole("radio", { name: "Metric" }));
-    expect(within(list).getByText("1 medium (about 230 g)")).toBeInTheDocument();
-    expect(list.textContent).not.toContain("8 oz");
+    expect(within(list).getByText("1 large (about 300 g)")).toBeInTheDocument();
   });
 
-  it("speaks a blocking verdict verbatim for a recipe too old for the baby", () => {
-    params.value = { id: "salmon-pasta-toddler" };
+  it("keeps a too-old recipe calm: an info 'Not yet', not a red alert", () => {
+    params.value = { id: "hummus-with-veggie-fingers" };
     mount();
-    const alert = screen.getByRole("alert");
-    expect(alert).toHaveTextContent(/not for milo right now/i);
-    // The engine's own sentence, verbatim.
-    expect(alert).toHaveTextContent("your baby is 8 months");
+    expect(screen.queryByRole("alert")).toBeNull();
+    const section = screen.getByRole("region", { name: "Safety check" });
+    expect(section).toHaveTextContent("Not yet");
+    expect(section).toHaveTextContent("Suited to 12–36 months; your baby is 8 months.");
+  });
+
+  it("keeps true hazards red and verbatim (added salt in the first year)", () => {
+    params.value = { id: "ham-flatbread" };
+    mount();
+    expect(screen.getByRole("alert")).toHaveTextContent("Added salt isn't used in the first year: baby kidneys can't handle it yet.");
+  });
+
+  it("shows the published source near the title and in a Source section", () => {
+    mount();
+    const recipe = RECIPES.find((r) => r.id === "sweet-potato-puree")!;
+    const from = screen.getAllByRole("link", { name: new RegExp(recipe.source.publisher.replace(/[()]/g, ".")) });
+    expect(from[0]).toHaveAttribute("href", recipe.source.url);
+    expect(screen.getByRole("heading", { name: "Source" })).toBeInTheDocument();
+  });
+
+  it("says 'Time not stated' instead of 0 min", () => {
+    const unstated = RECIPES.find((r) => r.timeNotStated)!;
+    params.value = { id: unstated.id };
+    mount();
+    expect(screen.getAllByText("Not stated").length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toMatch(/\b0 ?min/);
+  });
+
+  it("puts storage tips in a warn Callout after the method", () => {
+    mount();
+    const box = screen.getByRole("region", { name: "Storing it safely" });
+    expect(box).toHaveTextContent(/refrigerate leftovers/i);
   });
 
   it("asks for a birthday instead of guessing without a profile", () => {
@@ -153,14 +183,14 @@ describe("Add to today", () => {
   });
 
   it("refuses a blocked recipe with the engine's words and changes nothing", () => {
-    params.value = { id: "salmon-pasta-toddler" };
+    params.value = { id: "ham-flatbread" };
     mount({ plan: plan() });
     fireEvent.click(screen.getByRole("button", { name: "Add to today" }));
     const dialog = screen.getByRole("dialog");
     fireEvent.click(within(dialog).getByRole("radio", { name: "Lunch" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Add to lunch" }));
     expect(within(dialog).getByText(/can't go on the table/i)).toBeInTheDocument();
-    expect(probe().lunch).toBe("broccoli-beef-puree");
+    expect(probe().lunch).toBe("beef-curry-with-rice");
   });
 
   it("points to setting the table when there is no plan today", () => {
@@ -173,11 +203,11 @@ describe("Add to today", () => {
 describe("Favourite (free)", () => {
   it("saves and unsaves for everyone, and counts the save", () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Save to favourites" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add to favorites" }));
     expect(probe().saved).toEqual(["sweet-potato-puree"]);
     expect(trackSpy).toHaveBeenCalledWith("favourite_added");
-    expect(screen.getByRole("button", { name: "Remove from favourites" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Remove from favourites" }));
+    expect(screen.getByRole("button", { name: "Remove from favorites" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Remove from favorites" }));
     expect(probe().saved).toEqual([]);
     expect(screen.queryByText("Pro")).toBeNull();
   });

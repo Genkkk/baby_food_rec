@@ -3,15 +3,8 @@
 import { motion } from "motion/react";
 import { useRef, type KeyboardEvent } from "react";
 import { cn } from "@/components/ds";
-import { SLOT_ORDER, type MealSlot } from "@/lib/domain/types";
+import { SLOT_ORDER } from "@/lib/domain/types";
 import { weekdayLongOf, type WeekDay } from "@/lib/domain/week";
-
-const DOT: Record<MealSlot, string> = {
-  breakfast: "bg-breakfast",
-  lunch: "bg-lunch",
-  snack: "bg-snack",
-  dinner: "bg-dinner",
-};
 
 function monthDay(iso: string): string {
   return new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -19,8 +12,9 @@ function monthDay(iso: string): string {
 
 /**
  * The 7-day picker: seven capsules in one row (no horizontal scroll at
- * 390px). Each shows the weekday, the date and one dot per planned meal, a
- * soft pulse while that day is being planned.
+ * 390px), each at least 44px wide. Each shows the weekday, the date and one
+ * status dot: filled sage once the day is set, hollow until then, pulsing
+ * while it is being planned.
  * A WAI-ARIA tablist: arrows/Home/End move between days.
  */
 export function DayPicker({
@@ -51,7 +45,7 @@ export function DayPicker({
   };
 
   return (
-    <div role="tablist" aria-label="Days this week" className="grid grid-cols-7 gap-1 rounded-[28px] bg-surface p-1.5 shadow-raised sm:gap-2">
+    <div role="tablist" aria-label="Days this week" className="grid grid-cols-7 gap-0.5 rounded-[28px] bg-surface p-1.5 shadow-raised sm:gap-2">
       {days.map((day, i) => {
         const active = day.date === selected;
         const busy = planning === day.date;
@@ -79,7 +73,7 @@ export function DayPicker({
             onClick={() => onSelect(day.date)}
             onKeyDown={(e) => move(e, i)}
             className={cn(
-              "relative flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-full py-2 transition-[color,transform] duration-150 active:scale-[0.96]",
+              "relative flex min-h-[76px] min-w-11 flex-col items-center justify-center gap-1 rounded-full py-2 transition-[color,transform] duration-150 active:scale-[0.96]",
               active ? "text-fg-inverse" : "text-fg hover:bg-fg/[0.04]",
               day.isPast && !active && "opacity-60",
             )}
@@ -98,12 +92,21 @@ export function DayPicker({
             <span className={cn("tabular relative font-heading text-[20px] font-semibold leading-none", !active && day.isToday && "text-brand")}>
               {Number(day.date.slice(8))}
             </span>
-            <span aria-hidden className="relative flex h-2.5 items-center gap-[3px]">
-              {busy ? (
-                <span className={cn("h-1.5 w-4 rounded-full motion-safe:animate-pulse", active ? "bg-white/60" : "bg-fg/20")} />
-              ) : (
-                planned.map((s) => <span key={s} className={cn("h-1 w-1 rounded-full", active ? "bg-white/85" : DOT[s])} />)
-              )}
+            {/* One status dot: filled sage once the day is set, hollow until then. */}
+            <span aria-hidden className="relative flex h-2.5 items-center">
+              <span
+                className={cn(
+                  "h-2 w-2 rounded-full transition-colors duration-200",
+                  busy && "motion-safe:animate-pulse",
+                  planned.length > 0
+                    ? active
+                      ? "bg-white"
+                      : "bg-ok"
+                    : active
+                      ? "ring-[1.5px] ring-inset ring-white/80"
+                      : "ring-[1.5px] ring-inset ring-fg/30",
+                )}
+              />
             </span>
           </button>
         );

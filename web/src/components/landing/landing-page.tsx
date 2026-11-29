@@ -26,23 +26,24 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ButtonLink, Dish } from "@/components/ds";
-import { SourceBadge, type SourceKey } from "@/components/source-badge";
+import { CheckedAgainst } from "@/components/safety/checked-against";
 import { LANDING_FAQS } from "./faq";
 import { HeroLookup } from "./hero-lookup";
 import { PublicFooter, PublicHeader } from "./public-header";
-import { TodayPreview } from "./today-preview";
+import { SLOT_ORDER } from "@/lib/domain/types";
+import { TodayPreview, previewDay } from "./today-preview";
 import { topFoods } from "./top-foods";
 
 const CTA_LABEL = "Get started";
 
 /** The pediatric safety rules every recipe passes (lib/domain/safety.ts). */
-const RULES: { rule: string; detail: string; sources: SourceKey[] }[] = [
-  { rule: "No honey before 12 months", detail: "Infant botulism risk", sources: ["FDA", "AAP"] },
-  { rule: "No added salt or sugar", detail: "No salt in year one, no added sugar before 2", sources: ["NHS", "AAP"] },
-  { rule: "Choking shapes served safe", detail: "Grapes quartered, nuts as butter", sources: ["AAP"] },
-  { rule: "High-mercury fish blocked", detail: "Following the FDA fish advice list", sources: ["FDA"] },
-  { rule: "Big 9 allergens, one at a time", detail: "Each with a watch window", sources: ["AAP", "LEAP"] },
-  { rule: "Rice rotated", detail: "Arsenic-aware grains", sources: ["FDA"] },
+const RULES: { rule: string; detail: string }[] = [
+  { rule: "No honey before 12 months", detail: "Infant botulism risk" },
+  { rule: "No added salt or sugar", detail: "No salt in year one, no added sugar before 2" },
+  { rule: "Choking shapes served safe", detail: "Grapes quartered, nuts as butter" },
+  { rule: "High-mercury fish blocked", detail: "Following the FDA fish advice list" },
+  { rule: "Big 9 allergens, one at a time", detail: "Each with a watch window" },
+  { rule: "Rice rotated", detail: "Arsenic-aware grains" },
 ];
 
 function shortName(name: string): string {
@@ -62,6 +63,7 @@ function H2({ id, children, className = "" }: { id: string; children: ReactNode;
 }
 
 export function LandingPage() {
+  const day = previewDay();
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-canvas">
       <PublicHeader
@@ -71,7 +73,7 @@ export function LandingPage() {
           { href: "/explore", label: "Food guides" },
         ]}
         action={
-          <ButtonLink href="/onboarding" variant="secondary" size="md" className="ml-1">
+          <ButtonLink href="/onboarding" variant="primary" size="md" className="ml-1">
             {CTA_LABEL}
           </ButtonLink>
         }
@@ -104,9 +106,9 @@ export function LandingPage() {
           <Wrap className="pb-12 md:pb-16">
             <div className="rounded-modal bg-sunken p-5 md:p-10">
               <div className="mb-7 max-w-[46ch]">
-                <H2 id="lookup-title">Can my baby eat&hellip;?</H2>
+                <H2 id="lookup-title">Can my baby eat honey?</H2>
                 <p className="t-body mt-3 text-fg-muted">
-                  Ask about any food. The answer comes from the same pediatric safety rules that check every recipe.
+                  Or strawberries, eggs, peanut butter. Ask about any food for your baby's age, answered by the same pediatric safety rules that check every recipe.
                 </p>
               </div>
               <HeroLookup />
@@ -118,7 +120,7 @@ export function LandingPage() {
         <section id="safety" aria-labelledby="safety-title" className="scroll-mt-20 border-y border-hairline bg-surface">
           <Wrap className="py-16 md:py-20">
             <div className="flex items-start gap-4">
-              <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand sm:flex">
+              <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ok-soft text-ok sm:flex">
                 <ShieldCheckIcon size={26} weight="fill" aria-hidden />
               </span>
               <div className="max-w-[56ch]">
@@ -127,20 +129,16 @@ export function LandingPage() {
                   Every recipe is checked against pediatric safety rules for your baby&apos;s age, allergies and diet before it
                   can be picked. Nothing gets past them.
                 </p>
+                <CheckedAgainst sources={["AAP", "FDA", "NHS"]} className="mt-3" />
               </div>
             </div>
             <ul className="mt-10 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
               {RULES.map((r) => (
                 <li key={r.rule} className="flex gap-3 border-t border-hairline py-5">
-                  <CheckCircleIcon size={22} weight="fill" aria-hidden className="mt-0.5 shrink-0 text-brand" />
+                  <CheckCircleIcon size={22} weight="fill" aria-hidden className="mt-0.5 shrink-0 text-ok" />
                   <div className="min-w-0">
                     <h3 className="t-body-strong text-fg">{r.rule}</h3>
                     <p className="t-footnote mt-0.5 text-fg-muted">{r.detail}</p>
-                    <p className="mt-1.5 flex flex-wrap gap-1">
-                      {r.sources.map((s) => (
-                        <SourceBadge key={s} source={s} />
-                      ))}
-                    </p>
                   </div>
                 </li>
               ))}
@@ -151,19 +149,20 @@ export function LandingPage() {
         {/* ---------- how it works ---------- */}
         <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-20">
           <Wrap className="py-16 md:py-24">
-            <div className="max-w-[52ch]">
+            <div className="max-w-[60ch]">
               <H2 id="how-title">One loop, every day</H2>
               <p className="t-body mt-3 text-fg-muted">
-                Safe, age-right recipes, shuffled fresh each day. Then how to make them, and how they went.
+                Recipes come from trusted public-health sources: NHS Best Start in Life, First Steps Nutrition Trust, US
+                university extension programs and the AAP. Each day&apos;s meals are picked at random from what&apos;s safe for
+                your baby&apos;s age.
               </p>
             </div>
             <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
-              <Step n={1} title="Know today's menu" body="Four meals ready when you wake up, picked at random from what's safe for your baby today.">
+              <Step n={1} title="Know today's menu" body="Four meals ready when you wake up, each from a trusted source and safe for your baby today.">
                 <div className="flex -space-x-3">
-                  <Dish recipeId="blueberry-yogurt-bowl" tone="breakfast" size={56} className="ring-4 ring-canvas" />
-                  <Dish recipeId="lentil-veggie-dahl" tone="lunch" size={56} className="ring-4 ring-canvas" />
-                  <Dish recipeId="avocado-banana-smash" tone="snack" size={56} className="ring-4 ring-canvas" />
-                  <Dish recipeId="salmon-sweet-potato-blw" tone="dinner" size={56} className="ring-4 ring-canvas" />
+                  {SLOT_ORDER.map((slot) => (
+                    <Dish key={slot} recipeId={day[slot].recipeId} tone={slot} size={56} className="ring-4 ring-canvas" />
+                  ))}
                 </div>
               </Step>
               <Step n={2} title="Know how to make it" body="Big-step cook mode with timers, safe shapes and amounts in your units.">
@@ -212,14 +211,14 @@ export function LandingPage() {
                     className="group flex flex-col items-center gap-2.5 rounded-panel px-1 py-2 text-center transition-colors hover:bg-surface"
                   >
                     <Dish foodId={food.id} size={76} className="transition-transform duration-200 ease-[var(--ease-snappy)] group-hover:-translate-y-1" />
-                    <span className="t-callout font-semibold leading-tight text-fg group-hover:text-brand">{shortName(food.name)}</span>
+                    <span className="t-callout font-semibold leading-tight text-fg group-hover:text-brand-fg">{shortName(food.name)}</span>
                   </Link>
                 </li>
               ))}
             </ul>
             <Link
               href="/explore"
-              className="t-callout mt-8 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline"
+              className="t-callout mt-8 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-fg hover:underline"
             >
               Browse every food and recipe
               <ArrowRightIcon size={16} weight="bold" aria-hidden />
@@ -229,23 +228,27 @@ export function LandingPage() {
 
         {/* ---------- FAQ ---------- */}
         <section aria-labelledby="faq-title" className="border-t border-hairline">
-          <Wrap className="grid gap-8 py-16 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-16 md:py-24">
-            <H2 id="faq-title">Good questions</H2>
-            <div className="divide-y divide-hairline border-y border-hairline">
-              {LANDING_FAQS.map((faq, i) => (
-                <details key={faq.question} className="group" open={i === 0}>
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
-                    <h3 className="t-body-strong text-fg md:text-[17px]">{faq.question}</h3>
-                    <span
-                      aria-hidden
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sunken text-fg transition-transform duration-200 ease-[var(--ease-snappy)] group-open:rotate-45"
-                    >
-                      <PlusIcon size={16} weight="bold" />
-                    </span>
-                  </summary>
-                  <p className="t-callout max-w-[62ch] pb-5 pr-10 text-fg-muted">{faq.answer}</p>
-                </details>
-              ))}
+          <Wrap className="py-16 md:py-24">
+            <div className="mx-auto max-w-[760px]">
+              <h2 id="faq-title" className="t-title text-fg">
+                Good questions
+              </h2>
+              <div className="mt-6 divide-y divide-hairline border-y border-hairline">
+                {LANDING_FAQS.map((faq, i) => (
+                  <details key={faq.question} className="group" open={i === 0}>
+                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+                      <h3 className="t-headline text-fg">{faq.question}</h3>
+                      <span
+                        aria-hidden
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sunken text-fg transition-transform duration-200 ease-[var(--ease-snappy)] group-open:rotate-45"
+                      >
+                        <PlusIcon size={16} weight="bold" />
+                      </span>
+                    </summary>
+                    <p className="t-body max-w-[62ch] pb-5 pr-10 text-fg-muted">{faq.answer}</p>
+                  </details>
+                ))}
+              </div>
             </div>
           </Wrap>
         </section>

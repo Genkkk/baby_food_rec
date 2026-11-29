@@ -11,6 +11,7 @@
 import { FOODS, foodIndex } from "@/data/foods";
 import { RECIPES } from "@/data/recipes";
 import type { SourceKey } from "@/components/source-badge";
+import { timeStated } from "@/components/recipes/recipe-source";
 import { checkRecipe, type SafetyContext } from "@/lib/domain/safety";
 import type {
   BabyProfile,
@@ -109,6 +110,8 @@ export function lookupRecipe(food: Food): Recipe {
     ingredients: [{ foodId: food.id, amountUs: "", amountMetric: "" }],
     nutritionPerServing: {},
     tags: [],
+    // Synthetic: not a published recipe, so it points at its own food guide.
+    source: { publisher: "TinyTable", title: food.name, url: "/foods/" + food.id, accessed: "" },
   };
 }
 
@@ -246,7 +249,8 @@ export function filterRecipes(
     if (profile && violatesDietStyle(r, foods, profile.dietStyle)) return false;
     if (filters.stage !== "all" && r.stage !== filters.stage) return false;
     if (filters.slot !== "any" && !r.mealSlots.includes(filters.slot)) return false;
-    if (filters.quick && r.prepMin + r.cookMin > 15) return false;
+    // "15 min or less" needs a stated time: unknown (0) is not quick.
+    if (filters.quick && (!timeStated(r) || r.prepMin + r.cookMin > 15)) return false;
     if (filters.iron && !isIronRichRecipe(r)) return false;
     if (filters.freezer && !r.tags.includes("freezer-friendly")) return false;
     if (filters.vegetarian && violatesDietStyle(r, foods, "vegetarian")) return false;

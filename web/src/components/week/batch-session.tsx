@@ -65,7 +65,7 @@ export function BatchSession({ queue, frozen, hints, onFreeze, primary = false }
     <>
       {top.length > 0 ? (
         <Section aria-labelledby="week-batch">
-          <SectionHeader id="week-batch" title="Batch cook" description="Cook once on the weekend, eat all week." />
+          <SectionHeader id="week-batch" title="Batch cook" description="Cook once, eat all week." />
           <Panel padded={false} className="overflow-hidden">
             <ul className="divide-y divide-hairline">
               {top.map((b) => (
@@ -74,7 +74,8 @@ export function BatchSession({ queue, frozen, hints, onFreeze, primary = false }
                   <div className="min-w-0 flex-1">
                     <p className="t-body-strong truncate text-fg">{b.name}</p>
                     <p className="t-footnote tabular text-fg-subtle">
-                      Makes {b.servingsPerBatch} · {b.totalMin} min
+                      Makes {b.servingsPerBatch}
+                      {b.totalMin > 0 ? " · " + b.totalMin + " min" : ""}
                     </p>
                   </div>
                   <span className="t-footnote shrink-0 text-fg-muted">{b.days.join(", ")}</span>
@@ -83,7 +84,7 @@ export function BatchSession({ queue, frozen, hints, onFreeze, primary = false }
             </ul>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline bg-sunken/50 px-4 py-3">
               <p className="t-footnote min-w-0 flex-1 text-fg-muted">
-                {count} from this week freeze well. One shop, one afternoon.
+                {top.length === 1 ? "One of this week’s recipes freezes well." : count.split(" ")[0] + " of this week’s recipes freeze well."}
               </p>
               <Button
                 variant={primary ? "primary" : "tonal"}
@@ -103,8 +104,8 @@ export function BatchSession({ queue, frozen, hints, onFreeze, primary = false }
           {hints.length > 0 ? (
             <ul className="mb-3 space-y-2">
               {hints.map((h) => (
-                <li key={h.recipeId} className="flex items-start gap-3 rounded-panel bg-brand-soft px-4 py-3.5 text-brand-fg">
-                  <SnowflakeIcon size={20} weight="bold" aria-hidden className="mt-px shrink-0 text-brand" />
+                <li key={h.recipeId} className="flex items-start gap-3 rounded-panel bg-info-soft px-4 py-3.5 text-fg">
+                  <SnowflakeIcon size={20} weight="bold" aria-hidden className="mt-px shrink-0 text-info" />
                   <div className="min-w-0 flex-1">
                     <p className="t-callout">
                       {h.name} is on {LONG_DAY[h.day] ?? h.day}’s menu and you have {portionsLabel(h.portions)} frozen. Reheat
@@ -184,7 +185,7 @@ export function BatchSession({ queue, frozen, hints, onFreeze, primary = false }
                       <div className="min-w-0 flex-1">
                         <p className="t-body-strong truncate text-fg">{b.name}</p>
                         <p className="t-footnote tabular text-fg-subtle">
-                          {b.totalMin} min · makes {b.servingsPerBatch}
+                          {b.totalMin > 0 ? b.totalMin + " min · " : ""}makes {b.servingsPerBatch}
                         </p>
                       </div>
                       <ButtonLink
@@ -227,7 +228,7 @@ export function BatchSession({ queue, frozen, hints, onFreeze, primary = false }
                       </Button>
                     </div>
                     {frozenNow > 0 ? (
-                      <p className="t-footnote tabular mt-2 font-semibold text-brand">In the freezer: {portionsLabel(frozenNow)}</p>
+                      <p className="t-footnote tabular mt-2 font-semibold text-ok-fg">In the freezer: {portionsLabel(frozenNow)}</p>
                     ) : null}
                   </li>
                 );

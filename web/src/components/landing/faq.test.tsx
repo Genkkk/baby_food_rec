@@ -67,6 +67,7 @@ describe("landing (TT-18)", () => {
     expect(free?.acceptedAnswer.text).toMatch(/no account and no ads/);
     const picked = entities.find((e) => e.name === "How are recipes picked?");
     expect(picked?.acceptedAnswer.text).toMatch(/safety rules/i);
+    expect(picked?.acceptedAnswer.text).toMatch(/NHS Best Start in Life/);
     expect(picked?.acceptedAnswer.text).toMatch(/random/i);
     expect(entities.map((e) => e.name)).toContain("Where is my baby's data stored?");
   });
@@ -77,7 +78,9 @@ describe("landing (TT-18)", () => {
     // Opens on an answer: honey at 9 months is a hard redline.
     expect(within(lookup).getByText("Not before 12 months")).toBeInTheDocument();
     expect(within(lookup).getByText("Honey is off the table before 12 months (infant botulism risk).")).toBeInTheDocument();
-    expect(within(lookup).getByRole("link", { name: /U\.S\. FDA/ })).toBeInTheDocument();
+    // One plain source line instead of acronym badges.
+    expect(within(lookup).getByText(/^Checked against/)).toHaveTextContent("Checked against FDA and AAP guidance.");
+    expect(within(lookup).getByRole("link", { name: /^FDA:/ })).toHaveAttribute("target", "_blank");
     // Said once, in one danger callout; no restatements, no data-maintainer asides.
     expect(within(lookup).getAllByRole("alert")).toHaveLength(1);
     expect(within(lookup).queryByText(/honey starts at 12 months/i)).not.toBeInTheDocument();
@@ -98,14 +101,21 @@ describe("landing (TT-18)", () => {
     expect(within(lookup).getByRole("link", { name: /full strawberr.* guide/i })).toHaveAttribute("href", "/foods/strawberry");
   });
 
-  it("lists the safety rules with linked sources", () => {
+  it("lists the safety rules with one linked source line", () => {
     mount();
     const safety = screen.getByRole("region", { name: /safety rules decide/i });
     expect(within(safety).getByText("No honey before 12 months")).toBeInTheDocument();
     expect(within(safety).getByText("High-mercury fish blocked")).toBeInTheDocument();
-    for (const src of ["AAP", "NHS", "FDA", "LEAP"]) {
-      expect(within(safety).getAllByText(src).length).toBeGreaterThan(0);
-    }
+    expect(within(safety).getByText(/^Checked against/)).toHaveTextContent("Checked against AAP, FDA and NHS guidance.");
+    expect(within(safety).getAllByRole("link")).toHaveLength(3);
+  });
+
+  it("says where recipes come from and how they are picked", () => {
+    mount();
+    const how = screen.getByRole("region", { name: /one loop, every day/i });
+    expect(how).toHaveTextContent(/NHS Best Start in Life, First Steps Nutrition Trust, US\s+university extension programs and the AAP/);
+    expect(how).toHaveTextContent(/picked at random from what's safe/);
+    expect(screen.getByRole("heading", { level: 2, name: "Can my baby eat honey?" })).toBeInTheDocument();
   });
 
   it("says plainly it is free, with no prices, trials or AI talk", () => {

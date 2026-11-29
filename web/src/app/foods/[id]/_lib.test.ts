@@ -26,15 +26,20 @@ describe("food guide age bands", () => {
     expect(firstSafeAge(strawberry)).toBe(6);
   });
 
-  it("grapes lift at 9 months and carry the choking shape rule", () => {
+  it("grapes are fine from 6 months but always carry the choking shape rule", () => {
     const rows = verdictRows(grape);
-    expect(rows[0].verdict).toBe("not_yet");
-    expect(rows[0].message).toContain("starts at 9 months");
-    expect(rows[2].verdict).toBe("safe");
+    expect(rows.every((r) => r.verdict === "safe")).toBe(true);
     // whole/halved grapes are the hazard; the rule says quarter them
     const guidance = chokingGuidance(grape);
     expect(guidance).toContain("quarter");
     expect(guidance).toContain("grapes");
+  });
+
+  it("a later first food (edamame) lifts at 9 months with the engine's own line", () => {
+    const rows = verdictRows(foodById("edamame")!);
+    expect(rows[0].verdict).toBe("not_yet");
+    expect(rows[0].message).toContain("starts at 9 months");
+    expect(rows[1].verdict).toBe("safe");
   });
 
   it("first-taste guidance fires only for Big-9 allergen foods", () => {

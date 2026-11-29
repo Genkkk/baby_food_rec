@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { FlameIcon, PlusIcon } from "@phosphor-icons/react";
+import { CheckIcon, FlameIcon, PlusIcon } from "@phosphor-icons/react";
 import { FOODS } from "@/data/foods";
 import { foodsInRecipe, type WeekSummary } from "@/lib/domain/tracking";
 import { ageInMonths } from "@/lib/domain/stages";
 import { tierFor } from "@/lib/domain/praise";
 import type { Food, FoodCategory, MealLog } from "@/lib/domain/types";
-import { Button, ButtonLink, Dish, Panel, SectionHeader, cn } from "@/components/ds";
+import { Button, Dish, Panel, SectionHeader, cn } from "@/components/ds";
 
 /**
  * Progress hero: one number (foods tried) with the streak beside it, and
@@ -87,33 +87,35 @@ export function JournalHero({ tried, summary }: { tried: number; summary: WeekSu
         className="mt-4 h-2 overflow-hidden rounded-full bg-sunken"
       >
         <span
-          className="block h-full rounded-full bg-brand transition-[width] duration-700 ease-out"
+          className="block h-full rounded-full bg-ok transition-[width] duration-700 ease-out"
           style={{ width: `${Math.max(pct * 100, tried > 0 ? 2 : 0)}%` }}
         />
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 divide-x divide-hairline border-t border-hairline pt-4">
-        <div role="group" aria-label={`Streak: ${streak} ${streak === 1 ? "day" : "days"}`} className="pr-4">
-          <dt className="t-footnote flex items-center gap-1.5 text-fg-muted">
-            <FlameIcon size={16} weight="fill" aria-hidden className={streak > 0 ? "text-brand" : "text-fg-muted"} />
-            Streak
-          </dt>
-          <dd className="mt-1 font-heading leading-none text-fg">
-            <span className="tabular text-[24px] font-semibold">{streak}</span>
-            <span className="t-footnote ml-1 text-fg-muted">{streak === 1 ? "day" : "days"}</span>
-          </dd>
-        </div>
-        <div className="pl-4">
+      <dl className={cn("mt-5 grid border-t border-hairline pt-4", streak > 0 && "grid-cols-2 divide-x divide-hairline")}>
+        <div className={streak > 0 ? "pr-4" : ""}>
           <dt className="t-footnote text-fg-muted">This week</dt>
           <dd className="mt-1 font-heading leading-none text-fg">
             <span className="tabular text-[24px] font-semibold">{summary.mealsLogged}</span>
-            <span className="t-footnote ml-1 text-fg-muted">{summary.mealsLogged === 1 ? "meal" : "meals"}</span>
+            <span className="t-footnote ml-1 text-fg-muted">{summary.mealsLogged === 1 ? "meal logged" : "meals logged"}</span>
           </dd>
         </div>
+        {streak > 0 ? (
+          <div role="group" aria-label={`Streak: ${streak} ${streak === 1 ? "day" : "days"}`} className="pl-4">
+            <dt className="t-footnote flex items-center gap-1.5 text-fg-muted">
+              <FlameIcon size={16} weight="fill" aria-hidden className="text-brand" />
+              Streak
+            </dt>
+            <dd className="mt-1 font-heading leading-none text-fg">
+              <span className="tabular text-[24px] font-semibold">{streak}</span>
+              <span className="t-footnote ml-1 text-fg-muted">{streak === 1 ? "day" : "days"}</span>
+            </dd>
+          </div>
+        ) : null}
       </dl>
 
       {justEarned ? (
-        <p className="t-callout mt-4 rounded-control bg-brand-soft px-3.5 py-2.5 text-brand-fg">
+        <p className="t-callout mt-4 rounded-control bg-ok-soft px-3.5 py-2.5 text-ok-fg">
           <span className="font-semibold">{justEarned.sticker} sticker earned.</span> {justEarned.title}.
         </p>
       ) : null}
@@ -132,23 +134,18 @@ export function JournalWelcome({ babyName, birthDate, onAdd }: { babyName?: stri
     <Panel as="section" aria-labelledby="welcome-heading" data-testid="journal-welcome" className="p-5 md:p-6">
       <div aria-hidden className="flex -space-x-3">
         {ideas.map((f, i) => (
-          <Dish key={f.id} foodId={f.id} size={64} tone={i === 1 ? "brand" : "neutral"} className="ring-4 ring-surface" />
+          <Dish key={f.id} foodId={f.id} size={64} tone={(["breakfast", "lunch", "snack"] as const)[i % 3]} className="ring-4 ring-surface" />
         ))}
       </div>
       <h2 id="welcome-heading" className="t-title mt-4 text-fg">
         {possessive(babyName)} food story starts with one meal
       </h2>
       <p className="t-body mt-2 max-w-[46ch] text-fg-muted">
-        {`Log what ${babyName ?? "your baby"} ate, even a few spoonfuls. Foods tried, streaks and weekly notes all build from there, and the pediatrician summary fills itself in.`}
+        {`Log what ${babyName ?? "your baby"} ate, even a few spoonfuls. Foods tried, the week and the pediatrician summary all fill in from there.`}
       </p>
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-        <Button size="lg" icon={<PlusIcon size={18} weight="bold" />} onClick={onAdd}>
-          Log the first meal
-        </Button>
-        <ButtonLink href="/today" variant="secondary" size="lg">
-          See today&apos;s plan
-        </ButtonLink>
-      </div>
+      <Button size="lg" className="mt-5" icon={<PlusIcon size={18} weight="bold" />} onClick={onAdd}>
+        Log the first meal
+      </Button>
     </Panel>
   );
 }
@@ -174,7 +171,7 @@ export function TastingPassport({ tried, birthDate }: { tried: TriedFood[]; birt
         description={
           tried.length === 0
             ? "Iron-rich picks for the first weeks. Tap one for how to serve it."
-            : `Newest first${hidden > 0 ? `, latest ${SHOWN} shown` : ""}. Faded plates are ideas for next.`
+            : `Newest first${hidden > 0 ? `, latest ${SHOWN} shown` : ""}. The rest are ideas for next.`
         }
       />
       <ul className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-6 lg:grid-cols-4" aria-label="Foods tried">
@@ -189,6 +186,17 @@ export function TastingPassport({ tried, birthDate }: { tried: TriedFood[]; birt
   );
 }
 
+const CATEGORY_TONE: Partial<Record<FoodCategory, "breakfast" | "lunch" | "snack" | "dinner">> = {
+  grain: "breakfast",
+  egg: "breakfast",
+  dairy: "breakfast",
+  fruit: "snack",
+  vegetable: "lunch",
+  legume: "lunch",
+  meat: "dinner",
+  fish: "dinner",
+};
+
 function FoodPlate({ food, tried }: { food: Food; tried: boolean }) {
   const name = shortName(food);
   return (
@@ -198,15 +206,19 @@ function FoodPlate({ food, tried }: { food: Food; tried: boolean }) {
         aria-label={`${name}: ${tried ? "tried" : "not tried yet"}`}
         className="group flex min-h-11 flex-col items-center gap-1.5 rounded-control py-1"
       >
-        <Dish
-          foodId={food.id}
-          size={52}
-          tone={tried ? "brand" : "neutral"}
-          className={cn(
-            "transition-transform duration-150 ease-out group-hover:-translate-y-0.5 group-active:scale-95",
-            !tried && "opacity-45 grayscale group-hover:opacity-80",
-          )}
-        />
+        <span className="relative">
+          <Dish
+            foodId={food.id}
+            size={52}
+            tone={CATEGORY_TONE[food.category] ?? "neutral"}
+            className="transition-transform duration-150 ease-out group-hover:-translate-y-0.5 group-active:scale-95"
+          />
+          {tried ? (
+            <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-ok text-fg-inverse ring-2 ring-canvas">
+              <CheckIcon size={11} weight="bold" />
+            </span>
+          ) : null}
+        </span>
         <span className={cn("t-caption line-clamp-3 max-w-full break-words px-0.5 text-center font-medium leading-tight", tried ? "text-fg" : "text-fg-muted")}>
           {name}
         </span>

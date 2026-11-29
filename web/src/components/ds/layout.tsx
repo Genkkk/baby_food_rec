@@ -63,11 +63,11 @@ export function SectionHeader({
       </div>
       {action ? (
         action.href ? (
-          <Link href={action.href} className="t-footnote -my-2 inline-flex min-h-11 shrink-0 items-center font-semibold text-brand hover:underline">
+          <Link href={action.href} className="t-footnote -my-2 inline-flex min-h-11 shrink-0 items-center font-semibold text-brand-fg hover:underline">
             {action.label}
           </Link>
         ) : (
-          <button type="button" onClick={action.onClick} className="t-footnote -my-2 inline-flex min-h-11 shrink-0 items-center font-semibold text-brand hover:underline">
+          <button type="button" onClick={action.onClick} className="t-footnote -my-2 inline-flex min-h-11 shrink-0 items-center font-semibold text-brand-fg hover:underline">
             {action.label}
           </button>
         )

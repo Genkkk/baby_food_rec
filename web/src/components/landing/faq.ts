@@ -18,7 +18,7 @@ export const LANDING_FAQS: FaqEntry[] = [
   {
     question: "How are recipes picked?",
     answer:
-      "Pediatric safety rules narrow the recipe library to what suits your baby's age, allergies, diet and dislikes. Each day's meals are then shuffled at random from what's left, so the week stays varied.",
+      "Recipes come from trusted public-health sources: NHS Best Start in Life, First Steps Nutrition Trust, US university extension programs and the AAP. Pediatric safety rules keep only what suits your baby's age, allergies and diet, and each day's meals are picked at random from what's left, so the week stays varied.",
   },
   {
     question: "Is it free?",

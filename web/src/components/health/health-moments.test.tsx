@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/link", () => ({
@@ -10,10 +10,10 @@ vi.mock("@/lib/track", () => ({ track: vi.fn(), setTrackDeviceId: vi.fn() }));
 
 import { AppStateProvider, initialState, type TinyTableState } from "@/lib/app-state";
 import { addMonthsClamped } from "@/lib/domain/visits";
-import { GAGGING_VS_CHOKING } from "@/lib/domain/ladder";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { track } from "@/lib/track";
-import { HealthMoments } from "@/components/health/health-moments";
+import { HealthMoments, visitWhen } from "@/components/health/health-moments";
+import { ToastProvider } from "@/components/ds";
 
 const KEY = "tinytable.state.v2";
 const DAY = 86400000;
@@ -50,112 +50,77 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("HealthMoments: one card at a time", () => {
-  it("shows the visit prep card when a checkup is 3 days out, shares the one-pager for free, and can be put off", async () => {
-    const today = localIsoDate(new Date());
-    seed({ profile: profile(addMonthsClamped(addDays(today, 3), -12)), logs: [] });
-    render(
-      <AppStateProvider>
+function renderMoments() {
+  return render(
+    <AppStateProvider>
+      <ToastProvider>
         <HealthMoments />
-      </AppStateProvider>,
-    );
-    expect(await screen.findByRole("heading", { name: "12-month checkup in 3 days" })).toBeInTheDocument();
+      </ToastProvider>
+    </AppStateProvider>,
+  );
+}
+
+describe("HealthMoments: at most one card, one line and one action", () => {
+  it("announces a checkup 3 days out in one line, shares the one-pager for free, and can be hidden for today", async () => {
+    const today = localIsoDate(new Date());
+    const visitDay = addDays(today, 3);
+    seed({ profile: profile(addMonthsClamped(visitDay, -12)), logs: [] });
+    renderMoments();
+    const when = visitWhen(visitDay, 3);
+    expect(await screen.findByRole("heading", { name: `Milo's 12-month checkup is ${when}.` })).toBeInTheDocument();
     expect(moments()).toHaveLength(1);
     expect(moments()[0]).toHaveAttribute("data-health-moment", "visit");
-    // A fresh account gets a useful line, not a row of zeros.
-    expect(screen.getByText(/Nothing is logged yet/)).toBeInTheDocument();
-    expect(screen.queryByText(/0 of 9 allergens/)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open the journal" })).toHaveAttribute("href", "/journal");
-    expect(screen.queryByRole("button", { name: /Pro|Unlock|See Pro plans/ })).not.toBeInTheDocument();
+    // No zero-deficit copy, no paywall.
+    expect(document.body.textContent).not.toMatch(/0 of 9|Pro\b|Unlock/);
+    // exactly one action plus the hide button
+    expect(screen.getAllByRole("button")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: "Share one-pager" }));
-    expect(await screen.findByRole("status")).toHaveTextContent("Copied. Paste it into the patient portal or a text.");
-    expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1));
     const shared = vi.mocked(navigator.clipboard.writeText).mock.calls[0][0];
     expect(shared).toMatch(/12-month checkup\W+feeding summary/);
+    expect(await screen.findByText("Copied. Paste it into the patient portal or a text.")).toBeInTheDocument();
     expect(track).toHaveBeenCalledWith("visit_prep_share", { months: 12, how: "copied" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
-    // An 11-month-old with no rung chosen is next in line: the ladder takes the slot.
-    expect(await screen.findByRole("heading", { name: "Lumps are a skill, not a preference" })).toBeInTheDocument();
-    expect(moments()).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Hide" }));
+    expect(moments()).toHaveLength(0);
     expect(window.localStorage.getItem("tinytable.health.visit")).toBe(today);
   });
 
-  it("offers the texture ladder at 9 months until a rung is chosen, with the gagging-vs-choking rule verbatim", async () => {
-    const today = localIsoDate(new Date());
-    seed({ profile: profile(addDays(addMonthsClamped(today, -9), -2)) });
-    render(
-      <AppStateProvider>
-        <HealthMoments />
-      </AppStateProvider>,
-    );
-    expect(await screen.findByRole("heading", { name: "Lumps are a skill, not a preference" })).toBeInTheDocument();
-    expect(moments()[0]).toHaveAttribute("data-health-moment", "ladder");
-    expect(screen.getByText(GAGGING_VS_CHOKING)).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "The texture ladder" }).children).toHaveLength(3);
-
-    fireEvent.click(screen.getByRole("radio", { name: "Pieces" }));
-    await waitFor(() => expect(persisted().profile?.textureStep).toBe(2));
-    expect(track).toHaveBeenCalledWith("texture_step_set", { step: 2, kept: false });
-    expect(await screen.findByRole("heading", { name: "A different kind of week?" })).toBeInTheDocument();
+  it("names the day in plain words", () => {
+    expect(visitWhen("2026-12-03", 0)).toBe("today");
+    expect(visitWhen("2026-12-03", 1)).toBe("tomorrow");
+    expect(visitWhen("2026-12-03", 3)).toBe("Thursday");
   });
 
-  it("keeps purées when asked, with no shame", async () => {
+  it("stays quiet on Today for a 9-month-old with nothing due (ladder and mode chooser live elsewhere now)", async () => {
     const today = localIsoDate(new Date());
-    seed({ profile: profile(addDays(addMonthsClamped(today, -10), 0)) });
-    render(
-      <AppStateProvider>
-        <HealthMoments />
-      </AppStateProvider>,
-    );
-    fireEvent.click(await screen.findByRole("button", { name: "Keep purées for now" }));
-    await waitFor(() => expect(persisted().profile?.textureStep).toBe(1));
-    expect(track).toHaveBeenCalledWith("texture_step_set", { step: 1, kept: true });
+    seed({ profile: profile(addDays(addMonthsClamped(today, -9), -20)) });
+    renderMoments();
+    await waitFor(() => expect(moments()).toHaveLength(0));
+    expect(screen.queryByText(/Lumps are a skill/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/different kind of week/)).not.toBeInTheDocument();
   });
 
-  it("turns a life mode on with one tap and off again, tracking each change", async () => {
+  it("shows an active sick week as one line with a single 'Turn off'", async () => {
     const today = localIsoDate(new Date());
-    seed({ profile: profile(addMonthsClamped(today, -7)) });
-    render(
-      <AppStateProvider>
-        <HealthMoments />
-      </AppStateProvider>,
-    );
-    fireEvent.click(await screen.findByRole("button", { name: "Sick this week" }));
-    expect(await screen.findByRole("heading", { name: "Sick week is on" })).toBeInTheDocument();
-    expect(screen.getByText(/Gentle 15-minute purées and mashes/)).toBeInTheDocument();
-    await waitFor(() => expect(persisted().mode).toEqual({ kind: "sick", since: today }));
-    expect(track).toHaveBeenCalledWith("mode_set", { kind: "sick" });
-
+    seed({ profile: profile(addDays(addMonthsClamped(today, -7), -20)), mode: { kind: "sick", since: today } });
+    renderMoments();
+    expect(await screen.findByRole("heading", { name: /Sick week is on/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
-    expect(await screen.findByRole("heading", { name: "A different kind of week?" })).toBeInTheDocument();
     await waitFor(() => expect(persisted().mode).toBeNull());
     expect(track).toHaveBeenCalledWith("mode_set", { kind: "off" });
+    await waitFor(() => expect(moments()).toHaveLength(0));
   });
 
-  it("graduates at 24 months with the journal's numbers, once", async () => {
+  it("graduates at 24 months in one line with 'Print the book', once", async () => {
     const today = localIsoDate(new Date());
-    seed({
-      profile: profile(addDays(addMonthsClamped(today, -24), -1)),
-      logs: [{ id: "a", date: today, mealSlot: "lunch", recipeId: null, foodIds: ["banana"], amount: "loved", reaction: false, createdAt: today + "T12:00:00.000Z" }],
-      exposures: [{ group: "egg", status: "cleared", firstTriedDate: "2026-01-01" }],
-      praise: { dismissedOn: null, earned: [1, 3, 7], lastStreak: 7 },
-    });
-    render(
-      <AppStateProvider>
-        <HealthMoments />
-      </AppStateProvider>,
-    );
-    expect(await screen.findByRole("heading", { name: "A whole first year of tables" })).toBeInTheDocument();
-    const card = moments()[0];
-    expect(within(card as HTMLElement).getByText("Meals logged").nextElementSibling).toHaveTextContent("1");
-    expect(within(card as HTMLElement).getByText("Allergens cleared").nextElementSibling).toHaveTextContent("1");
-    expect(within(card as HTMLElement).getByText("Stickers").nextElementSibling).toHaveTextContent("3");
+    seed({ profile: profile(addDays(addMonthsClamped(today, -24), -20)) });
+    renderMoments();
+    expect(await screen.findByRole("heading", { name: "Milo's first year of tables is complete." })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Print the book" })).toHaveAttribute("href", "/journal?print=1");
-
-    fireEvent.click(screen.getByRole("button", { name: "Done" }));
-    expect(await screen.findByRole("heading", { name: "A different kind of week?" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hide" }));
     expect(window.localStorage.getItem("tinytable.health.graduation-done")).toBe("1");
+    expect(moments()).toHaveLength(0);
   });
 });

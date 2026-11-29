@@ -125,5 +125,5 @@ Column widths: 720px for reading/task screens, 1040px for Foods, Week and Progre
 ## 8. v6 warm palette ("Kitchen light", 2026-11-29)
 
 Owner asked for a cozier feel. Same semantic token names, warmer values: cream canvas `#FBF6EE`, warm white surfaces, warm ink text,
-**caramel** brand `#B05F22` (actions, selection), and a new **ok** family (sage `#3B7A57`: `bg-ok`, `bg-ok-soft`, `text-ok-fg`, Badge `tone="ok"`)
+**caramel** brand `#A85A1F` (actions, selection), and a new **ok** family (sage `#3B7A57`: `bg-ok`, `bg-ok-soft`, `text-ok-fg`, Badge `tone="ok"`)
 for meaning "safe", "cleared", "done". Never use brand to mean safe. Food pictures are Fluent 3D illustrations (see food-art).

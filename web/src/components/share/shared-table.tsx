@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge, ButtonLink, Dish, EmptyState } from "@/components/ds";
 import { Logo } from "@/components/shell/logo";
-import { SourceBadge, type SourceKey } from "@/components/source-badge";
+import { SOURCES, type SourceKey } from "@/components/source-badge";
 import { isIronRichRecipe, shortAllergen } from "@/components/today/meal-facts";
 import { RECIPES } from "@/data/recipes";
 import { localIsoDate } from "@/lib/domain/tracking";
@@ -49,16 +49,31 @@ const SLOT_TEXT: Record<MealSlot, string> = {
   dinner: "text-dinner",
 };
 
-/** Source badges named inside a safety string, rendered next to it. */
-function badgesFor(text: string) {
-  const found = SOURCE_KEYS.filter((k) => new RegExp("\\b" + k + "\\b").test(text));
-  return found.length > 0 ? (
-    <span className="inline-flex gap-1 align-middle">
-      {found.map((k) => (
-        <SourceBadge key={k} source={k} />
+/** Guidance bodies named inside the safety strings on this table. */
+function sourcesIn(texts: string[]): SourceKey[] {
+  return SOURCE_KEYS.filter((k) => texts.some((t) => new RegExp("\\b" + k + "\\b").test(t)));
+}
+
+/** "AAP and FDA" / "AAP, FDA and NHS", each linked: one plain line per page. */
+function SourceList({ keys }: { keys: SourceKey[] }) {
+  return (
+    <>
+      {keys.map((k, i) => (
+        <span key={k}>
+          {i > 0 ? (i === keys.length - 1 ? " and " : ", ") : null}
+          <a
+            href={SOURCES[k].href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={SOURCES[k].tip + " (opens in a new tab)"}
+            className="font-semibold text-fg-muted underline underline-offset-2 hover:text-fg"
+          >
+            {SOURCES[k].label}
+          </a>
+        </span>
       ))}
-    </span>
-  ) : null;
+    </>
+  );
 }
 
 /** "Milo" → "Milo’s" · "James" → "James’". */
@@ -257,8 +272,21 @@ function SharedMeal({ slot, date, pick, emptyReason }: { slot: MealSlot; date: s
           </Link>
         </h3>
         <p className="t-footnote tabular mt-0.5 text-fg-subtle">
-          {totalMin} min total · {TEXTURE_LABELS[recipe.texture]}
+          {recipe.timeNotStated ? "" : totalMin + " min total · "}
+          {TEXTURE_LABELS[recipe.texture]}
         </p>
+        {recipe.source?.publisher ? (
+          <p className="t-footnote mt-0.5 text-fg-subtle">
+            From{" "}
+            {recipe.source.url ? (
+              <a href={recipe.source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-fg-muted underline underline-offset-2 hover:text-fg">
+                {recipe.source.publisher}
+              </a>
+            ) : (
+              <span className="font-semibold">{recipe.source.publisher}</span>
+            )}
+          </p>
+        ) : null}
         {pick.reason ? <p className="t-callout mt-1.5 text-fg-muted">{pick.reason}</p> : null}
 
         {pick.introducesAllergen || ironRich ? (
@@ -274,7 +302,7 @@ function SharedMeal({ slot, date, pick, emptyReason }: { slot: MealSlot; date: s
               <li key={i} className="t-footnote flex items-start gap-2 text-fg">
                 <WarningIcon size={16} weight="fill" aria-hidden className="mt-0.5 shrink-0 text-warn" />
                 <span className="min-w-0">
-                  <span className="font-medium">{note}</span> {badgesFor(note)}
+                  <span className="font-medium">{note}</span>
                 </span>
               </li>
             ))}
@@ -310,6 +338,8 @@ function CaregiverNotes({ snapshot, multiDay }: { snapshot: ShareSnapshot; multi
   );
   // Stage 1 to 2 plans mean the baby is 6 to 11 months: honey is still off the table.
   const underOne = snapshot.days.every((d) => d.stageId <= 2);
+  const noteTexts = snapshot.days.flatMap((d) => SLOT_ORDER.flatMap((s) => d.meals[s]?.safetyNotes ?? []));
+  const checkedAgainst = sourcesIn(underOne ? [...noteTexts, HONEY_SOURCES.join(" ")] : noteTexts);
 
   return (
     <section aria-labelledby="share-caregiver" className="mt-6 break-inside-avoid">
@@ -328,15 +358,10 @@ function CaregiverNotes({ snapshot, multiDay }: { snapshot: ShareSnapshot; multi
           </li>
         ))}
         {underOne ? (
-          <li className="flex gap-3 rounded-panel bg-warn-soft px-4 py-3">
-            <WarningIcon size={20} weight="fill" aria-hidden className="mt-px shrink-0 text-warn" />
+          <li className="flex gap-3 rounded-panel bg-danger-soft px-4 py-3">
+            <WarningOctagonIcon size={20} weight="fill" aria-hidden className="mt-px shrink-0 text-danger" />
             <p className="t-callout text-fg">
-              <span>{HONEY_LINE}</span>{" "}
-              <span className="inline-flex gap-1 align-middle">
-                {HONEY_SOURCES.map((s) => (
-                  <SourceBadge key={s} source={s} />
-                ))}
-              </span>
+              {HONEY_LINE}
             </p>
           </li>
         ) : null}
@@ -345,6 +370,11 @@ function CaregiverNotes({ snapshot, multiDay }: { snapshot: ShareSnapshot; multi
           <p className="t-callout text-fg">{EMERGENCY_COPY}</p>
         </li>
       </ul>
+      {checkedAgainst.length > 0 ? (
+        <p className="t-footnote mt-3 px-1 text-fg-subtle">
+          Checked against <SourceList keys={checkedAgainst} /> guidance.
+        </p>
+      ) : null}
     </section>
   );
 }

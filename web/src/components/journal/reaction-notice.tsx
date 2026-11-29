@@ -1,6 +1,6 @@
 import { ALLERGEN_GROUPS, ALLERGEN_LABELS, type AllergenGroup } from "@/lib/domain/types";
 import { Callout, SelectField, TextField } from "@/components/ds";
-import { SourceBadge } from "@/components/source-badge";
+import { CheckedAgainst } from "@/components/safety/checked-against";
 
 /** Verbatim from PRD §4.4. Safety copy is never reworded, shortened or restyled. */
 export const EMERGENCY_COPY =
@@ -41,16 +41,10 @@ export function ReactionNotice({
 
   return (
     <div className="flex flex-col gap-4" data-testid="reaction-notice">
-      <Callout
-        tone="danger"
-        title={EMERGENCY_COPY}
-        action={
-          <span className="-my-2 inline-flex items-center gap-0.5">
-            <SourceBadge source="AAP" />
-            <SourceBadge source="NHS" />
-          </span>
-        }
-      />
+      <div className="flex flex-col gap-1.5">
+        <Callout tone="danger" title={EMERGENCY_COPY} />
+        <CheckedAgainst sources={["AAP", "NHS"]} className="px-1" />
+      </div>
 
       {fixed ? (
         <Callout tone="warn" title={`${label(group as AllergenGroup)} moves to the avoid list`}>

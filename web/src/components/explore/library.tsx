@@ -28,10 +28,11 @@ import { CHIP_RAIL } from "./display";
 import { RecipeCard } from "./recipe-card";
 
 const STAGES: { value: StageId; label: string }[] = [
-  { value: 1, label: "Stage 1" },
-  { value: 2, label: "Stage 2" },
-  { value: 3, label: "Stage 3" },
-  { value: 4, label: "Stage 4" },
+  // Plain names, not stage numbers (no jargon in chrome).
+  { value: 1, label: "First tastes" },
+  { value: 2, label: "New textures" },
+  { value: 3, label: "Self-feeding" },
+  { value: 4, label: "Toddler table" },
 ];
 
 const SLOTS: { value: MealSlot; label: string }[] = [
@@ -118,13 +119,13 @@ export function Library() {
             }}
             icon={<HeartIcon size={14} weight={savedOnly ? "fill" : "regular"} aria-hidden />}
           >
-            Saved
+            Favorites
           </Chip>
         ) : null}
       </ChipRow>
 
       <ChipRow label="Stage and traits">
-        {STAGES.map((s) => (
+        {STAGES.filter((st) => allRecipes().some((r) => r.stage === st.value)).map((s) => (
           <Chip key={s.value} selected={filters.stage === s.value} onClick={() => set({ stage: filters.stage === s.value ? "all" : s.value })}>
             {s.label}
           </Chip>

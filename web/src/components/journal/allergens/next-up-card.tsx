@@ -3,9 +3,13 @@ import { resolveOrder, spotlightRecipeIdFor, type GroupState } from "@/lib/domai
 import { RECIPES } from "@/data/recipes";
 import { track } from "@/lib/track";
 import { formatDateShort } from "@/lib/format";
-import { Badge, Button, ButtonLink, Dish, Panel, Ring, SelectField } from "@/components/ds";
-import { SourceLine } from "@/components/source-badge";
+import Link from "next/link";
+import { CaretDownIcon } from "@phosphor-icons/react";
+import { Badge, Button, Callout, Dish, Panel, Ring, SelectField } from "@/components/ds";
+import { FOODS } from "@/data/foods";
 import { shortAllergenLabel as label } from "./allergen-grid";
+
+const shortFoodName = (n: string) => n.replace(/\s*\([^)]*\)/g, "").toLowerCase();
 
 /**
  * What needs a decision now, in priority order: a verdict that is due, a
@@ -99,9 +103,6 @@ export function NextUpCard({
             Log a reaction
           </Button>
         </div>
-        <div className="mt-3">
-          <SourceLine sources={["AAP", "NHS"]}>Watch closely after every new allergen; serve it early in the day.</SourceLine>
-        </div>
       </Panel>
     );
   }
@@ -111,87 +112,94 @@ export function NextUpCard({
     const spotlight = spotlightRecipeIdFor(next, RECIPES);
     const recipe = spotlight ? RECIPES.find((r) => r.id === spotlight) : null;
     const custom = order && order.length > 0;
+    // How to serve it comes from the food data's safety rule, verbatim (never a made-up recipe).
+    const food = FOODS.find((f) => f.allergenGroup === next && f.shapeRule) ?? FOODS.find((f) => f.allergenGroup === next) ?? null;
     return (
-      <Panel as="section" aria-labelledby="next-up-heading" padded={false} data-testid="next-up" data-case="next">
-        <div className="p-5 md:p-6">
-          <p className="t-footnote text-fg-muted">{custom ? "Your pediatrician's order" : "Evidence order"}</p>
-          <h2 id="next-up-heading" className="t-title mt-1 text-fg">
-            Next up: {name}
-          </h2>
-          <p className="t-body mt-2 text-fg-muted">
-            Pick a day with nothing else new. Start small, about ½ teaspoon, early in the day, then watch closely for 2 days. Keep serving it
-            2 to 3 times a week once it goes well.
-          </p>
-
-          {recipe ? (
-            <div className="mt-4 flex items-start gap-3 rounded-control bg-sunken/70 p-3">
-              <Dish recipeId={recipe.id} size={56} tone="brand" />
-              <div className="min-w-0 flex-1">
-                <p className="t-caption text-fg-muted">First-taste recipe</p>
-                <p className="t-callout font-semibold text-fg">{recipe.name}</p>
-                <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" size="md" className="mt-2 px-4">
-                  See recipe
-                </ButtonLink>
-              </div>
-            </div>
-          ) : null}
-
-          <Button size="lg" block className="mt-4 sm:w-auto" onClick={() => onStart(next)}>
-            Mark first taste today
-          </Button>
-          <div className="mt-3">
-            <SourceLine sources={["AAP", "LEAP"]}>Introduce allergens early and often, one new group at a time.</SourceLine>
+      <Panel as="section" aria-labelledby="next-up-heading" className="p-5 md:p-6" data-testid="next-up" data-case="next">
+        <div className="flex items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <h2 id="next-up-heading" className="t-title text-fg">
+              Next up: {name}
+            </h2>
+            <p className="t-body mt-2 text-fg-muted">About ½ teaspoon, early in the day, on a day with nothing else new. Then watch for 2 days.</p>
           </div>
+          {food ? <Dish foodId={food.id} size={72} tone="snack" className="shrink-0" /> : null}
         </div>
 
+        {food?.shapeRule ? (
+          <Callout tone="warn" title={`How to serve ${shortFoodName(food.name)}`} className="mt-4">
+            {food.shapeRule}
+          </Callout>
+        ) : null}
+
+        <Button size="lg" block className="mt-5 sm:w-auto" onClick={() => onStart(next)}>
+          Mark first taste today
+        </Button>
+
+        {recipe ? (
+          <p className="t-callout mt-4 text-fg-muted">
+            First-taste idea:{" "}
+            <Link href={`/recipes/${recipe.id}`} className="font-semibold text-fg underline decoration-hairline-strong underline-offset-2 hover:decoration-fg">
+              {recipe.name}
+            </Link>
+          </p>
+        ) : null}
+
         {onReorder ? (
-          <div className="border-t border-hairline p-5 md:px-6" data-testid="order-override">
-            <SelectField
-              label="Pediatrician said a different group first?"
-              value={order?.[0] ?? ""}
-              onChange={(e) => {
-                const g = e.target.value as AllergenGroup | "";
-                if (g && g !== order?.[0]) {
-                  track("allergen_order_set", { group: g });
-                  onReorder(g);
-                } else if (!g && custom) {
-                  onResetOrder?.();
-                }
-              }}
-            >
-              <option value="">Evidence order</option>
-              {ALLERGEN_GROUPS.map((g) => (
-                <option key={g} value={g}>
-                  {label(g)} first
-                </option>
-              ))}
-            </SelectField>
-            <p className="t-footnote mt-2 text-fg-muted" data-testid="order-line">
-              Order: {resolveOrder(order).map(label).join(", ")}
-            </p>
-            {custom && onResetOrder ? (
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <Badge tone="brand">{label(order![0])} first, per your pediatrician</Badge>
-                <Button variant="plain" size="sm" onClick={onResetOrder}>
-                  Undo
-                </Button>
-              </div>
-            ) : (
-              <p className="t-footnote mt-1 text-fg-muted">Still one new group at a time. Only the order changes.</p>
-            )}
-          </div>
+          <details className="group mt-4 border-t border-hairline pt-1" data-testid="order-override" open={custom || undefined}>
+            <summary className="t-callout flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-fg [&::-webkit-details-marker]:hidden">
+              Why this order?
+              <CaretDownIcon aria-hidden size={16} weight="bold" className="text-fg-muted transition-transform duration-150 group-open:rotate-180" />
+            </summary>
+            <div className="flex flex-col gap-3 pb-1 pt-1">
+              <p className="t-callout text-fg-muted">
+                {custom
+                  ? `You set ${label(order![0])} first, per your pediatrician. Still one new group at a time.`
+                  : "Peanut and egg come first: early, regular tastes are linked to fewer of those allergies. After that, one new group every few days, each watched for 2 days."}
+              </p>
+              <p className="t-footnote text-fg-muted" data-testid="order-line">
+                Order: {resolveOrder(order).map(label).join(", ")}
+              </p>
+              <SelectField
+                label="Pediatrician said a different group first?"
+                value={order?.[0] ?? ""}
+                onChange={(e) => {
+                  const g = e.target.value as AllergenGroup | "";
+                  if (g && g !== order?.[0]) {
+                    track("allergen_order_set", { group: g });
+                    onReorder(g);
+                  } else if (!g && custom) {
+                    onResetOrder?.();
+                  }
+                }}
+              >
+                <option value="">Evidence order</option>
+                {ALLERGEN_GROUPS.map((g) => (
+                  <option key={g} value={g}>
+                    {label(g)} first
+                  </option>
+                ))}
+              </SelectField>
+              {custom && onResetOrder ? (
+                <div>
+                  <Button variant="secondary" size="sm" onClick={onResetOrder}>
+                    Undo
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          </details>
         ) : null}
       </Panel>
     );
   }
 
   return (
-    <Panel as="section" tone="brand" aria-labelledby="next-up-heading" className="p-5 md:p-6" data-testid="next-up" data-case="done">
-      <p className="t-footnote font-semibold">Complete</p>
-      <h2 id="next-up-heading" className="t-title mt-1">
+    <section aria-labelledby="next-up-heading" className="rounded-panel bg-ok-soft p-5 text-ok-fg md:p-6" data-testid="next-up" data-case="done">
+      <h2 id="next-up-heading" className="t-title">
         All 9 started
       </h2>
       <p className="t-body mt-1">Every group that isn&apos;t on the avoid list has been tried. Keep the cleared ones in rotation 2 to 3 times a week.</p>
-    </Panel>
+    </section>
   );
 }

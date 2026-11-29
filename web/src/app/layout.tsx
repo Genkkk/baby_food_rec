@@ -17,11 +17,11 @@ export const metadata: Metadata = {
     template: "%s · TinyTable",
   },
   description:
-    "Pip plans today's baby meals (6–24 months), shows you how to make them, and remembers how eating went. Safety-screened on AAP, NHS, FDA and WHO guidance.",
+    "Free baby meal plans for 6 to 24 months: safe, age-right recipes from trusted public-health sources, shuffled fresh each day, with how to make them and one-tap logging. Checked against AAP, NHS, FDA and WHO guidance.",
   keywords: ["baby food", "starting solids", "baby led weaning", "meal plan", "baby recipes", "allergen introduction"],
   openGraph: {
     title: "TinyTable: your baby's first foods, planned",
-    description: "Today's menu, how to cook it, and how it went, planned by Pip, screened by pediatric rules.",
+    description: "Today's menu, how to cook it, and how it went. Safe, age-right recipes picked fresh each day. Free, no account.",
     type: "website",
   },
 };

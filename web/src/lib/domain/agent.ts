@@ -2,6 +2,7 @@ import { foodIndex } from "@/data/foods";
 import { RECIPES } from "@/data/recipes";
 import { checkRecipe, introducedAllergens, type SafetyContext } from "./safety";
 import { stageForAge } from "./stages";
+import { timeStated } from "./recipe-time";
 import {
   ALLERGEN_LABELS,
   TEXTURE_LABELS,
@@ -74,6 +75,11 @@ export interface AgentInput {
   textureStep?: 1 | 2 | 3;
   /** Life mode (TT-21 sick, TT-24 travel): gentle / no-cook picks only. */
   mode?: "sick" | "travel";
+  /**
+   * Daycare weeks (TT-10): weekdays 0=Sun..6=Sat. With `nutFree`, lunch on a
+   * daycare day (the packed / daycare meal) never contains peanut or tree nuts.
+   */
+  daycare?: { days: number[]; nutFree: boolean } | null;
   /** Source of randomness in [0, 1). Defaults to Math.random. */
   random?: () => number;
 }
@@ -155,6 +161,8 @@ export function fitsMode(
 ): boolean {
   if (!mode) return true;
   if (introducedAllergens(r, foods, exposures, avoid).length > 0) return false;
+  // A recipe whose source states no time can't be shown to be quick.
+  if (!timeStated(r)) return false;
   if (mode === "sick") return totalMinutes(r) <= 15 && (r.texture === "puree" || r.texture === "mash");
   return isQuickTag(r) || r.tags.includes("10-minute-prep") || totalMinutes(r) <= 10;
 }
@@ -168,6 +176,25 @@ export function modeEmptyNote(mode: NonNullable<AgentInput["mode"]>, slot: MealS
 
 /** Window extension for 25 to 36-month-olds (TT-20): stage-4 recipes stay on the table. */
 const BIG_KID_MAX_AGE = 36;
+
+const NUT_GROUPS: ReadonlySet<AllergenGroup> = new Set<AllergenGroup>(["peanut", "tree_nut"]);
+
+/** True when the recipe contains a peanut or tree-nut food. */
+export function containsNuts(recipe: Recipe, foods: Map<string, Food>): boolean {
+  return recipe.ingredients.some((i) => {
+    const g = foods.get(i.foodId)?.allergenGroup;
+    return g != null && NUT_GROUPS.has(g);
+  });
+}
+
+/** The slot that goes to daycare on a daycare day. */
+export const DAYCARE_SLOT: MealSlot = "lunch";
+
+/** Whether the nut-free daycare rule applies to this date. */
+export function nutFreeDaycareDay(date: string, daycare: AgentInput["daycare"]): boolean {
+  if (!daycare?.nutFree) return false;
+  return daycare.days.includes(new Date(date + "T00:00:00Z").getUTCDay());
+}
 
 /** Uniform pick; tolerant of a random source that returns exactly 1. */
 function pickUniform<T>(items: T[], random: () => number): T {
@@ -204,7 +231,7 @@ function buildReason(
   const iron = recipe.nutritionPerServing.ironMg ?? 0;
   if (iron >= 1.5 || recipe.tags.includes("iron-rich")) parts.push("Iron-rich.");
   if (ctx.pantryCovered) parts.push("Uses only what you have.");
-  else if (totalMinutes(recipe) <= 10) parts.push(`Ready in ${totalMinutes(recipe)} minutes.`);
+  else if (timeStated(recipe) && totalMinutes(recipe) <= 10) parts.push(`Ready in ${totalMinutes(recipe)} minutes.`);
   return parts.slice(0, 3).join(" ");
 }
 
@@ -251,6 +278,7 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
     if (extendsStage4 && r.stage === 4) return true;
     return gentleForSick && ageMonths >= r.minAgeMonths;
   };
+  const nutFreeToday = nutFreeDaycareDay(input.date, input.daycare);
   const introducesOf = (r: Recipe) => introducedAllergens(r, foods, input.exposures, profile.allergenAvoid);
 
   const recentIds = new Set(
@@ -285,7 +313,8 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
 
   for (const slot of slots) {
     // 1. Hard rules.
-    const basePool = RECIPE_POOL.filter((r) => {
+    const nutRule = nutFreeToday && slot === DAYCARE_SLOT;
+    const passesHard = (r: Recipe, applyNutRule: boolean): boolean => {
       if (!r.mealSlots.includes(slot)) return false;
       if (exclude.has(r.id)) return false;
       if (!r.approach.includes(profile.feedingApproach)) return false;
@@ -294,13 +323,18 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
       if (!allowedBySafety(r)) return false;
       if (observingNow && introducesOf(r).length > 0) return false;
       if (!fitsMode(r, input.mode, foods, input.exposures, profile.allergenAvoid)) return false;
+      if (applyNutRule && containsNuts(r, foods)) return false;
       return true;
-    });
+    };
+    const basePool = RECIPE_POOL.filter((r) => passesHard(r, nutRule));
 
     if (basePool.length === 0) {
+      const nutBinding = nutRule && RECIPE_POOL.some((r) => passesHard(r, false));
       setEmpty(
         slot,
-        input.mode
+        nutBinding
+          ? "Nothing nut-free fits lunch today. Peanut and tree nuts stay off daycare-day lunches."
+          : input.mode
           ? modeEmptyNote(input.mode, slot)
           : diagnoseEmptySlot(slot, RECIPE_POOL, {
               exclude,
@@ -333,7 +367,7 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
     }
     let budgetRelaxed = false;
     if (input.timeBudgetMin !== undefined) {
-      const within = pool.filter((r) => totalMinutes(r) <= input.timeBudgetMin!);
+      const within = pool.filter((r) => timeStated(r) && totalMinutes(r) <= input.timeBudgetMin!);
       if (within.length > 0) pool = within;
       else budgetRelaxed = true;
     }
@@ -363,7 +397,9 @@ export function generatePlan(input: AgentInput, deps: AgentDeps = defaultDeps): 
 
     // The time budget never empties a slot (TT-26): say so when relaxed.
     const budgetNote = budgetRelaxed
-      ? `Nothing under ${input.timeBudgetMin} min for ${slot}. This one takes ${totalMinutes(chosen)} min.`
+      ? timeStated(chosen)
+        ? `Nothing under ${input.timeBudgetMin} min for ${slot}. This one takes ${totalMinutes(chosen)} min.`
+        : `Nothing under ${input.timeBudgetMin} min for ${slot}. The source doesn't state this one's time.`
       : null;
 
     meals[slot] = {

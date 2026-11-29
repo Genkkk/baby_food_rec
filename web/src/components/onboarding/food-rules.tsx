@@ -106,7 +106,7 @@ export function ApproachPicker({
           );
         })}
       </div>
-      <p className="t-footnote mt-2.5 text-fg-subtle">You can change this anytime in Me.</p>
+      <p className="t-footnote mt-2.5 text-fg-subtle">You can change this anytime in Settings.</p>
     </div>
   );
 }
@@ -290,7 +290,7 @@ export function DislikedFoodsPicker({
       <p className="t-footnote mt-3 text-fg-muted" aria-live="polite">
         {value.length === 0
           ? "Nothing yet? Skip it. Foods refused twice in your logs take a rest on their own."
-          : value.length + (value.length === 1 ? " food" : " foods") + " left out of plans for now. Change it anytime in Me."}
+          : value.length + (value.length === 1 ? " food" : " foods") + " left out of plans for now. Change it anytime in Settings."}
       </p>
     </div>
   );

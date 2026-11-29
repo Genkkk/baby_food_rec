@@ -123,12 +123,12 @@ const toast = () => screen.getByRole("status");
 
 // ===== Shared Progress header =====
 
-describe("Progress header", () => {
+describe("Journal header", () => {
   it("is one destination: a Meals | Allergens switch that navigates between the routes", async () => {
     seed({ profile: profile() });
     renderWith(<JournalScreen />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Progress" })).toBeInTheDocument();
-    const sw = screen.getByRole("radiogroup", { name: "Progress view" });
+    expect(await screen.findByRole("heading", { level: 1, name: "Journal" })).toBeInTheDocument();
+    const sw = screen.getByRole("radiogroup", { name: "Journal view" });
     expect(within(sw).getByRole("radio", { name: "Meals" })).toHaveAttribute("aria-checked", "true");
     fireEvent.click(within(sw).getByRole("radio", { name: "Allergens" }));
     expect(push).toHaveBeenCalledWith("/allergens");
@@ -136,7 +136,7 @@ describe("Progress header", () => {
 
     seed({ profile: profile() });
     renderWith(<AllergensScreen />);
-    const sw2 = await screen.findByRole("radiogroup", { name: "Progress view" });
+    const sw2 = await screen.findByRole("radiogroup", { name: "Journal view" });
     expect(within(sw2).getByRole("radio", { name: "Allergens" })).toHaveAttribute("aria-checked", "true");
     fireEvent.click(within(sw2).getByRole("radio", { name: "Meals" }));
     expect(push).toHaveBeenCalledWith("/journal");
@@ -150,7 +150,7 @@ describe("JournalScreen", () => {
     seed({
       profile: profile(),
       logs: [
-        log({ date: "2026-11-24", mealSlot: "breakfast", recipeId: "peanut-oatmeal", foodIds: ["oatmeal-infant", "peanut-butter"], amount: "loved" }),
+        log({ date: "2026-11-24", mealSlot: "breakfast", recipeId: "omelette-fingers", foodIds: ["egg"], amount: "loved" }),
         log({ date: "2026-11-25", mealSlot: "lunch", foodIds: ["broccoli"], amount: "none", reaction: true, reactionNote: "hives" }),
       ],
     });
@@ -177,7 +177,7 @@ describe("JournalScreen", () => {
   it("adds a meal: slot, food and face in one sheet, stamps today, and Undo in the toast takes it back", async () => {
     seed({ profile: profile() });
     renderWith(<JournalScreen />);
-    await screen.findByRole("heading", { level: 1, name: "Progress" });
+    await screen.findByRole("heading", { level: 1, name: "Journal" });
     // Zero state: a composed welcome with one action, not a dashboard of zeros.
     const welcome = screen.getByTestId("journal-welcome");
     expect(within(welcome).getByRole("heading", { name: "Milo's food story starts with one meal" })).toBeInTheDocument();
@@ -217,7 +217,7 @@ describe("JournalScreen", () => {
     renderWith(<JournalScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Log the first meal" }));
     const sheet = await screen.findByRole("dialog");
-    fireEvent.click(within(within(sheet).getByRole("group", { name: "Foods" })).getByRole("button", { name: /^egg/i }));
+    fireEvent.click(within(within(sheet).getByRole("group", { name: "Foods" })).getByRole("button", { name: /^egg$/i }));
     fireEvent.click(within(sheet).getByRole("radio", { name: "Not today" }));
     fireEvent.click(within(sheet).getByRole("switch", { name: "We saw a reaction" }));
     expect(within(sheet).getByText(EMERGENCY_COPY)).toBeInTheDocument();
@@ -233,13 +233,13 @@ describe("JournalScreen", () => {
   it("tapping a logged mark opens that entry; a new face saves", async () => {
     seed({
       profile: profile(),
-      logs: [log({ date: "2026-11-24", mealSlot: "breakfast", recipeId: "peanut-oatmeal", foodIds: ["oatmeal-infant", "peanut-butter"], amount: "loved" })],
+      logs: [log({ date: "2026-11-24", mealSlot: "breakfast", recipeId: "omelette-fingers", foodIds: ["egg"], amount: "loved" })],
     });
     renderWith(<JournalScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Breakfast: Loved it, edit" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByRole("heading", { name: "Edit meal" })).toBeInTheDocument();
-    expect(within(sheet).getByText("Peanut butter oatmeal (first peanut taste)")).toBeInTheDocument();
+    expect(within(sheet).getByText("Omelette fingers")).toBeInTheDocument();
 
     fireEvent.click(within(sheet).getByRole("radio", { name: "Ate some" }));
     fireEvent.click(within(sheet).getByRole("button", { name: "Save changes" }));
@@ -282,7 +282,7 @@ describe("JournalScreen", () => {
     // A FREE user: the summary must open, no paywall.
     seed({ profile: profile({ allergenAvoid: ["milk"] }) });
     renderWith(<JournalScreen />);
-    await screen.findByRole("heading", { level: 1, name: "Progress" });
+    await screen.findByRole("heading", { level: 1, name: "Journal" });
     fireEvent.click(screen.getByRole("button", { name: /Pediatrician summary/ }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).queryByText(/is part of Pro/)).not.toBeInTheDocument();
@@ -321,17 +321,23 @@ describe("JournalScreen", () => {
 // ===== Allergens =====
 
 describe("AllergensScreen", () => {
-  it("shows the Big-9 ring, the 3×3 map and Next up: Peanut with its recipe; starting it moves it to watching", async () => {
+  it("shows Next up: Peanut as the hero, the ring and the Big-9 list; starting it moves it to watching", async () => {
     seed({ profile: profile() });
     renderWith(<AllergensScreen />);
-    expect(await screen.findByRole("img", { name: /^0 of 9 allergen groups cleared/ })).toBeInTheDocument();
+    // Forward-looking, never "0 of 9": the ring says what is next.
+    expect(await screen.findByRole("img", { name: /^Peanut is next/ })).toBeInTheDocument();
+    expect(screen.queryByText(/0 of 9|0 cleared/)).not.toBeInTheDocument();
     const grid = screen.getByRole("list", { name: "The Big 9 allergens" });
     expect(within(grid).getAllByRole("listitem")).toHaveLength(9);
     expect(within(grid).getByRole("button", { name: "Peanut: Not yet" })).toBeInTheDocument();
 
     const nextUp = screen.getByTestId("next-up");
     expect(within(nextUp).getByRole("heading", { name: "Next up: Peanut" })).toBeInTheDocument();
-    expect(within(nextUp).getByRole("link", { name: "See recipe" })).toHaveAttribute("href", "/recipes/peanut-oatmeal");
+    // How to serve it: the food's safety rule, verbatim, and no invented recipe.
+    expect(within(nextUp).getByText(/Never give whole nuts or thick peanut butter globs before 4 years/)).toBeInTheDocument();
+    expect(within(nextUp).queryByRole("link", { name: /recipe|oatmeal/i })).not.toBeInTheDocument();
+    // One "Mark first taste" affordance on the page.
+    expect(screen.getAllByRole("button", { name: /Mark first taste/ })).toHaveLength(1);
 
     fireEvent.click(within(nextUp).getByRole("button", { name: "Mark first taste today" }));
     expect(await within(grid).findByRole("button", { name: /^Peanut: \d+ days? left$/ })).toBeInTheDocument();
@@ -346,6 +352,7 @@ describe("AllergensScreen", () => {
     const override = await screen.findByTestId("order-override");
     fireEvent.change(within(override).getByLabelText("Pediatrician said a different group first?"), { target: { value: "egg" } });
     expect(await within(screen.getByTestId("next-up")).findByRole("heading", { name: "Next up: Egg" })).toBeInTheDocument();
+    expect(within(screen.getByTestId("next-up")).getByRole("link", { name: "Omelette fingers" })).toHaveAttribute("href", "/recipes/omelette-fingers");
     expect(persisted().allergenOrder?.[0]).toBe("egg");
     expect(screen.getByTestId("order-line")).toHaveTextContent(/^Order: Egg, Peanut/);
     fireEvent.click(within(screen.getByTestId("order-override")).getByRole("button", { name: "Undo" }));

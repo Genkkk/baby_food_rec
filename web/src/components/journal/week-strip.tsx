@@ -13,11 +13,15 @@ import { cn } from "@/components/ds";
  * are quiet and locked. Tapping a logged mark edits that entry.
  */
 
+/** Logged meals are sage (done); how it went is the small glyph inside. */
 const MARK: Record<MealLog["amount"], { cls: string; Icon: typeof HeartIcon; weight: "fill" | "bold" }> = {
-  loved: { cls: "bg-brand text-fg-inverse", Icon: HeartIcon, weight: "fill" },
-  some: { cls: "bg-surface text-brand ring-1 ring-inset ring-brand/45", Icon: CheckIcon, weight: "bold" },
-  none: { cls: "bg-sunken text-fg-muted", Icon: MinusIcon, weight: "bold" },
+  loved: { cls: "bg-ok text-fg-inverse", Icon: HeartIcon, weight: "fill" },
+  some: { cls: "bg-ok text-fg-inverse", Icon: CheckIcon, weight: "bold" },
+  none: { cls: "bg-ok-soft text-ok-fg", Icon: MinusIcon, weight: "bold" },
 };
+
+/** An unlogged meal: a small empty dish, seen from above. */
+const DISH_DOT = "block rounded-full bg-surface shadow-[inset_0_0_0_1px_rgba(60,40,20,0.08),inset_0_-2px_4px_rgba(60,40,20,0.06)]";
 
 export function WeekStrip({
   days,
@@ -94,33 +98,7 @@ export function WeekStrip({
         })}
       </div>
 
-      <ul aria-hidden className="t-caption mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-fg-muted">
-        <li className="flex items-center gap-1">
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-brand text-fg-inverse">
-            <HeartIcon size={10} weight="fill" />
-          </span>
-          {LOG_FACE_LABELS.loved}
-        </li>
-        <li className="flex items-center gap-1">
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-surface text-brand ring-1 ring-inset ring-brand/45">
-            <CheckIcon size={10} weight="bold" />
-          </span>
-          {LOG_FACE_LABELS.some}
-        </li>
-        <li className="flex items-center gap-1">
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-sunken text-fg-muted">
-            <MinusIcon size={10} weight="bold" />
-          </span>
-          {LOG_FACE_LABELS.none}
-        </li>
-        <li className="flex items-center gap-1">
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-danger-soft text-danger">
-            <WarningIcon size={10} weight="fill" />
-          </span>
-          Reaction
-        </li>
-        <li className="basis-full text-center">Rows: breakfast, lunch, snack, dinner</li>
-      </ul>
+      <p className="t-footnote mt-2 text-center text-fg-muted">Tap a meal to log it.</p>
     </div>
   );
 }
@@ -129,7 +107,7 @@ function SlotMark({ slot, log, future, onClick }: { slot: MealSlot; log: MealLog
   const label = log
     ? `${slotLabel(slot)}: ${LOG_FACE_LABELS[log.amount]}${log.reaction ? ", reaction" : ""}, edit`
     : `${slotLabel(slot)}: not logged`;
-  const mark = log ? (log.reaction ? { cls: "bg-danger-soft text-danger", Icon: WarningIcon, weight: "fill" as const } : MARK[log.amount]) : null;
+  const mark = log ? (log.reaction ? { cls: "bg-warn-soft text-warn", Icon: WarningIcon, weight: "fill" as const } : MARK[log.amount]) : null;
 
   return (
     <button
@@ -150,12 +128,10 @@ function SlotMark({ slot, log, future, onClick }: { slot: MealSlot; log: MealLog
         >
           <mark.Icon size={14} weight={mark.weight} aria-hidden />
         </span>
-      ) : future ? (
-        <span aria-hidden className="block h-7 w-7 rounded-full border-[1.5px] border-dashed border-hairline" />
       ) : (
         <span
           aria-hidden
-          className="block h-7 w-7 rounded-full border-[1.5px] border-dashed border-hairline-strong transition-colors duration-150 group-hover:border-brand/50 group-hover:bg-surface"
+          className={cn(DISH_DOT, "h-6 w-6 transition-transform duration-150", future ? "opacity-50" : "group-hover:scale-110 group-active:scale-95")}
         />
       )}
     </button>

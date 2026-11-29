@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PlusIcon, PrinterIcon } from "@phosphor-icons/react";
+import { ListChecksIcon, PlusIcon, PrinterIcon } from "@phosphor-icons/react";
 import { useApp } from "@/lib/app-state";
 import { track } from "@/lib/track";
 import { buildInsights, localIsoDate, weekSummary } from "@/lib/domain/tracking";
 import type { AllergenGroup, LogSlot, MealLog } from "@/lib/domain/types";
 import { formatDateShort } from "@/lib/format";
 import { Button, List, ListItem, Panel, Ring, SectionHeader } from "@/components/ds";
-import { displayGroupStates } from "./allergens/allergen-grid";
+import { displayGroupStates, shortAllergenLabel } from "./allergens/allergen-grid";
+import { nextToIntroduce } from "@/lib/domain/allergens";
 import { ProgressHeader, ProgressSkeleton } from "./progress-header";
 import { WeekStrip } from "./week-strip";
 import { WeekSummaryCard } from "./week-summary-card";
@@ -73,8 +74,8 @@ export function JournalScreen() {
   const range = first && last ? `${formatDateShort(first.date)} to ${formatDateShort(last.date)}` : "";
   const cleared = allergenStates.filter((s) => s.status === "cleared").length;
   const watching = allergenStates.filter((s) => s.status === "observing").length;
-  const reacted = allergenStates.filter((s) => s.status === "reacted").length;
-  const toGo = allergenStates.filter((s) => s.status === "untried").length;
+  const next = nextToIntroduce(state.exposures, state.profile?.allergenAvoid ?? [], state.allergenOrder);
+  const watchingGroup = allergenStates.find((s) => s.status === "observing")?.group;
   const todayLogged = state.logs.some((l) => l.date === today);
   const name = state.profile?.name;
   const fresh = state.logs.length === 0;
@@ -96,7 +97,7 @@ export function JournalScreen() {
 
   return (
     <div>
-      <ProgressHeader view="meals" overline={name ? `${name}, this week` : "This week"} />
+      <ProgressHeader view="meals" overline={!fresh && name ? `${name}'s meals` : undefined} />
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-8">
@@ -124,9 +125,7 @@ export function JournalScreen() {
               </Panel>
             ) : null}
 
-            {fresh ? (
-              <p className="t-footnote mt-3 text-fg-muted">Tap any day or meal above to log it.</p>
-            ) : (
+            {fresh ? null : (
               <Button size="lg" block className="mt-4 md:w-auto" icon={<PlusIcon size={18} weight="bold" />} onClick={() => addMeal(today)}>
                 Add a meal
               </Button>
@@ -150,12 +149,24 @@ export function JournalScreen() {
               <ListItem
                 href="/allergens"
                 leading={
-                  <Ring value={cleared / 9} size={40} stroke={4} label={`${cleared} of 9 allergen groups cleared`}>
-                    <span className="tabular text-[13px] font-semibold text-fg">{cleared}</span>
-                  </Ring>
+                  cleared > 0 ? (
+                    <Ring value={cleared / 9} size={40} stroke={4} barClass="text-ok" label={`${cleared} of 9 allergen groups cleared`}>
+                      <span className="tabular text-[13px] font-semibold text-fg">{cleared}</span>
+                    </Ring>
+                  ) : (
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-fg-muted">
+                      <ListChecksIcon size={20} />
+                    </span>
+                  )
                 }
                 title="Allergens"
-                subtitle={`${cleared} cleared, ${watching ? `${watching} watching` : reacted ? `${reacted} reacted` : `${toGo} to go`}`}
+                subtitle={
+                  watching && watchingGroup
+                    ? `Watching ${shortAllergenLabel(watchingGroup).toLowerCase()}${cleared ? `, ${cleared} cleared` : ""}`
+                    : next
+                      ? `${shortAllergenLabel(next)} is next${cleared ? `, ${cleared} cleared` : ""}`
+                      : "Every group started"
+                }
               />
               <ListItem
                 onClick={() => setSummaryOpen(true)}

@@ -41,7 +41,27 @@ export function ConsentCheck({
       </label>
       <Link
         href="/privacy"
-        className="t-footnote ml-[42px] mt-1 inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-2"
+        className="t-footnote ml-[42px] mt-1 inline-flex min-h-11 items-center font-semibold text-brand-fg underline underline-offset-2"
+      >
+        Read the privacy policy
+      </Link>
+    </div>
+  );
+}
+
+/**
+ * Consent as the call to action: the verbatim legal line sits directly above
+ * the button, and tapping the button is the agreement. Used by the last
+ * onboarding screen ("Set the table") and the readiness screen.
+ */
+export function ConsentNote({ action }: { action: string }) {
+  return (
+    <div className="rounded-panel bg-surface p-4 shadow-raised">
+      <p className="t-footnote font-semibold text-fg-muted">By tapping &ldquo;{action}&rdquo;, you confirm:</p>
+      <p className="t-callout mt-1.5 text-fg">{CONSENT_TEXT}</p>
+      <Link
+        href="/privacy"
+        className="t-footnote mt-1 inline-flex min-h-11 items-center font-semibold text-brand-fg underline underline-offset-2"
       >
         Read the privacy policy
       </Link>

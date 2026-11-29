@@ -16,9 +16,9 @@ const profile: BabyProfile = {
 const plan: DayPlan = {
   date: "2026-11-20",
   meals: {
-    breakfast: { recipeId: "peanut-oatmeal", reason: "Iron-rich first tastes.", safetyNotes: [], introducesAllergen: "peanut" },
-    lunch: { recipeId: "cod-pea-leek-puree", reason: "Mild white fish.", safetyNotes: [], introducesAllergen: null },
-    snack: { recipeId: "blueberry-yogurt-bowl", reason: "Calcium.", safetyNotes: [], introducesAllergen: null },
+    breakfast: { recipeId: "blueberry-porridge", reason: "Iron-rich first tastes.", safetyNotes: [], introducesAllergen: "peanut" },
+    lunch: { recipeId: "cheesy-broccoli-and-potato", reason: "Mild white fish.", safetyNotes: [], introducesAllergen: null },
+    snack: { recipeId: "fruity-sticks-banana", reason: "Calcium.", safetyNotes: [], introducesAllergen: null },
     dinner: { recipeId: "sweet-potato-puree", reason: "Gentle.", safetyNotes: [], introducesAllergen: null },
   },
   summary: "Stage 2 plan.",

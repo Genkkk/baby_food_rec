@@ -10,7 +10,7 @@ import { track } from "@/lib/track";
  * next to these badges; the badges never reword them.
  */
 
-const SOURCES = {
+export const SOURCES = {
   AAP: { label: "AAP", tip: "American Academy of Pediatrics", color: "bg-sunken text-fg-muted", href: "https://www.healthychildren.org/English/ages-stages/baby/feeding-nutrition/Pages/default.aspx" },
   NHS: { label: "NHS", tip: "NHS Start4Life weaning guidance", color: "bg-sunken text-fg-muted", href: "https://www.nhs.uk/start-for-life/baby/recipes-and-meal-ideas/" },
   FDA: { label: "FDA", tip: "U.S. FDA: Closer to Zero, fish advice", color: "bg-sunken text-fg-muted", href: "https://www.fda.gov/food/environmental-contaminants-food/closer-zero" },

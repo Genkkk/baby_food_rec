@@ -182,14 +182,15 @@ export function maintenanceDue(exposures: AllergenExposure[], today: Date = new 
   return out.sort((x, y) => y.daysSince - x.daysSince);
 }
 
-/** Find a spotlight recipe (tagged allergen-first) that introduces a group. */
+/**
+ * Find a spotlight recipe that introduces a group: preferably one tagged
+ * allergen-first (the group is its only Big-9 allergen), otherwise any recipe
+ * containing the group. Null when the library has none (tree nuts, shellfish).
+ */
 export function spotlightRecipeIdFor(group: AllergenGroup, recs: { id: string; ingredients: { foodId: string }[]; tags: string[] }[], foods = FOODS): string | null {
-  for (const r of recs) {
-    if (!r.tags.includes("allergen-first")) continue;
-    const introduces = r.ingredients.some((i) => foods.find((f) => f.id === i.foodId)?.allergenGroup === group);
-    if (introduces) return r.id;
-  }
-  return null;
+  const has = (r: { ingredients: { foodId: string }[] }) =>
+    r.ingredients.some((i) => foods.find((f) => f.id === i.foodId)?.allergenGroup === group);
+  return recs.find((r) => r.tags.includes("allergen-first") && has(r))?.id ?? recs.find(has)?.id ?? null;
 }
 
 export function allergenLabel(group: AllergenGroup): string {

@@ -64,7 +64,23 @@ export const REST_COOLDOWN_DAYS = 10;
  * by id rather than the whole category.
  */
 const NON_LEARNABLE_CATEGORIES: ReadonlySet<FoodCategory> = new Set<FoodCategory>(["herb_spice"]);
-const NON_LEARNABLE_FOOD_IDS: ReadonlySet<string> = new Set(["olive-oil", "avocado-oil"]);
+const NON_LEARNABLE_FOOD_IDS: ReadonlySet<string> = new Set([
+  "olive-oil",
+  "avocado-oil",
+  // Cooking carriers and bases from the sourced library: a refused stew says
+  // nothing about the water, oil, flour or the onion it was started with, and
+  // a learned dislike now EXCLUDES every recipe containing the food.
+  "water",
+  "breast-milk-formula",
+  "vegetable-oil",
+  "vegetable-oil-spread",
+  "butter",
+  "cornstarch",
+  "wheat-flour",
+  "breadcrumbs",
+  "onion",
+  "spring-onion",
+]);
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 const WEEKDAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
@@ -419,7 +435,7 @@ function foodStats(logs: MealLog[], today: string, windowDays: number): Map<stri
   return stats;
 }
 
-function learnable(foodId: string): boolean {
+export function learnable(foodId: string): boolean {
   const f = FOODS_BY_ID.get(foodId);
   return f !== undefined && !NON_LEARNABLE_CATEGORIES.has(f.category) && !NON_LEARNABLE_FOOD_IDS.has(f.id);
 }

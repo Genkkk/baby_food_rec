@@ -1,48 +1,37 @@
 "use client";
 
 /**
- * Onboarding (spec §5): one question per screen, grouped into three short
- * parts (your baby, food rules, finish) under one progress bar. Big targets,
- * the action sits in the thumb zone, every food-rule screen can be skipped
- * (defaults are safe), birthday and consent cannot. Babies under 4 months get
- * the readiness screen; their profile is still saved so /today can show its
- * own education state. Finishing saves the profile + consent and routes to
- * /today, where the first plan generates.
+ * Onboarding (simplification plan, 12-simplification-plan.md): three screens.
+ *   1. Who's at the table?  optional name + birthday ("Everything stays on this device.")
+ *   2. Any allergies?       the Big 9, default none ("Not sure? Skip for now.")
+ *   3. Ready                what was set up, the verbatim consent line, and the CTA
+ *                           "Set the table": tapping it is the agreement.
+ * Feeding approach, diet, dislikes and units take safe defaults (mixed, none,
+ * none, US) and live in settings. Babies under 4 months get the readiness
+ * screen instead of screen 2; their profile is still saved so /today can show
+ * its own education state. Finishing saves profile + consent and routes to
+ * /today, where the first plan is made.
  */
 
-import { ArrowRightIcon, CaretLeftIcon, InfoIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CaretLeftIcon, InfoIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Button, Callout, Dish, IconButton, Skeleton, cn, type DishTone } from "@/components/ds";
-import { SourceBadge } from "@/components/source-badge";
+import { Button, Callout, Dish, IconButton, List, ListItem, Skeleton, cn, type DishTone } from "@/components/ds";
+import { CheckedAgainst } from "@/components/safety/checked-against";
 import { useApp } from "@/lib/app-state";
 import { track } from "@/lib/track";
 import { ageInMonths } from "@/lib/domain/stages";
-import type { BabyProfile } from "@/lib/domain/types";
+import { ALLERGEN_LABELS, type AllergenGroup, type BabyProfile } from "@/lib/domain/types";
 import { BabyBasicsFields, EMPTY_BABY_BASICS, validateBirthDate, type BabyBasics } from "./baby-basics";
-import { ConsentCheck } from "./consent-check";
-import {
-  AllergenPickGrid,
-  ApproachPicker,
-  DEFAULT_FOOD_RULES,
-  DietStylePicker,
-  DislikedFoodsPicker,
-  type FoodRules,
-} from "./food-rules";
-import { UnitsPicker } from "./units-picker";
+import { ConsentNote } from "./consent-check";
+import { AllergenPickGrid, DEFAULT_FOOD_RULES } from "./food-rules";
 
-type StepId = "basics" | "approach" | "allergies" | "diet" | "dislikes" | "units" | "consent";
+type StepId = "basics" | "allergies" | "ready";
+const STEPS: StepId[] = ["basics", "allergies", "ready"];
 
-const STEPS: { id: StepId; part: string; skippable: boolean }[] = [
-  { id: "basics", part: "Your baby", skippable: false },
-  { id: "approach", part: "Food rules", skippable: true },
-  { id: "allergies", part: "Food rules", skippable: true },
-  { id: "diet", part: "Food rules", skippable: true },
-  { id: "dislikes", part: "Food rules", skippable: true },
-  { id: "units", part: "Finish", skippable: true },
-  { id: "consent", part: "Finish", skippable: false },
-];
+/** Defaults for everything onboarding no longer asks (all editable in settings). */
+const DEFAULT_UNITS: BabyProfile["units"] = "us";
 
 const READINESS_SIGNS = [
   "Sits with support",
@@ -50,6 +39,8 @@ const READINESS_SIGNS = [
   "Watches your plate with interest",
   "Lost the tongue-push reflex",
 ];
+
+type ArtSpec = { foodId?: string; recipeId?: string; tone: DishTone }[];
 
 export function OnboardingWizard() {
   const router = useRouter();
@@ -60,10 +51,7 @@ export function OnboardingWizard() {
   const [showEducation, setShowEducation] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [basics, setBasics] = useState<BabyBasics>(EMPTY_BABY_BASICS);
-  const [rules, setRules] = useState<FoodRules>(DEFAULT_FOOD_RULES);
-  const [dislikes, setDislikes] = useState<string[]>([]);
-  const [units, setUnits] = useState<BabyProfile["units"]>("us");
-  const [consent, setConsent] = useState(false);
+  const [allergenAvoid, setAllergenAvoid] = useState<AllergenGroup[]>([]);
   const [finishing, setFinishing] = useState(false);
 
   // Already onboarded? Straight to the table.
@@ -80,7 +68,7 @@ export function OnboardingWizard() {
     }
   }, [hydrated, state.profile, startedTracked]);
 
-  // Each screen starts at the top (one question, read from the title down).
+  // Each screen starts at the top.
   useEffect(() => {
     document.scrollingElement?.scrollTo?.({ top: 0 });
   }, [index, showEducation]);
@@ -95,7 +83,7 @@ export function OnboardingWizard() {
   }
 
   function next() {
-    if (step.id === "basics") {
+    if (step === "basics") {
       setAttempted(true);
       if (birthError !== null) return;
       if (ageInMonths(basics.birthDate) < 4) {
@@ -104,33 +92,25 @@ export function OnboardingWizard() {
         return;
       }
     }
-    if (step.id === "consent") {
+    if (step === "ready") {
       finish();
       return;
     }
     go(index + 1);
   }
 
-  function skip() {
-    if (step.id === "approach") setRules((r) => ({ ...r, feedingApproach: DEFAULT_FOOD_RULES.feedingApproach }));
-    if (step.id === "allergies") setRules((r) => ({ ...r, allergenAvoid: [] }));
-    if (step.id === "diet") setRules((r) => ({ ...r, dietStyle: DEFAULT_FOOD_RULES.dietStyle }));
-    if (step.id === "dislikes") setDislikes([]);
-    go(index + 1);
-  }
-
   function finish() {
-    if (!consent) return;
+    if (birthError !== null || finishing) return;
     setFinishing(true);
     const profile: BabyProfile = {
       name: babyName || "Little one",
       birthDate: basics.birthDate,
-      feedingApproach: rules.feedingApproach,
-      dietStyle: rules.dietStyle,
-      allergenAvoid: rules.allergenAvoid,
-      dislikedFoodIds: dislikes,
+      feedingApproach: DEFAULT_FOOD_RULES.feedingApproach,
+      dietStyle: DEFAULT_FOOD_RULES.dietStyle,
+      allergenAvoid,
+      dislikedFoodIds: [],
       likedFoodIds: [],
-      units,
+      units: DEFAULT_UNITS,
     };
     setProfile(profile);
     acceptConsent();
@@ -146,24 +126,25 @@ export function OnboardingWizard() {
     return (
       <Frame
         progress={1 / STEPS.length}
-        part="Your baby"
-        stepLabel="Readiness"
+        stepLabel="Step 1 of 3"
         onBack={() => setShowEducation(false)}
         title="Not quite at the table yet"
         lead="Milk is the whole menu right now, and that's exactly right."
-        art={[{ foodId: "milk-cows", tone: "brand" }]}
+        art={[{ foodId: "milk-cows", tone: "neutral" }]}
         motionKey="education"
         direction={direction}
         onSubmit={finish}
         footer={
-          <FinishFooter consent={consent} busy={finishing} label="Finish setup" />
+          <Button type="submit" size="lg" block loading={finishing}>
+            Finish setup
+          </Button>
         }
       >
         <p className="t-body text-fg-muted">Most babies start first foods around 6 months, when these signs show up together:</p>
-        <ol className="mt-4 overflow-hidden rounded-panel bg-surface shadow-raised divide-y divide-hairline">
+        <ol className="mt-4 divide-y divide-hairline overflow-hidden rounded-panel bg-surface shadow-raised">
           {READINESS_SIGNS.map((sign, i) => (
             <li key={sign} className="flex min-h-14 items-center gap-3.5 px-4 py-3">
-              <span aria-hidden className="tabular flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[14px] font-semibold text-brand-fg">
+              <span aria-hidden className="tabular flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ok-soft text-[14px] font-semibold text-ok-fg">
                 {i + 1}
               </span>
               <span className="t-body-strong text-fg">{sign}</span>
@@ -171,115 +152,137 @@ export function OnboardingWizard() {
           ))}
         </ol>
         <Callout tone="info" className="mt-4">
-          Until then, breast milk or formula covers everything a baby needs.{" "}
-          <span className="inline-flex gap-1 align-middle">
-            <SourceBadge source="WHO" />
-            <SourceBadge source="AAP" />
-          </span>
+          Until then, breast milk or formula covers everything a baby needs.
         </Callout>
+        <CheckedAgainst sources={["WHO", "AAP"]} className="mt-2 px-1" />
         <p className="t-callout mt-5 text-fg-muted">
-          Finish setup anyway. The recipe library and the &ldquo;can my baby eat&rdquo; lookup are ready now, and
+          Finish setup anyway. The recipes and the &ldquo;can my baby eat&rdquo; lookup are ready now, and meal
           planning starts when the time comes.
         </p>
         <div className="mt-5">
-          <ConsentCheck checked={consent} onChange={setConsent} />
+          <ConsentNote action="Finish setup" />
         </div>
       </Frame>
     );
   }
 
   const who = babyName || "your baby";
-  const copy: Record<StepId, { title: string; lead?: string; why: string; art: ArtSpec }> = {
-    basics: {
-      title: "Who's at the table?",
-      lead: "Just a first name and a birthday. Nothing leaves your phone.",
-      why: "Age decides textures, portions and which foods are safe yet.",
-      art: [{ foodId: "banana", tone: "breakfast" }, { foodId: "avocado", tone: "lunch" }, { foodId: "blueberry", tone: "dinner" }],
-    },
-    approach: {
-      title: `How will ${who} eat?`,
-      lead: "Purées, finger foods, or a mix. Every recipe shows how to serve it.",
-      why: "It sets the texture and serving shape of every recipe.",
-      art: [{ foodId: "sweet-potato", tone: "snack" }, { foodId: "broccoli", tone: "lunch" }],
-    },
-    allergies: {
-      title: "Any allergies to avoid?",
-      lead: "Only known or suspected ones. These are blocked from every plan.",
-      why: "Safety rules hard-block these in every plan. They are never just hidden.",
-      art: [{ foodId: "egg", tone: "breakfast" }, { foodId: "peanut-butter", tone: "snack" }],
-    },
-    diet: {
-      title: "Does your family follow a diet?",
-      lead: "Plans follow it for every meal.",
-      why: "Every meal, swap and shopping list respects it.",
-      art: [{ foodId: "tofu", tone: "lunch" }, { foodId: "peas", tone: "dinner" }],
-    },
-    dislikes: {
-      title: `Anything ${who} pushes away?`,
-      lead: "Optional. These are left out of plans for now. You can change them anytime in Me.",
-      why: "Babies often need many tries to accept a food, so you can bring these back later.",
-      art: [{ foodId: "peas", tone: "lunch" }, { foodId: "spinach", tone: "dinner" }],
-    },
-    units: {
-      title: "How do you measure?",
-      lead: "Pick the numbers you want to see first.",
-      why: "Every amount shows both. This only picks the order.",
-      art: [{ recipeId: "sweet-potato-puree", tone: "snack" }],
-    },
-    consent: {
-      title: "One last thing",
-      lead: "Your answers stay on this device. Confirm and we'll plan today's meals.",
-      why: "No account and no cloud copy. You can delete everything from Me.",
-      art: [{ recipeId: "blueberry-yogurt-bowl", tone: "breakfast" }, { recipeId: "lentil-veggie-dahl", tone: "lunch" }, { recipeId: "avocado-banana-smash", tone: "snack" }],
-    },
-  };
 
-  const isLast = step.id === "consent";
+  if (step === "basics") {
+    return (
+      <Frame
+        progress={1 / 3}
+        stepLabel="Step 1 of 3"
+        title="Who's at the table?"
+        lead="A first name if you like, and a birthday."
+        art={[{ foodId: "banana", tone: "breakfast" }, { foodId: "avocado", tone: "lunch" }, { foodId: "blueberry", tone: "dinner" }]}
+        motionKey="basics"
+        direction={direction}
+        onSubmit={next}
+        footer={
+          <div className="flex flex-col gap-2">
+            <ContinueButton />
+            <p className="t-footnote flex items-center justify-center gap-1.5 text-fg-subtle">
+              <LockSimpleIcon size={14} weight="bold" aria-hidden />
+              Everything stays on this device.
+            </p>
+          </div>
+        }
+      >
+        <BabyBasicsFields value={basics} onChange={setBasics} attempted={attempted} />
+        <Why>Age decides textures, portions and which foods are safe yet.</Why>
+      </Frame>
+    );
+  }
+
+  if (step === "allergies") {
+    return (
+      <Frame
+        progress={2 / 3}
+        stepLabel="Step 2 of 3"
+        onBack={() => go(0)}
+        title="Any allergies?"
+        lead="Tap only known or suspected ones. Most babies have none."
+        art={[{ foodId: "egg", tone: "breakfast" }, { foodId: "peanut-butter", tone: "snack" }]}
+        motionKey="allergies"
+        direction={direction}
+        onSubmit={next}
+        footer={
+          <div className="flex flex-col gap-1">
+            <ContinueButton />
+            <button
+              type="button"
+              onClick={() => {
+                setAllergenAvoid([]);
+                go(2);
+              }}
+              className="inline-flex min-h-11 items-center justify-center rounded-full text-[15px] font-semibold text-fg-muted transition-colors hover:bg-fg/[0.05] hover:text-fg"
+            >
+              Not sure? Skip for now.
+            </button>
+          </div>
+        }
+      >
+        <AllergenPickGrid value={allergenAvoid} onChange={setAllergenAvoid} />
+        <Why>Safety rules keep these out of every plan. You can change this anytime in settings.</Why>
+      </Frame>
+    );
+  }
+
+  const allergyLine =
+    allergenAvoid.length === 0 ? "None" : allergenAvoid.map((g) => ALLERGEN_LABELS[g]).join(", ");
 
   return (
     <Frame
-      progress={(index + 1) / STEPS.length}
-      part={step.part}
-      stepLabel={`Question ${index + 1} of ${STEPS.length}`}
-      onBack={index > 0 ? () => go(index - 1) : undefined}
-      onSkip={step.skippable ? skip : undefined}
-      title={copy[step.id].title}
-      lead={copy[step.id].lead}
-      why={copy[step.id].why}
-      art={copy[step.id].art}
-      motionKey={step.id}
+      progress={1}
+      stepLabel="Step 3 of 3"
+      onBack={() => go(1)}
+      title={babyName ? `${babyName}'s table is ready` : "Your table is ready"}
+      lead={`Next: today's meals for ${who}, safe for their age and picked fresh each day.`}
+      art={[{ foodId: "sweet-potato", tone: "snack" }, { foodId: "broccoli", tone: "lunch" }, { foodId: "strawberry", tone: "breakfast" }]}
+      motionKey="ready"
       direction={direction}
       onSubmit={next}
       footer={
-        isLast ? (
-          <FinishFooter consent={consent} busy={finishing} label="Set the table" />
-        ) : (
-          <Button type="submit" size="lg" block trailingIcon={<ArrowRightIcon size={18} weight="bold" aria-hidden />}>
-            Continue
-          </Button>
-        )
+        <Button type="submit" size="lg" block loading={finishing} trailingIcon={<ArrowRightIcon size={18} weight="bold" aria-hidden />}>
+          Set the table
+        </Button>
       }
     >
-      {step.id === "basics" ? <BabyBasicsFields value={basics} onChange={setBasics} attempted={attempted} /> : null}
-      {step.id === "approach" ? (
-        <ApproachPicker value={rules.feedingApproach} onChange={(feedingApproach) => setRules({ ...rules, feedingApproach })} />
-      ) : null}
-      {step.id === "allergies" ? (
-        <AllergenPickGrid value={rules.allergenAvoid} onChange={(allergenAvoid) => setRules({ ...rules, allergenAvoid })} />
-      ) : null}
-      {step.id === "diet" ? (
-        <DietStylePicker value={rules.dietStyle} onChange={(dietStyle) => setRules({ ...rules, dietStyle })} />
-      ) : null}
-      {step.id === "dislikes" ? <DislikedFoodsPicker value={dislikes} onChange={setDislikes} /> : null}
-      {step.id === "units" ? <UnitsPicker value={units} onChange={setUnits} /> : null}
-      {step.id === "consent" ? <ConsentCheck checked={consent} onChange={setConsent} /> : null}
+      <List label="Your setup">
+        <ListItem title="Allergies to avoid" subtitle={allergyLine} />
+        <ListItem title="Meals" subtitle="Purées and finger foods, no diet restrictions" />
+        <ListItem title="Measurements" subtitle="US cups and spoons" />
+      </List>
+      <p className="t-footnote mt-2 px-1 text-fg-subtle">Change any of these anytime in settings.</p>
+      <div className="mt-6">
+        <ConsentNote action="Set the table" />
+      </div>
     </Frame>
   );
 }
 
-type ArtSpec = { foodId?: string; recipeId?: string; tone: DishTone }[];
+function ContinueButton() {
+  return (
+    <Button type="submit" size="lg" block trailingIcon={<ArrowRightIcon size={18} weight="bold" aria-hidden />}>
+      Continue
+    </Button>
+  );
+}
 
-/** A small cluster of plates: the step's warmth, never decoration on its own. */
+function Why({ children }: { children: ReactNode }) {
+  return (
+    <p className="t-footnote mt-6 flex items-start gap-2 text-fg-muted">
+      <InfoIcon size={16} weight="fill" aria-hidden className="mt-px shrink-0 text-fg-subtle" />
+      <span>
+        <span className="font-semibold text-fg">Why we ask: </span>
+        {children}
+      </span>
+    </p>
+  );
+}
+
+/** A small cluster of plates: the step's warmth. */
 function StepArt({ art }: { art: ArtSpec }) {
   return (
     <div aria-hidden className="flex items-center">
@@ -297,29 +300,13 @@ function StepArt({ art }: { art: ArtSpec }) {
   );
 }
 
-function FinishFooter({ consent, busy, label }: { consent: boolean; busy: boolean; label: string }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Button type="submit" size="lg" block disabled={!consent} loading={busy}>
-        {label}
-      </Button>
-      <p className="t-footnote text-center text-fg-subtle" aria-live="polite">
-        {consent ? "Today's meals are planned next." : "Check the box above to continue."}
-      </p>
-    </div>
-  );
-}
-
-/** One onboarding screen: back, progress, skip; the question as the title; content; a thumb-zone footer. */
+/** One onboarding screen: back + progress; art, the question as the title; content; a thumb-zone footer. */
 function Frame({
   progress,
-  part,
   stepLabel,
   onBack,
-  onSkip,
   title,
   lead,
-  why,
   art,
   motionKey,
   direction,
@@ -327,15 +314,12 @@ function Frame({
   footer,
   children,
 }: {
-  why?: string;
-  art?: ArtSpec;
   progress: number;
-  part: string;
   stepLabel: string;
   onBack?: () => void;
-  onSkip?: () => void;
   title: string;
   lead?: string;
+  art?: ArtSpec;
   motionKey: string;
   direction: 1 | -1;
   onSubmit: () => void;
@@ -374,17 +358,7 @@ function Frame({
               transition={{ type: "spring", stiffness: 260, damping: 32 }}
             />
           </div>
-          {onSkip ? (
-            <button
-              type="button"
-              onClick={onSkip}
-              className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-3 text-[15px] font-semibold text-fg-muted transition-colors hover:bg-fg/[0.05] hover:text-fg"
-            >
-              Skip
-            </button>
-          ) : (
-            <span className="h-11 w-11 shrink-0" aria-hidden />
-          )}
+          <span className="h-11 w-11 shrink-0" aria-hidden />
         </div>
       </header>
 
@@ -399,21 +373,10 @@ function Frame({
             transition={{ type: "spring", stiffness: 420, damping: 38 }}
           >
             {art ? <StepArt art={art} /> : null}
-            <p className="t-footnote mt-5 text-fg-subtle">
-              {part} <span aria-hidden>·</span> <span className="tabular">{stepLabel}</span>
-            </p>
+            <p className="t-footnote tabular mt-5 text-fg-subtle">{stepLabel}</p>
             <h1 className="t-title mt-1.5 text-fg md:text-[2rem]">{title}</h1>
             {lead ? <p className="t-callout mt-2 max-w-[44ch] text-fg-muted">{lead}</p> : null}
             <div className="mt-7">{children}</div>
-            {why ? (
-              <p className="t-footnote mt-6 flex items-start gap-2 text-fg-muted">
-                <InfoIcon size={16} weight="fill" aria-hidden className="mt-px shrink-0 text-brand" />
-                <span>
-                  <span className="font-semibold text-fg">Why we ask: </span>
-                  {why}
-                </span>
-              </p>
-            ) : null}
           </motion.div>
         </AnimatePresence>
       </main>
@@ -439,9 +402,9 @@ function WizardSkeleton() {
         <span className="h-11 w-11" />
       </div>
       <div className="pt-6">
-        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-16 w-40 rounded-full" />
+        <Skeleton className="mt-5 h-4 w-24" />
         <Skeleton className="mt-3 h-8 w-3/4" />
-        <Skeleton className="mt-3 h-4 w-2/3" />
         <Skeleton className="mt-8 h-12 w-full" />
         <Skeleton className="mt-5 h-12 w-full" />
       </div>

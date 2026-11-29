@@ -45,6 +45,7 @@ export function useWeekPlanner(): WeekPlanner {
         timeBudgetMin: profile.timeBudget,
         textureStep: profile.textureStep,
         mode: state.mode?.kind,
+        daycare: state.daycare ? { days: state.daycare.days, nutFree: state.daycare.nutFree } : null,
       };
       try {
         return generatePlan(input).plan;
@@ -52,7 +53,7 @@ export function useWeekPlanner(): WeekPlanner {
         return null;
       }
     },
-    [state.profile, state.history, state.exposures, state.pantryFoodIds, state.mode],
+    [state.profile, state.history, state.exposures, state.pantryFoodIds, state.mode, state.daycare],
   );
 
   const generate = useCallback(

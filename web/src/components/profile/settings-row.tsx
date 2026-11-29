@@ -18,39 +18,50 @@ import { cn } from "@/components/ds";
 
 export function GroupSection({
   title,
+  ariaLabel,
   footer,
   action,
   children,
   id,
   className,
 }: {
-  title: string;
+  /** Section heading. Omit for a follow-on group that belongs to the section above. */
+  title?: string;
+  /** Accessible name when there is no visible title. */
+  ariaLabel?: string;
   footer?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
   id?: string;
   className?: string;
 }) {
-  const headingId = id ?? "me-" + title.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-+$/, "");
+  const headingId = title ? (id ?? "me-" + title.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-+$/, "")) : undefined;
   return (
-    <section aria-labelledby={headingId} className={cn("mt-8 md:mt-10", className)}>
-      <div className="mb-2 flex items-end justify-between gap-3 px-1">
-        <h2 id={headingId} className="t-headline text-fg">
-          {title}
-        </h2>
-        {action}
-      </div>
+    <section
+      aria-labelledby={headingId}
+      aria-label={headingId ? undefined : ariaLabel}
+      className={cn(title ? "mt-8 md:mt-10" : "mt-4", className)}
+    >
+      {title ? (
+        <div className="mb-2 flex items-end justify-between gap-3 px-1">
+          <h2 id={headingId} className="t-headline text-fg">
+            {title}
+          </h2>
+          {action}
+        </div>
+      ) : null}
       <ul className="overflow-hidden rounded-panel bg-surface shadow-raised divide-y divide-hairline">{children}</ul>
-      {footer ? <div className="t-footnote mt-2 px-4 text-fg-subtle">{footer}</div> : null}
+      {footer ? <div className="t-footnote mt-2 px-4 text-fg-muted">{footer}</div> : null}
     </section>
   );
 }
 
-export type IconTone = "neutral" | "brand" | "danger" | "warn" | "info";
+export type IconTone = "neutral" | "brand" | "ok" | "danger" | "warn" | "info";
 
 const ICON_TONE: Record<IconTone, string> = {
   neutral: "bg-sunken text-fg-muted",
   brand: "bg-brand-soft text-brand-fg",
+  ok: "bg-ok-soft text-ok-fg",
   danger: "bg-danger-soft text-danger",
   warn: "bg-warn-soft text-warn",
   info: "bg-info-soft text-info",

@@ -8,7 +8,7 @@ without looking foreign.
 ## 1. Where the images live and how they render
 
 * Files: `web/public/food/<codepoint>.webp`, copied unmodified from `@lobehub/fluent-emoji-3d@1.1.0` (`web/.assets-src`). Only the
-  assets in use are copied (60 files, about 272 KB total, 256×256, 2 to 8 KB each).
+  assets in use are copied (69 files, about 312 KB total, 256×256, 2 to 8 KB each).
 * Map: `web/src/components/food-art/food-images.ts`, `FOOD_IMAGE` (food id → codepoint) and `GAPS` (approximate mappings).
 * Components (`web/src/components/food-art`):
   * `FoodArt({ id, size, title, className, priority })`: a plain `<img>` with `width`/`height`, `loading="lazy"`,
@@ -126,7 +126,45 @@ Highest value first: foods that appear often in plans or on allergen surfaces.
 | applesauce | apple `1f34e` | |
 | veg-stock-low-sodium | pot of food `1f372` | |
 
-The machine-readable copy of this table is `GAPS` in `food-images.ts`.
+Added with the v6 (NHS-sourced) food list, 2026-11-29:
+
+| Food id | Shown as | Why |
+|---|---|---|
+| soy-yogurt, fromage-frais, creme-fraiche, ground-rice, semolina, wheat-biscuit-cereal, shredded-wheat, instant-oats, stewed-fruit | bowl `1f963` | no specific emoji |
+| soy-mince, kidney-beans, butter-beans, mixed-beans | beans `1fad8` | |
+| chicken-stock-low-sodium | pot of food `1f372` | |
+| mozzarella | cheese wedge `1f9c0` | no fresh-cheese emoji |
+| vegetable-oil-spread | butter `1f9c8` | |
+| vegetable-oil | pouring liquid `1fad7` | |
+| mayonnaise, cornstarch, allspice, cloves, cumin, chilli-powder, garam-masala, black-pepper | jar `1fad9` | |
+| egg-noodles | steaming bowl `1f35c` | |
+| haddock, white-fish | fish `1f41f` | no fillet emoji |
+| ham, cooked-meat | cut of meat `1f969` | bacon avoided (processed meat) |
+| sugar-snap-peas | pea pod `1fadb` | |
+| brown-rice | cooked rice `1f35a` | |
+| cornmeal, baby-corn | corn `1f33d` | |
+| wheat-flour | sheaf of grain `1f33e` | |
+| breadcrumbs | bread `1f35e` | |
+| breadstick | baguette `1f956` | |
+| pitta-bread | flatbread `1fad3` | |
+| english-muffin | bagel `1f96f` | closest round bread |
+| parsnip | carrot `1f955` | same family, but orange (replace early) |
+| callaloo, lettuce, rhubarb | leafy green `1f96c` | |
+| spring-onion | onion `1f9c5` | |
+| cherry-tomato | tomato `1f345` | |
+| tomato-paste, canned-tomatoes | can `1f96b` | |
+| mixed-vegetables | green salad `1f957` | closest mix |
+| plantain | banana `1f34c` | same family |
+| raspberry | strawberry `1f353` | closest red berry |
+| prunes, dried-figs | grapes `1f347` | closest dried fruit |
+| dried-apricot | peach `1f351` | |
+| sunflower-seeds | sunflower `1f33b` | |
+| coriander, mixed-herbs, mint, parsley, chives | herb `1f33f` | |
+
+Exact matches added: water `1f4a7`, breast-milk-formula (baby bottle `1f37c`), soy-milk (glass of milk `1f95b`), eggplant `1f346`,
+melon `1f348`, lemon `1f34b`.
+
+The machine-readable copy of these tables is `GAPS` in `food-images.ts`.
 
 ## 6. Licensing and attribution
 

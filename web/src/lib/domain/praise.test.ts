@@ -6,9 +6,9 @@ const today = "2026-11-24";
 const plan: DayPlan = {
   date: today,
   meals: {
-    breakfast: { recipeId: "peanut-oatmeal", reason: "", safetyNotes: [], introducesAllergen: null },
-    lunch: { recipeId: "cod-pea-leek-puree", reason: "", safetyNotes: [], introducesAllergen: null },
-    snack: { recipeId: "blueberry-yogurt-bowl", reason: "", safetyNotes: [], introducesAllergen: null },
+    breakfast: { recipeId: "blueberry-porridge", reason: "", safetyNotes: [], introducesAllergen: null },
+    lunch: { recipeId: "cheesy-broccoli-and-potato", reason: "", safetyNotes: [], introducesAllergen: null },
+    snack: { recipeId: "fruity-sticks-banana", reason: "", safetyNotes: [], introducesAllergen: null },
     dinner: { recipeId: "sweet-potato-puree", reason: "", safetyNotes: [], introducesAllergen: null },
   },
   summary: "",

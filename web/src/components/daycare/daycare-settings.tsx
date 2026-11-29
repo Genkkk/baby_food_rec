@@ -1,5 +1,5 @@
 /**
- * DaycareSettings (TT-10): the Me group for daycare weeks. Which weekdays the
+ * DaycareSettings (TT-10): the Settings group for daycare weeks. Which weekdays the
  * baby is at daycare, whether the classroom is nut-free, and who handles
  * lunch. With no days picked the whole config clears to null, and the two
  * day-dependent settings are disabled until a day is picked.
@@ -49,13 +49,13 @@ export function DaycareSettings() {
   return (
     <GroupSection
       title="Daycare"
-      footer="On daycare days, lunch becomes a pack note instead of a cook-now meal."
+      footer="Daycare feeds lunch? On those days we show what to pack, or a reminder to log what daycare served."
     >
       <li className="px-4 py-3.5">
         <p className="t-body-strong text-fg" id="daycare-days-label">
           Daycare days
         </p>
-        <p className="t-footnote mt-0.5 text-fg-muted">Someone else feeds lunch on these days.</p>
+        <p className="t-footnote mt-0.5 text-fg-muted">Pick the days your baby is at daycare.</p>
         <div role="group" aria-labelledby="daycare-days-label" className="mt-3 flex flex-wrap gap-2">
           {WEEKDAYS.map(({ day, label }) => (
             <Chip key={day} selected={days.includes(day)} onClick={() => toggleDay(day)} className="min-w-[3.25rem] justify-center">
@@ -71,7 +71,7 @@ export function DaycareSettings() {
           <div className="flex min-h-14 items-center gap-3 px-4 py-3">
             <span className="min-w-0 flex-1">
               <span className="t-body-strong block text-fg">Nut-free classroom</span>
-              <span className="t-footnote mt-0.5 block text-fg-muted">Peanut and tree nuts stay off daycare-day plans.</span>
+              <span className="t-footnote mt-0.5 block text-fg-muted">Peanut and tree nuts stay off daycare-day lunches.</span>
             </span>
             <Switch
               checked={nutFree}
