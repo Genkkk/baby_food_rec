@@ -16,7 +16,7 @@ import { GroupSheet } from "./group-sheet";
 import { SchedulerTimeline } from "./scheduler-timeline";
 
 const DOT: Record<GroupState["status"], string> = {
-  cleared: "bg-brand",
+  cleared: "bg-ok",
   observing: "bg-warn",
   reacted: "bg-danger",
   avoided: "bg-fg/30",

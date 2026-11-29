@@ -43,7 +43,7 @@ const NUTRITION_LABELS: { key: keyof Nutrition; label: string }[] = [
 ];
 
 const VERDICT: Record<BandVerdict, { label: string; tone: BadgeTone; track: string; text: string }> = {
-  safe: { label: "Safe", tone: "brand", track: "bg-brand", text: "text-brand" },
+  safe: { label: "Safe", tone: "ok", track: "bg-ok", text: "text-ok" },
   not_yet: { label: "Not yet", tone: "danger", track: "bg-danger/60", text: "text-danger" },
   never: { label: "Never", tone: "danger", track: "bg-danger", text: "text-danger" },
 };

@@ -11,45 +11,52 @@
 @theme {
   /* Screens use ONLY these semantic names; never raw hex (food art excepted). */
 
-  /* Surfaces */
-  --color-canvas: #f5f6f3;        /* app background: neutral daylight */
-  --color-surface: #ffffff;       /* raised: cards, sheets, lists */
-  --color-sunken: #eceee9;        /* wells, inactive fills, skeletons */
-  --color-overlay: rgba(18, 22, 20, 0.36); /* sheet scrim */
+  /* v6 warm "Kitchen light": cream canvas, warm ink, caramel accent, sage for safe. */
 
-  /* Foreground */
-  --color-fg: #121614;            /* primary text: 17.6:1 on canvas */
-  --color-fg-muted: #464e49;      /* secondary text: 8.4:1 */
-  --color-fg-subtle: #646c67;     /* meta text: 5.3:1 */
+  /* Surfaces */
+  --color-canvas: #fbf6ee;        /* warm cream */
+  --color-surface: #fffdf9;       /* warm white: cards, sheets, lists */
+  --color-sunken: #f3ebdf;        /* wells, inactive fills, skeletons */
+  --color-overlay: rgba(43, 33, 28, 0.38); /* sheet scrim */
+
+  /* Foreground (warm ink) */
+  --color-fg: #2b211c;            /* 15:1 on canvas */
+  --color-fg-muted: #5c4f47;      /* 8:1 */
+  --color-fg-subtle: #75665d;     /* 5:1 */
   --color-fg-inverse: #ffffff;
 
   /* Hairlines */
-  --color-hairline: rgba(18, 22, 20, 0.08);
-  --color-hairline-strong: rgba(18, 22, 20, 0.16);
+  --color-hairline: rgba(43, 33, 28, 0.09);
+  --color-hairline-strong: rgba(43, 33, 28, 0.17);
 
-  /* Brand: Basil. THE one accent. Primary actions, selection, "safe". */
-  --color-brand: #1d6f4f;         /* white text 5.9:1 */
-  --color-brand-strong: #155a3f;  /* hover / pressed */
-  --color-brand-soft: #e1efe7;    /* tonal fills */
-  --color-brand-fg: #0f4a33;      /* text on brand-soft: 9:1 */
+  /* Brand: Caramel. THE one accent: primary actions, selection. */
+  --color-brand: #b05f22;         /* white text 4.6:1 */
+  --color-brand-strong: #944d19;  /* hover / pressed */
+  --color-brand-soft: #fbe9d7;    /* tonal fills */
+  --color-brand-fg: #6e3b12;      /* text on brand-soft */
+
+  /* OK / safe: sage. "Safe for your baby", cleared allergens, done states. */
+  --color-ok: #3b7a57;
+  --color-ok-soft: #e4f1e8;
+  --color-ok-fg: #24563b;
 
   /* Status (never decorative) */
-  --color-warn: #8f5300;          /* caution text */
-  --color-warn-soft: #fff1d6;
-  --color-danger: #b42318;        /* reactions, emergencies */
-  --color-danger-soft: #fdeceb;
-  --color-info: #1f5c9e;
-  --color-info-soft: #e5eef9;
+  --color-warn: #8a5000;
+  --color-warn-soft: #fff0d4;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeae7;
+  --color-info: #2f5d8a;
+  --color-info-soft: #e8eff7;
 
-  /* Meal slots: soft fields + deep text, used for the slot tag and plate halo only */
+  /* Meal slots: soft fields + deep text, for the slot tag and plate halo only */
   --color-breakfast: #8a5300;
-  --color-breakfast-soft: #fff3d9;
-  --color-lunch: #1d6f4f;
-  --color-lunch-soft: #e1efe7;
+  --color-breakfast-soft: #fff1d2;
+  --color-lunch: #3b6b45;
+  --color-lunch-soft: #e8f1e4;
   --color-snack: #a2401c;
-  --color-snack-soft: #fde9e1;
-  --color-dinner: #4a43a0;
-  --color-dinner-soft: #eceaf8;
+  --color-snack-soft: #fde7dd;
+  --color-dinner: #5b4a8c;
+  --color-dinner-soft: #efe9f6;
 
   /* Type */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -62,9 +69,9 @@
   --radius-modal: 28px;
 
   /* Elevation: tinted to the canvas, never pure black */
-  --shadow-raised: 0 0 0 1px rgba(18, 22, 20, 0.05), 0 1px 2px rgba(18, 22, 20, 0.04), 0 4px 16px -6px rgba(18, 22, 20, 0.08);
-  --shadow-floating: 0 0 0 1px rgba(18, 22, 20, 0.06), 0 12px 32px -8px rgba(18, 22, 20, 0.18), 0 2px 6px rgba(18, 22, 20, 0.06);
-  --shadow-modal: 0 -1px 0 rgba(18, 22, 20, 0.04), 0 -12px 40px -12px rgba(18, 22, 20, 0.22);
+  --shadow-raised: 0 0 0 1px rgba(43, 33, 28, 0.05), 0 1px 2px rgba(43, 33, 28, 0.04), 0 4px 16px -6px rgba(43, 33, 28, 0.08);
+  --shadow-floating: 0 0 0 1px rgba(43, 33, 28, 0.06), 0 12px 32px -8px rgba(43, 33, 28, 0.18), 0 2px 6px rgba(43, 33, 28, 0.06);
+  --shadow-modal: 0 -1px 0 rgba(43, 33, 28, 0.04), 0 -12px 40px -12px rgba(43, 33, 28, 0.22);
 
   /* Easing (v5): ease-out for UI, spring lives in Motion */
   --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);

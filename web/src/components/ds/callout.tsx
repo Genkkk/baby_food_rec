@@ -6,7 +6,7 @@ import { cn } from "./cn";
  * Callout: inline, contextual messages. Safety copy goes here VERBATIM; it is
  * never shortened, rephrased, or styled as cute.
  *
- *  safe    brand: "screened", "cleared"
+ *  safe    sage (ok): "screened", "cleared"
  *  info    neutral guidance
  *  warn    caution (choking shape, observe for reactions)
  *  danger  reactions and emergencies (role=alert)
@@ -14,7 +14,7 @@ import { cn } from "./cn";
 export type CalloutTone = "safe" | "info" | "warn" | "danger";
 
 const STYLE: Record<CalloutTone, { box: string; icon: string }> = {
-  safe: { box: "bg-brand-soft text-brand-fg", icon: "text-brand" },
+  safe: { box: "bg-ok-soft text-ok-fg", icon: "text-ok" },
   info: { box: "bg-info-soft text-fg", icon: "text-info" },
   warn: { box: "bg-warn-soft text-fg", icon: "text-warn" },
   danger: { box: "bg-danger-soft text-fg", icon: "text-danger" },

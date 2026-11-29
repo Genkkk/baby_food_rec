@@ -47,7 +47,7 @@ export function Dish({
       {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
     >
       <span
-        className="flex items-center justify-center rounded-full bg-surface shadow-[inset_0_0_0_1px_rgba(18,22,20,0.06),inset_0_-3px_8px_rgba(18,22,20,0.05),0_2px_6px_-2px_rgba(18,22,20,0.14)]"
+        className="flex items-center justify-center rounded-full bg-surface shadow-[inset_0_0_0_1px_rgba(43,33,28,0.06),inset_0_-3px_8px_rgba(43,33,28,0.05),0_2px_6px_-2px_rgba(43,33,28,0.14)]"
         style={{ width: plate, height: plate }}
       >
         {recipeId ? (

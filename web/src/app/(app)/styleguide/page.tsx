@@ -95,7 +95,7 @@ export default function StyleguidePage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge>Neutral</Badge>
-            <Badge tone="brand">Cleared</Badge>
+            <Badge tone="ok">Cleared</Badge>
             <Badge tone="warn">Observing</Badge>
             <Badge tone="danger">Reaction</Badge>
             <Badge tone="breakfast">Breakfast</Badge>

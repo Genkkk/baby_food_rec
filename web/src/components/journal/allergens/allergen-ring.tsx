@@ -7,7 +7,7 @@ import { shortAllergenLabel, statusWords } from "./allergen-grid";
 
 /** Segment colour per status: brand cleared, warn observing, danger reacted, quiet otherwise. */
 const SEGMENT: Record<GroupState["status"], string> = {
-  cleared: "text-brand",
+  cleared: "text-ok",
   observing: "text-warn",
   reacted: "text-danger",
   untried: "text-fg/10",

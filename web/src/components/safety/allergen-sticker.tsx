@@ -15,7 +15,7 @@ export type StickerStatus = "untried" | ExposureStatus | "avoided";
 const RING: Record<StickerStatus, string> = {
   untried: "border-[1.5px] border-dashed border-hairline-strong bg-transparent",
   observing: "bg-warn-soft ring-2 ring-inset ring-warn/50",
-  cleared: "bg-brand-soft ring-2 ring-inset ring-brand/60",
+  cleared: "bg-ok-soft ring-2 ring-inset ring-ok/60",
   reacted: "bg-danger-soft ring-2 ring-inset ring-danger/60",
   avoided: "bg-sunken",
 };
@@ -23,7 +23,7 @@ const RING: Record<StickerStatus, string> = {
 const BADGE: Record<StickerStatus, { cls: string; label: string }> = {
   untried: { cls: "hidden", label: "" },
   observing: { cls: "bg-warn text-white", label: "clock" },
-  cleared: { cls: "bg-brand text-white", label: "cleared" },
+  cleared: { cls: "bg-ok text-white", label: "cleared" },
   reacted: { cls: "bg-danger text-white", label: "reaction" },
   avoided: { cls: "bg-fg-subtle text-white", label: "avoid" },
 };

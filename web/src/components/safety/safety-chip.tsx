@@ -22,7 +22,7 @@ export function SafetyChip({ verdict, className = "" }: { verdict: SafetyVerdict
   }
   return (
     <span title="Screened for your baby's age, allergens and choking rules" className={className}>
-      <Badge tone="brand">Safe for your baby</Badge>
+      <Badge tone="ok">Safe for your baby</Badge>
     </span>
   );
 }

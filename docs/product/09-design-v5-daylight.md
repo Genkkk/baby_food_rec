@@ -121,3 +121,9 @@ Column widths: 720px for reading/task screens, 1040px for Foods, Week and Progre
 * **Safety hierarchy.** Engine "blocked"/redline copy (honey under 12 months, choking shapes not allowed yet, avoid list) uses `Callout tone="danger"`; cautions use `tone="warn"`. Safety copy is never an inline colored text line.
 * **Degraded states are designed screens**, not leftovers: plan error, quota, locked Pro days, zero-data accounts each get a composed state with one clear action.
 * **Desktop** uses the column width (1040px on Foods/Week/Progress): sections align to the same grid edges; no 600px islands with dead space beside them.
+
+## 8. v6 warm palette ("Kitchen light", 2026-11-29)
+
+Owner asked for a cozier feel. Same semantic token names, warmer values: cream canvas `#FBF6EE`, warm white surfaces, warm ink text,
+**caramel** brand `#B05F22` (actions, selection), and a new **ok** family (sage `#3B7A57`: `bg-ok`, `bg-ok-soft`, `text-ok-fg`, Badge `tone="ok"`)
+for meaning "safe", "cleared", "done". Never use brand to mean safe. Food pictures are Fluent 3D illustrations (see food-art).

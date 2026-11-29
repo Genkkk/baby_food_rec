@@ -64,9 +64,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               initial={{ opacity: 0, y: 16, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.15 } }}
-              className="pointer-events-auto flex min-h-12 max-w-md items-center gap-3 rounded-full bg-[#1b211e] py-1.5 pl-4 pr-1.5 text-[15px] font-medium text-white shadow-floating"
+              className="pointer-events-auto flex min-h-12 max-w-md items-center gap-3 rounded-full bg-[#2b211c] py-1.5 pl-4 pr-1.5 text-[15px] font-medium text-white shadow-floating"
             >
-              <span className="shrink-0 text-[#8fd3b0]">{toast.icon ?? <CheckCircleIcon size={20} weight="fill" aria-hidden />}</span>
+              <span className="shrink-0 text-[#f5c89b]">{toast.icon ?? <CheckCircleIcon size={20} weight="fill" aria-hidden />}</span>
               <span className="min-w-0 flex-1 py-1.5">{toast.message}</span>
               {toast.action ? (
                 <button
@@ -75,7 +75,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     toast.action?.onClick();
                     dismiss();
                   }}
-                  className="h-11 shrink-0 rounded-full px-4 font-semibold text-[#8fd3b0] transition-colors hover:bg-white/10"
+                  className="h-11 shrink-0 rounded-full px-4 font-semibold text-[#f5c89b] transition-colors hover:bg-white/10"
                 >
                   {toast.action.label}
                 </button>

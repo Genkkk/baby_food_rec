@@ -103,7 +103,7 @@ export function Switch({
     >
       <motion.span
         aria-hidden
-        className="block h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(18,22,20,0.2)]"
+        className="block h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(43,33,28,0.2)]"
         animate={{ x: checked ? 20 : 0 }}
         transition={{ type: "spring", stiffness: 700, damping: 40 }}
       />
@@ -149,11 +149,12 @@ export function Chip({
   );
 }
 
-export type BadgeTone = "neutral" | "brand" | "warn" | "danger" | "info" | "breakfast" | "lunch" | "snack" | "dinner";
+export type BadgeTone = "neutral" | "brand" | "ok" | "warn" | "danger" | "info" | "breakfast" | "lunch" | "snack" | "dinner";
 
 const BADGE: Record<BadgeTone, string> = {
   neutral: "bg-sunken text-fg-muted",
   brand: "bg-brand-soft text-brand-fg",
+  ok: "bg-ok-soft text-ok-fg",
   warn: "bg-warn-soft text-warn",
   danger: "bg-danger-soft text-danger",
   info: "bg-info-soft text-info",
