@@ -365,6 +365,8 @@ describe("AllergensScreen", () => {
     const scheduler = await screen.findByTestId("scheduler");
     expect(within(scheduler).getAllByRole("listitem")).toHaveLength(14);
     expect(within(scheduler).getByText("New: Peanut")).toBeInTheDocument();
+    // Thu Nov 26 + 14 days crosses into December: both months are marked.
+    expect([...scheduler.querySelectorAll("li[aria-hidden]")].map((li) => li.textContent)).toEqual(["November", "December"]);
     expect(screen.queryByText(/Pro\b/)).not.toBeInTheDocument();
   });
 

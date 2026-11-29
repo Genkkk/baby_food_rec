@@ -12,9 +12,8 @@ function monthDay(iso: string): string {
 
 /**
  * The 7-day picker: seven capsules in one row (no horizontal scroll at
- * 390px), each at least 44px wide. Each shows the weekday, the date and one
- * status dot: filled sage once the day is set, hollow until then, pulsing
- * while it is being planned.
+ * 390px), each at least 44px wide: weekday and date. Legend-free: no status
+ * dots, only a soft pulse while that day is being planned.
  * A WAI-ARIA tablist: arrows/Home/End move between days.
  */
 export function DayPicker({
@@ -92,21 +91,10 @@ export function DayPicker({
             <span className={cn("tabular relative font-heading text-[20px] font-semibold leading-none", !active && day.isToday && "text-brand")}>
               {Number(day.date.slice(8))}
             </span>
-            {/* One status dot: filled sage once the day is set, hollow until then. */}
-            <span aria-hidden className="relative flex h-2.5 items-center">
-              <span
-                className={cn(
-                  "h-2 w-2 rounded-full transition-colors duration-200",
-                  busy && "motion-safe:animate-pulse",
-                  planned.length > 0
-                    ? active
-                      ? "bg-white"
-                      : "bg-ok"
-                    : active
-                      ? "ring-[1.5px] ring-inset ring-white/80"
-                      : "ring-[1.5px] ring-inset ring-fg/30",
-                )}
-              />
+            {/* Legend-free: a planned day is the normal state and shows nothing
+                extra; a soft pulsing dot appears only while a day is being planned. */}
+            <span aria-hidden className="relative flex h-2 items-center">
+              {busy ? <span className={cn("h-1.5 w-1.5 rounded-full motion-safe:animate-pulse", active ? "bg-white/80" : "bg-fg/30")} /> : null}
             </span>
           </button>
         );

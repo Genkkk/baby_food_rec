@@ -26,6 +26,7 @@ import {
   SearchField,
   type BadgeTone,
 } from "@/components/ds";
+import { ChipRail } from "./chip-rail";
 import { CheckedAgainst } from "@/components/safety/checked-against";
 import type { SourceKey } from "@/components/source-badge";
 import { FOODS } from "@/data/foods";
@@ -172,7 +173,7 @@ export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
                 setSelectedId(null);
               }}
             />
-            <div role="group" aria-label="Food groups" data-scroll-x className={"mt-3 " + SCROLL_RAIL}>
+            <ChipRail label="Food groups" className="mt-3">
               {categories.map((c) => (
                 <Chip
                   key={c}
@@ -186,7 +187,7 @@ export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
                   {CATEGORY_LABELS[c]}
                 </Chip>
               ))}
-            </div>
+            </ChipRail>
             <div className="mt-4">
               {results.length === 0 ? (
                 <Panel tone="sunken" className="t-callout text-fg-muted">
@@ -231,11 +232,6 @@ export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
     </section>
   );
 }
-
-/** Chip rail that scrolls (with a trailing fade) at every width: it sits in a half column on desktop. */
-const SCROLL_RAIL =
-  "-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden " +
-  "[mask-image:linear-gradient(to_right,transparent_0,black_16px,black_calc(100%-48px),transparent)] md:[mask-image:linear-gradient(to_right,black_0,black_calc(100%-48px),transparent)]";
 
 function FoodRow({ food, ctx, selected, onPick }: { food: Food; ctx: SafetyContext | null; selected?: boolean; onPick: () => void }) {
   const badge = useMemo(() => {
@@ -326,13 +322,7 @@ function AnswerPanel({
       <div className="flex flex-col gap-3 px-4 pb-4 md:px-5 md:pb-5">
         {blocked ? (
           <Callout tone={answer.kind === "not_yet" ? "info" : "danger"}>
-            <ul className="space-y-1.5">
-              {verdictMessages(answer.verdict).map(({ code, message }) => (
-                <li key={code + message} className="font-semibold text-fg">
-                  {message}
-                </li>
-              ))}
-            </ul>
+            <span className="font-semibold text-fg">{leadMessage(answer)}</span>
           </Callout>
         ) : null}
 
@@ -348,7 +338,8 @@ function AnswerPanel({
           </Callout>
         ))}
 
-        {food.notes ? <p className="t-callout text-fg-muted">{food.notes}</p> : null}
+        {/* Notes are prep tips; on a blocked food they'd only restate the verdict. */}
+        {food.notes && !blocked ? <p className="t-callout text-fg-muted">{food.notes}</p> : null}
         <CheckedAgainst
           sources={[
             ...(blocked ? answer.verdict.codes.flatMap((c) => sourcesForCode(c)) : []),
@@ -368,4 +359,18 @@ function AnswerPanel({
       </Link>
     </Panel>
   );
+}
+
+/** Age-only codes: the most generic reason, used only when nothing more specific applies. */
+const AGE_ONLY = new Set(["food_under_min_age", "recipe_age_out_of_range"]);
+
+/**
+ * One verdict sentence, the most specific the engine gave (a redline or the
+ * avoid list before the generic "starts at N months"), verbatim.
+ */
+function leadMessage(answer: LookupAnswer): string {
+  const all = verdictMessages(answer.verdict);
+  const pick =
+    all.find((m) => !AGE_ONLY.has(m.code)) ?? all.find((m) => m.code === "food_under_min_age") ?? all[0];
+  return pick?.message ?? answer.headline;
 }

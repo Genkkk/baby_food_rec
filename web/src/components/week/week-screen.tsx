@@ -23,9 +23,7 @@ import {
   PageHeader,
   Panel,
   SectionHeader,
-  Sheet,
   Skeleton,
-  TextArea,
   useToast,
 } from "@/components/ds";
 import { ShareButton } from "@/components/share/share-button";
@@ -34,13 +32,10 @@ import { ageInMonths } from "@/lib/domain/stages";
 import { localIsoDate } from "@/lib/domain/tracking";
 import {
   batchQueue,
-  consolidatedSections,
-  consolidatedShopping,
   freezerList,
   mergeWeek,
   reheatHints,
   weekRange,
-  weekShoppingText,
   weekdayLongOf,
   type WeekDay,
 } from "@/lib/domain/week";
@@ -51,7 +46,7 @@ import { BatchSession } from "./batch-session";
 import { DayMeals } from "./day-meals";
 import { DayPicker } from "./day-picker";
 import { DifferentWeek } from "./different-week";
-import { ShoppingList } from "./shopping-list";
+import { ShoppingPanel, ShoppingSheet, ShoppingSummaryCard, buildShoppingRows } from "./shopping";
 import { useWeekPlanner } from "./week-planner";
 import {
   clearWeekPlans,
@@ -101,8 +96,7 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
   const [checked, setChecked] = useState<string[] | null>(null);
   const [freezer, setFreezer] = useState<Freezer>({});
   const [planning, setPlanning] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [copyText, setCopyText] = useState<string | null>(null);
+  const [shopOpen, setShopOpen] = useState(false);
   const [swapNote, setSwapNote] = useState<string | null>(null);
   const [swapping, setSwapping] = useState<{ date: string; slot: MealSlot } | null>(null);
   const [selected, setSelected] = useState<string>(() => (dates.includes(today) ? today : dates[0]));
@@ -175,8 +169,7 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
   }, [plans, missing, planning, wanted, state.plan, weekStart]);
 
   const days = useMemo(() => mergeWeek(allPlans, today, dates), [allPlans, today, dates]);
-  const shopping = useMemo(() => consolidatedShopping(allPlans, state.pantryFoodIds), [allPlans, state.pantryFoodIds]);
-  const sections = useMemo(() => consolidatedSections(shopping), [shopping]);
+  const shopRows = useMemo(() => buildShoppingRows(allPlans, state.pantryFoodIds, profile?.units ?? "us"), [allPlans, state.pantryFoodIds, profile?.units]);
   const queue = useMemo(() => batchQueue(allPlans), [allPlans]);
   const hints = useMemo(() => reheatHints(freezer, allPlans), [freezer, allPlans]);
   const frozen = useMemo(() => freezerList(freezer), [freezer]);
@@ -191,32 +184,6 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
       }),
     [weekStart],
   );
-
-  const copyList = async () => {
-    const text = weekShoppingText(shopping, profile?.name ?? "Baby", formatDateShort(weekStart));
-    track("shopping_copied", { items: shopping.length, from: "week" });
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("no_clipboard");
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      toast.show({ message: "Shopping list copied" });
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopyText(text); // manual copy still gets the list: no dead end
-    }
-  };
-
-  const addAllToPantry = () => {
-    const before = state.pantryFoodIds;
-    const ids = shopping.map((i) => i.foodId).filter((id) => !before.includes(id));
-    if (ids.length === 0) return;
-    app.setPantry([...before, ...ids]);
-    track("week_pantry_add_all", { items: ids.length });
-    toast.show({
-      message: ids.length + (ids.length === 1 ? " item" : " items") + " added to your pantry",
-      action: { label: "Undo", onClick: () => app.setPantry(before) },
-    });
-  };
 
   const applyPick = (date: string, slot: MealSlot, pick: PlanPick) => {
     if (date === today && state.plan?.date === today) app.swapMealInPlan(slot, pick);
@@ -331,7 +298,8 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
   const dayWaiting = !day.plan && !day.isPast && !planError;
   const plannedDays = days.filter((d) => d.plan).map((d) => d.plan as DayPlan);
   const dayMeals = day.plan ? SLOT_ORDER.filter((s) => day.plan?.meals[s]).length : 0;
-  const hasList = sections.length > 0;
+  const hasList = setDays > 0;
+  const shopHeading = (profile.name || "Baby") + "'s shopping for the week of " + formatDateShort(weekStart);
 
   // Composed states for a day the planner can't reach right now (§7: degraded states are designed screens).
   const emptyState = planError ? (
@@ -397,11 +365,12 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
         ) : null}
       </div>
 
-      {/* Phone: one column in reading order. Desktop: the week on the left, the
-          shopping list pinned on the right (scrolls inside itself, so neither
-          column leaves dead space under the other). */}
-      <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-x-10">
-        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+      {/* Phone and narrow desktop: one column, the shopping list as a summary
+          card that opens a Sheet. xl (1280+): the week on the left and the list
+          as a pinned panel on the right, inside the page grid and gutter, with
+          its actions in the panel header so they never need scrolling. */}
+      <div className="flex flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-x-8">
+        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
           <DayPicker days={days} selected={day.date} onSelect={select} planning={planning} panelId={PANEL_ID} />
 
           <section id={PANEL_ID} role="tabpanel" aria-labelledby={"week-tab-" + day.date} className="mt-6">
@@ -470,32 +439,36 @@ export function WeekScreen({ now = new Date() }: { now?: Date }) {
             ) : null}
           </section>
 
+          {hasList ? (
+            <section aria-label="Shopping list" className="mt-6 xl:hidden">
+              <ShoppingSummaryCard rows={shopRows} checked={checkedList} onOpen={() => setShopOpen(true)} />
+              <ShoppingSheet
+                open={shopOpen}
+                onClose={() => setShopOpen(false)}
+                title="Shopping list"
+                rows={shopRows}
+                checked={checkedList}
+                onToggle={toggleChecked}
+                heading={shopHeading}
+                from="week"
+              />
+            </section>
+          ) : null}
+
           <BatchSession queue={queue} frozen={frozen} hints={hints} onFreeze={freeze} primary />
         </div>
 
         {hasList ? (
-          <div className="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <ShoppingList
-              sections={sections}
-              checked={checkedList}
-              onToggle={toggleChecked}
-              onCopy={() => void copyList()}
-              copied={copied}
-              onAddAll={addAllToPantry}
-              planned={setDays > 0}
-              className="lg:mt-0"
-            />
+          <div className="hidden min-w-0 xl:sticky xl:top-6 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:block">
+            <ShoppingPanel rows={shopRows} checked={checkedList} onToggle={toggleChecked} heading={shopHeading} from="week" />
           </div>
         ) : null}
 
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+        <div className="min-w-0 xl:col-start-1 xl:row-start-2">
           <DifferentWeek mode={app.mode} onChange={setMode} />
         </div>
       </div>
 
-      <Sheet open={copyText !== null} onClose={() => setCopyText(null)} title="Your shopping list" description="Select all and copy.">
-        <TextArea label="Shopping list" readOnly value={copyText ?? ""} rows={10} />
-      </Sheet>
     </div>
   );
 }

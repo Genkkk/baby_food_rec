@@ -103,8 +103,8 @@ describe("maintenance (TT-12)", () => {
     const n = nudges.find((x) => x.id === "maintenance-egg")!;
     expect(n).toMatchObject({
       priority: 6.5,
-      title: "egg in 9 days?",
-      body: "egg hasn't been served in 9 days. Keep it in rotation 2–3× a week.",
+      title: "No egg in 9 days",
+      body: "Egg hasn't been served in 9 days. Keep it in rotation 2 to 3 times a week.",
       actions: [{ label: "Open the allergen map", kind: "link", href: "/allergens" }],
     });
     // peanut cleared this week (celebration, 6) sits above maintenance (6.5)

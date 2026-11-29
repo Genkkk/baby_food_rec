@@ -7,6 +7,8 @@ import { weekdayShort } from "@/lib/format";
 import { Badge, SectionHeader, cn } from "@/components/ds";
 import { shortAllergenLabel as label } from "./allergen-grid";
 
+const monthName = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "long" });
+
 /**
  * A 14-day introduction timeline (US-26): one new group per available day
  * in priority order (the pediatrician's order when set) plus maintenance
@@ -36,6 +38,7 @@ export function SchedulerTimeline({
             {isToday ? "Today" : weekdayShort(d.date)}
           </span>
           <span className="tabular mt-1 font-heading text-[18px] font-semibold leading-none text-fg">{dd}</span>
+          <span className="sr-only">{monthName(d.date)}</span>
         </span>
         <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", d.introduce ? "bg-brand" : "bg-fg/15")} />
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -58,7 +61,19 @@ export function SchedulerTimeline({
     <section aria-labelledby="scheduler-heading">
       <SectionHeader id="scheduler-heading" title="14-day introduction plan" description="Two weeks ahead, one new group at a time" />
       <div className="overflow-hidden rounded-panel bg-surface shadow-raised" data-testid="scheduler">
-        <ul className="divide-y divide-hairline">{days.map(row)}</ul>
+        <ul className="divide-y divide-hairline">
+          {days.flatMap((d, i) => {
+            const month = d.date.slice(0, 7);
+            // A month marker above the first day and wherever the plan crosses into a new month.
+            const marker =
+              i === 0 || month !== days[i - 1].date.slice(0, 7) ? (
+                <li key={"m-" + month} aria-hidden className="t-footnote bg-sunken/60 px-4 py-1.5 font-semibold text-fg-muted">
+                  {monthName(d.date)}
+                </li>
+              ) : null;
+            return marker ? [marker, row(d)] : [row(d)];
+          })}
+        </ul>
       </div>
     </section>
   );

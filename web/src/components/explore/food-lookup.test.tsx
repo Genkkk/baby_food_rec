@@ -83,7 +83,10 @@ describe("FoodLookup: engine answers for this baby", () => {
     // Engine strings, verbatim, inside a danger Callout (role=alert).
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("Honey is off the table before 12 months (infant botulism risk).");
-    expect(alert).toHaveTextContent("Honey starts at 12 months; your baby is 8 months.");
+    // One verdict sentence: the specific redline, not the generic age line or the food's note.
+    expect(alert).not.toHaveTextContent("Honey starts at 12 months");
+    expect(answer).not.toHaveTextContent(/infant botulism risk before then/);
+    expect(answer).not.toHaveTextContent(/engine/i);
 
     // One plain source line, with links.
     expect(within(answer).getByText(/checked against/i)).toHaveTextContent(/FDA/);

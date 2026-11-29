@@ -140,11 +140,13 @@ describe("DaycareSettings", () => {
     );
     expect(await screen.findByRole("switch", { name: "Nut-free classroom" })).toBeDisabled();
     expect(screen.getByRole("radio", { name: "Daycare provides" })).toBeDisabled();
-    expect(screen.getByText("Pick daycare days first. These apply on those days.")).toBeInTheDocument();
+    expect(screen.getAllByText("Pick daycare days first.")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: "Mon" }));
     expect(screen.getByRole("switch", { name: "Nut-free classroom" })).toBeEnabled();
     expect(screen.getByRole("radio", { name: "Daycare provides" })).toBeEnabled();
+    expect(screen.queryByText("Pick daycare days first.")).toBeNull();
+    expect(screen.getByText("Peanut and tree nuts stay off daycare-day lunches.")).toBeInTheDocument();
   });
 });
 

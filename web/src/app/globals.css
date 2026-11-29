@@ -51,10 +51,10 @@
   /* Meal slots: soft fields + deep text, for the slot tag and plate halo only */
   --color-breakfast: #8a5300;
   --color-breakfast-soft: #fff1d2;
-  --color-lunch: #3b6b45;
-  --color-lunch-soft: #e8f1e4;
-  --color-snack: #a2401c;
-  --color-snack-soft: #fde7dd;
+  --color-lunch: #2c6670;         /* teal: distinct from sage "ok" */
+  --color-lunch-soft: #e2eff0;
+  --color-snack: #87501a;         /* apricot-brown: distinct from danger red */
+  --color-snack-soft: #fbeadb;
   --color-dinner: #5b4a8c;
   --color-dinner-soft: #efe9f6;
 
@@ -150,6 +150,7 @@
 
 html {
   -webkit-tap-highlight-color: transparent;
+  background-color: var(--color-canvas);
 }
 
 body {

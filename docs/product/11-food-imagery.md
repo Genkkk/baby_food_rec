@@ -13,10 +13,13 @@ without looking foreign.
 * Components (`web/src/components/food-art`):
   * `FoodArt({ id, size, title, className, priority })`: a plain `<img>` with `width`/`height`, `loading="lazy"`,
     `decoding="async"`, `alt=""` + `aria-hidden` unless `title` is given. No per-image JS. Unknown ids fall back to the bowl.
-  * `MealArt({ recipeId, size, title })`: up to 3 ingredient images composed as a served plate. The hero (protein, then produce) is
-    68% of the box, top centre, with a soft drop shadow. Two sides at 50% tuck in behind it at the lower left and right. Herbs and
-    spices are skipped, container stand-ins (jar, can, pot, bowl) only appear when nothing better exists, and two ingredients that
-    share one picture are shown once.
+  * `MealArt({ recipeId, size, title })`: up to 3 ingredient images composed as a served plate. The hero is 68% of the box, top
+    centre, with a soft drop shadow; two sides at 50% tuck in behind it at the lower left and right. **Hero rule: the ingredients
+    the recipe title names define the dish, in title order** ("Beef curry with rice" = beef + rice; synonyms: toast → bread,
+    fish → any fish, risotto/pilaf/biryani → rice, dal → lentils). Adjective-only mentions ("cheesy", "creamy", "eggy") come next,
+    then unnamed ingredients (real food before container stand-ins, then by category). The jack-o-lantern and a glass of milk are
+    never the hero when anything else exists. Herbs, spices, water, salt, sugar, oils and formula are skipped, and two ingredients
+    that share one picture are shown once.
   * `hasFoodArt(id)`: true when the id has a mapped image.
   * `ds/Dish` puts either of these on the white plate. The allergen stickers (`safety/allergen-sticker`) use `FoodArt` with their
     signature foods and need no change.
@@ -86,10 +89,12 @@ Highest value first: foods that appear often in plans or on allergen surfaces.
 
 | Food id | Shown as | Why |
 |---|---|---|
+| beet | **derived** `x-beet.webp`: the Fluent onion bulb recolored beet magenta | no beet emoji; the sweet potato was already used for sweet potato |
 | mushroom | shallow pan of food `1f958` | the only mushroom emoji is a red toadstool (reads as poisonous) |
 | salmon, cod, trout, plaice-flounder | fish `1f41f` | no fillet emoji; sushi avoided (raw fish is unsafe for babies) |
-| yogurt-whole, greek-yogurt, ricotta, cottage-cheese, cream-cheese, mascarpone | bowl `1f963` | no yogurt or soft-cheese emoji |
-| oatmeal-infant, rice-cereal | bowl `1f963` | no porridge emoji |
+| yogurt-whole, greek-yogurt (and soy-yogurt, fromage-frais, creme-fraiche) | glass of milk `1f95b` | no yogurt emoji; the blue bowl read as a "blue blob" in QA |
+| ricotta, cottage-cheese, cream-cheese, mascarpone | cheese wedge `1f9c0` | no soft-cheese emoji |
+| oatmeal-infant, rice-cereal (and other porridges/cereals) | bowl of cooked grain `1f35a` | no porridge emoji; the blue bowl read as a blob |
 | tofu | beans `1fad8` | no tofu emoji (soybeans) |
 | lentils, split-peas | pot of food `1f372` | no lentil emoji (cooked as dal/soup) |
 | almond-butter, cashew-butter, walnut, nutmeg | chestnut `1f330` | no almond/cashew/walnut emoji |
@@ -98,13 +103,12 @@ Highest value first: foods that appear often in plans or on allergen surfaces.
 | zucchini | cucumber `1f952` | same family |
 | cauliflower | broccoli `1f966` | same family |
 | asparagus, kale, cabbage | leafy green `1f96c` | no specific emoji |
-| beet | roasted sweet potato `1f360` | root-vegetable emoji not in the set |
 | swede-rutabaga | potato `1f954` | closest root |
 | leek | onion `1f9c5` | same family |
 | green-bean, edamame | pea pod `1fadb` | closest pod |
 | plum, apricot | peach `1f351` | closest stone fruit |
 | dried-fruit | grapes `1f347` | raisins are dried grapes; no date emoji |
-| mixed-berries | blueberries `1fad0` | |
+| mixed-berries, raspberry | strawberry `1f353` | blueberries read as grapes at small sizes |
 | turkey | poultry leg `1f357` | |
 | pork, liver-chicken | cut of meat `1f969` | no pork/offal emoji |
 | lamb | meat on bone `1f356` | |
@@ -172,4 +176,5 @@ The machine-readable copy of these tables is `GAPS` in `food-images.ts`.
   `@lobehub/fluent-emoji-3d` © LobeHub, MIT.
 * The full license text ships next to the files: `web/public/food/LICENSE-fluent-emoji.txt` (MIT requires the notice to accompany
   copies). Attribution line for the privacy/credits page: "Food illustrations: Fluent Emoji by Microsoft, MIT License."
-* Assets are used unmodified. Originals produced from the template in §3 are our own work and are named by food id, not codepoint.
+* Assets are used unmodified except `x-beet.webp`, a recolor of the onion (`1f9c5`) made with a small hue script; derived files
+  are prefixed `x-` and carry the same MIT notice. Originals produced from the template in §3 are our own work and are named by food id, not codepoint.

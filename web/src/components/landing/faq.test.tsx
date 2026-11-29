@@ -79,7 +79,7 @@ describe("landing (TT-18)", () => {
     expect(within(lookup).getByText("Not before 12 months")).toBeInTheDocument();
     expect(within(lookup).getByText("Honey is off the table before 12 months (infant botulism risk).")).toBeInTheDocument();
     // One plain source line instead of acronym badges.
-    expect(within(lookup).getByText(/^Checked against/)).toHaveTextContent("Checked against FDA and AAP guidance.");
+    expect(within(lookup).getByText(/^Checked against/)).toHaveTextContent("Checked against AAP and FDA guidance.");
     expect(within(lookup).getByRole("link", { name: /^FDA:/ })).toHaveAttribute("target", "_blank");
     // Said once, in one danger callout; no restatements, no data-maintainer asides.
     expect(within(lookup).getAllByRole("alert")).toHaveLength(1);

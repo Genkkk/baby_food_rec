@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -30,7 +30,7 @@ import type { DayPlan, PlanPick } from "@/lib/domain/types";
 import { track } from "@/lib/track";
 import { BatchSession } from "./batch-session";
 import { loadFreezer, loadWeekPlans, loadWeekShopping, saveFreezer } from "./week-store";
-import { rowsFor } from "./shopping-list";
+import { buildShoppingRows, displayNames, groupRows } from "./shopping";
 import { WeekScreen } from "./week-screen";
 
 const KEY = "tinytable.state.v2";
@@ -144,36 +144,61 @@ describe("WeekScreen", () => {
     expect(screen.queryByText(/\bPro\b|Unlock|upgrade|Pip/)).toBeNull();
   });
 
-  it("checks shopping items off for the week and copies the list", async () => {
+  it("opens a short shopping list in its own sheet: one tap checks, the cart collapses, actions stay in the footer", async () => {
     seed();
-    const writeText = vi.fn(async () => undefined);
+    const writeText = vi.fn(async (_text: string) => undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     renderWeek();
     await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
-    const first = screen.getAllByRole("checkbox")[0];
+    const rows = buildShoppingRows([WEEK[0], WEEK[1]].map(planFor), [], "us");
+    // compact summary card on the page; the list itself is not inline on phones
+    const card = screen.getByRole("button", { name: /^Shopping list, \d+ items to buy\. Open the list$/ });
+    fireEvent.click(card);
+    const sheet = await screen.findByRole("dialog", { name: "Shopping list" });
+    const s = within(sheet);
+    // one row per food, grouped by aisle, totals not day strings
+    expect(s.getAllByRole("checkbox")).toHaveLength(rows.length);
+    expect(sheet.textContent).not.toMatch(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/);
+    // one tap checks a row and moves it into the collapsed cart group
+    const first = s.getAllByRole("checkbox")[0];
     const name = first.getAttribute("aria-label")!;
-    expect(first).not.toBeChecked();
     fireEvent.click(first);
-    expect(screen.getByRole("checkbox", { name })).toBeChecked();
+    expect(s.queryByRole("checkbox", { name })).toBeNull();
+    const cart = s.getByRole("button", { name: /In the cart \(1\)/ });
+    expect(cart).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(cart);
+    expect(s.getByRole("checkbox", { name })).toBeChecked();
     expect(loadWeekShopping(WEEK[0])).toHaveLength(1);
-    // one count chip per row instead of weekday strings
-    expect(screen.getAllByText("used 7×").length).toBeGreaterThan(0);
-    const panel = document.getElementById("week-shopping")!.closest("section")!;
-    expect(panel.textContent).not.toMatch(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/);
-    fireEvent.click(screen.getByRole("button", { name: /Copy list/ }));
+    // sticky footer actions
+    fireEvent.click(s.getByRole("button", { name: "Copy list" }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Milo's shopping for the week of")));
+    expect(writeText.mock.calls[0][0]).not.toContain(name.split(" ")[0] + " (");
     expect(track).toHaveBeenCalledWith("shopping_copied", expect.objectContaining({ from: "week" }));
+    fireEvent.click(s.getByRole("button", { name: "Add bought items to pantry" }));
+    // the bought item is now in the pantry, so it leaves the list entirely
+    await waitFor(() => expect(s.queryByRole("button", { name: /In the cart/ })).toBeNull());
+    expect(s.getAllByRole("checkbox")).toHaveLength(rows.length - 1);
     delete (navigator as unknown as Record<string, unknown>).clipboard;
   });
 
-  it("has no staples card; the day picker shows one status dot per day", async () => {
+  it("says you're all set when the pantry already covers the week", async () => {
+    const all = buildShoppingRows([planFor(WEEK[0])], [], "us").map((r) => r.foodId);
+    seed({ pantryFoodIds: all });
+    renderWeek();
+    await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
+    fireEvent.click(screen.getByRole("button", { name: /^Shopping list, Nothing to buy/ }));
+    const sheet = await screen.findByRole("dialog", { name: "Shopping list" });
+    expect(within(sheet).getByText("You’re all set")).toBeInTheDocument();
+  });
+
+  it("has no staples card; the day picker is legend-free once days are set", async () => {
     seed();
     renderWeek();
     await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
     expect(screen.queryByRole("heading", { name: "Staples" })).toBeNull();
     for (const tab of dayTabs()) {
       expect(tab).toHaveAccessibleName(/, 4 meals$/);
-      expect(tab.querySelectorAll("span.rounded-full.h-2.w-2")).toHaveLength(1);
+      expect(tab.querySelectorAll("span.motion-safe\\:animate-pulse")).toHaveLength(0);
     }
   });
 
@@ -298,17 +323,29 @@ describe("BatchSession", () => {
   });
 });
 
-describe("shopping rows", () => {
-  const base = { slots: [], days: ["Mon", "Tue"], count: 2 } as const;
-  it("splits a combined spice entry into one row per jar, each ticked on its own", () => {
-    const rows = rowsFor({ ...base, slots: [], days: [...base.days], foodId: "mild-paprika", name: "Mild paprika / cumin", category: "herb_spice" });
-    expect(rows.map((r) => [r.key, r.name, r.count])).toEqual([
-      ["mild-paprika", "Mild paprika", 2],
-      ["mild-paprika#2", "Cumin", 2],
-    ]);
+describe("shopping model", () => {
+  it("splits a combined spice into one row per jar and reads alternatives as 'or'", () => {
+    expect(displayNames("Mild paprika / cumin", "herb_spice")).toEqual(["Mild paprika", "Cumin"]);
+    expect(displayNames("Peach / nectarine", "fruit")).toEqual(["Peach or nectarine"]);
+    expect(displayNames("Sweet potato, peeled", "vegetable")).toEqual(["Sweet potato"]);
   });
-  it("reads alternatives as 'or' and keeps a single row", () => {
-    const rows = rowsFor({ ...base, slots: [], days: [...base.days], foodId: "peach", name: "Peach / nectarine", category: "fruit" });
-    expect(rows.map((r) => r.name)).toEqual(["Peach or nectarine"]);
+
+  it("consolidates a food across days into one row with a use count, skipping the pantry and water", () => {
+    const rows = buildShoppingRows([planFor(WEEK[0]), planFor(WEEK[1]), planFor(WEEK[1])], [], "us");
+    const keys = rows.map((r) => r.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(rows.every((r) => r.uses >= 2)).toBe(true); // two distinct days, duplicates ignored
+    expect(keys).not.toContain("water");
+    const inPantry = rows[0].foodId;
+    expect(buildShoppingRows([planFor(WEEK[0])], [inPantry]).some((r) => r.foodId === inPantry)).toBe(false);
+  });
+
+  it("groups by aisle and moves checked rows to the cart", () => {
+    const rows = buildShoppingRows([planFor(WEEK[0])], []);
+    const { groups, inCart } = groupRows(rows, [rows[0].key]);
+    expect(inCart.map((r) => r.key)).toEqual([rows[0].key]);
+    expect(groups.flatMap((g) => g.rows).length).toBe(rows.length - 1);
+    const order = ["Produce", "Meat & fish", "Dairy & eggs", "Pantry"];
+    expect(groups.map((g) => order.indexOf(g.aisle))).toEqual([...groups.map((g) => order.indexOf(g.aisle))].sort((x, y) => x - y));
   });
 });

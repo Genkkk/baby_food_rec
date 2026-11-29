@@ -8,22 +8,21 @@
  * (app-state promotes it when the day arrives).
  */
 
-import { CheckIcon, CopyIcon, MoonStarsIcon, ShuffleIcon } from "@phosphor-icons/react";
+import { BasketIcon, CaretRightIcon, MoonStarsIcon, ShuffleIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { Button, Dish, IconButton, Panel, Skeleton, cn, useToast } from "@/components/ds";
-import { FoodArt } from "@/components/food-art/food-art";
+import { useEffect, useRef, useState } from "react";
+import { Dish, IconButton, Panel, Skeleton } from "@/components/ds";
 import { ShareButton } from "@/components/share/share-button";
 import { RECIPES } from "@/data/recipes";
 import { useApp } from "@/lib/app-state";
 import { dayComplete } from "@/lib/domain/praise";
-import { missingForPlan, nextDay, prepHints, sectionShopping, shoppingText } from "@/lib/domain/tomorrow";
+import { nextDay, prepHints } from "@/lib/domain/tomorrow";
+import { ShoppingSheet, buildShoppingRows } from "@/components/week/shopping";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { SLOT_ORDER } from "@/lib/domain/types";
 import { formatDateLong, slotLabel } from "@/lib/format";
 import { track } from "@/lib/track";
 import { usePlanner } from "@/lib/use-planner";
-import { buzz } from "./log-choices";
 import { totalMinutes } from "./meal-facts";
 
 /** From this hour on, a completed day triggers tomorrow's planning. */
@@ -33,7 +32,6 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
   const app = useApp();
   const { state, hydrated } = app;
   const planner = usePlanner();
-  const toast = useToast();
   const { profile, plan, logs, pantryFoodIds, tomorrowPlan: stored } = state;
   const today = localIsoDate(now);
   const tomorrow = nextDay(today);
@@ -41,6 +39,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
   const evening = now.getHours() >= EVENING_HOUR;
   const tomorrowPlan = stored?.date === tomorrow ? stored : null;
   const started = useRef(false);
+  const [shopOpen, setShopOpen] = useState(false);
 
   const planTomorrow = async () => {
     const made = await planner.generate({ date: tomorrow });
@@ -79,20 +78,12 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
     return null;
   }
 
-  const missing = missingForPlan(tomorrowPlan, pantryFoodIds);
-  const sections = sectionShopping(missing);
+  const rows = buildShoppingRows([tomorrowPlan], pantryFoodIds, profile.units);
   const checked = app.shoppingChecked;
   const hints = prepHints(tomorrowPlan);
+  const left = rows.filter((r) => !checked.includes(r.key)).length;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(shoppingText(missing, babyName, dateLabel));
-      track("shopping_copied", { items: missing.length });
-      toast.show({ message: "Shopping list copied" });
-    } catch {
-      toast.show({ message: "Couldn't copy here. The list is still on screen." });
-    }
-  };
+
 
   return (
     <Panel as="section" padded={false} aria-label="Tomorrow's table" data-testid="tomorrow-card" className="overflow-hidden">
@@ -119,7 +110,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
               <Link href={href} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 transition-colors hover:bg-fg/[0.03] md:pl-5">
                 <Dish recipeId={pick.recipeId} size={44} tone={slot} />
                 <span className="min-w-0 flex-1">
-                  <span className="t-body-strong block truncate text-fg">{r?.name ?? pick.recipeId}</span>
+                  <span className="t-body-strong line-clamp-2 block text-fg">{r?.name ?? pick.recipeId}</span>
                   <span className="t-footnote tabular block text-fg-subtle">
                     {slotLabel(slot)}
                     {r && totalMinutes(r) > 0 ? " · " + totalMinutes(r) + " min" : ""}
@@ -156,81 +147,54 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
         </div>
       ) : null}
 
-      {/* shopping list */}
-      <div className="border-t border-hairline px-4 py-4 md:px-5">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="t-body-strong text-fg">
-            Shopping list{" "}
-            <span className="t-footnote tabular font-medium text-fg-subtle">
-              {missing.length === 0 ? "all set" : missing.length + (missing.length === 1 ? " item" : " items")}
-            </span>
-          </h3>
-          {missing.length > 0 ? (
-            <Button variant="plain" onClick={copy} icon={<CopyIcon size={16} weight="bold" aria-hidden />} className="-mr-2">
-              Copy list
-            </Button>
-          ) : null}
-        </div>
-        {missing.length === 0 ? (
-          <p className="t-footnote mt-1 text-fg-subtle">You have everything for tomorrow. Nothing to shop.</p>
+      {/* shopping: one summary row; the list lives in a sheet */}
+      <div className="border-t border-hairline">
+        {rows.length === 0 ? (
+          <p className="t-callout flex min-h-14 items-center gap-3 px-4 text-fg-muted md:px-5">
+            <BasketIcon size={20} aria-hidden className="shrink-0 text-ok" />
+            You have everything for tomorrow.
+          </p>
         ) : (
-          <div className="mt-2 space-y-3">
-            {sections.map((sec) => (
-              <div key={sec.name}>
-                <p className="t-caption text-fg-subtle">{sec.name}</p>
-                <ul className="mt-1">
-                  {sec.items.map((it) => {
-                    const done = checked.includes(it.foodId);
-                    return (
-                      <li key={it.foodId}>
-                        <button
-                          type="button"
-                          role="checkbox"
-                          aria-checked={done}
-                          onClick={() => {
-                            buzz(6);
-                            app.toggleShoppingCheck(it.foodId);
-                          }}
-                          className="flex min-h-11 w-full items-center gap-3 rounded-control text-left transition-colors hover:bg-fg/[0.03]"
-                        >
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors duration-150",
-                              done ? "bg-brand text-fg-inverse" : "bg-surface ring-[1.5px] ring-inset ring-hairline-strong",
-                            )}
-                          >
-                            {done ? <CheckIcon size={14} weight="bold" /> : null}
-                          </span>
-                          <FoodArt id={it.foodId} size={28} />
-                          <span className={cn("t-callout min-w-0 flex-1 truncate", done ? "text-fg-subtle line-through" : "text-fg")}>{it.name}</span>
-                          <span className="t-caption shrink-0 font-medium text-fg-subtle">for {it.slots.join(", ")}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={() => setShopOpen(true)}
+            className="flex min-h-14 w-full items-center gap-3 px-4 text-left transition-colors hover:bg-fg/[0.03] active:bg-fg/[0.06] md:px-5"
+          >
+            <BasketIcon size={20} aria-hidden className="shrink-0 text-fg-muted" />
+            <span className="t-body-strong min-w-0 flex-1 text-fg">
+              Shopping for tomorrow{" "}
+              <span className="t-footnote tabular font-medium text-fg-subtle">
+                · {left === 0 ? "all in the cart" : left + (left === 1 ? " item" : " items")}
+              </span>
+            </span>
+            <CaretRightIcon size={16} weight="bold" aria-hidden className="shrink-0 text-fg-subtle" />
+          </button>
         )}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {missing.length > 0 ? (
-            <Button variant="tonal" onClick={() => app.shoppingAddToPantry(missing.map((m) => m.foodId))}>
-              I&apos;ve got them all
-            </Button>
-          ) : null}
-          <ShareButton
-            title={`Tomorrow's table for ${babyName}`}
-            days={[tomorrowPlan]}
-            babyName={babyName}
-            date={tomorrow}
-            profileUnits={profile.units}
-            label="Share"
-            size="md"
-          />
-        </div>
       </div>
+
+      <div className="border-t border-hairline px-4 py-3 md:px-5">
+        <ShareButton
+          title={`Tomorrow's table for ${babyName}`}
+          days={[tomorrowPlan]}
+          babyName={babyName}
+          date={tomorrow}
+          profileUnits={profile.units}
+          label="Share tomorrow"
+          size="md"
+        />
+      </div>
+
+      <ShoppingSheet
+        open={shopOpen}
+        onClose={() => setShopOpen(false)}
+        title="Shopping for tomorrow"
+        rows={rows}
+        checked={checked}
+        onToggle={(key) => app.toggleShoppingCheck(key)}
+        heading={`${babyName}'s shopping for ${dateLabel}`}
+        from="tomorrow"
+        emptyBody="Everything these meals need is already in your pantry."
+      />
     </Panel>
   );
 }

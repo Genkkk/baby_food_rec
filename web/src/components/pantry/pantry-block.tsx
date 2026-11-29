@@ -31,7 +31,8 @@ import {
   Sheet,
   cn,
 } from "@/components/ds";
-import { CHIP_RAIL, splitName } from "@/components/explore/display";
+import { ChipRail } from "@/components/explore/chip-rail";
+import { splitName } from "@/components/explore/display";
 import { FOOD_INDEX } from "@/components/explore/lookup-engine";
 import { timeLabel } from "@/components/recipes/recipe-source";
 import { FOODS } from "@/data/foods";
@@ -104,7 +105,7 @@ export function PantryBlock() {
         action={{ label: "All foods", onClick: () => setOpen(true) }}
       />
       <Panel className="flex flex-col gap-4">
-        <div role="group" aria-label="Quick pick" data-scroll-x className={CHIP_RAIL}>
+        <ChipRail label="Quick pick" on="surface">
           {quick.map((f) => {
             const on = onHandIds.includes(f.id);
             return (
@@ -123,7 +124,7 @@ export function PantryBlock() {
           <Chip onClick={() => setOpen(true)} icon={<PlusIcon size={14} weight="bold" aria-hidden />}>
             More
           </Chip>
-        </div>
+        </ChipRail>
 
         {onHand > 0 ? (
           matches.length > 0 ? (
@@ -212,7 +213,7 @@ function KitchenSheet({ open, onClose, empty }: { open: boolean; onClose: () => 
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <div role="group" aria-label="Food groups" data-scroll-x className={"mt-3 -mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] md:-mx-6 md:px-6 [&::-webkit-scrollbar]:hidden"}>
+      <ChipRail label="Food groups" on="surface" className="mt-3">
         <Chip selected={category === "all"} onClick={() => setCategory("all")}>
           All
         </Chip>
@@ -221,7 +222,7 @@ function KitchenSheet({ open, onClose, empty }: { open: boolean; onClose: () => 
             {CATEGORY_LABELS[c]}
           </Chip>
         ))}
-      </div>
+      </ChipRail>
       {groups.length === 0 ? (
         <EmptyState
           art={

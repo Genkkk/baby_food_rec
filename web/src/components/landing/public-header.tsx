@@ -46,7 +46,7 @@ export function PublicHeader({
 /** The public footer: disclaimer, privacy, and the few links a visitor looks for. */
 export function PublicFooter() {
   return (
-    <footer className="border-t border-hairline">
+    <footer className="bg-gradient-to-b from-canvas to-sunken/40">
       <div className="mx-auto grid w-full max-w-[1120px] gap-6 px-5 py-10 md:grid-cols-[1fr_auto] md:px-8">
         <div className="max-w-[62ch]">
           <Logo size={24} />

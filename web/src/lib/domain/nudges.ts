@@ -58,6 +58,23 @@ export interface NudgeInput {
   now?: Date;
 }
 
+/** Mealtime titles, written out (no string-building: "Breakfasttime"). */
+const MEALTIME_TITLE: Record<MealSlot, string> = {
+  breakfast: "Breakfast time",
+  lunch: "Lunchtime",
+  snack: "Snack time",
+  dinner: "Dinnertime",
+};
+
+/** "Milk (dairy)" -> "milk": the plain word for an allergen inside a sentence. */
+function allergenWord(g: AllergenGroup): string {
+  return ALLERGEN_LABELS[g].replace(/\s*\([^)]*\)/, "").toLowerCase();
+}
+
+function sentenceCase(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 export function buildNudges(input: NudgeInput): Nudge[] {
   const { plan, logs, exposures, pantryFoodIds } = input;
   const now = input.now ?? new Date();
@@ -71,7 +88,7 @@ export function buildNudges(input: NudgeInput): Nudge[] {
       id: "verdict-" + e.group,
       priority: 1,
       tone: "butter",
-      title: "How did " + ALLERGEN_LABELS[e.group].toLowerCase() + " go?",
+      title: "How did " + allergenWord(e.group) + " go?",
       body: "The watch window is over. Mark it all good, or log a reaction so every plan skips it.",
       actions: [
         { label: "All good", kind: "verdict", group: e.group },
@@ -91,7 +108,7 @@ export function buildNudges(input: NudgeInput): Nudge[] {
         id: "first-taste-" + slot,
         priority: 2,
         tone: "lilac",
-        title: "First " + ALLERGEN_LABELS[pick.introducesAllergen].toLowerCase() + " taste at " + slot,
+        title: "First " + allergenWord(pick.introducesAllergen) + " taste at " + slot,
         body: "Start small, early in the day, and watch closely. Log how it went afterward.",
         actions: [
           { label: "How did it go?", kind: "log", slot },
@@ -114,7 +131,7 @@ export function buildNudges(input: NudgeInput): Nudge[] {
         id: "mealtime-" + due,
         priority: 3,
         tone: "peach",
-        title: due.charAt(0).toUpperCase() + due.slice(1) + "time!",
+        title: MEALTIME_TITLE[due],
         body: name + " is on the table. Log how it went when you're done.",
         actions: [
           { label: "Start cooking", kind: "link", href: "/cook/" + pick.recipeId + "?slot=" + due },
@@ -183,8 +200,8 @@ export function buildNudges(input: NudgeInput): Nudge[] {
       id: "cleared-" + c.group,
       priority: 6,
       tone: "mint",
-      title: ALLERGEN_LABELS[c.group].toLowerCase() + " cleared!",
-      body: "Keeping it in rotation 2–3 times a week is what cements tolerance.",
+      title: sentenceCase(allergenWord(c.group)) + " cleared",
+      body: "Keeping it in rotation 2 to 3 times a week is what cements tolerance.",
       actions: [{ label: "Open the allergen map", kind: "link", href: "/allergens" }],
     });
   }
@@ -193,13 +210,13 @@ export function buildNudges(input: NudgeInput): Nudge[] {
   const overdue = maintenanceDue(exposures, now);
   if (overdue.length > 0) {
     const m = overdue[0];
-    const label = ALLERGEN_LABELS[m.group].toLowerCase().replace(/\s*\([^)]*\)/, "");
+    const label = allergenWord(m.group);
     nudges.push({
       id: "maintenance-" + m.group,
       priority: 6.5,
       tone: "lilac",
-      title: label + " in " + m.daysSince + " days?",
-      body: label + " hasn't been served in " + m.daysSince + " days. Keep it in rotation 2–3× a week.",
+      title: "No " + label + " in " + m.daysSince + " days",
+      body: sentenceCase(label) + " hasn't been served in " + m.daysSince + " days. Keep it in rotation 2 to 3 times a week.",
       actions: [{ label: "Open the allergen map", kind: "link", href: "/allergens" }],
     });
   }

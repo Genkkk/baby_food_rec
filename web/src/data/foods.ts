@@ -1324,7 +1324,7 @@ export const FOODS: Food[] = [
     allergenGroup: null,
     chokingHazard: "none",
     nutrition: { kcal: 304, carbG: 82 },
-    notes: "12 months minimum: infant botulism risk before then. (The engine enforces this even if this row says otherwise.)",
+    notes: "12 months minimum: infant botulism risk before then.",
     tags: ["redline-honey"],
   },
   {

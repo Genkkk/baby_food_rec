@@ -172,15 +172,14 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
       </header>
 
       {/* Facts */}
+      {/* Facts: only what the source states (unknown portions are left out, not "Not stated"). */}
       <dl
-        className={
-          "mt-6 grid divide-x divide-hairline rounded-panel bg-surface py-4 shadow-raised " +
-          (foldNutrition ? "grid-cols-4" : "grid-cols-3")
-        }
+        className="mt-6 grid divide-x divide-hairline rounded-panel bg-surface py-4 shadow-raised"
+        style={{ gridTemplateColumns: "repeat(" + (2 + (recipe.servingsPerBatch ? 1 : 0) + (foldNutrition ? 1 : 0)) + ", minmax(0, 1fr))" }}
       >
         {hasTime ? <Fact label="Total time" value={totalMin} unit="min" /> : <Fact label="Time" value="Not stated" small />}
         <Fact label="Age" value={recipe.minAgeMonths} unit="mo+" />
-        {recipe.servingsPerBatch ? <Fact label="Portions" value={servings} /> : <Fact label="Portions" value="Not stated" small />}
+        {recipe.servingsPerBatch ? <Fact label="Portions" value={servings} /> : null}
         {foldNutrition ? <Fact label={nutrition[0].name} value={nutrition[0].value} unit={nutrition[0].unit} /> : null}
       </dl>
 

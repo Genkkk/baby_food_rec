@@ -8,7 +8,9 @@ Packaged as webp by LobeHub: @lobehub/fluent-emoji-3d 1.1.0 (MIT)
 
 Files are named by Unicode codepoint (e.g. 1f955.webp = carrot). The mapping
 from TinyTable food ids to files lives in
-src/components/food-art/food-images.ts. The images are used unmodified.
+src/components/food-art/food-images.ts. The images are used unmodified, except files
+prefixed "x-" (e.g. x-beet.webp), which are recolored derivatives of a Fluent
+asset (x-beet.webp: from 1f9c5.webp, onion) under the same MIT license.
 
 -------------------------------------------------------------------------------
 MIT License

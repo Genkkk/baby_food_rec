@@ -17,11 +17,19 @@ import { cn } from "@/components/ds/cn";
 import { SOURCES, type SourceKey } from "@/components/source-badge";
 import { track } from "@/lib/track";
 
-/** Narrow any list of source codes (e.g. from the lookup engine) to known keys, de-duplicated, order kept. */
+/** One canonical order everywhere, so a line never reads "FDA and AAP" here and "AAP and FDA" there. */
+export const SOURCE_ORDER: readonly SourceKey[] = ["AAP", "CDC", "FDA", "NHS", "WHO", "LEAP", "USDA"];
+
+/**
+ * Narrow any list of source codes (e.g. from the lookup engine) to known keys,
+ * de-duplicated and sorted in SOURCE_ORDER.
+ */
 export function knownSources(keys: readonly string[]): SourceKey[] {
-  const out: SourceKey[] = [];
-  for (const k of keys) if (k in SOURCES && !out.includes(k as SourceKey)) out.push(k as SourceKey);
-  return out;
+  const set = new Set(keys);
+  const ordered = SOURCE_ORDER.filter((k) => set.has(k));
+  // Any future key not yet in SOURCE_ORDER goes last, in the order given.
+  const extra = keys.filter((k, i): k is SourceKey => k in SOURCES && !SOURCE_ORDER.includes(k as SourceKey) && keys.indexOf(k) === i);
+  return [...ordered, ...extra];
 }
 
 export function CheckedAgainst({

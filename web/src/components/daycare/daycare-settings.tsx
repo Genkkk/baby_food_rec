@@ -66,12 +66,15 @@ export function DaycareSettings() {
       </li>
 
       <li>
-        <fieldset disabled={!hasDays} className={cn("m-0 min-w-0 border-0 p-0", !hasDays && "opacity-60")}>
+        {/* Disabled only while no day is picked: then the labels go muted, the controls dim and say why. */}
+        <fieldset disabled={!hasDays} className="m-0 min-w-0 border-0 p-0">
           <legend className="sr-only">Daycare day settings</legend>
           <div className="flex min-h-14 items-center gap-3 px-4 py-3">
             <span className="min-w-0 flex-1">
-              <span className="t-body-strong block text-fg">Nut-free classroom</span>
-              <span className="t-footnote mt-0.5 block text-fg-muted">Peanut and tree nuts stay off daycare-day lunches.</span>
+              <span className={cn("t-body-strong block", hasDays ? "text-fg" : "text-fg-muted")}>Nut-free classroom</span>
+              <span className="t-footnote mt-0.5 block text-fg-muted">
+                {hasDays ? "Peanut and tree nuts stay off daycare-day lunches." : "Pick daycare days first."}
+              </span>
             </span>
             <Switch
               checked={nutFree}
@@ -81,17 +84,19 @@ export function DaycareSettings() {
             />
           </div>
           <div className="border-t border-hairline px-4 py-3.5">
-            <p className="t-body-strong mb-2.5 text-fg">Lunch</p>
-            <Segmented<Lunch>
-              options={[
-                { value: "packed", label: "I pack it" },
-                { value: "daycare", label: "Daycare provides" },
-              ]}
-              value={lunch}
-              onChange={(v) => write({ days, nutFree, lunch: v })}
-              label="Who provides lunch on daycare days"
-            />
-            {!hasDays ? <p className="t-footnote mt-2 text-fg-muted">Pick daycare days first. These apply on those days.</p> : null}
+            <p className={cn("t-body-strong mb-2.5", hasDays ? "text-fg" : "text-fg-muted")}>Lunch</p>
+            <div className={cn(!hasDays && "opacity-45")}>
+              <Segmented<Lunch>
+                options={[
+                  { value: "packed", label: "I pack it" },
+                  { value: "daycare", label: "Daycare provides" },
+                ]}
+                value={lunch}
+                onChange={(v) => write({ days, nutFree, lunch: v })}
+                label="Who provides lunch on daycare days"
+              />
+            </div>
+            {!hasDays ? <p className="t-footnote mt-2 text-fg-muted">Pick daycare days first.</p> : null}
           </div>
         </fieldset>
       </li>

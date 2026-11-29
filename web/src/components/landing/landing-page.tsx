@@ -117,7 +117,7 @@ export function LandingPage() {
         </section>
 
         {/* ---------- safety: rules first, linked sources ---------- */}
-        <section id="safety" aria-labelledby="safety-title" className="scroll-mt-20 border-y border-hairline bg-surface">
+        <section id="safety" aria-labelledby="safety-title" className="scroll-mt-20 bg-gradient-to-b from-canvas via-surface to-canvas">
           <Wrap className="py-16 md:py-20">
             <div className="flex items-start gap-4">
               <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ok-soft text-ok sm:flex">
@@ -197,7 +197,7 @@ export function LandingPage() {
         </section>
 
         {/* ---------- food guides ---------- */}
-        <section aria-labelledby="food-guides-title" className="border-t border-hairline">
+        <section aria-labelledby="food-guides-title">
           <Wrap className="py-20 md:py-24">
             <H2 id="food-guides-title">Food guides for the things parents ask</H2>
             <p className="t-body mt-3 max-w-[52ch] text-fg-muted">
@@ -227,7 +227,7 @@ export function LandingPage() {
         </section>
 
         {/* ---------- FAQ ---------- */}
-        <section aria-labelledby="faq-title" className="border-t border-hairline">
+        <section aria-labelledby="faq-title">
           <Wrap className="py-16 md:py-24">
             <div className="mx-auto max-w-[760px]">
               <h2 id="faq-title" className="t-title text-fg">

@@ -310,9 +310,9 @@ export function CookMode() {
         <Link
           href={backHref}
           aria-label="Close cook mode"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/30"
         >
-          <XIcon size={20} weight="bold" aria-hidden />
+          <XIcon size={22} weight="bold" aria-hidden />
         </Link>
         <div className="min-w-0 flex-1">
           <h1 className="line-clamp-2 font-heading text-[16px] font-semibold leading-snug text-white">{recipe.name}</h1>

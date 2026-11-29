@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppStateProvider, useApp } from "@/lib/app-state";
 import { TomorrowCard } from "./tomorrow-card";
@@ -6,7 +6,9 @@ import { track } from "@/lib/track";
 
 vi.mock("@/lib/track", () => ({ track: vi.fn(), setTrackDeviceId: vi.fn(), flush: vi.fn() }));
 import { localIsoDate } from "@/lib/domain/tracking";
-import { missingForPlan, nextDay, prepHints } from "@/lib/domain/tomorrow";
+import { nextDay, prepHints } from "@/lib/domain/tomorrow";
+import { buildShoppingRows } from "@/components/week/shopping";
+import { ToastProvider } from "@/components/ds";
 import { RECIPES } from "@/data/recipes";
 import type { DayPlan } from "@/lib/domain/types";
 
@@ -35,9 +37,9 @@ const plan: DayPlan = {
 };
 const tomorrowPlan: DayPlan = { ...plan, date: tomorrow };
 // One food is "already in the pantry"; the rest of what tomorrow needs goes on the list.
-const allMissing = missingForPlan(tomorrowPlan, []);
-const PANTRY = allMissing[0].foodId;
-const missing = missingForPlan(tomorrowPlan, [PANTRY]);
+const allRows = buildShoppingRows([tomorrowPlan], [], "us");
+const PANTRY = allRows[0].foodId;
+const rows = buildShoppingRows([tomorrowPlan], [PANTRY], "us");
 
 function seed(over: Record<string, unknown> = {}) {
   const logs = (["breakfast", "lunch", "snack", "dinner"] as const).map((s) => ({
@@ -65,30 +67,27 @@ describe("TomorrowCard", () => {
     vi.mocked(track).mockClear();
   });
 
-  it("shows tomorrow's meals and a shopping list of what the pantry lacks", async () => {
+  it("keeps the card short: tomorrow's meals, tonight's prep and ONE shopping summary row", async () => {
     seed();
-    render(<AppStateProvider><TomorrowCard now={NOW} /><Probe /></AppStateProvider>);
+    render(<AppStateProvider><ToastProvider><TomorrowCard now={NOW} /><Probe /></ToastProvider></AppStateProvider>);
     expect(await screen.findByText("Tomorrow's table")).toBeInTheDocument();
-    const boxes = screen.getAllByRole("checkbox");
-    expect(boxes).toHaveLength(missing.length);
-    const names = boxes.map((b) => b.textContent ?? "");
-    expect(names.some((n) => n.includes(missing[0].name))).toBe(true); // shopping item
-    expect(names.some((n) => n.includes(allMissing[0].name + "for"))).toBe(false); // already in the pantry
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
     for (const h of prepHints(tomorrowPlan)) expect(screen.getAllByText(h.text, { exact: false }).length).toBeGreaterThan(0);
+    const row = screen.getByRole("button", { name: /Shopping for tomorrow/ });
+    expect(row).toHaveTextContent(`${rows.length} item`);
   });
 
-  it("checks items and 'I've got them all' moves the list into the pantry", async () => {
+  it("opens the shared shopping sheet: what the pantry lacks, tick to put in the cart", async () => {
     seed();
-    render(<AppStateProvider><TomorrowCard now={NOW} /><Probe /></AppStateProvider>);
-    const first = await screen.findByRole("checkbox", { name: new RegExp(missing[0].name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) });
-    fireEvent.click(first);
-    await waitFor(() => expect(screen.getByTestId("probe").textContent).toContain(`"checked":["${missing[0].foodId}"]`));
-    fireEvent.click(screen.getByRole("button", { name: /got them all/i }));
-    await waitFor(() => {
-      const probe = screen.getByTestId("probe").textContent || "";
-      expect(probe).toContain(`"pantry":["${PANTRY}"`);
-      expect(probe).toContain(missing[0].foodId);
-    });
+    render(<AppStateProvider><ToastProvider><TomorrowCard now={NOW} /><Probe /></ToastProvider></AppStateProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: /Shopping for tomorrow/ }));
+    const sheet = await screen.findByRole("dialog", { name: "Shopping for tomorrow" });
+    const boxes = within(sheet).getAllByRole("checkbox");
+    expect(boxes).toHaveLength(rows.length);
+    expect(within(sheet).queryByRole("checkbox", { name: allRows[0].name })).not.toBeInTheDocument(); // in the pantry
+    fireEvent.click(within(sheet).getByRole("checkbox", { name: rows[0].name }));
+    await waitFor(() => expect(screen.getByTestId("probe").textContent).toContain(`"checked":["${rows[0].key}"]`));
+    expect(within(sheet).getByRole("button", { name: /Copy list/ })).toBeInTheDocument();
   });
 
   it("is quiet before the evening even when the day is complete", () => {
@@ -109,13 +108,7 @@ describe("TomorrowCard", () => {
     vi.unstubAllGlobals();
   });
 
-  it("copies the shopping list and tracks it", async () => {
-    seed();
-    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
-    render(<AppStateProvider><TomorrowCard now={NOW} /></AppStateProvider>);
-    fireEvent.click(await screen.findByRole("button", { name: "Copy list" }));
-    await waitFor(() => expect(track).toHaveBeenCalledWith("shopping_copied", expect.objectContaining({ items: expect.any(Number) })));
-  });
+
 });
 
 void localIsoDate;

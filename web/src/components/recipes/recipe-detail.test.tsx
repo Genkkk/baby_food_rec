@@ -146,6 +146,12 @@ describe("RecipeDetail", () => {
     expect(document.body.textContent).not.toMatch(/\b0 ?min/);
   });
 
+  it("leaves portions out when the source doesn't say", () => {
+    mount(); // sweet potato purée: no servings stated
+    expect(screen.queryByText("Portions")).toBeNull();
+    expect(screen.queryByText("Not stated")).toBeNull(); // its time IS stated
+  });
+
   it("puts storage tips in a warn Callout after the method", () => {
     mount();
     const box = screen.getByRole("region", { name: "Storing it safely" });

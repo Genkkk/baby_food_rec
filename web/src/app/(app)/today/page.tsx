@@ -415,7 +415,7 @@ export default function TodayPage() {
       ) : null}
 
       {/* Phone: one column. Desktop: hero and log on the left; tip and the rest of the day on the right. */}
-      <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
+      <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
         <div className="min-w-0">
           {/* ---- the hero ---- */}
           <section aria-label="Up next">
@@ -459,7 +459,7 @@ export default function TodayPage() {
           </section>
 
         </div>
-        <div className="min-w-0 lg:sticky lg:top-8">
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {/* ---- one tip ---- */}
           {!generating ? (
             <div className="no-print mt-5 lg:mt-0">
@@ -496,6 +496,8 @@ export default function TodayPage() {
             </section>
           ) : null}
 
+        </div>
+        <div className="min-w-0 lg:col-start-1">
           {/* Quieter moments live below the meals: the table comes first. */}
           <div className="no-print mt-10 space-y-3 empty:hidden lg:mt-6">
             {dayDone ? null : <PraiseCard />}

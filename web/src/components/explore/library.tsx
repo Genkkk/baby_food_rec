@@ -24,7 +24,7 @@ import {
   filterRecipes,
   type LibraryFilters,
 } from "./lookup-engine";
-import { CHIP_RAIL } from "./display";
+import { ChipRail } from "./chip-rail";
 import { RecipeCard } from "./recipe-card";
 
 const STAGES: { value: StageId; label: string }[] = [
@@ -187,8 +187,8 @@ export function Library() {
 
 function ChipRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} data-scroll-x className={"mt-3 " + CHIP_RAIL}>
+    <ChipRail label={label} className="mt-3">
       {children}
-    </div>
+    </ChipRail>
   );
 }

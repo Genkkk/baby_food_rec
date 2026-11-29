@@ -103,6 +103,16 @@ describe("buildNudges", () => {
     expect(gap).toBeTruthy();
   });
 
+  it("writes mealtime titles out in full, sentence case, no stacked exclamations", () => {
+    const titles = (["2026-11-20T08:00:00", "2026-11-20T12:00:00", "2026-11-20T15:30:00", "2026-11-20T18:30:00"] as const)
+      .map((t) => buildNudges({ ...base, logs: [], now: new Date(t) }).find((n) => n.id.startsWith("mealtime-"))?.title)
+      .filter(Boolean);
+    for (const t of titles) expect(["Breakfast time", "Lunchtime", "Snack time", "Dinnertime"]).toContain(t);
+    expect(titles).toContain("Breakfast time");
+    const cleared = buildNudges({ ...base, plan: null, exposures: [{ group: "milk", firstTriedDate: "2026-11-10", status: "cleared", resolvedAt: "2026-11-19" }] });
+    expect(cleared.find((n) => n.id === "cleared-milk")?.title).toBe("Milk cleared");
+  });
+
   it("sorts by priority ascending", () => {
     const nudges = buildNudges({ ...base, now: new Date("2026-11-20T12:00:00") });
     const priorities = nudges.map((n) => n.priority);

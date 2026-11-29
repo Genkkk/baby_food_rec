@@ -57,11 +57,16 @@ export function RecipeCard({
         {/* Fixed rows (2-line name, 1-line note) so neighbouring cards align. */}
         <span className={cn("text-fg", feature ? "t-headline" : "t-body-strong line-clamp-2 min-h-[2.9em]")}>{name.main}</span>
         <span className="t-footnote mt-0.5 line-clamp-2 min-h-[1.45em] text-fg-muted">{name.note ?? ""}</span>
-        <span className="t-footnote tabular mt-1 flex items-center gap-1.5 text-fg-subtle">
-          <span>{TEXTURE_LABELS[recipe.texture]}</span>
-          <span aria-hidden>·</span>
-          <ClockIcon size={14} aria-hidden />
-          <span>{timeLabel(recipe)}</span>
+        {/* One line: the texture gives way (truncates) before the time does. */}
+        <span className="t-footnote tabular mt-1 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-fg-subtle">
+          <span className="min-w-0 truncate">{TEXTURE_LABELS[recipe.texture]}</span>
+          <span aria-hidden className="shrink-0">
+            ·
+          </span>
+          <span className="flex shrink-0 items-center gap-1">
+            <ClockIcon size={14} aria-hidden />
+            {timeLabel(recipe)}
+          </span>
         </span>
         {chip || iron ? (
           <span className="mt-auto flex flex-wrap content-end gap-1.5 pt-2.5">

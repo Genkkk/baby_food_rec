@@ -69,6 +69,34 @@ describe("MealArt", () => {
     expect(container.querySelectorAll("img").length).toBe(mealArtIds(RECIPES[0].id).length);
   });
 
+  it("pictures the dish its title names, hero first (visual QA fixes)", () => {
+    const pick = (name: string) => mealArtIds(RECIPES.find((r) => r.name === name)!.id);
+    expect(pick("Autumn lentil soup")[0]).toBe("lentils");
+    expect(pick("Beef curry with rice").slice(0, 2)).toEqual(["beef", "white-rice"]);
+    const beans = pick("Cheesy beans on toast");
+    expect(beans[0]).toMatch(/beans/);
+    expect(beans).toContain("bread-whole-wheat");
+    expect(beans).toContain("cheese-cheddar");
+    expect(pick("Creamy hotpot")[0]).toBe("chicken");
+    expect(pick("Pink risotto (beetroot)").slice(0, 2).sort()).toEqual(["beet", "white-rice"]);
+  });
+
+  it("never makes the jack-o-lantern or a glass of milk the hero when something else exists", () => {
+    for (const r of RECIPES) {
+      const ids = mealArtIds(r.id);
+      if (ids.length > 1) {
+        expect(FOOD_IMAGE[ids[0]], r.name).not.toBe("1f383");
+        expect(["milk-cows", "soy-milk"], r.name).not.toContain(ids[0]);
+      }
+    }
+  });
+
+  it("yogurts read as dairy, berries as berries, beetroot has its own picture", () => {
+    for (const id of ["yogurt-whole", "greek-yogurt", "soy-yogurt"]) expect(FOOD_IMAGE[id]).toBe("1f95b");
+    for (const id of ["mixed-berries", "raspberry"]) expect(FOOD_IMAGE[id]).toBe("1f353");
+    expect(FOOD_IMAGE.beet).not.toBe(FOOD_IMAGE["sweet-potato"]);
+  });
+
   it("an unknown recipe still renders a plate-friendly bowl", () => {
     const { container } = render(<MealArt recipeId="nope" />);
     expect(container.querySelector("img")).toHaveAttribute("src", "/food/1f963.webp");

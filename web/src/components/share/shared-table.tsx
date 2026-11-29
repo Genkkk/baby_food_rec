@@ -292,7 +292,7 @@ function SharedMeal({ slot, date, pick, emptyReason }: { slot: MealSlot; date: s
         {pick.introducesAllergen || ironRich ? (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {pick.introducesAllergen ? <Badge tone="info">First {shortAllergen(pick.introducesAllergen)} taste</Badge> : null}
-            {ironRich ? <Badge tone="brand">Iron-rich</Badge> : null}
+            {ironRich ? <Badge tone="neutral">Iron-rich</Badge> : null}
           </div>
         ) : null}
 

@@ -92,7 +92,7 @@ export default function SettingsPage() {
   if (!hydrated || !state.profile) return <MeSkeleton />;
 
   return (
-    <div className="flex flex-col pb-8">
+    <div className="flex flex-col">
       <PageHeader title="Settings" />
 
       {/* Baby: profile + siblings, then the food rules that refine the plan. */}
