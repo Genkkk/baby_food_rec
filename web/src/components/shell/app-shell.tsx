@@ -3,9 +3,9 @@
 import {
   BowlFoodIcon,
   CalendarDotsIcon,
-  ChartLineUpIcon,
+  GearSixIcon,
+  NotebookIcon,
   SunIcon,
-  UserCircleIcon,
   type Icon,
 } from "@phosphor-icons/react";
 import { motion } from "motion/react";
@@ -19,8 +19,9 @@ import { Logo } from "./logo";
 
 /**
  * v5 app shell.
- *  phone:   translucent top bar (logo + baby) · page · bottom tab bar
- *  md+:     left sidebar (brand, nav, baby) · page column
+ *  phone:   translucent top bar (logo + baby/settings) · page · 4-tab bar
+ *  md+:     left sidebar (brand, nav, baby/settings) · page column
+ *  "Me" is settings: reached from the baby chip, not a tab (docs/product/12-simplification-plan.md).
  *  /cook:   immersive, no chrome
  */
 
@@ -36,8 +37,7 @@ export const NAV: NavItem[] = [
   { href: "/today", label: "Today", icon: SunIcon, match: ["/today"] },
   { href: "/week", label: "Week", icon: CalendarDotsIcon, match: ["/week"] },
   { href: "/explore", label: "Foods", icon: BowlFoodIcon, match: ["/explore", "/recipes", "/pantry", "/foods"] },
-  { href: "/journal", label: "Progress", icon: ChartLineUpIcon, match: ["/journal", "/allergens"] },
-  { href: "/me", label: "Me", icon: UserCircleIcon, match: ["/me"] },
+  { href: "/journal", label: "Journal", icon: NotebookIcon, match: ["/journal", "/allergens"] },
 ];
 
 /** Routes whose content benefits from a wider column on desktop. */
@@ -49,16 +49,20 @@ function isActive(item: NavItem, pathname: string) {
 
 function BabyChip({ compact = false }: { compact?: boolean }) {
   const { state } = useApp();
+  const pathname = usePathname() ?? "/";
   const p = state.profile;
   if (!p) return null;
   const name = p.name?.trim() || "Baby";
+  const active = pathname === "/me" || pathname.startsWith("/me/");
   return (
     <Link
       href="/me"
-      aria-label={"Profile for " + name}
+      aria-label={"Settings for " + name}
+      aria-current={active ? "page" : undefined}
       className={cn(
         "flex min-h-11 items-center gap-2.5 rounded-full transition-colors hover:bg-fg/[0.04]",
-        compact ? "pl-1 pr-3" : "w-full px-2 py-2",
+        compact ? "pl-1 pr-2" : "w-full px-2 py-2",
+        active && "bg-brand-soft",
       )}
     >
       <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft font-heading text-[15px] font-semibold text-brand-fg">
@@ -68,6 +72,7 @@ function BabyChip({ compact = false }: { compact?: boolean }) {
         <span className="block max-w-[9rem] truncate text-[15px] font-semibold text-fg">{name}</span>
         {p.birthDate ? <span className="block text-[12px] font-medium text-fg-subtle">{formatAge(p.birthDate)}</span> : null}
       </span>
+      <GearSixIcon aria-hidden size={18} className={cn("shrink-0 text-fg-subtle", compact ? "ml-0.5" : "ml-auto")} />
     </Link>
   );
 }
@@ -148,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         hidden={immersive}
         className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
       >
-        <ul className="mx-auto grid h-[60px] max-w-lg grid-cols-5">
+        <ul className="mx-auto grid h-[60px] max-w-lg grid-cols-4">
           {NAV.map((item) => {
             const active = isActive(item, pathname);
             const IconCmp = item.icon;

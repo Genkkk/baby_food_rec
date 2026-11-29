@@ -1,0 +1,1064 @@
+[
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "Gram weights are estimates for the counted produce; the source gives counts only.",
+    "name": "Carrot apple purée",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Carrot Apple Puree",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/baby-food-recipes/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "INFANT homemade baby food purée (site: start complementary foods around 6 months)",
+    "mealType": [
+      "lunch",
+      "snack"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (batch; freeze extra in ice cube trays)",
+    "prepMin": null,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "apples, large, cored, peeled and chopped",
+        "amountSourceText": "2 large",
+        "amountUs": "2 large",
+        "amountMetric": "2 large (about 400 g)"
+      },
+      {
+        "item": "carrots, peeled and chopped",
+        "amountSourceText": "5",
+        "amountUs": "5",
+        "amountMetric": "5 (about 300 g)"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "Water",
+        "amountUs": "as needed",
+        "amountMetric": "as needed"
+      }
+    ],
+    "steps": [
+      "Put about 1 inch (2.5 cm) of water in a saucepan, set a steamer basket inside, cover and bring to a boil.",
+      "Uncover, add the chopped apple and carrot to the basket, cover again and steam until fork tender, about 20 minutes.",
+      "Move the cooked fruit and vegetables to a food processor or blender. Blend, adding water 1 to 2 tablespoons at a time (the steaming water works) until it reaches the consistency you want."
+    ],
+    "sourceTips": [
+      "Take out the baby's portion and let it cool before serving. Refrigerate leftovers, or freeze them in ice cube trays until solid, then move to labelled freezer-safe containers or bags."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "Spinach is a high-nitrate vegetable; fine from 6 months (sources advise not before 6 months).",
+    "name": "Mango, pear and spinach purée",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Mango, Pear, Spinach Puree",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/baby-food-recipes/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "INFANT homemade baby food purée (site: start complementary foods around 6 months)",
+    "mealType": [
+      "breakfast",
+      "snack"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (batch)",
+    "prepMin": null,
+    "cookMin": 10,
+    "ingredients": [
+      {
+        "item": "olive oil",
+        "amountSourceText": "1 teaspoon",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "spinach",
+        "amountSourceText": "2 cups",
+        "amountUs": "2 cups",
+        "amountMetric": "60 g"
+      },
+      {
+        "item": "mangoes, peeled, cored and diced",
+        "amountSourceText": "2",
+        "amountUs": "2",
+        "amountMetric": "2"
+      },
+      {
+        "item": "pears, peeled, cored and diced",
+        "amountSourceText": "2",
+        "amountUs": "2",
+        "amountMetric": "2"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "2 Tablespoons, more as needed",
+        "amountUs": "2 tbsp, plus more as needed",
+        "amountMetric": "30 ml, plus more as needed"
+      }
+    ],
+    "steps": [
+      "Warm the oil in a medium saucepan over medium heat.",
+      "Add the spinach and cook, stirring now and then, until wilted.",
+      "Add the mango, pear and 2 tablespoons water, cover, and heat for 3 to 5 minutes until the fruit is tender.",
+      "Blend the spinach and fruit in a food processor or blender until smooth, adding water as needed."
+    ],
+    "sourceTips": [
+      "Take out the baby's portion and let it cool before serving. Refrigerate leftovers, or freeze them in ice cube trays until solid, then move to labelled freezer-safe containers or bags."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "cookMin estimated from quinoa package time (about 15 to 20 min); source does not state.",
+    "name": "Cinnamon quinoa and fruit purée",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Cinnamon Quinoa and Fruit Puree",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/baby-food-recipes/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "INFANT homemade baby food purée (site: start complementary foods around 6 months)",
+    "mealType": [
+      "breakfast"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (batch)",
+    "prepMin": null,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "quinoa, dry",
+        "amountSourceText": "¼ cup",
+        "amountUs": "1/4 cup",
+        "amountMetric": "45 g"
+      },
+      {
+        "item": "bananas, peeled and sliced",
+        "amountSourceText": "3",
+        "amountUs": "3",
+        "amountMetric": "3"
+      },
+      {
+        "item": "peaches or plums, peeled, pitted and chopped",
+        "amountSourceText": "3",
+        "amountUs": "3",
+        "amountMetric": "3"
+      },
+      {
+        "item": "ground cinnamon",
+        "amountSourceText": "¼ teaspoon",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.25 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "Water",
+        "amountUs": "as needed",
+        "amountMetric": "as needed"
+      }
+    ],
+    "steps": [
+      "Cook the quinoa in a small saucepan following the package directions.",
+      "Put about 1 inch (2.5 cm) of water in another saucepan with a steamer basket, cover and bring to a boil.",
+      "Uncover, add the chopped peaches or plums to the basket, cover and steam until fork tender.",
+      "Blend the cooked quinoa, peaches or plums, bananas and cinnamon in a food processor or blender, adding water (the steaming water works) 1 to 2 tablespoons at a time until it reaches the consistency you want."
+    ],
+    "sourceTips": [
+      "Take out the baby's portion and let it cool before serving. Refrigerate leftovers, or freeze them in ice cube trays until solid, then move to labelled freezer-safe containers or bags."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "Beet is a high-nitrate vegetable; fine from 6 months.",
+    "name": "Blueberry, banana and beet purée",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Blueberry Banana Beet Puree",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/baby-food-recipes/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "INFANT homemade baby food purée (site: start complementary foods around 6 months)",
+    "mealType": [
+      "breakfast",
+      "snack"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (batch)",
+    "prepMin": null,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "beet, large, tops removed, peeled and chopped",
+        "amountSourceText": "½ large",
+        "amountUs": "1/2 large",
+        "amountMetric": "1/2 large"
+      },
+      {
+        "item": "blueberries",
+        "amountSourceText": "1 cup",
+        "amountUs": "1 cup",
+        "amountMetric": "150 g"
+      },
+      {
+        "item": "banana, peeled and sliced",
+        "amountSourceText": "1",
+        "amountUs": "1",
+        "amountMetric": "1"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "Water",
+        "amountUs": "as needed",
+        "amountMetric": "as needed"
+      }
+    ],
+    "steps": [
+      "Put about 1 inch (2.5 cm) of water in a saucepan with a steamer basket, cover and bring to a boil.",
+      "Uncover, add the chopped beet, cover and steam for 15 minutes.",
+      "Add the blueberries to the basket with the beet, cover and steam 5 more minutes or until fork tender.",
+      "Blend the beet, blueberries and banana in a food processor or blender, adding water (the steaming water works) 1 to 2 tablespoons at a time until it reaches the consistency you want."
+    ],
+    "sourceTips": [
+      "Take out the baby's portion and let it cool before serving. Refrigerate leftovers, or freeze them in ice cube trays until solid, then move to labelled freezer-safe containers or bags."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "Paired family recipe: Butternut mac and cheese.",
+    "name": "Butternut squash purée",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Butternut Squash Puree (INFANT)",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/recipes-for-the-whole-family/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "INFANT homemade baby food purée (site: start complementary foods around 6 months)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (half of one large squash)",
+    "prepMin": 10,
+    "cookMin": 12,
+    "ingredients": [
+      {
+        "item": "butternut squash, large (half is used; the other half is for Butternut mac and cheese)",
+        "amountSourceText": "1 large (will use half)",
+        "amountUs": "1/2 large",
+        "amountMetric": "1/2 large"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "1 Tablespoon",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Microwave the whole squash for 3 to 4 minutes so it is easier to cut.",
+      "Cut off the stem and bottom end, peel it with a vegetable peeler, halve it and scoop out the seeds. Set half aside for the family mac and cheese.",
+      "Cut the squash into 1-inch (2.5 cm) pieces, put them in a microwave-safe bowl with 1 tablespoon water and microwave 6 to 8 minutes, until fork tender.",
+      "Process the cooked squash in a food processor until smooth."
+    ],
+    "sourceTips": [
+      "Take out the baby's portion and let it cool before serving. Refrigerate leftovers, or freeze them in ice cube trays until solid, then move to labelled freezer-safe containers or bags."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Broccoli",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/broccoli/",
+        "sourceStageLabel": "6 months or older"
+      }
+    ],
+    "nutrition": null,
+    "notes": "Broccoli is a high-nitrate vegetable; fine from 6 months. Paired family recipe: Broccoli tots.",
+    "name": "Broccoli purée",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Broccoli Puree (INFANT)",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/recipes-for-the-whole-family/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "INFANT homemade baby food purée (site: start complementary foods around 6 months)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (half the cooked broccoli)",
+    "prepMin": 10,
+    "cookMin": 4,
+    "ingredients": [
+      {
+        "item": "broccoli (half of the cooked broccoli is puréed; the rest is for Broccoli tots)",
+        "amountSourceText": "2 bunches (1.75 lb. each)",
+        "amountUs": "2 bunches (1.75 lb each)",
+        "amountMetric": "2 bunches (about 790 g each)"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "1 Tablespoon",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Cut the broccoli heads from the stalks and into small florets; cut the stalks into 1-inch (2.5 cm) pieces.",
+      "Put stalks and florets in a microwave-safe bowl with 1 tablespoon water and microwave 3 to 4 minutes, until fork tender.",
+      "Process half of the cooked broccoli with all of the cooking liquid in a food processor until smooth, adding water if needed. Keep the rest for the toddler recipe."
+    ],
+    "sourceTips": [
+      "Take out the baby's portion and let it cool before serving. Refrigerate leftovers, or freeze them in ice cube trays until solid, then move to labelled freezer-safe containers or bags."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "The paired family recipe (Hula-hoop chicken salad) was excluded: it contains chopped walnuts, mayonnaise and brown sugar.",
+    "name": "Chicken and apple purée",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Chicken Apple Puree (INFANT)",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/recipes-for-the-whole-family/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "INFANT homemade baby food purée (site: start complementary foods around 6 months)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (batch; 4 cups of the shredded chicken go to the family chicken salad)",
+    "prepMin": 5,
+    "cookMin": 15,
+    "ingredients": [
+      {
+        "item": "chicken breast, boneless, skinless",
+        "amountSourceText": "2 lbs.",
+        "amountUs": "2 lb",
+        "amountMetric": "900 g"
+      },
+      {
+        "item": "unsweetened applesauce",
+        "amountSourceText": "2-3 Tablespoons",
+        "amountUs": "2 to 3 tbsp",
+        "amountMetric": "30 to 45 ml"
+      },
+      {
+        "item": "water (optional, for consistency)",
+        "amountSourceText": "1 Tablespoon or more",
+        "amountUs": "1 tbsp or more",
+        "amountMetric": "15 ml or more"
+      }
+    ],
+    "steps": [
+      "Fill a large saucepan two-thirds with water and bring to a boil.",
+      "Add the chicken and boil 10 to 15 minutes, until it reaches an internal temperature of 165°F (74°C).",
+      "Shred the chicken with a fork or electric mixer (the source sets 4 cups aside for its family chicken salad).",
+      "Process the remaining shredded chicken with the applesauce in a food processor until smooth, adding 1 tablespoon or more water if needed."
+    ],
+    "sourceTips": [
+      "Take out the baby's portion and let it cool before serving. Refrigerate leftovers, or freeze them in ice cube trays until solid, then move to labelled freezer-safe containers or bags."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "Safety step (10-minute rapid boil) is part of the source method and must be kept.",
+    "name": "Bean purée",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Bean Puree (INFANT)",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/recipes-for-the-whole-family/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "INFANT homemade baby food purée (site: start complementary foods around 6 months)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (batch; 2 cups cooked beans go to Beans and rice)",
+    "prepMin": 15,
+    "cookMin": 420,
+    "ingredients": [
+      {
+        "item": "dried beans (pinto, black or kidney)",
+        "amountSourceText": "1 lb.",
+        "amountUs": "1 lb",
+        "amountMetric": "450 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "8 cups",
+        "amountUs": "8 cups",
+        "amountMetric": "1.9 L"
+      }
+    ],
+    "steps": [
+      "Sort the beans, throwing away any shriveled ones, rinse them, and cover with fresh water.",
+      "Boil the beans hard for at least 10 minutes to destroy phytohaemagglutinin, a natural toxin in dried beans (a slow cooker alone does not get hot enough).",
+      "Drain, put the beans in a slow cooker with the 8 cups water, cover and cook on low about 6 to 8 hours until soft.",
+      "Drain off excess liquid, keeping some for blending. Set 2 cups of beans aside for the family Beans and rice.",
+      "Process the remaining beans with 1 to 2 tablespoons of the saved liquid, if needed, to the consistency you want."
+    ],
+    "sourceTips": [
+      "Take out the baby's portion and let it cool before serving. Refrigerate leftovers, or freeze them in ice cube trays until solid, then move to labelled freezer-safe containers or bags."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "The paired family recipe (chicken and sweet potato foil packet) was excluded: bacon and barbecue sauce.",
+    "name": "Sweet potato purée",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Sweet Potato Puree (INFANT)",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/recipes-for-the-whole-family/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "INFANT homemade baby food purée (site: start complementary foods around 6 months)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (1 large sweet potato)",
+    "prepMin": 2,
+    "cookMin": 8,
+    "ingredients": [
+      {
+        "item": "sweet potato",
+        "amountSourceText": "1 large",
+        "amountUs": "1 large",
+        "amountMetric": "1 large (about 300 g)"
+      }
+    ],
+    "steps": [
+      "Prick the sweet potato all over with a fork and microwave it on a microwave-safe plate for 5 to 8 minutes, until fork tender.",
+      "Halve it, scoop out the flesh into a bowl and mash with the back of a fork."
+    ],
+    "sourceTips": [
+      "Take out the baby's portion and let it cool before serving. Refrigerate leftovers, or freeze them in ice cube trays until solid, then move to labelled freezer-safe containers or bags."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "For 12m+: contains parmesan and broth (sodium). Use low-sodium broth as the source specifies.",
+    "name": "Butternut mac and cheese",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Butternut Mac and Cheese (TODDLER/CHILD/ADULT)",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/recipes-for-the-whole-family/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 12,
+    "ageToMonths": 24,
+    "sourceStageLabel": "TODDLER/CHILD/ADULT (family version of the infant purée)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "family",
+    "servings": "4 servings, ½ cup each",
+    "prepMin": 10,
+    "cookMin": 12,
+    "ingredients": [
+      {
+        "item": "butternut squash purée (the other half of the squash, cooked and puréed)",
+        "amountSourceText": "About 2 cups",
+        "amountUs": "about 2 cups",
+        "amountMetric": "about 480 ml"
+      },
+      {
+        "item": "parmesan cheese, grated",
+        "amountSourceText": "2-4 Tablespoons",
+        "amountUs": "2 to 4 tbsp",
+        "amountMetric": "10 to 20 g"
+      },
+      {
+        "item": "low-sodium chicken broth",
+        "amountSourceText": "2-4 Tablespoons",
+        "amountUs": "2 to 4 tbsp",
+        "amountMetric": "30 to 60 ml"
+      },
+      {
+        "item": "elbow macaroni, cooked",
+        "amountSourceText": "2 cups",
+        "amountUs": "2 cups",
+        "amountMetric": "about 280 g cooked"
+      }
+    ],
+    "steps": [
+      "Cut the reserved half squash into 1-inch (2.5 cm) pieces, microwave with 1 tablespoon water in a covered microwave-safe bowl for 6 to 8 minutes until fork tender.",
+      "Process the squash until smooth, then add the cheese and enough broth to make a sauce and process again until smooth.",
+      "Pour the sauce over the cooked macaroni."
+    ],
+    "sourceTips": [],
+    "allergens": [
+      "milk",
+      "wheat"
+    ]
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "For 12m+. Eggs are fully baked. Panko is wheat-based.",
+    "name": "Broccoli tots",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Broccoli Tots (TODDLER/CHILD/ADULT)",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/recipes-for-the-whole-family/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 12,
+    "ageToMonths": 24,
+    "sourceStageLabel": "TODDLER/CHILD/ADULT (family version of the infant purée)",
+    "mealType": [
+      "lunch",
+      "snack"
+    ],
+    "texture": "finger-food",
+    "servings": "4 servings, about 3 tots each",
+    "prepMin": 15,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "broccoli, steamed and chopped (left over from the purée)",
+        "amountSourceText": "1 bunch",
+        "amountUs": "1 bunch",
+        "amountMetric": "1 bunch (about 790 g raw)"
+      },
+      {
+        "item": "reduced-fat shredded cheddar cheese",
+        "amountSourceText": "1 cup",
+        "amountUs": "1 cup",
+        "amountMetric": "113 g"
+      },
+      {
+        "item": "onion powder",
+        "amountSourceText": "½ teaspoon",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "garlic powder",
+        "amountSourceText": "1 teaspoon",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "eggs",
+        "amountSourceText": "2",
+        "amountUs": "2",
+        "amountMetric": "2"
+      },
+      {
+        "item": "cornmeal",
+        "amountSourceText": "¼ cup",
+        "amountUs": "1/4 cup",
+        "amountMetric": "35 g"
+      },
+      {
+        "item": "panko crumbs",
+        "amountSourceText": "½ cup",
+        "amountUs": "1/2 cup",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "non-stick cooking spray",
+        "amountSourceText": "for the cookie sheet",
+        "amountUs": "as needed",
+        "amountMetric": "as needed"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 350°F (175°C).",
+      "Drain the cooked broccoli and squeeze it in paper towels to remove as much moisture as possible.",
+      "Pulse the broccoli in a food processor into tiny pieces and scrape it into a bowl.",
+      "Mix in everything except the panko.",
+      "Shape into golf-ball-size balls and roll them in the panko.",
+      "Set on a cookie sheet sprayed with cooking spray and bake 10 minutes, turn the tots over and bake 7 to 10 minutes more. Serve warm."
+    ],
+    "sourceTips": [
+      "The source suggests serving with a dipping sauce of your choice."
+    ],
+    "allergens": [
+      "milk",
+      "egg",
+      "wheat"
+    ]
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "For 12m+: canned stewed tomatoes contain salt. The tortilla variation adds wheat and milk.",
+    "name": "Beans and rice",
+    "source": {
+      "publisher": "University of Illinois Extension (Feeding My Baby)",
+      "title": "Beans and Rice (TODDLER/CHILD/ADULT)",
+      "url": "https://feedingmybaby.extension.illinois.edu/homemade-baby-food/recipes-for-the-whole-family/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 12,
+    "ageToMonths": 24,
+    "sourceStageLabel": "TODDLER/CHILD/ADULT (family version of the infant purée)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "family",
+    "servings": "8 servings",
+    "prepMin": 10,
+    "cookMin": 10,
+    "ingredients": [
+      {
+        "item": "olive oil",
+        "amountSourceText": "1 Tablespoon",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "onion, small, chopped",
+        "amountSourceText": "1 small",
+        "amountUs": "1 small",
+        "amountMetric": "1 small"
+      },
+      {
+        "item": "garlic",
+        "amountSourceText": "2 garlic cloves or ½ teaspoon garlic powder",
+        "amountUs": "2 cloves or 1/2 tsp garlic powder",
+        "amountMetric": "2 cloves or 2.5 ml garlic powder"
+      },
+      {
+        "item": "cooked beans (set aside from the Bean purée)",
+        "amountSourceText": "2 cups",
+        "amountUs": "2 cups",
+        "amountMetric": "about 350 g"
+      },
+      {
+        "item": "canned stewed tomatoes",
+        "amountSourceText": "1 (14.5 oz.) can",
+        "amountUs": "1 can (14.5 oz)",
+        "amountMetric": "1 can (411 g)"
+      },
+      {
+        "item": "dried oregano",
+        "amountSourceText": "1 teaspoon",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "cooked brown rice",
+        "amountSourceText": "1 ½ cups",
+        "amountUs": "1 1/2 cups",
+        "amountMetric": "about 290 g"
+      }
+    ],
+    "steps": [
+      "Heat the oil in a large skillet over medium-high heat.",
+      "Add the onion and garlic and cook, stirring, 3 to 4 minutes.",
+      "Add the beans, tomatoes and oregano and simmer 5 minutes.",
+      "Serve over the rice."
+    ],
+    "sourceTips": [
+      "Variation from the source: serve in warm tortillas topped with shredded cheese and sour cream instead of rice."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "Start age set to 6 months (app floor; the bulletin cites AAP: no need for solids until 4 to 6 months).",
+    "name": "Puréed fruit delight",
+    "source": {
+      "publisher": "University of Maine Cooperative Extension (Bulletin #4309, Making Your Own Baby Food)",
+      "title": "Puréed Fruit Delight",
+      "url": "https://extension.umaine.edu/publications/4309e/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "Puréed baby food recipes (bulletin: solid food not needed until 4 to 6 months; table foods from 8 to 11 months)",
+    "mealType": [
+      "breakfast",
+      "snack"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (½ cup fruit)",
+    "prepMin": 5,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "freshly cooked fruit (apples, pears, peaches or prunes)",
+        "amountSourceText": "1/2 cup",
+        "amountUs": "1/2 cup",
+        "amountMetric": "120 ml"
+      }
+    ],
+    "steps": [
+      "Remove the skin and seeds from the cooked fruit.",
+      "Press it through a sieve, or purée it in a food mill or blender until smooth. Serve or freeze."
+    ],
+    "sourceTips": [
+      "Refrigerate quickly if not used right away. To freeze, spoon cooled purée into an ice cube tray or paper cupcake liner, cover with foil, and once solid store the cubes in a freezer bag or box. Reheat cubes in a heat-resistant container set in a pan of hot water."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "Source gives no quantity; one banana is the per-recipe unit used here.",
+    "name": "Mashed banana",
+    "source": {
+      "publisher": "University of Maine Cooperative Extension (Bulletin #4309, Making Your Own Baby Food)",
+      "title": "Bananas Plain and Simple",
+      "url": "https://extension.umaine.edu/publications/4309e/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "Puréed baby food recipes (bulletin: solid food not needed until 4 to 6 months; table foods from 8 to 11 months)",
+    "mealType": [
+      "breakfast",
+      "snack"
+    ],
+    "texture": "mashed",
+    "servings": "Not stated",
+    "prepMin": 2,
+    "cookMin": 0,
+    "ingredients": [
+      {
+        "item": "ripe banana",
+        "amountSourceText": "Ripe bananas",
+        "amountUs": "1 ripe banana",
+        "amountMetric": "1 ripe banana"
+      }
+    ],
+    "steps": [
+      "Purée or mash a ripe banana and feed it directly; no cooking needed."
+    ],
+    "sourceTips": [],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "",
+    "name": "Vegetable medley purée",
+    "source": {
+      "publisher": "University of Maine Cooperative Extension (Bulletin #4309, Making Your Own Baby Food)",
+      "title": "Vegetable Medley",
+      "url": "https://extension.umaine.edu/publications/4309e/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "Puréed baby food recipes (bulletin: solid food not needed until 4 to 6 months; table foods from 8 to 11 months)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (½ cup vegetables)",
+    "prepMin": 5,
+    "cookMin": 10,
+    "ingredients": [
+      {
+        "item": "cooked fresh, frozen or low-sodium canned vegetables, no salt added (potato, sweet potato, green beans, peas, carrots, yellow squash)",
+        "amountSourceText": "1/2 cup",
+        "amountUs": "1/2 cup",
+        "amountMetric": "120 ml"
+      },
+      {
+        "item": "cooking liquid, expressed breast milk or formula (optional, to thin)",
+        "amountSourceText": "small amount",
+        "amountUs": "as needed",
+        "amountMetric": "as needed"
+      }
+    ],
+    "steps": [
+      "Cook fresh vegetables, or use frozen or canned ones, without salt or seasoning (check labels).",
+      "Press the pieces through a sieve or baby food mill, or blend them.",
+      "If needed, thin with a little cooking liquid, expressed breast milk or formula. If you will freeze it, do not thin it first."
+    ],
+    "sourceTips": [
+      "Once each vegetable has been offered alone several times, good pairs are potatoes and carrots, potatoes and green beans, or carrots and peas.",
+      "Refrigerate quickly if not used right away. To freeze, spoon cooled purée into an ice cube tray or paper cupcake liner, cover with foil, and once solid store the cubes in a freezer bag or box. Reheat cubes in a heat-resistant container set in a pan of hot water."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "cookMin is an estimate; the source gives no time. Cook to safe internal temperature (165°F/74°C poultry, 160°F/71°C ground meat).",
+    "name": "Simple puréed meat or poultry",
+    "source": {
+      "publisher": "University of Maine Cooperative Extension (Bulletin #4309, Making Your Own Baby Food)",
+      "title": "Simple Puréed Meat or Poultry",
+      "url": "https://extension.umaine.edu/publications/4309e/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "Puréed baby food recipes (bulletin: solid food not needed until 4 to 6 months; table foods from 8 to 11 months)",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (½ cup meat)",
+    "prepMin": 5,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "cooked lean meat in small pieces (chicken, beef, turkey or pork), fat and skin removed",
+        "amountSourceText": "1/2 cup",
+        "amountUs": "1/2 cup",
+        "amountMetric": "about 70 g"
+      },
+      {
+        "item": "water, reserved cooking broth, expressed breast milk or formula (optional, to thin)",
+        "amountSourceText": "small amount",
+        "amountUs": "as needed",
+        "amountMetric": "as needed"
+      }
+    ],
+    "steps": [
+      "Cook the lean meat, with fat and skin removed, over low heat in a small amount of water.",
+      "Purée until smooth.",
+      "To serve now, thin with a little water, reserved cooking broth, breast milk or formula. If freezing, do not add liquid."
+    ],
+    "sourceTips": [
+      "Warm puréed meats on the stovetop, not in the microwave, because hot spots can burn the baby.",
+      "Strained meats keep 1 day in the refrigerator and 1 to 2 months in the freezer."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "Age from 7 months is our reading of 'after individual foods several times'; the source gives no month. Noodles/macaroni add wheat (and egg for egg noodles) if chosen.",
+    "name": "Your choice combo dish",
+    "source": {
+      "publisher": "University of Maine Cooperative Extension (Bulletin #4309, Making Your Own Baby Food)",
+      "title": "Your Choice Combo Dish",
+      "url": "https://extension.umaine.edu/publications/4309e/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "Puréed baby food recipes (bulletin: solid food not needed until 4 to 6 months; table foods from 8 to 11 months); combination dishes only after each food has been fed alone several times",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "puree",
+    "servings": "Not stated (about 2 cups; freeze in serving-size containers)",
+    "prepMin": 10,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "cooked lean meat, cubed or diced, fat removed",
+        "amountSourceText": "1 cup",
+        "amountUs": "1 cup",
+        "amountMetric": "about 140 g"
+      },
+      {
+        "item": "cooked rice, white potato, sweet potato, noodles or macaroni",
+        "amountSourceText": "1/2 cup",
+        "amountUs": "1/2 cup",
+        "amountMetric": "120 ml"
+      },
+      {
+        "item": "cooked diced vegetables",
+        "amountSourceText": "2/3 cup",
+        "amountUs": "2/3 cup",
+        "amountMetric": "160 ml"
+      }
+    ],
+    "steps": [
+      "Combine the cooked meat, starch and vegetables and blend until smooth.",
+      "Serve, or freeze in serving-size containers."
+    ],
+    "sourceTips": [
+      "White potatoes and pasta do not reheat well after freezing; use sweet potato or rice if you plan to freeze it.",
+      "Use combination dishes only after each food has been fed alone several times."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": {
+      "basis": "per ¼ cup, made with water",
+      "calories": 60,
+      "fatG": 0,
+      "cholesterolMg": 0,
+      "sodiumMg": 3,
+      "carbsG": 14,
+      "fiberG": 2,
+      "proteinG": 1
+    },
+    "notes": "Contributor: Angela Ginn, RD, LD, CDE; reviewed July 31, 2023.",
+    "name": "Sweet potato and peach purée",
+    "source": {
+      "publisher": "Academy of Nutrition and Dietetics (eatright.org)",
+      "title": "Sweet Potato & Peach Baby Food Recipe",
+      "url": "https://www.eatright.org/recipes/baby-food/sweet-potato-and-peach-baby-food-recipe",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "Baby food (homemade food for your infant; AND guidance: solids around 6 months)",
+    "mealType": [
+      "breakfast",
+      "snack"
+    ],
+    "texture": "puree",
+    "servings": "10 servings of ¼ cup (4 tablespoons)",
+    "prepMin": 10,
+    "cookMin": 60,
+    "ingredients": [
+      {
+        "item": "sweet potatoes, large, washed",
+        "amountSourceText": "2 large",
+        "amountUs": "2 large",
+        "amountMetric": "2 large"
+      },
+      {
+        "item": "ripe peaches, washed, peeled, halved and pitted",
+        "amountSourceText": "4",
+        "amountUs": "4",
+        "amountMetric": "4"
+      },
+      {
+        "item": "nutmeg",
+        "amountSourceText": "¼ to ½ teaspoon",
+        "amountUs": "1/4 to 1/2 tsp",
+        "amountMetric": "1.25 to 2.5 ml"
+      },
+      {
+        "item": "water (or formula or breast milk)",
+        "amountSourceText": "2 tablespoons",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      }
+    ],
+    "steps": [
+      "Wash your hands. Heat the oven to 400°F (200°C) and bake the sweet potatoes 55 to 60 minutes, until tender. Let them cool enough to handle.",
+      "Meanwhile steam the peaches, covered, in a vegetable steamer for 6 minutes until tender.",
+      "Peel the sweet potatoes and process them with the steamed peaches in a food processor until smooth.",
+      "Add the water (or formula or breast milk) to reach the consistency you want, sprinkle in the nutmeg and blend."
+    ],
+    "sourceTips": [
+      "Refrigerate unused food for 48 to 72 hours, or freeze in ice cube trays and keep in an airtight container; use within 2 months.",
+      "Thaw cubes in the microwave in 15-second bursts for 60 seconds total, or on the stove over low heat for 5 to 10 minutes. Cool before serving."
+    ],
+    "allergens": []
+  },
+  {
+    "alsoIn": [],
+    "nutrition": null,
+    "notes": "Total time 25 minutes per source.",
+    "name": "Sweet potato and spinach purée",
+    "source": {
+      "publisher": "American Academy of Pediatrics (HealthyChildren.org)",
+      "title": "Recipe: Sweet Potato Spinach Baby Puree",
+      "url": "https://www.healthychildren.org/English/healthy-living/nutrition/chop-chop-magazine/Pages/Sweet-Potato-Spinach-Baby-Puree.aspx",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "Baby purée (AAP; from The Picky Eater Project, 2016). No month stated; AAP advises solids at about 6 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "texture": "puree",
+    "servings": "Makes 1 cup",
+    "prepMin": 10,
+    "cookMin": 15,
+    "ingredients": [
+      {
+        "item": "sweet potato, scrubbed and thinly sliced",
+        "amountSourceText": "1",
+        "amountUs": "1",
+        "amountMetric": "1 (about 250 g)"
+      },
+      {
+        "item": "fresh flat-leaf spinach leaves, finely chopped",
+        "amountSourceText": "¾ cup",
+        "amountUs": "3/4 cup",
+        "amountMetric": "about 20 g"
+      }
+    ],
+    "steps": [
+      "Put the sweet potato slices in a small pot, cover with water and bring to a boil over high heat.",
+      "Turn the heat to medium, add the spinach and cook until the sweet potato is tender, about 15 minutes. Drain off water if needed.",
+      "Mash or purée, then let cool to room temperature."
+    ],
+    "sourceTips": [
+      "Keeps covered in the refrigerator up to 2 days.",
+      "Swaps from the source: carrots or butternut squash for the sweet potato; kale for the spinach.",
+      "Also works as a side dish for the whole family."
+    ],
+    "allergens": []
+  }
+]

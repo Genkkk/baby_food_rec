@@ -23,21 +23,21 @@ export function greetingFor(hour: number): string {
   return "Night night";
 }
 
-/** "8 months" · "7 months, 12 days" (days shown through the first year). */
+/** Human age: "2 weeks old" under a month, "8 months old", then "1 year, 3 months old" (no day counts). */
 export function formatAge(birthDate: string, today = new Date()): string {
   const b = new Date(birthDate + "T00:00:00Z");
   const t = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
   let months = (t.getUTCFullYear() - b.getUTCFullYear()) * 12 + (t.getUTCMonth() - b.getUTCMonth());
   if (t.getUTCDate() < b.getUTCDate()) months -= 1;
   months = Math.max(months, 0);
-  if (months < 12) {
-    // completed-month age plus remaining days
-    const anchor = new Date(b);
-    anchor.setUTCMonth(anchor.getUTCMonth() + months);
-    const days = Math.max(0, Math.round((t.getTime() - anchor.getTime()) / 86400000));
-    return days === 0 ? months + (months === 1 ? " month" : " months") : `${months} mo, ${days} d`;
+  if (months === 0) {
+    const weeks = Math.max(0, Math.floor((t.getTime() - b.getTime()) / (7 * 86400000)));
+    return weeks <= 1 ? "Newborn" : weeks + " weeks old";
   }
-  return months + " months";
+  if (months < 24) return months + (months === 1 ? " month old" : " months old");
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  return years + (years === 1 ? " year" : " years") + (rest ? ", " + rest + (rest === 1 ? " month" : " months") : "") + " old";
 }
 
 export function ageLabel(birthDate: string, today = new Date()): string {
