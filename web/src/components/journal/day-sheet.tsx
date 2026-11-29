@@ -9,7 +9,7 @@ import { localIsoDate, logsOn } from "@/lib/domain/tracking";
 import { SLOT_ORDER, type LogSlot, type MealLog, type MealSlot } from "@/lib/domain/types";
 import { LOG_FACE_LABELS, formatDateLong, recipeName, slotLabel, slotWindowLabel } from "@/lib/format";
 import { Badge, Button, Dish, EmptyState, IconButton, Sheet, useToast } from "@/components/ds";
-import { LogFace } from "@/components/food-art/log-face";
+import { AmountMark } from "./amount-mark";
 
 const FOOD_NAMES = new Map(FOODS.map((f) => [f.id, f.name]));
 
@@ -145,7 +145,7 @@ function LogRow({ log, onEdit, onRemove }: { log: MealLog; onEdit: () => void; o
         <p className="t-body-strong mt-0.5 text-fg">{title}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <span className="t-footnote flex items-center gap-1.5 font-semibold text-fg-muted">
-            <LogFace amount={log.amount} size={22} />
+            <AmountMark amount={log.amount} size={22} />
             {LOG_FACE_LABELS[log.amount]}
           </span>
           {log.reaction ? <Badge tone="danger">Reaction</Badge> : null}

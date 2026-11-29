@@ -1,12 +1,16 @@
 import { RECIPES } from "@/data/recipes";
 import { foodIndex } from "@/data/foods";
-import { FoodArtGlyph } from "./food-art";
+import type { FoodCategory } from "@/lib/domain/types";
+import { FoodArt } from "./food-art";
+import { ASSET, GENERIC_CODES, foodImageCode } from "./food-images";
 
 /**
- * MealArt — a proper bowl seen at a slight angle: back rim, the recipe's key
- * ingredient arts (protein takes the centre, two sides peek out), then the
- * front half of the bowl drawn over them so the food sits inside. Steam
- * curls above. Unknown recipe ids render an empty-but-cute bowl.
+ * MealArt: a recipe pictured by its key ingredients (Fluent Emoji 3D
+ * images). The hero ingredient (protein first, then produce) sits large in
+ * the centre; up to two sides tuck in behind it at the lower left and
+ * right, like a served toddler plate. Seasonings, oils and container-only
+ * stand-ins (jar, can, pot) are skipped when there is something better to
+ * show, and two ingredients that share one picture are shown once.
  */
 
 export interface MealArtProps {
@@ -14,109 +18,86 @@ export interface MealArtProps {
   size?: number;
   className?: string;
   title?: string;
-  /**
-   * v4: the food seen from above, without the bowl or steam, so it sits in a
-   * <Plate> well. The hero ingredient takes the centre and the two sides
-   * tuck in at the lower left/right, like a served toddler plate.
-   */
+  /** Kept for API compatibility: the composition is always "seen on a plate". */
   onPlate?: boolean;
 }
 
-const RIM = "#FFB199";
-const INNER = "#FFE4D6";
+const RANK: Partial<Record<FoodCategory, number>> = {
+  meat: 0,
+  fish: 0,
+  egg: 0,
+  legume: 0,
+  vegetable: 1,
+  fruit: 1,
+  dairy: 2,
+  grain: 2,
+  nut_seed: 3,
+  fat_oil: 4,
+  pantry: 4,
+};
+const SKIP: FoodCategory[] = ["herb_spice"];
 
-export function MealArt({ recipeId, size = 96, className = "", title, onPlate = false }: MealArtProps) {
+/** The up-to-three ingredient ids that best picture a recipe, hero first. */
+export function mealArtIds(recipeId: string): string[] {
   const recipe = RECIPES.find((r) => r.id === recipeId);
   const foods = foodIndex();
-  const keyIds = (recipe?.ingredients ?? [])
-    .map((i) => i.foodId)
-    .filter((id, i, arr) => arr.indexOf(id) === i)
-    .sort((a, b) => {
-      const rank = (id: string) => {
-        const c = foods.get(id)?.category;
-        return c === "meat" || c === "fish" || c === "egg" || c === "legume" ? 0 : c === "vegetable" || c === "fruit" ? 1 : 2;
-      };
-      return rank(a) - rank(b);
+  const unique = (recipe?.ingredients ?? []).map((i) => i.foodId).filter((id, i, arr) => arr.indexOf(id) === i);
+  const ranked = unique
+    .filter((id) => !SKIP.includes(foods.get(id)?.category ?? "pantry"))
+    .map((id, order) => {
+      const code = foodImageCode(id);
+      const generic = GENERIC_CODES.has(code) ? 1 : 0;
+      return { id, code, score: generic * 10 + (RANK[foods.get(id)?.category ?? "pantry"] ?? 4), order };
     })
-    .slice(0, 3);
-  const [centre, left, right] = keyIds;
-
-  if (onPlate) {
-    const solo = keyIds.length === 1;
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 96 96"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={className}
-        focusable="false"
-        {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
-      >
-        {title ? <title>{title}</title> : null}
-        {keyIds.length === 0 ? (
-          <>
-            <circle cx={40} cy={46} r={7} fill="#E8743F" />
-            <circle cx={56} cy={52} r={5.5} fill="#F2B43C" />
-            <circle cx={50} cy={36} r={4.5} fill="#5FA87A" />
-          </>
-        ) : solo ? (
-          <g transform="translate(6 6) scale(0.875)"><FoodArtGlyph id={centre} /></g>
-        ) : (
-          <>
-            {left ? <g transform="translate(-2 44) scale(0.5)"><FoodArtGlyph id={left} /></g> : null}
-            {right ? <g transform="translate(50 46) scale(0.5)"><FoodArtGlyph id={right} /></g> : null}
-            <g transform="translate(16 -2) scale(0.68)"><FoodArtGlyph id={centre} /></g>
-          </>
-        )}
-      </svg>
-    );
+    .sort((a, b) => a.score - b.score || a.order - b.order);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const r of ranked) {
+    if (seen.has(r.code)) continue;
+    seen.add(r.code);
+    out.push(r.id);
+    if (out.length === 3) break;
   }
+  return out;
+}
+
+export function MealArt({ recipeId, size = 96, className = "", title }: MealArtProps) {
+  const ids = mealArtIds(recipeId);
+  const [hero, left, right] = ids;
+  const a11y = title ? { role: "img" as const, "aria-label": title } : { "aria-hidden": true as const };
+  const px = (f: number) => Math.round(size * f);
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 96 96"
-      fill="none"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      focusable="false"
-      {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
-    >
-      {title ? <title>{title}</title> : null}
-      {/* steam */}
-      <path d="M 40 8 c -4 4 4 7 0 11 c -2 2 0 4 1 6" fill="none" stroke="#C9B6A8" strokeWidth={3} opacity={0.9} />
-      <path d="M 56 5 c -4 4 4 7 0 11 c -2 2 0 4 1 6" fill="none" stroke="#C9B6A8" strokeWidth={3} opacity={0.9} />
-
-      {/* bowl: back half + inside */}
-      <ellipse cx={48} cy={58} rx={42} ry={25} fill="#FFFFFF" stroke={RIM} strokeWidth={3.4} />
-      <ellipse cx={48} cy={57} rx={34} ry={18} fill={INNER} />
-      <path d="M 16 66 A 34 18 0 0 0 80 66" fill="none" stroke="#FFC2A8" strokeWidth={3} opacity={0.7} />
-
-      {/* food sits inside: sides first, hero last */}
-      {keyIds.length === 0 ? (
-        <>
-          <circle cx={40} cy={52} r={3.5} fill="#FF7A45" />
-          <circle cx={52} cy={56} r={2.8} fill="#FFC93C" />
-          <circle cx={58} cy={50} r={2.4} fill="#4ED29A" />
-        </>
+    <span className={"relative inline-block shrink-0 " + className} style={{ width: size, height: size }} {...a11y}>
+      {ids.length === 0 ? (
+        <Placed id={ASSET.bowl} code size={px(0.82)} left={px(0.09)} top={px(0.09)} />
+      ) : ids.length === 1 ? (
+        <Placed id={hero} size={px(0.86)} left={px(0.07)} top={px(0.07)} />
       ) : (
         <>
-          {left ? <g transform="translate(1 15) scale(0.44)"><FoodArtGlyph id={left} /></g> : null}
-          {right ? <g transform="translate(53 17) scale(0.44)"><FoodArtGlyph id={right} /></g> : null}
-          {centre ? <g transform="translate(11 4) scale(0.78)"><FoodArtGlyph id={centre} /></g> : null}
+          {left ? <Placed id={left} size={px(0.5)} left={px(0.0)} top={px(0.46)} /> : null}
+          {right ? <Placed id={right} size={px(0.5)} left={px(0.5)} top={px(0.46)} /> : null}
+          <Placed id={hero} size={px(0.68)} left={px(right ? 0.16 : 0.26)} top={px(0.02)} shadow />
         </>
       )}
+    </span>
+  );
+}
 
-      {/* bowl front half covers the lower food */}
-      <path d="M 6 58 A 42 25 0 0 0 90 58 Z" fill="#FFFFFF" />
-      <path d="M 6 58 L 90 58" stroke={INNER} strokeWidth={3} />
-      <path d="M 6 58 A 42 25 0 0 0 90 58" fill="none" stroke={RIM} strokeWidth={3.4} />
-      <path d="M 14 70 A 34 12 0 0 0 82 70" fill="none" stroke={INNER} strokeWidth={3} opacity={0.8} />
-    </svg>
+/** One absolutely placed image. `code` = the id is already a codepoint (generic fallback). */
+function Placed({ id, code = false, size, left, top, shadow = false }: { id: string; code?: boolean; size: number; left: number; top: number; shadow?: boolean }) {
+  return (
+    <span className="absolute" style={{ left, top, width: size, height: size }}>
+      {code ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/food/${id}.webp`} width={size} height={size} alt="" aria-hidden loading="lazy" decoding="async" draggable={false} className="h-full w-full object-contain" />
+      ) : (
+        <FoodArt
+          id={id}
+          size={size}
+          className={shadow ? "drop-shadow-[0_3px_4px_rgba(18,22,20,0.18)]" : ""}
+        />
+      )}
+    </span>
   );
 }

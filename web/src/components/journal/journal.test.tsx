@@ -54,7 +54,6 @@ vi.mock("next/link", () => ({
 // Food art is content (SVG illustrations); stub it so the suite never depends on glyph coverage.
 vi.mock("@/components/food-art/food-art", () => ({ FoodArt: ({ id }: { id: string }) => <span data-testid="food-art" data-id={id} /> }));
 vi.mock("@/components/food-art/meal-art", () => ({ MealArt: ({ recipeId }: { recipeId: string }) => <span data-testid="meal-art" data-id={recipeId} /> }));
-vi.mock("@/components/food-art/log-face", () => ({ LogFace: ({ amount }: { amount: string }) => <span data-face={amount} /> }));
 
 import { AppStateProvider, initialState, type TinyTableState } from "@/lib/app-state";
 import type { AllergenExposure } from "@/lib/domain/types";

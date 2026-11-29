@@ -9,7 +9,7 @@ import { foodsInRecipe } from "@/lib/domain/tracking";
 import { ALLERGEN_GROUPS, SLOT_ORDER, type AllergenGroup, type LogAmount, type LogSlot, type MealLog, type MealSlot } from "@/lib/domain/types";
 import { LOG_FACE_LABELS, formatDateLong, recipeName, slotLabel } from "@/lib/format";
 import { Button, Dish, SearchField, Sheet, Switch, TextField, cn, useToast } from "@/components/ds";
-import { LogFace } from "@/components/food-art/log-face";
+import { AmountMark } from "./amount-mark";
 import { useAllergenActions } from "./use-allergen-actions";
 import { ReactionNotice } from "./reaction-notice";
 
@@ -281,7 +281,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
                     active ? "bg-brand-soft ring-2 ring-inset ring-brand" : "bg-surface ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
                   )}
                 >
-                  <LogFace amount={a} size={36} />
+                  <AmountMark amount={a} size={36} />
                   <span className={cn("text-[14px] font-semibold", active ? "text-brand-fg" : "text-fg")}>{LOG_FACE_LABELS[a]}</span>
                 </button>
               );
