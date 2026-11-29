@@ -36,8 +36,8 @@ import type { ShareSnapshot } from "./share-types";
 /** Verbatim from the reaction flow (log-sheet / reaction-notice). */
 export const EMERGENCY_COPY =
   "If your baby shows signs of a serious reaction — swelling, difficulty breathing, repeated vomiting — call emergency services now.";
-/** Verbatim engine string (safety.ts, honey_under_12m): never reworded. */
-export const HONEY_LINE = "Honey is off the table before 12 months (infant botulism risk).";
+/** Verbatim engine string (safety.ts, honey_under_24m): never reworded. */
+export const HONEY_LINE = "No honey before 2 years. Medical guidance sets the minimum at 12 months (infant botulism risk); TinyTable waits until age 2 to be extra careful.";
 
 const HONEY_SOURCES: SourceKey[] = ["FDA", "AAP"];
 const SOURCE_KEYS: SourceKey[] = ["AAP", "NHS", "FDA", "WHO", "LEAP", "USDA"];
@@ -336,10 +336,10 @@ function CaregiverNotes({ snapshot, multiDay }: { snapshot: ShareSnapshot; multi
       group: day.meals[slot]!.introducesAllergen!,
     })),
   );
-  // Stage 1 to 2 plans mean the baby is 6 to 11 months: honey is still off the table.
-  const underOne = snapshot.days.every((d) => d.stageId <= 2);
+  // Stage 1 to 3 plans mean the baby is under 2: honey is still off the table (TinyTable waits until 24 months).
+  const underTwo = snapshot.days.every((d) => d.stageId <= 3);
   const noteTexts = snapshot.days.flatMap((d) => SLOT_ORDER.flatMap((s) => d.meals[s]?.safetyNotes ?? []));
-  const checkedAgainst = sourcesIn(underOne ? [...noteTexts, HONEY_SOURCES.join(" ")] : noteTexts);
+  const checkedAgainst = sourcesIn(underTwo ? [...noteTexts, HONEY_SOURCES.join(" ")] : noteTexts);
 
   return (
     <section aria-labelledby="share-caregiver" className="mt-6 break-inside-avoid">
@@ -357,7 +357,7 @@ function CaregiverNotes({ snapshot, multiDay }: { snapshot: ShareSnapshot; multi
             </p>
           </li>
         ))}
-        {underOne ? (
+        {underTwo ? (
           <li className="flex gap-3 rounded-panel bg-danger-soft px-4 py-3">
             <WarningOctagonIcon size={20} weight="fill" aria-hidden className="mt-px shrink-0 text-danger" />
             <p className="t-callout text-fg">

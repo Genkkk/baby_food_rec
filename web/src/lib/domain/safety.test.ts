@@ -62,13 +62,14 @@ describe("safety engine — hard redlines", () => {
     FOODS.set("honey", { ...FOODS.get("honey")!, minAgeMonths: 6 });
     const v = checkRecipe(recipe, FOODS, baseCtx(10));
     expect(v.blocked).toBe(true);
-    expect(v.codes).toContain("honey_under_12m");
+    expect(v.codes).toContain("honey_under_24m");
   });
 
-  it("allows honey at 12+ months", () => {
-    const recipe = r({ id: "honey-toast", name: "Honey toast", minAgeMonths: 12, maxAgeMonths: 24, ingredients: ing("oats", "honey") });
-    const v = checkRecipe(recipe, FOODS, baseCtx(13));
-    expect(v.blocked).toBe(false);
+  it("keeps honey off until 24 months (owner rule, stricter than the 12-month medical minimum)", () => {
+    const recipe = r({ id: "honey-toast", name: "Honey toast", minAgeMonths: 12, maxAgeMonths: 36, ingredients: ing("oats", "honey") });
+    expect(checkRecipe(recipe, FOODS, baseCtx(13)).codes).toContain("honey_under_24m");
+    expect(checkRecipe(recipe, FOODS, baseCtx(23)).blocked).toBe(true);
+    expect(checkRecipe(recipe, FOODS, baseCtx(24)).blocked).toBe(false);
   });
 
   it("blocks added salt under 12 months", () => {

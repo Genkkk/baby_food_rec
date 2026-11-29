@@ -286,7 +286,7 @@ export interface AllergenExposure {
 /** A rule-engine verdict for one candidate recipe. */
 export interface SafetyVerdict {
   blocked: boolean;
-  /** Violation codes, e.g. "honey_under_12m". */
+  /** Violation codes, e.g. "honey_under_24m". */
   codes: string[];
   /** Human-readable notes to surface to the parent. */
   messages: string[];

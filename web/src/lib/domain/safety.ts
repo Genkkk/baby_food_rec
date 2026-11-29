@@ -20,8 +20,8 @@ import {
 
 // ---- Code-level backstops (independent of the food database) -------------
 
-/** Infant botulism — FDA/AAP: no honey until after the first birthday. */
-export const HONEY_MIN_AGE = 12;
+/** Infant botulism: FDA/AAP say no honey before 12 months. Product owner rule (2026-11-29): TinyTable waits until 24 months. */
+export const HONEY_MIN_AGE = 24;
 /** Developing kidneys — no added salt in the first year. */
 export const SALT_MIN_AGE = 12;
 /** Added sugar — AAP: avoid before 24 months. */
@@ -138,9 +138,9 @@ export function checkRecipe(
   for (const id of ingIds) {
     if (inSet(id, HONEY_IDS) && ageMonths < HONEY_MIN_AGE) {
       violations.push({
-        code: "honey_under_12m",
+        code: "honey_under_24m",
         block: true,
-        message: "Honey is off the table before 12 months (infant botulism risk).",
+        message: "No honey before 2 years. Medical guidance sets the minimum at 12 months (infant botulism risk); TinyTable waits until age 2 to be extra careful.",
       });
     }
     if (inSet(id, ADDED_SALT_IDS) && ageMonths < SALT_MIN_AGE) {

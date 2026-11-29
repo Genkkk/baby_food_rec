@@ -507,10 +507,10 @@ describe("SharedTable", () => {
     expect(track).toHaveBeenCalledWith("share_viewed", { days: 1, host: false });
   });
 
-  it("labels today and tomorrow, skips the honey line past one year, and flags the host's preview", () => {
+  it("labels today and tomorrow, skips the honey line past two years, and flags the host's preview", () => {
     const older: DayPlan = {
       date: tomorrow,
-      stageId: 3,
+      stageId: 4,
       summary: "",
       meals: { dinner: { recipeId: R12.id, reason: "", safetyNotes: [], introducesAllergen: null } },
     };

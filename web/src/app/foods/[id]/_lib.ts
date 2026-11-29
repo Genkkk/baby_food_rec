@@ -35,7 +35,7 @@ const NEVER_CODES = new Set(["always_forbidden"]);
 /** Most specific violation first — one line per age band. */
 const CODE_PRIORITY = [
   "always_forbidden",
-  "honey_under_12m",
+  "honey_under_24m",
   "added_salt_under_12m",
   "added_sugar_under_24m",
   "caffeine",
@@ -132,7 +132,7 @@ export function summaryLine(food: Food): string {
   if (first === AGE_BANDS[0]) {
     return "Yes, " + shortName(food.name).toLowerCase() + " works from " + food.minAgeMonths + " months.";
   }
-  return "Yes, from about " + first + " months.";
+  return first >= 24 ? "Yes, from " + first / 12 + " years." : "Yes, from about " + first + " months.";
 }
 
 export function metaFor(food: Food): { title: string; description: string } {

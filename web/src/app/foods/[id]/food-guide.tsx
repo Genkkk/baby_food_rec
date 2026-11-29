@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { monthsLabel } from "@/lib/format";
 import { CheckCircleIcon, ClockCountdownIcon, MagnifyingGlassIcon, ProhibitIcon } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 import { Badge, ButtonLink, Callout, Dish, Panel, type BadgeTone } from "@/components/ds";
@@ -126,7 +127,7 @@ export function FoodGuide({ food }: { food: Food }) {
               <Callout
                 tone={hazard ? "danger" : "info"}
                 className="mt-4 max-w-[46ch]"
-                title={readyAt === null ? "Not for babies" : "Not before " + readyAt + " months"}
+                title={readyAt === null ? "Not for babies" : "Not before " + monthsLabel(readyAt)}
               >
                 <span className="text-fg">
                   {hazard ? firstBlocked.message : "Usually offered from " + readyAt + " months, once babies are ready for it."}
@@ -201,7 +202,7 @@ export function FoodGuide({ food }: { food: Food }) {
                 </Badge>
                 {g.message !== null ? (
                   <p className="t-callout mt-1.5 text-fg-muted">
-                    {g.verdict === "never" || readyAt === null ? "Not served to babies or toddlers." : "Wait until " + readyAt + " months."}
+                    {g.verdict === "never" || readyAt === null ? "Not served to babies or toddlers." : "Wait until " + monthsLabel(readyAt) + "."}
                   </p>
                 ) : (
                   <p className="t-callout mt-1.5 text-fg-muted">

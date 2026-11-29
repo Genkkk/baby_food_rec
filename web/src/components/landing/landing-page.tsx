@@ -38,7 +38,7 @@ const CTA_LABEL = "Get started";
 
 /** The pediatric safety rules every recipe passes (lib/domain/safety.ts). */
 const RULES: { rule: string; detail: string }[] = [
-  { rule: "No honey before 12 months", detail: "Infant botulism risk" },
+  { rule: "No honey before 2 years", detail: "Infant botulism risk; we wait past the 12-month minimum" },
   { rule: "No added salt or sugar", detail: "No salt in year one, no added sugar before 2" },
   { rule: "Choking shapes served safe", detail: "Grapes quartered, nuts as butter" },
   { rule: "High-mercury fish blocked", detail: "Following the FDA fish advice list" },

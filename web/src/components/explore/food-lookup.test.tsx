@@ -68,7 +68,7 @@ describe("FoodLookup: engine answers for this baby", () => {
     seed();
     mount();
     expect(screen.getByText("Most asked")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^ask about honey: not before 12 months$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^ask about honey: not before 2 years$/i })).toBeInTheDocument();
   });
 
   it("answers honey at 8 months with the danger redline plus FDA/AAP badges", () => {
@@ -77,12 +77,12 @@ describe("FoodLookup: engine answers for this baby", () => {
     askAbout("honey", "honey");
 
     const answer = screen.getByRole("region", { name: "Honey: the answer" });
-    const badge = within(answer).getByText("Not before 12 months");
+    const badge = within(answer).getByText("Not before 2 years");
     expect(badge.className).toContain("danger");
 
     // Engine strings, verbatim, inside a danger Callout (role=alert).
     const alert = screen.getByRole("alert");
-    expect(alert).toHaveTextContent("Honey is off the table before 12 months (infant botulism risk).");
+    expect(alert).toHaveTextContent("No honey before 2 years. Medical guidance sets the minimum at 12 months (infant botulism risk); TinyTable waits until age 2 to be extra careful.");
     // One verdict sentence: the specific redline, not the generic age line or the food's note.
     expect(alert).not.toHaveTextContent("Honey starts at 12 months");
     expect(answer).not.toHaveTextContent(/infant botulism risk before then/);
@@ -140,7 +140,7 @@ describe("FoodLookup: engine answers for this baby", () => {
     askAbout("honey", "honey");
     expect(screen.getByTestId("lookup-no-profile")).toBeInTheDocument();
     expect(screen.getByText(/add your baby/i)).toBeInTheDocument();
-    expect(within(screen.getByRole("region", { name: "Honey: the answer" })).queryByText("Not before 12 months")).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Honey: the answer" })).queryByText("Not before 2 years")).toBeNull();
   });
 
   it("counts a lookup (verdict only, no food) when a parent opens an answer, not for the desktop preview", () => {

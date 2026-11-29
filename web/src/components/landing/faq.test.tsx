@@ -76,8 +76,8 @@ describe("landing (TT-18)", () => {
     mount();
     const lookup = screen.getByRole("region", { name: /can my baby eat/i });
     // Opens on an answer: honey at 9 months is a hard redline.
-    expect(within(lookup).getByText("Not before 12 months")).toBeInTheDocument();
-    expect(within(lookup).getByText("Honey is off the table before 12 months (infant botulism risk).")).toBeInTheDocument();
+    expect(within(lookup).getByText("Not before 2 years")).toBeInTheDocument();
+    expect(within(lookup).getByText("No honey before 2 years. Medical guidance sets the minimum at 12 months (infant botulism risk); TinyTable waits until age 2 to be extra careful.")).toBeInTheDocument();
     // One plain source line instead of acronym badges.
     expect(within(lookup).getByText(/^Checked against/)).toHaveTextContent("Checked against AAP and FDA guidance.");
     expect(within(lookup).getByRole("link", { name: /^FDA:/ })).toHaveAttribute("target", "_blank");
@@ -87,10 +87,10 @@ describe("landing (TT-18)", () => {
     expect(within(lookup).queryByText(/suited to 12/i)).not.toBeInTheDocument();
     expect(lookup).not.toHaveTextContent(/the engine enforces/i);
 
-    // At 12 months the same engine clears it.
+    // Still blocked at 12 months (TinyTable waits until 2 years).
     fireEvent.click(within(lookup).getByRole("radio", { name: "12 months" }));
-    expect(within(lookup).getByText("Yes, from 12 months")).toBeInTheDocument();
-    expect(within(lookup).queryByText("Honey is off the table before 12 months (infant botulism risk).")).not.toBeInTheDocument();
+    expect(within(lookup).getByText("Not before 2 years")).toBeInTheDocument();
+    expect(within(lookup).queryByText("No honey before 2 years. Medical guidance sets the minimum at 12 months (infant botulism risk); TinyTable waits until age 2 to be extra careful.")).toBeInTheDocument();
     expect(lookup).not.toHaveTextContent(/the engine enforces/i);
 
     // Typing suggests foods; tapping one answers for it and links its guide.
@@ -104,7 +104,7 @@ describe("landing (TT-18)", () => {
   it("lists the safety rules with one linked source line", () => {
     mount();
     const safety = screen.getByRole("region", { name: /safety rules decide/i });
-    expect(within(safety).getByText("No honey before 12 months")).toBeInTheDocument();
+    expect(within(safety).getByText("No honey before 2 years")).toBeInTheDocument();
     expect(within(safety).getByText("High-mercury fish blocked")).toBeInTheDocument();
     expect(within(safety).getByText(/^Checked against/)).toHaveTextContent("Checked against AAP, FDA and NHS guidance.");
     expect(within(safety).getAllByRole("link")).toHaveLength(3);

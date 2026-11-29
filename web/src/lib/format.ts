@@ -103,3 +103,9 @@ export const LOG_FACE_LABELS: Record<LogAmount, string> = {
 export function timeLabel(slot: MealSlot): string {
   return slotWindowLabel(slot);
 }
+
+/** "9 months" under 2, then "2 years" / "2½ years" style for whole years. */
+export function monthsLabel(months: number): string {
+  if (months >= 24 && months % 12 === 0) return months / 12 + " years";
+  return months + " months";
+}

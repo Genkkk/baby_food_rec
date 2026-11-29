@@ -1320,11 +1320,11 @@ export const FOODS: Food[] = [
     id: "honey",
     name: "Honey",
     category: "pantry",
-    minAgeMonths: 12,
+    minAgeMonths: 24,
     allergenGroup: null,
     chokingHazard: "none",
     nutrition: { kcal: 304, carbG: 82 },
-    notes: "12 months minimum: infant botulism risk before then.",
+    notes: "Not before 2 years on TinyTable. Medical guidance sets 12 months as the minimum (infant botulism risk); we wait until age 2 to be extra careful.",
     tags: ["redline-honey"],
   },
   {

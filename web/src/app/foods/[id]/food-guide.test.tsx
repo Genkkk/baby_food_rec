@@ -15,17 +15,16 @@ describe("FoodGuide", () => {
     expect(screen.getByRole("heading", { level: 1, name: /can baby eat honey?/i })).toBeInTheDocument();
     const alerts = screen.getAllByRole("alert");
     expect(alerts).toHaveLength(1);
-    expect(alerts[0]).toHaveTextContent("Not before 12 months");
-    expect(alerts[0]).toHaveTextContent("Honey is off the table before 12 months (infant botulism risk).");
-    expect(screen.getAllByText(/Honey is off the table/)).toHaveLength(1);
-    const yes = screen.getByText("Yes, from about 12 months.");
+    expect(alerts[0]).toHaveTextContent("Not before 2 years");
+    expect(alerts[0]).toHaveTextContent("No honey before 2 years. Medical guidance sets the minimum at 12 months (infant botulism risk); TinyTable waits until age 2 to be extra careful.");
+    expect(screen.getAllByText(/No honey before 2 years/)).toHaveLength(1);
+    const yes = screen.getByText("Yes, from 2 years.");
     expect(alerts[0].compareDocumentPosition(yes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // By age: one "Not yet" row (6 to 9, calm info), one "Safe" row (12 to 24, sage).
-    expect(screen.getByText("6 to 9")).toBeInTheDocument();
-    expect(screen.getByText("12 to 24")).toBeInTheDocument();
+    // By age: one "Not yet" row (6 to 18, calm info), one "Safe" row (24, sage).
+    expect(screen.getByText("6 to 18")).toBeInTheDocument();
     expect(screen.getByText("Not yet", { exact: true }).className).toContain("info");
     expect(screen.getByText("Safe", { exact: true }).className).toContain("ok");
-    expect(screen.getByText("Wait until 12 months.")).toBeInTheDocument();
+    expect(screen.getByText("Wait until 2 years.")).toBeInTheDocument();
   });
 
   it("uses one plain source line with links instead of acronym chips, and no engine-speak", () => {

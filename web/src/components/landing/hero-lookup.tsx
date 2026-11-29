@@ -139,7 +139,7 @@ export function HeroLookup() {
  * lookup's synthetic recipe also trips "recipe_age_out_of_range", which only
  * restates the same age, so it is never the one shown.)
  */
-const PRIORITY = ["allergen_match", "honey_under_12m", "added_salt_under_12m", "added_sugar_under_24m", "caffeine", "juice_under_12m", "always_forbidden", "food_under_min_age"];
+const PRIORITY = ["allergen_match", "honey_under_24m", "added_salt_under_12m", "added_sugar_under_24m", "caffeine", "juice_under_12m", "always_forbidden", "food_under_min_age"];
 
 function primaryMessage(answer: LookupAnswer): { code: string; message: string } | null {
   const msgs = verdictMessages(answer.verdict);

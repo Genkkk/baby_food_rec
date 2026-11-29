@@ -12,13 +12,13 @@ const strawberry = foodById("strawberry")!;
 const grape = foodById("grape")!;
 
 describe("food guide age bands", () => {
-  it("honey is never safe under 12 months and fine after", () => {
+  it("honey is never safe under 2 years and fine from 24 months", () => {
     const rows = verdictRows(honey);
-    expect(rows.map((r) => r.verdict)).toEqual(["not_yet", "not_yet", "safe", "safe", "safe"]);
-    expect(rows[0].message).toContain("Honey is off the table before 12 months");
+    expect(rows.map((r) => r.verdict)).toEqual(["not_yet", "not_yet", "not_yet", "not_yet", "safe"]);
+    expect(rows[0].message).toContain("No honey before 2 years");
     expect(rows[0].sources).toContain("FDA");
     expect(rows[0].sources).toContain("AAP");
-    expect(firstSafeAge(honey)).toBe(12);
+    expect(firstSafeAge(honey)).toBe(24);
   });
 
   it("strawberries are safe at every band from 6 months", () => {

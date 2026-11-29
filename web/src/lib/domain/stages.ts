@@ -30,7 +30,7 @@ export const STAGES: readonly StageInfo[] = [
     maxAgeMonths: 17,
     textures: ["soft_pieces", "chunks", "finger_food"],
     blurb:
-      "Chunky family-style meals, utensil practice and whole-milk yogurt or cheese in cooking. Honey is OK from 12 months.",
+      "Chunky family-style meals, utensil practice and whole-milk yogurt or cheese in cooking.",
   },
   {
     id: 4,

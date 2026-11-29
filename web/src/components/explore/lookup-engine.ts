@@ -8,6 +8,7 @@
  * gates as closely as practical client-side.
  */
 
+import { monthsLabel } from "@/lib/format";
 import { FOODS, foodIndex } from "@/data/foods";
 import { RECIPES } from "@/data/recipes";
 import type { SourceKey } from "@/components/source-badge";
@@ -27,7 +28,7 @@ export const FOOD_INDEX: Map<string, Food> = foodIndex();
 
 /** The engine's blocking redline codes (see safety.ts) — shown in berry. */
 const REDLINE_CODES = new Set([
-  "honey_under_12m",
+  "honey_under_24m",
   "added_salt_under_12m",
   "added_sugar_under_24m",
   "caffeine",
@@ -37,7 +38,7 @@ const REDLINE_CODES = new Set([
 
 /** Minimum age each redline lifts at (null = never for babies). */
 const REDLINE_MIN_AGE: Record<string, number | null> = {
-  honey_under_12m: 12,
+  honey_under_24m: 24,
   added_salt_under_12m: 12,
   juice_under_12m: 12,
   added_sugar_under_24m: 24,
@@ -47,7 +48,7 @@ const REDLINE_MIN_AGE: Record<string, number | null> = {
 
 /** Source badges per engine code — one set per redline (brief §8). */
 const CODE_SOURCES: Record<string, SourceKey[]> = {
-  honey_under_12m: ["FDA", "AAP"],
+  honey_under_24m: ["FDA", "AAP"],
   added_salt_under_12m: ["NHS"],
   added_sugar_under_24m: ["AAP"],
   caffeine: ["AAP"],
@@ -138,7 +139,7 @@ export function answerFor(food: Food, ctx: SafetyContext): LookupAnswer {
     const minAge = REDLINE_MIN_AGE[redline];
     return {
       kind: "redline",
-      headline: minAge === null ? "Not for babies" : "Not before " + minAge + " months",
+      headline: minAge === null ? "Not for babies" : "Not before " + monthsLabel(minAge),
       verdict,
     };
   }
