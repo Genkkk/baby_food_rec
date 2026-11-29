@@ -12,10 +12,15 @@ describe("FoodGuide", () => {
   it("shows the honey redline verbatim with FDA/AAP badges and a 12-month lift", () => {
     render(<FoodGuide food={foodById("honey")!} />);
     expect(screen.getByRole("heading", { level: 1, name: /can baby eat honey?/i })).toBeInTheDocument();
-    // 6 and 9 months merge into one "6 to 9" row; the redline speaks once, verbatim, in a danger Callout.
+    // The page-level verdict leads with the danger Callout, then the "yes from" line.
     const alerts = screen.getAllByRole("alert");
-    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toHaveTextContent("Not before 12 months");
     expect(alerts[0]).toHaveTextContent("Honey is off the table before 12 months (infant botulism risk).");
+    const yes = screen.getByText("Yes, from about 12 months.");
+    expect(alerts[0].compareDocumentPosition(yes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // 6 and 9 months merge into one "6 to 9" row with the redline verbatim, also danger.
+    expect(alerts).toHaveLength(2);
+    expect(alerts[1]).toHaveTextContent("Honey is off the table before 12 months (infant botulism risk).");
     expect(screen.getAllByText("FDA").length).toBeGreaterThan(0);
     expect(screen.getAllByText("AAP").length).toBeGreaterThan(0);
     // One "Not yet" row (6 to 9), one "Safe" row (12 to 24).
@@ -23,8 +28,6 @@ describe("FoodGuide", () => {
     expect(screen.getByText("12 to 24")).toBeInTheDocument();
     expect(screen.getAllByText("Safe", { exact: true })).toHaveLength(1);
     expect(screen.getAllByText("Not yet", { exact: true })).toHaveLength(1);
-    // The verdict line under the H1 is the engine-derived summary.
-    expect(screen.getByText("Yes, from about 12 months.")).toBeInTheDocument();
   });
 
   it("shows the grape choking shape rule and the 9-month lift", () => {
@@ -32,7 +35,8 @@ describe("FoodGuide", () => {
     expect(
       screen.getByText(/Always quarter grapes lengthwise/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Grapes starts at 9 months; your baby is 6 months./)).toBeInTheDocument();
+    expect(screen.getAllByText(/Grapes starts at 9 months; your baby is 6 months./).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("alert")[0]).toHaveTextContent("Not before 9 months");
   });
 
   it("links related recipes and the onboarding CTA for a safe food", () => {

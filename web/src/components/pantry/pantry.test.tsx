@@ -1,8 +1,11 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+const { push, generate, trackSpy } = vi.hoisted(() => ({ push: vi.fn(), generate: vi.fn(), trackSpy: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn() }) }));
+vi.mock("@/lib/track", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/track")>()), track: trackSpy }));
+// The planner is core's; the pantry only asks it for a day and moves on to Today.
+vi.mock("@/lib/use-planner", () => ({ usePlanner: () => ({ generate, loading: false }) }));
 
 import { PantryScreen } from "./pantry-screen";
 import { matchPantry } from "./pantry-match";
@@ -12,8 +15,8 @@ import { localIsoDate } from "@/lib/domain/tracking";
 import type { BabyProfile, DayPlan } from "@/lib/domain/types";
 
 /**
- * Pantry: cook from what you have (engine-gated matches), the Pro planner
- * gate, the shopping gap for today's plan, and ticking foods on hand.
+ * Pantry: cook from what you have (engine-gated matches), the free pantry
+ * planner, the shopping gap for today's plan, and ticking foods on hand.
  */
 
 if (!window.matchMedia) {
@@ -66,6 +69,8 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
   installStorageStub();
   push.mockClear();
+  generate.mockReset();
+  trackSpy.mockClear();
 });
 
 afterEach(() => {
@@ -114,17 +119,27 @@ describe("PantryScreen", () => {
     expect(pantry()).not.toContain("banana");
   });
 
-  it("gates the pantry planner behind Pro", () => {
-    mount();
-    fireEvent.click(screen.getByRole("button", { name: /plan a day from my pantry/i }));
-    expect(screen.getByRole("dialog")).toHaveTextContent(/pantry planner/i);
+  it("plans today from the pantry for everyone, counts it, then opens Today", async () => {
+    generate.mockResolvedValue({ date: "2026-11-24", meals: {}, summary: "", stageId: 2 });
+    mount({ pantryFoodIds: ["sweet-potato", "olive-oil"] });
+    fireEvent.click(screen.getByRole("button", { name: /plan today from my pantry/i }));
+    expect(trackSpy).toHaveBeenCalledWith("pantry_planned", { foods: 2 });
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/today?pantry=1"));
+    expect(generate).toHaveBeenCalled();
+    expect(screen.queryByText("Pro")).toBeNull();
+  });
+
+  it("explains a failed plan instead of navigating", async () => {
+    generate.mockResolvedValue(null);
+    mount({ pantryFoodIds: ["sweet-potato"] });
+    fireEvent.click(screen.getByRole("button", { name: /plan today from my pantry/i }));
+    await waitFor(() => expect(screen.getByText(/couldn.t build a day/i)).toBeInTheDocument());
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("sends Pro users to Today to plan around the pantry", () => {
-    mount({ entitlement: { tier: "pro", since: "2026-11-01", plan: "yearly", expiresAt: "2027-11-01" } });
-    fireEvent.click(screen.getByRole("button", { name: /plan a day from my pantry/i }));
-    expect(push).toHaveBeenCalledWith("/today?pantry=1");
+  it("waits for ticked foods before planning", () => {
+    mount();
+    expect(screen.getByRole("button", { name: /plan today from my pantry/i })).toBeDisabled();
   });
 
   it("lists what today's plan is missing and adds a bought item to the pantry", () => {

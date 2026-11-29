@@ -151,8 +151,6 @@ export const SLOT_WINDOWS: Record<MealSlot, { start: string; end: string }> = {
   dinner: { start: "17:30", end: "19:30" },
 };
 
-/** Pip the chick's expressions (shared by the mascot component and domain nudges). */
-export type PipMood = "happy" | "wave" | "excited" | "thinking" | "sleepy" | "worried" | "cook";
 
 /** Feeding stages mapped to completed months. */
 export type StageId = 1 | 2 | 3 | 4;
@@ -235,7 +233,7 @@ export interface BabyProfile {
   timeBudget?: 10 | 20 | 40;
 }
 
-/** Transient life modes that change what Pip plans (TT-21, TT-24). */
+/** Transient life modes that change what gets planned (TT-21, TT-24). */
 export type AppMode = "sick" | "travel";
 
 export type ExposureStatus = "untried" | "observing" | "cleared" | "reacted";

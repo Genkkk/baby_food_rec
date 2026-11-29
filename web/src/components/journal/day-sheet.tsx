@@ -78,7 +78,7 @@ export function DaySheet({
           className="py-8"
           art={<Dish size={72} />}
           title="Nothing logged"
-          body="Add what was eaten. Even one meal helps Pip learn what works."
+          body="Add what was eaten. Even one meal helps plans fit what works."
           action={
             <Button icon={<PlusIcon size={18} weight="bold" />} onClick={() => onAdd("extra")}>
               Add a meal

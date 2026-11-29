@@ -1,8 +1,8 @@
 /**
  * MealCard: one slot on today's table (spec v5 §5 "Today").
  *
- *  - `hero` (default): the Up next panel. A big Dish, the recipe name, Pip's
- *    one-line why, prep time, the one primary action ("How to make it"),
+ *  - `hero` (default): the Up next panel. A big Dish, the recipe name, the
+ *    rule-based reason, prep time, the one primary action ("How to make it"),
  *    Swap, and the one-tap log row (Loved it / Ate some / Not today).
  *  - `row`: one row of the "rest of the day" List. The whole row is the
  *    target and brings that meal into the hero.
@@ -15,11 +15,11 @@
 
 import {
   ArrowRightIcon,
-  ArrowsClockwiseIcon,
   CaretRightIcon,
   ClockIcon,
   CookingPotIcon,
   NotePencilIcon,
+  ShuffleIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
@@ -147,7 +147,7 @@ function MealHero({
               Nothing planned for {slotLabel(slot).toLowerCase()}
             </h3>
             <p className="t-callout mt-1 text-fg-muted">
-              {emptyReason ?? "Nothing fits your current filters here yet. Loosen a filter or ask Pip for ideas."}
+              {emptyReason ?? "Nothing fits your current food rules here yet. Loosen a filter or browse recipes."}
             </p>
           </div>
         </div>
@@ -206,11 +206,11 @@ function MealHero({
           title="Marked not for today"
           action={
             <Button variant="secondary" onClick={onSwap} loading={swapping}>
-              Swap it
+              Shuffle
             </Button>
           }
         >
-          Pip can find another safe pick for this meal.
+          Shuffle picks another recipe that fits your rules.
         </Callout>
       ) : null}
 
@@ -224,10 +224,11 @@ function MealHero({
             size="lg"
             onClick={onSwap}
             loading={swapping}
-            icon={<ArrowsClockwiseIcon size={18} weight="bold" aria-hidden />}
-            aria-label={"Swap " + slotLabel(slot).toLowerCase()}
+            icon={<ShuffleIcon size={18} weight="bold" aria-hidden />}
+            aria-label={"Shuffle " + slotLabel(slot).toLowerCase() + ": pick another safe recipe"}
+            title="Pick another safe recipe"
           >
-            Swap
+            <span className="max-[379px]:sr-only">Shuffle</span>
           </Button>
         ) : null}
       </div>
@@ -281,7 +282,7 @@ function RowStatus({ state, log, rejected }: { state: SlotState; log: MealLog | 
       </Badge>
     );
   }
-  if (rejected) return <Badge tone="warn">Swap suggested</Badge>;
+  if (rejected) return <Badge tone="warn">Shuffle suggested</Badge>;
   if (state === "next") return <Badge tone="brand">Up next</Badge>;
   if (state === "missed") return <Badge>Not logged</Badge>;
   return null;

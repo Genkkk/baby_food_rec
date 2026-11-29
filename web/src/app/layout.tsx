@@ -3,6 +3,7 @@ import { Geist, Outfit } from "next/font/google";
 import { AppStateProvider } from "@/lib/app-state";
 import { PwaRegister } from "@/components/pwa/pwa-register";
 import { Analytics } from "@vercel/analytics/next";
+import { AppOpenBeacon } from "@/components/analytics/app-open-beacon";
 import { DsProviders } from "@/components/ds/providers";
 import "./globals.css";
 
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <a href="#main" className="skip-link">Skip to content</a>
           {children}
           <PwaRegister />
+          <AppOpenBeacon />
           {/* Vercel Web Analytics: cookieless page views; our track() events
               arrive here too as custom events (no-op off Vercel). */}
           <Analytics />

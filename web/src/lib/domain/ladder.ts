@@ -5,7 +5,7 @@ import type { BabyProfile, Texture } from "./types";
 /**
  * The 9-month texture ladder (TT-22). Lumps are a skill, not a preference:
  * two weeks, three rungs, one at a time. The planner only ever *prefers* the
- * rung's texture at lunch and dinner (agent.ts) — nothing is ever blocked.
+ * rung's textures; nothing is ever blocked.
  */
 
 export interface LadderRung {
@@ -55,7 +55,7 @@ export function nextRung(step?: 1 | 2 | 3): LadderRung | null {
 export const LADDER_MIN_AGE_MONTHS = 9;
 export const LADDER_MAX_AGE_MONTHS = 11;
 
-/** Pip shows the ladder in the 9–11-month window until the parent picks a rung. */
+/** Show the ladder in the 9–11-month window until the parent picks a rung. */
 export function ladderDue(profile: BabyProfile, today: Date = new Date()): boolean {
   const months = ageInMonths(profile.birthDate, today);
   return profile.textureStep === undefined && months >= LADDER_MIN_AGE_MONTHS && months <= LADDER_MAX_AGE_MONTHS;

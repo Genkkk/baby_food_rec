@@ -26,10 +26,10 @@ const today = localIsoDate(new Date());
 const plan: DayPlan = {
   date: today,
   meals: {
-    breakfast: { recipeId: "peanut-oatmeal", reason: "A first taste of peanut.", safetyNotes: [], introducesAllergen: "peanut" },
-    lunch: { recipeId: "cod-pea-leek-puree", reason: "Omega-3s at lunch.", safetyNotes: [], introducesAllergen: null },
-    snack: { recipeId: "blueberry-yogurt-bowl", reason: "Something cool and sweet.", safetyNotes: [], introducesAllergen: null },
-    dinner: { recipeId: "sweet-potato-puree", reason: "Soft and iron-friendly.", safetyNotes: [], introducesAllergen: null },
+    breakfast: { recipeId: "peanut-oatmeal", reason: "First taste of peanut.", safetyNotes: [], introducesAllergen: "peanut" },
+    lunch: { recipeId: "cod-pea-leek-puree", reason: "Suited to 9 months.", safetyNotes: [], introducesAllergen: null },
+    snack: { recipeId: "blueberry-yogurt-bowl", reason: "No cook.", safetyNotes: [], introducesAllergen: null },
+    dinner: { recipeId: "sweet-potato-puree", reason: "Iron-rich.", safetyNotes: [], introducesAllergen: null },
   },
   summary: "A gentle day with one new taste.",
   stageId: 2,
@@ -74,7 +74,7 @@ const probe = () => JSON.parse(screen.getByTestId("probe").textContent ?? "{}") 
 
 beforeEach(() => {
   vi.mocked(track).mockReset();
-  // The plan exists, so nothing should hit the network; fail loudly if it does.
+  // Planning is on the device: nothing should hit the network.
   vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -91,7 +91,7 @@ describe("Today", () => {
     renderToday();
     expect(await screen.findByRole("heading", { name: "Not at the table just yet" })).toBeInTheDocument();
     expect(screen.getByText("Sits with little or no support")).toBeInTheDocument();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalledWith("plan_generated", expect.anything());
   });
 
   it("opens on the answer: greeting, one hero with one primary action, the rest as a list", async () => {
@@ -118,7 +118,8 @@ describe("Today", () => {
       fireEvent.click(within(hero).getByRole("button", { name: "Loved it" }));
       await waitFor(() => expect(probe().logs).toEqual([["breakfast", "loved"]]));
       expect(probe().exposures).toContain("peanut");
-      expect(track).toHaveBeenCalledWith("meal_logged", { slot: "breakfast", amount: "loved", quick: 1 });
+      expect(track).toHaveBeenCalledWith("meal_logged", { slot: "breakfast", amount: "loved" });
+      expect(track).toHaveBeenCalledWith("allergen_introduced", { group: "peanut" });
 
       const undo = await screen.findByRole("button", { name: "Undo" });
       expect(screen.getByText(/Breakfast logged\. First peanut taste/)).toBeInTheDocument();
@@ -148,12 +149,32 @@ describe("Today", () => {
     expect(screen.getAllByText(/Daycare provides lunch on/)).toHaveLength(1);
   });
 
-  it("treats a server 429 as the quota state, not an error", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "quota" }), { status: 429 })));
+  it("sets today's table on the device on first visit and tracks plan_generated", async () => {
     seed({ profile: profile(9) });
     renderToday();
-    expect(await screen.findByRole("heading", { name: "Today's free plan is used up" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See Pro" })).toHaveAttribute("href", "/pricing");
-    expect(screen.queryByText(/couldn't set the table/)).not.toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "How to make it" })).toBeInTheDocument();
+    expect(track).toHaveBeenCalledWith("plan_generated", expect.objectContaining({ kind: "today" }));
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("shuffles the hero meal to another safe recipe and tracks meal_swapped", async () => {
+    seed({ profile: profile(9), plan });
+    renderToday();
+    const hero = await screen.findByRole("region", { name: "Up next" });
+    const before = within(hero).getByRole("heading", { level: 3 }).textContent;
+    fireEvent.click(within(hero).getByRole("button", { name: /^Shuffle .*: pick another safe recipe$/ }));
+    await waitFor(() => expect(track).toHaveBeenCalledWith("meal_swapped", expect.objectContaining({ slot: expect.any(String) })));
+    expect(within(screen.getByRole("region", { name: "Up next" })).getByRole("heading", { level: 3 }).textContent).not.toBe(before);
+  });
+
+  it("is free and assistant-free: no Pro, no Pip, print for everyone (tracked)", async () => {
+    seed({ profile: profile(9), plan });
+    const print = vi.fn();
+    vi.stubGlobal("print", print);
+    renderToday();
+    await screen.findByRole("region", { name: "Up next" });
+    expect(document.body.textContent).not.toMatch(/\bPro\b|\bPip\b|upgrade|free trial|See Pro/i);
+    fireEvent.click(screen.getByRole("button", { name: "Print" }));
+    expect(track).toHaveBeenCalledWith("print", { screen: "today" });
   });
 });

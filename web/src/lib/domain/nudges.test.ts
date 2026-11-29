@@ -33,8 +33,6 @@ const base = {
   exposures: [] as AllergenExposure[],
   history: [],
   pantryFoodIds: [],
-  isPro: false,
-  usageLeftToday: 1,
   now: NOW,
 };
 
@@ -53,8 +51,8 @@ const log = (over: Partial<MealLog>): MealLog => ({
 describe("buildNudges", () => {
   it("is quiet when nothing needs attention", () => {
     const logs = (["breakfast", "lunch", "snack", "dinner"] as const).map((s) => log({ mealSlot: s }));
-    // After dinner window everything is logged; no allergens, no pantry, pro.
-    const nudges = buildNudges({ ...base, logs, isPro: true, now: new Date("2026-11-20T20:00:00") });
+    // After dinner window everything is logged; no allergens, no pantry.
+    const nudges = buildNudges({ ...base, logs, now: new Date("2026-11-20T20:00:00") });
     // Streak celebration may fire at 3+ days, but with one day of logs it won't.
     expect(nudges.filter((n) => n.priority !== 6)).toHaveLength(0);
   });
@@ -83,11 +81,19 @@ describe("buildNudges", () => {
     expect(topNudge(nudges)?.priority).toBeLessThan(3);
   });
 
-  it("shows the quota nudge only for free users after the plan exists", () => {
-    const free = buildNudges({ ...base, usageLeftToday: 0, now: new Date("2026-11-20T20:30:00") });
-    expect(free.some((n) => n.id === "quota")).toBe(true);
-    const pro = buildNudges({ ...base, isPro: true, usageLeftToday: 0, now: new Date("2026-11-20T20:30:00") });
-    expect(pro.some((n) => n.id === "quota")).toBe(false);
+  it("never shows a quota or paid-tier tip, and never speaks as a persona", () => {
+    const nudges = buildNudges({ ...base, now: new Date("2026-11-20T20:30:00") });
+    expect(nudges.some((n) => n.id === "quota")).toBe(false);
+    for (const n of nudges) {
+      expect(n.title + n.body).not.toMatch(/\bPip\b|\bPro\b|\btell me\b|\bI'll\b|trial|upgrade/i);
+    }
+  });
+
+  it("uses structured log / swap actions instead of chat intents", () => {
+    const meal = buildNudges({ ...base, now: new Date("2026-11-20T12:00:00") }).find((n) => n.id.startsWith("mealtime-"))!;
+    expect(meal.actions[1]).toEqual({ label: "Log: loved it", kind: "log", slot: meal.id.replace("mealtime-", ""), amount: "loved" });
+    const gap = buildNudges({ ...base, pantryFoodIds: ["cod", "peas"], now: new Date("2026-11-20T12:00:00") }).find((n) => n.id.startsWith("pantry-gap"))!;
+    expect(gap.actions.find((a) => a.kind === "swap")?.slot).toBe(gap.id.replace("pantry-gap-", ""));
   });
 
   it("flags a pantry gap for the next meal when items are missing", () => {
@@ -98,7 +104,7 @@ describe("buildNudges", () => {
   });
 
   it("sorts by priority ascending", () => {
-    const nudges = buildNudges({ ...base, usageLeftToday: 0, now: new Date("2026-11-20T12:00:00") });
+    const nudges = buildNudges({ ...base, now: new Date("2026-11-20T12:00:00") });
     const priorities = nudges.map((n) => n.priority);
     expect([...priorities].sort((a, b) => a - b)).toEqual(priorities);
   });

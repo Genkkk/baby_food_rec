@@ -29,7 +29,7 @@ export function GraduationCard({
   onLater: () => void;
 }) {
   const [shared, setShared] = useState(false);
-  const text = `${babyName}'s first year of tables with TinyTable: ${mealsLogged.toLocaleString("en-US")} meals, ${allergensCleared} allergens cleared, ${stickers} stickers. You did that. Pip just set the table.`;
+  const text = `${babyName}'s first year of tables with TinyTable: ${mealsLogged.toLocaleString("en-US")} meals, ${allergensCleared} allergens cleared, ${stickers} stickers. You did that.`;
 
   const tell = async () => {
     await shareText(`${babyName}'s first year of tables`, text);
@@ -45,7 +45,7 @@ export function GraduationCard({
         <>
           <p>
             Eighteen months of TinyTable, {allergensCleared} allergens cleared and every sticker earned along the way. You did
-            that. Pip just set the table.
+            that.
           </p>
           <dl className="mt-3 grid grid-cols-3 gap-2">
             <Fact label="Meals logged" value={mealsLogged.toLocaleString("en-US")} />

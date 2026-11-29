@@ -46,7 +46,7 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
   const [note, setNote] = useState("");
   const [phase, setPhase] = useState<"form" | "saved">("form");
   const [savedFirstTaste, setSavedFirstTaste] = useState<AllergenGroup | null>(null);
-  const { markReacted } = useAllergenActions();
+  const { markReacted, startObserving } = useAllergenActions();
   const [markedGroup, setMarkedGroup] = useState<AllergenGroup | null>(null);
 
   // A re-open (closed -> open) resets to the new preset and the saved note.
@@ -95,7 +95,7 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
   })();
 
   const save = () => {
-    track("meal_logged", { reaction, amount });
+    track("meal_logged", { slot, amount, reaction });
     app.logMeal({
       date,
       mealSlot: slot,
@@ -107,7 +107,7 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
       note: note.trim() ? note.trim() : undefined,
     });
     if (firstTaste && !alreadyLogged) {
-      app.introduceAllergen(firstTaste, date);
+      startObserving(firstTaste, date);
       setSavedFirstTaste(firstTaste);
     }
     setPhase("saved");
@@ -165,7 +165,6 @@ export function LogSheet({ open, onClose, slot, date, recipeId = null, presetAmo
                 <Button
                   variant="danger"
                   onClick={() => {
-                    track("reaction_marked", { group: candidateGroup });
                     markReacted(candidateGroup, reactionNote.trim() || undefined);
                     setMarkedGroup(candidateGroup);
                   }}

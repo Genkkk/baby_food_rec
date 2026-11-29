@@ -114,7 +114,7 @@ describe("HealthMoments: one card at a time", () => {
     expect(track).toHaveBeenCalledWith("texture_step_set", { step: 1, kept: true });
   });
 
-  it("turns a life mode on with one chip and off again, telling Pip each time", async () => {
+  it("turns a life mode on with one tap and off again, tracking each change", async () => {
     const today = localIsoDate(new Date());
     seed({ profile: profile(addMonthsClamped(today, -7)) });
     render(

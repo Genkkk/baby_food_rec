@@ -1,14 +1,20 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import Landing from "@/app/page";
 import { AppStateProvider } from "@/lib/app-state";
 
 /**
  * Landing (TT-18): the hero promise and product preview, the "can my baby
- * eat" lookup answered by the safety engine, safety rules with sources,
- * honest pricing, food-guide links, and the FAQ on the page AND as FAQPage
+ * eat" lookup answered by the safety rules, safety rules with sources,
+ * "it's free" (no prices, no AI talk), food-guide links, and the FAQ on the page AND as FAQPage
  * JSON-LD for search engines.
  */
+
+const track = vi.fn();
+vi.mock("@/lib/track", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/track")>()),
+  track: (...args: unknown[]) => track(...args),
+}));
 
 function mount() {
   return render(
@@ -43,6 +49,8 @@ describe("landing (TT-18)", () => {
     mount();
     for (const question of [
       "When can my baby start solids?",
+      "How are recipes picked?",
+      "Is it free?",
       "Is TinyTable medical advice?",
       "Where is my baby's data stored?",
     ]) {
@@ -52,13 +60,18 @@ describe("landing (TT-18)", () => {
     const ld = jsonLd();
     expect(ld["@type"]).toBe("FAQPage");
     const entities = ld.mainEntity as { name: string; acceptedAnswer: { text: string } }[];
-    expect(entities).toHaveLength(3);
+    expect(entities).toHaveLength(5);
     expect(entities[0].name).toBe("When can my baby start solids?");
     expect(entities[0].acceptedAnswer.text).toContain("around 6 months");
-    expect(entities[2].name).toBe("Where is my baby's data stored?");
+    const free = entities.find((e) => e.name === "Is it free?");
+    expect(free?.acceptedAnswer.text).toMatch(/no account and no ads/);
+    const picked = entities.find((e) => e.name === "How are recipes picked?");
+    expect(picked?.acceptedAnswer.text).toMatch(/safety rules/i);
+    expect(picked?.acceptedAnswer.text).toMatch(/random/i);
+    expect(entities.map((e) => e.name)).toContain("Where is my baby's data stored?");
   });
 
-  it("answers the lookup with the engine's verbatim safety copy and sources", () => {
+  it("answers the lookup with the rules' verbatim safety copy and sources", () => {
     mount();
     const lookup = screen.getByRole("region", { name: /can my baby eat/i });
     // Opens on an answer: honey at 9 months is a hard redline.
@@ -80,13 +93,14 @@ describe("landing (TT-18)", () => {
     // Typing suggests foods; tapping one answers for it and links its guide.
     fireEvent.change(within(lookup).getByLabelText("Can my baby eat"), { target: { value: "strawb" } });
     fireEvent.click(within(lookup).getByRole("button", { name: /ask about strawberr/i }));
+    expect(track).toHaveBeenCalledWith("food_lookup", expect.objectContaining({ verdict: "yes" }));
     expect(within(lookup).getByRole("heading", { level: 3, name: /strawberr/i })).toBeInTheDocument();
     expect(within(lookup).getByRole("link", { name: /full strawberr.* guide/i })).toHaveAttribute("href", "/foods/strawberry");
   });
 
   it("lists the safety rules with linked sources", () => {
     mount();
-    const safety = screen.getByRole("region", { name: /rules run first/i });
+    const safety = screen.getByRole("region", { name: /safety rules decide/i });
     expect(within(safety).getByText("No honey before 12 months")).toBeInTheDocument();
     expect(within(safety).getByText("High-mercury fish blocked")).toBeInTheDocument();
     for (const src of ["AAP", "NHS", "FDA", "LEAP"]) {
@@ -94,16 +108,16 @@ describe("landing (TT-18)", () => {
     }
   });
 
-  it("states pricing honestly: both prices, the trial, safety never paywalled, no account", () => {
+  it("says plainly it is free, with no prices, trials or AI talk", () => {
     mount();
-    const pricing = screen.getByRole("region", { name: /free to start/i });
-    expect(within(pricing).getByText(/\$12\.99/)).toBeInTheDocument();
-    expect(within(pricing).getByText(/\$79\.99\/yr/)).toBeInTheDocument();
-    expect(within(pricing).getByText(/7-day free trial on every plan/i)).toBeInTheDocument();
-    expect(within(pricing).getByText(/safety is never paywalled/i)).toBeInTheDocument();
-    expect(within(pricing).getByText(/safety screening on every recipe/i)).toBeInTheDocument();
-    expect(within(pricing).getByText(/no account\. your baby's data stays on your phone/i)).toBeInTheDocument();
-    expect(within(pricing).getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
+    const free = screen.getByRole("region", { name: /free\. no account\. no ads\./i });
+    expect(within(free).getByRole("link", { name: /get started/i })).toHaveAttribute("href", "/onboarding");
+    expect(within(free).getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
+    const text = document.body.textContent ?? "";
+    expect(text).toMatch(/shuffled fresh each day/i);
+    expect(text).not.toMatch(/\$\d/);
+    expect(text).not.toMatch(/\b(trial|Pro|Pip|AI|agent|engine)\b/);
+    expect(screen.queryByRole("link", { name: /pricing/i })).not.toBeInTheDocument();
   });
 
   it("links the top food guides into the programmatic pages", () => {

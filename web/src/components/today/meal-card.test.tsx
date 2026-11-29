@@ -46,11 +46,11 @@ describe("MealCard hero", () => {
     expect(within(notes).getByText(SAFETY_NOTE)).toBeVisible();
   });
 
-  it("has one primary 'How to make it' into cook mode, and Swap", () => {
+  it("has one primary 'How to make it' into cook mode, and a Shuffle for another safe recipe", () => {
     const onSwap = vi.fn();
     render(<MealCard slot="dinner" date="2026-11-24" pick={PICK} recipe={RECIPE} state="upcoming" units="us" onLog={vi.fn()} onSwap={onSwap} />);
     expect(screen.getByRole("link", { name: "How to make it" })).toHaveAttribute("href", "/cook/peanut-oatmeal?slot=dinner&date=2026-11-24");
-    fireEvent.click(screen.getByRole("button", { name: "Swap dinner" }));
+    fireEvent.click(screen.getByRole("button", { name: "Shuffle dinner: pick another safe recipe" }));
     expect(onSwap).toHaveBeenCalledTimes(1);
   });
 
@@ -91,11 +91,11 @@ describe("MealCard hero", () => {
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
-  it("offers a swap when the parent marked the meal not for today", () => {
+  it("offers a shuffle when the parent marked the meal not for today", () => {
     const onSwap = vi.fn();
     render(<MealCard slot="lunch" date="2026-11-24" pick={PICK} recipe={RECIPE} state="next" units="us" onLog={vi.fn()} onSwap={onSwap} rejected />);
     expect(screen.getByText("Marked not for today")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Swap it" }));
+    fireEvent.click(screen.getByRole("button", { name: "Shuffle" }));
     expect(onSwap).toHaveBeenCalledTimes(1);
   });
 

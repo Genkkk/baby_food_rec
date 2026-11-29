@@ -4,17 +4,36 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/track", () => ({ track: vi.fn(), setTrackDeviceId: vi.fn() }));
 
+// The screen is tested against a scripted planner (the rules engine itself is
+// covered by the domain tests): every date gets planFor(date), a swap returns
+// whatever `nextSwap` holds, each call takes a beat so "Planning…" is visible.
+const planner = vi.hoisted(() => ({
+  generate: vi.fn(),
+  swap: vi.fn(),
+  error: null as string | null,
+}));
+vi.mock("./week-planner", () => ({
+  useWeekPlanner: () => ({
+    generate: planner.generate,
+    swap: planner.swap,
+    busy: false,
+    error: planner.error,
+    clearErrors: vi.fn(),
+  }),
+}));
+
 import { AppStateProvider } from "@/lib/app-state";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { batchQueue, freezerList, reheatHints } from "@/lib/domain/week";
 import type { DayPlan, PlanPick } from "@/lib/domain/types";
+import { track } from "@/lib/track";
 import { BatchSession } from "./batch-session";
 import { loadFreezer, loadWeekPlans, loadWeekShopping, saveFreezer } from "./week-store";
 import { WeekScreen } from "./week-screen";
 
 const KEY = "tinytable.state.v2";
 const today = localIsoDate(new Date());
-const NOW = new Date("2026-11-29T19:30:00"); // Sunday evening — the plan-the-week moment
+const NOW = new Date("2026-11-29T19:30:00"); // Sunday evening: the plan-the-week moment
 const WEEK = ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"];
 
 const pick = (recipeId: string): PlanPick => ({ recipeId, reason: "", safetyNotes: [], introducesAllergen: null });
@@ -29,6 +48,8 @@ const planFor = (date: string): DayPlan => ({
   summary: "",
   stageId: 2,
 });
+
+const beat = () => new Promise((r) => setTimeout(r, 25));
 
 function seed(over: Record<string, unknown> = {}) {
   window.localStorage.setItem(
@@ -45,30 +66,10 @@ function seed(over: Record<string, unknown> = {}) {
       exposures: [],
       savedRecipeIds: [],
       pantryFoodIds: [],
-      usage: null,
-      trialStartedAt: null,
       rejected: null,
       ...over,
     }),
   );
-}
-
-function proEntitlement() {
-  return { tier: "pro", since: today, plan: "yearly", expiresAt: "2099-01-01" };
-}
-
-/** /api/plan answers with a plan for whatever date was asked; everything else is ok. */
-type PlanBody = { date?: string; slotFocus?: string | null };
-function stubPlanApi(answer: (body: PlanBody) => DayPlan = (body) => planFor(body.date ?? today)) {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (!String(input).includes("/api/plan")) return new Response(JSON.stringify({ ok: true }), { status: 200 });
-    const body = JSON.parse(String(init?.body ?? "{}")) as PlanBody;
-    await new Promise((r) => setTimeout(r, 25)); // a beat of network, so "Planning…" is observable
-    const plan = answer(body);
-    return new Response(JSON.stringify({ plan }), { status: 200, headers: { "Content-Type": "application/json" } });
-  });
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
 }
 
 function dayTabs() {
@@ -89,6 +90,16 @@ beforeEach(() => {
     "matchMedia",
     vi.fn().mockImplementation((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
   );
+  planner.error = null;
+  planner.generate.mockReset().mockImplementation(async (date: string) => {
+    await beat();
+    return planFor(date);
+  });
+  planner.swap.mockReset().mockImplementation(async () => {
+    await beat();
+    return pick("broccoli-beef-puree");
+  });
+  vi.mocked(track).mockClear();
 });
 
 describe("WeekScreen", () => {
@@ -98,37 +109,63 @@ describe("WeekScreen", () => {
     window.localStorage.clear();
   });
 
-  it("Pro: plans all seven days lazily, one date at a time", async () => {
-    seed({ entitlement: proEntitlement() });
-    const fetchMock = stubPlanApi();
+  it("plans all seven days lazily, one date at a time, for everyone", async () => {
+    seed();
     renderWeek();
     expect(await screen.findByRole("heading", { level: 1, name: "This week" })).toBeInTheDocument();
-    // one date at a time: the status line names the day being planned
     await waitFor(() => expect(screen.getByText(/Planning (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)…/)).toBeInTheDocument(), { timeout: 3000 });
     await waitFor(() => expect(screen.getByText(/7 days set, 28 meals/)).toBeInTheDocument(), { timeout: 5000 });
-    // the 7-day picker, Monday first, nothing locked
+    // one call per date, in week order, never two at once
+    expect(planner.generate.mock.calls.map((c) => c[0])).toEqual(WEEK);
+    // later days see the earlier ones as served, so the week varies
+    expect(planner.generate.mock.calls[3][1]).toHaveLength(12);
+    expect(Object.keys(loadWeekPlans(WEEK[0]))).toEqual(WEEK);
+    expect(track).toHaveBeenCalledWith("plan_generated", { kind: "week", meals: 4 });
+    expect(track).toHaveBeenCalledWith("week_planned", { days: 7 });
+    // the 7-day picker, Monday first; Sunday evening selects Monday
     expect(dayTabs().map((t) => t.getAttribute("data-date"))).toEqual(WEEK);
-    expect(dayTabs().filter((t) => t.hasAttribute("data-locked"))).toHaveLength(0);
-    expect(fetchMock.mock.calls.filter((c) => String(c[0]).includes("/api/plan"))).toHaveLength(7);
-    // Sunday evening: Monday is selected and its meals are listed with swaps
     expect(dayTabs()[0]).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("list", { name: "Monday meals" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Swap lunch on Monday" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Re-plan week" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
-    // the consolidated shopping list with checkboxes, weekday tags
-    expect(screen.getByRole("button", { name: /Copy list/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start batch session" })).toBeInTheDocument();
+    // nothing is locked or sold
+    expect(screen.queryByText(/\bPro\b|Unlock|upgrade|Pip/)).toBeNull();
+  });
+
+  it("checks shopping items off for the week and copies the list", async () => {
+    seed();
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderWeek();
+    await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
     const potato = screen.getByRole("checkbox", { name: /sweet potato/i });
     expect(potato).not.toBeChecked();
     fireEvent.click(potato);
     expect(screen.getByRole("checkbox", { name: /sweet potato/i })).toBeChecked();
     expect(loadWeekShopping(WEEK[0])).toHaveLength(1);
     expect(screen.getAllByText("Every day").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /Copy list/ }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Milo's shopping for the week of")));
+    expect(track).toHaveBeenCalledWith("shopping_copied", expect.objectContaining({ from: "week" }));
+    delete (navigator as unknown as Record<string, unknown>).clipboard;
+  });
+
+  it("staples toggle in and out of the pantry like chips", async () => {
+    seed();
+    renderWeek();
+    await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
+    const chip = screen.getAllByRole("button", { name: / in pantry$/ })[0];
+    expect(chip).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(chip);
+    await waitFor(() => expect(screen.getByRole("button", { name: chip.getAttribute("aria-label")! })).toHaveAttribute("aria-pressed", "true"));
+    fireEvent.click(screen.getByRole("button", { name: chip.getAttribute("aria-label")! }));
+    await waitFor(() => expect(screen.getByRole("button", { name: chip.getAttribute("aria-label")! })).toHaveAttribute("aria-pressed", "false"));
   });
 
   it("switches the day from the picker, with arrow keys too", async () => {
-    seed({ entitlement: proEntitlement() });
-    stubPlanApi();
+    seed();
     renderWeek();
     await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
     fireEvent.click(dayTabs()[2]);
@@ -140,55 +177,47 @@ describe("WeekScreen", () => {
   });
 
   it("swaps one meal on one day and keeps the rest of the week", async () => {
-    seed({ entitlement: proEntitlement() });
-    const fetchMock = stubPlanApi((body) =>
-      body.slotFocus === "lunch" ? { ...planFor(body.date ?? today), meals: { lunch: pick("broccoli-beef-puree") } } : planFor(body.date ?? today),
-    );
+    seed();
     renderWeek();
     await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
     fireEvent.click(screen.getByRole("button", { name: "Swap lunch on Monday" }));
     await waitFor(() => expect(loadWeekPlans(WEEK[0])[WEEK[0]].meals.lunch?.recipeId).toBe("broccoli-beef-puree"));
+    expect(planner.swap).toHaveBeenCalledWith(WEEK[0], "lunch", "cod-pea-leek-puree");
     expect(loadWeekPlans(WEEK[0])[WEEK[1]].meals.lunch?.recipeId).toBe("cod-pea-leek-puree");
-    const swapCall = fetchMock.mock.calls.find((c) => String(c[1]?.body ?? "").includes('"slotFocus":"lunch"'));
-    expect(JSON.parse(String(swapCall?.[1]?.body)).excludeRecipeIds).toEqual(["cod-pea-leek-puree"]);
+    expect(track).toHaveBeenCalledWith("meal_swapped", { slot: "lunch", from: "week" });
   });
 
-  it("Free: Monday preview, six locked days and the paywall", async () => {
-    seed(); // free entitlement
-    stubPlanApi();
-    renderWeek();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Swap lunch on Monday" })).toBeInTheDocument());
-    // the rest of the week is a ghosted Pro preview with one unlock card
-    expect(screen.getByRole("heading", { name: "The rest of the week" })).toBeInTheDocument();
-    expect(screen.getByText(/Monday is your free preview/)).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Unlock with Pro" })).toHaveLength(1);
-    // the shopping list shows Monday's items, without weekday tags (only one day is planned)
-    const row = screen.getByRole("checkbox", { name: /sweet potato/i }).closest("li");
-    expect(row?.textContent).not.toMatch(/Mon|Every day/);
-    expect(dayTabs().filter((t) => t.hasAttribute("data-locked"))).toHaveLength(6);
-    expect(dayTabs()[1]).toHaveAccessibleName(/, Pro$/);
-    expect(screen.queryByRole("button", { name: "Re-plan week" })).toBeNull();
-    // a locked day shows its slots behind a lock, never a plan
-    fireEvent.click(dayTabs()[3]);
-    expect(await screen.findByRole("list", { name: "Thursday meals, available with Pro" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Swap .* on Thursday/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Unlock with Pro" }));
-    expect(await screen.findByRole("dialog", { name: "TinyTable Pro" })).toBeInTheDocument();
-  });
-
-  it("Free, quota used: a composed state with one action, no empty list", async () => {
+  it("keeps the original and says so when there is no safe swap", async () => {
     seed();
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "quota" }), { status: 402 })));
+    planner.swap.mockImplementation(async () => null);
     renderWeek();
-    expect(await screen.findByText("That’s today’s free plan")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "See Pro" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Unlock with Pro" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Shopping list" })).toBeNull();
+    await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
+    fireEvent.click(screen.getByRole("button", { name: "Swap lunch on Monday" }));
+    expect(await screen.findByText(/No safe swap for lunch on Monday/)).toBeInTheDocument();
+    expect(loadWeekPlans(WEEK[0])[WEEK[0]].meals.lunch?.recipeId).toBe("cod-pea-leek-puree");
+  });
+
+  it("re-plans the whole week", async () => {
+    seed();
+    renderWeek();
+    await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
+    planner.generate.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Re-plan week" }));
+    await waitFor(() => expect(screen.getByText(/7 days set/)).toBeInTheDocument(), { timeout: 5000 });
+    await waitFor(() => expect(planner.generate).toHaveBeenCalledTimes(7));
+  });
+
+  it("shows a composed error state with one action when a day can't plan", async () => {
+    seed();
+    planner.error = "That day couldn't be planned.";
+    renderWeek();
+    expect(await screen.findByText("Monday didn’t plan yet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(planner.generate).not.toHaveBeenCalled();
   });
 
   it("turns travel mode on and off from the week", async () => {
-    seed({ entitlement: proEntitlement() });
-    stubPlanApi();
+    seed();
     renderWeek();
     const toggle = await screen.findByRole("switch", { name: "Travel mode" });
     expect(toggle).toHaveAttribute("aria-checked", "false");

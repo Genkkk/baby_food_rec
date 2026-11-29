@@ -26,7 +26,7 @@ export function TextureLadderCard({ onPick }: { onPick: (step: 1 | 2 | 3, keptPu
       body={
         <p>
           Around now babies often refuse smooth food. That&apos;s the texture wall, and it&apos;s a phase, not a setback. For two
-          weeks Pip goes one rung at a time at lunch and dinner; breakfast stays as it is.
+          weeks the plan goes one rung at a time at lunch and dinner; breakfast stays as it is.
         </p>
       }
       actions={
@@ -66,7 +66,7 @@ export function TextureLadderCard({ onPick }: { onPick: (step: 1 | 2 | 3, keptPu
             if (v) onPick(Number(v) as 1 | 2 | 3, false);
           }}
         />
-        <p className="t-footnote mt-1.5 text-fg-subtle">Pip prefers this texture at lunch and dinner.</p>
+        <p className="t-footnote mt-1.5 text-fg-subtle">Plans prefer this texture at lunch and dinner.</p>
       </div>
 
       <Callout tone="warn" title="Gagging vs. choking" className="mt-4">

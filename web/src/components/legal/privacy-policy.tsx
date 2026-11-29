@@ -6,7 +6,7 @@ export const PRIVACY_SECTIONS: { id: string; title: string }[] = [
   { id: "on-your-phone", title: "What stays on your phone" },
   { id: "what-we-receive", title: "What our server receives, and why" },
   { id: "children", title: "Children's privacy" },
-  { id: "analytics", title: "Analytics" },
+  { id: "analytics", title: "Anonymous usage statistics" },
   { id: "cookies", title: "Cookies and storage" },
   { id: "sharing", title: "Sharing with the people who feed your baby" },
   { id: "security", title: "Security" },
@@ -32,7 +32,7 @@ function H({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?: string }) {
+export function PrivacyPolicy({ updatedAt = "November 29, 2026" }: { updatedAt?: string }) {
   return (
     <article className="t-body max-w-[68ch] text-fg-muted [&_code]:rounded-md [&_code]:bg-sunken [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[14px] [&_code]:text-fg [&_p]:mt-3 [&_strong]:font-semibold [&_strong]:text-fg">
       <p className="t-footnote text-fg-subtle">Last updated {updatedAt}</p>
@@ -40,10 +40,12 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
       <div className="mt-5 rounded-panel bg-brand-soft p-5 md:p-6 [&_p]:mt-0">
         <p className="t-headline text-brand-fg">The short version</p>
         <p className="t-body mt-2 text-fg">
-          There is no account. Everything about your baby (profile, plans, meal logs, allergen history, pantry,
-          stickers) lives in your phone&apos;s browser storage and nowhere else. Our server only sees what a
-          planning or chat request needs, for a moment, to do its job. We do not advertise, we do not sell data, and
-          the only analytics we run is cookieless. You can delete everything with one tap.
+          TinyTable is free and there is no account. Everything about your baby (profile, plans, meal logs, allergen
+          history, pantry, stickers) lives in your phone&apos;s browser storage and nowhere else. Meal plans are made on
+          your phone by pediatric safety rules; no AI and no outside service sees your baby&apos;s details. We count
+          anonymous app usage (a random device id and events like &ldquo;meal logged&rdquo;) to learn which features
+          help, never anything about your baby. We do not advertise and we do not sell data. You can delete everything
+          with one tap.
         </p>
       </div>
 
@@ -51,8 +53,9 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
       <p>
         TinyTable stores a single document in your browser&apos;s <code>localStorage</code> (keys starting with{" "}
         <code>tinytable.</code>): your baby&apos;s optional first name and birthday, feeding approach, diet style,
-        allergen avoid list, the meals Pip learned they love or refuse, daily plans, meal logs and reactions, the
-        allergen map, your pantry list, streak stickers, reminder and daycare settings, and your Pro status. Siblings
+        allergen avoid list, the foods they love or refuse, daily plans, meal logs and reactions, the allergen map,
+        your pantry list, streak stickers, and reminder and daycare settings. Daily plans are generated right here on
+        the device. Siblings
         are kept as separate documents. Backups you export are encrypted with a passphrase you choose (AES-GCM);
         we never see it.
       </p>
@@ -63,35 +66,22 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
       </p>
 
       <H id="what-we-receive">2. What our server receives, and why</H>
+      <p>Only two things ever reach our server, and neither carries your baby&apos;s details:</p>
       <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand">
         <li>
-          <strong>Planning</strong> (<code>/api/plan</code>): your baby&apos;s profile, the last planned/served meals,
-          allergen exposures and pantry, so the safety engine can screen every recipe for your baby&apos;s exact age
-          and allergies. Nothing is stored beyond a per-day counter.
+          <strong>Share links</strong> (<code>/api/share</code>), only when you create one: a snapshot of one or two days
+          of meals, your baby&apos;s first name if you set one, and nothing else: no birthday, no allergies, no logs. It
+          is stored for 7 days and anyone with the link can read it. Allergen details are deliberately never included.
         </li>
         <li>
-          <strong>Talking to Pip</strong> (<code>/api/agent</code>): the sentence you type plus the same context. When a
-          language-model key is configured, that text is sent to our model provider (DeepSeek) to{" "}
-          <em>understand the request</em>; the model never chooses meals and never alters safety notes. Without a key a
-          keyword parser runs on our server and nothing is forwarded.
-        </li>
-        <li>
-          <strong>Share links</strong> (<code>/api/share</code>): a snapshot of one or two days of meals, your baby&apos;s
-          first name if you set one, and nothing else: no birthday, no allergies, no logs. It is stored for 7 days and
-          anyone with the link can read it. Allergen details are deliberately never included.
-        </li>
-        <li>
-          <strong>Payments</strong>: handled by Stripe. We never see card numbers. We store a random device id with your
-          plan and expiry so Pro unlocks across sessions on that device.
-        </li>
-        <li>
-          <strong>Counters</strong> (<code>/api/events</code>): an event name (like <code>meal_logged</code>) and a
-          random device id, never a name, birthday, food or log.
+          <strong>Anonymous usage events</strong> (<code>/api/events</code>): an event name (like{" "}
+          <code>meal_logged</code>), a few short labels (like the meal slot or the baby&apos;s age in months at setup),
+          a timestamp and a random device id. Never a name, birthday, food, note or log. See section 4.
         </li>
       </ul>
       <p>
-        These small server records (counters, share snapshots, quota, entitlements) live in a Redis store in Vercel&apos;s
-      US region and expire on their own (shares after 7 days).
+        There are no payments, no AI or language-model providers, and no ad networks. These small server records
+        (usage events and share snapshots) live in a Redis store in Vercel&apos;s US region; shares expire after 7 days.
       </p>
 
       <H id="children">3. Children&apos;s privacy</H>
@@ -103,13 +93,27 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
         <SourceBadge source="AAP" /> <SourceBadge source="CDC" />
       </p>
 
-      <H id="analytics">4. Analytics</H>
+      <H id="analytics">4. Anonymous usage statistics</H>
       <p>
-        We use <strong>Vercel Web Analytics</strong>, which is cookieless: it records page views and the custom events
-        listed above using a salted hash that rotates daily, so visits cannot be stitched into a profile over time. We
-        also keep our own first-party event counts (event name + random device id) to understand activation and
-        retention. Neither can identify you or your child. Clearing site data gives you a new random id.
+        TinyTable is free, and we want to know whether it is actually useful. So we count how the app is used, not who
+        uses it:
       </p>
+      <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand">
+        <li>
+          <strong>A random device id</strong>, created on your phone the first time you open TinyTable. It is not tied to
+          a name, email, phone number or advertising id. Clearing site data gives you a new one.
+        </li>
+        <li>
+          <strong>Events</strong> such as app opened, setup finished, plan made, meal logged, recipe viewed or cook mode
+          used, with short labels (like the meal slot) and a time. We use them to see how many people use TinyTable,
+          whether they come back, and which features matter.
+        </li>
+        <li>
+          <strong>Vercel Web Analytics</strong>, which is cookieless: it records page views using a salted hash that
+          rotates daily, so visits cannot be stitched into a profile over time.
+        </li>
+      </ul>
+      <p>None of this includes your baby&apos;s name, birthday, foods, allergies, notes or logs, and none of it is sold or shared.</p>
 
       <H id="cookies">5. Cookies and storage</H>
       <p>
@@ -128,7 +132,7 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
       <H id="security">7. Security</H>
       <p>
         All traffic is HTTPS. There is no password to steal because there is no account. Backups are end-to-end
-        encrypted with your passphrase. Model-provider requests are sent directly from our server over TLS.
+        encrypted with your passphrase.
       </p>
 
       <H id="your-rights">8. Your choices and rights</H>
@@ -139,9 +143,8 @@ export function PrivacyPolicy({ updatedAt = "November 28, 2026" }: { updatedAt?:
           <strong>Delete server records:</strong> email{" "}
           <a href="mailto:privacy@tinytable.app" className="font-semibold text-brand underline underline-offset-2">privacy@tinytable.app</a>{" "}
           with the device id shown at the bottom of Me (Settings → Privacy) or a share link you created; we delete
-          counters, snapshots and entitlements within 30 days.
+          usage events and share snapshots within 30 days.
         </li>
-        <li><strong>Opt out of the model:</strong> use the app without talking to Pip in natural language. Every feature also works through buttons.</li>
         <li>
           Depending on where you live (for example the EU/EEA under GDPR or California under the CCPA/CPRA), you may
           have additional rights to object to or restrict processing; the email above covers all of them.

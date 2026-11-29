@@ -8,10 +8,9 @@
 
 import { HandWavingIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import { Button, IconButton, Panel } from "@/components/ds";
+import { Button, ButtonLink, IconButton, Panel } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { localIsoDate } from "@/lib/domain/tracking";
-import { askPip } from "@/lib/pip-bus";
 import { track } from "@/lib/track";
 
 const DISMISS_KEY = "tinytable.welcomeback.v1";
@@ -73,23 +72,11 @@ export function WelcomeBackCard({ lastStreak }: WelcomeBackCardProps) {
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button
-          variant="tonal"
-          onClick={() => {
-            askPip("Plan only dinner");
-            dismiss();
-          }}
-        >
-          Just dinner tonight?
-        </Button>
-        <Button
-          variant="plain"
-          onClick={() => {
-            askPip("Set the table");
-            dismiss();
-          }}
-        >
-          Plan today
+        <ButtonLink href="/today#meal-dinner" variant="tonal" onClick={dismiss}>
+          Start with dinner
+        </ButtonLink>
+        <Button variant="secondary" onClick={dismiss}>
+          Got it
         </Button>
       </div>
     </Panel>

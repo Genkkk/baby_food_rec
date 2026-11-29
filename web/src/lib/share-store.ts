@@ -223,7 +223,7 @@ function sanitizeDay(raw: unknown): DayPlan | null {
   const rawMeals = d.meals && typeof d.meals === "object" ? (d.meals as Record<string, unknown>) : {};
   for (const slot of SLOT_ORDER) {
     if (!(slot in rawMeals)) continue;
-    // An explicit null is kept: the page shows "nothing planned" with Pip's reason.
+    // An explicit null is kept: the page shows "nothing planned" with the planner's reason.
     if (rawMeals[slot] === null) {
       meals[slot] = null;
       continue;

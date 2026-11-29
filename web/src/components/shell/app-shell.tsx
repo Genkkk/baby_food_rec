@@ -4,7 +4,6 @@ import {
   BowlFoodIcon,
   CalendarDotsIcon,
   ChartLineUpIcon,
-  SparkleIcon,
   SunIcon,
   UserCircleIcon,
   type Icon,
@@ -16,13 +15,12 @@ import type { ReactNode } from "react";
 import { cn } from "@/components/ds/cn";
 import { useApp } from "@/lib/app-state";
 import { formatAge } from "@/lib/format";
-import { openPip } from "@/lib/pip-bus";
 import { Logo } from "./logo";
 
 /**
  * v5 app shell.
- *  phone:   translucent top bar (baby + Ask Pip) · page · bottom tab bar
- *  md+:     left sidebar (brand, nav, Ask Pip, baby) · page column
+ *  phone:   translucent top bar (logo + baby) · page · bottom tab bar
+ *  md+:     left sidebar (brand, nav, baby) · page column
  *  /cook:   immersive, no chrome
  */
 
@@ -39,7 +37,7 @@ export const NAV: NavItem[] = [
   { href: "/week", label: "Week", icon: CalendarDotsIcon, match: ["/week"] },
   { href: "/explore", label: "Foods", icon: BowlFoodIcon, match: ["/explore", "/recipes", "/pantry", "/foods"] },
   { href: "/journal", label: "Progress", icon: ChartLineUpIcon, match: ["/journal", "/allergens"] },
-  { href: "/me", label: "Me", icon: UserCircleIcon, match: ["/me", "/pricing"] },
+  { href: "/me", label: "Me", icon: UserCircleIcon, match: ["/me"] },
 ];
 
 /** Routes whose content benefits from a wider column on desktop. */
@@ -112,14 +110,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <button
-          type="button"
-          onClick={openPip}
-          className="mt-6 flex h-11 items-center gap-2.5 rounded-full bg-surface px-4 text-[15px] font-semibold text-fg shadow-raised transition-[transform,background-color] hover:bg-sunken/60 active:scale-[0.97]"
-        >
-          <SparkleIcon size={18} weight="fill" className="text-brand" aria-hidden />
-          Ask Pip
-        </button>
         <div className="mt-auto border-t border-hairline pt-3">
           <BabyChip />
         </div>
@@ -132,16 +122,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="sticky top-0 z-40 border-b border-transparent bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
         >
           <div className="flex h-14 items-center justify-between gap-2 px-3">
+            <Link href="/today" aria-label="TinyTable home" className="flex min-h-11 items-center px-1">
+              <Logo size={26} />
+            </Link>
             <BabyChip compact />
-            <button
-              type="button"
-              onClick={openPip}
-              aria-label="Ask Pip"
-              className="flex h-11 items-center gap-2 rounded-full px-3.5 text-[15px] font-semibold text-fg transition-colors hover:bg-fg/[0.05]"
-            >
-              <SparkleIcon size={20} weight="fill" className="text-brand" aria-hidden />
-              Ask Pip
-            </button>
           </div>
         </header>
 

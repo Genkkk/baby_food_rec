@@ -1,6 +1,5 @@
 "use client";
 
-import { LockSimpleIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useRef, type KeyboardEvent } from "react";
 import { cn } from "@/components/ds";
@@ -21,21 +20,19 @@ function monthDay(iso: string): string {
 /**
  * The 7-day picker: seven capsules in one row (no horizontal scroll at
  * 390px). Each shows the weekday, the date and one dot per planned meal, a
- * lock on Pro-only days, a soft pulse while that day is being planned.
+ * soft pulse while that day is being planned.
  * A WAI-ARIA tablist: arrows/Home/End move between days.
  */
 export function DayPicker({
   days,
   selected,
   onSelect,
-  isLocked,
   planning,
   panelId,
 }: {
   days: WeekDay[];
   selected: string;
   onSelect: (date: string) => void;
-  isLocked: (date: string) => boolean;
   planning: string | null;
   panelId: string;
 }) {
@@ -57,7 +54,6 @@ export function DayPicker({
     <div role="tablist" aria-label="Days this week" className="grid grid-cols-7 gap-1 rounded-[28px] bg-surface p-1.5 shadow-raised sm:gap-2">
       {days.map((day, i) => {
         const active = day.date === selected;
-        const locked = isLocked(day.date);
         const busy = planning === day.date;
         const planned = SLOT_ORDER.filter((s) => day.plan?.meals[s]);
         const name =
@@ -65,7 +61,7 @@ export function DayPicker({
           ", " +
           monthDay(day.date) +
           (day.isToday ? ", today" : "") +
-          (locked ? ", Pro" : busy ? ", planning" : planned.length > 0 ? ", " + planned.length + " meals" : "");
+          (busy ? ", planning" : planned.length > 0 ? ", " + planned.length + " meals" : "");
         return (
           <button
             key={day.date}
@@ -76,7 +72,6 @@ export function DayPicker({
             role="tab"
             id={"week-tab-" + day.date}
             data-date={day.date}
-            data-locked={locked || undefined}
             aria-selected={active}
             aria-controls={panelId}
             aria-label={name}
@@ -104,9 +99,7 @@ export function DayPicker({
               {Number(day.date.slice(8))}
             </span>
             <span aria-hidden className="relative flex h-2.5 items-center gap-[3px]">
-              {locked ? (
-                <LockSimpleIcon size={10} weight="bold" className={active ? "text-fg-inverse/80" : "text-fg-subtle"} />
-              ) : busy ? (
+              {busy ? (
                 <span className={cn("h-1.5 w-4 rounded-full motion-safe:animate-pulse", active ? "bg-white/60" : "bg-fg/20")} />
               ) : (
                 planned.map((s) => <span key={s} className={cn("h-1 w-1 rounded-full", active ? "bg-white/85" : DOT[s])} />)

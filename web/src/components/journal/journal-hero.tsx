@@ -139,8 +139,7 @@ export function JournalWelcome({ babyName, birthDate, onAdd }: { babyName?: stri
         {possessive(babyName)} food story starts with one meal
       </h2>
       <p className="t-body mt-2 max-w-[46ch] text-fg-muted">
-        Log what {babyName ?? "your baby"} ate, even a few spoonfuls. Foods tried, streaks and Pip&apos;s notes all build from there, and
-        the pediatrician summary fills itself in.
+        {`Log what ${babyName ?? "your baby"} ate, even a few spoonfuls. Foods tried, streaks and weekly notes all build from there, and the pediatrician summary fills itself in.`}
       </p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <Button size="lg" icon={<PlusIcon size={18} weight="bold" />} onClick={onAdd}>
@@ -208,7 +207,7 @@ function FoodPlate({ food, tried }: { food: Food; tried: boolean }) {
             !tried && "opacity-45 grayscale group-hover:opacity-80",
           )}
         />
-        <span className={cn("t-caption line-clamp-2 max-w-full hyphens-auto break-words px-0.5 text-center font-medium leading-tight", tried ? "text-fg" : "text-fg-muted")}>
+        <span className={cn("t-caption line-clamp-3 max-w-full break-words px-0.5 text-center font-medium leading-tight", tried ? "text-fg" : "text-fg-muted")}>
           {name}
         </span>
       </Link>

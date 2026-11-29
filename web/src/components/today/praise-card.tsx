@@ -67,7 +67,7 @@ export function PraiseCard() {
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => app.dismissPraise()}>
-          Thanks, Pip
+          Thanks
         </Button>
         <ButtonLink href="/journal" variant="plain">
           See the journal

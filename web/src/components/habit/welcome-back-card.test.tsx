@@ -2,11 +2,23 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WelcomeBackCard } from "./welcome-back-card";
 import { AppStateProvider } from "@/lib/app-state";
-import { FREE_ENTITLEMENT } from "@/lib/domain/billing";
 import { localIsoDate } from "@/lib/domain/tracking";
-import { onPipEvent } from "@/lib/pip-bus";
 import { track } from "@/lib/track";
 
+vi.mock("next/link", () => ({
+  default: ({ href, children, onClick, ...rest }: { href: string; children: React.ReactNode; onClick?: (e: unknown) => void }) => (
+    <a
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        onClick?.(e);
+      }}
+      {...rest}
+    >
+      {children}
+    </a>
+  ),
+}));
 vi.mock("@/lib/track", () => ({
   setTrackDeviceId: vi.fn(),
   track: vi.fn(),
@@ -41,9 +53,6 @@ function seed() {
       exposures: [],
       savedRecipeIds: [],
       pantryFoodIds: [],
-      entitlement: FREE_ENTITLEMENT,
-      usage: null,
-      trialStartedAt: null,
       rejected: null,
       praise: { dismissedOn: null, earned: [] },
       tomorrowPlan: null,
@@ -83,25 +92,20 @@ describe("WelcomeBackCard", () => {
     expect(track).toHaveBeenCalledWith("welcome_back_shown");
   });
 
-  it("buttons ask Pip for the low-effort path and dismiss for the day", async () => {
+  it("offers the low-effort path (start with dinner) and dismisses for the day", async () => {
     seed();
-    const asked: string[] = [];
-    const off = onPipEvent((_kind, text) => {
-      if (text) asked.push(text);
-    });
     render(
       <AppStateProvider>
         <WelcomeBackCard lastStreak={3} />
       </AppStateProvider>,
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Just dinner tonight?" }));
-    expect(asked).toContain("Plan only dinner");
+    const dinner = await screen.findByRole("link", { name: "Start with dinner" });
+    expect(dinner).toHaveAttribute("href", "/today#meal-dinner");
+    fireEvent.click(dinner);
     expect(window.localStorage.getItem(DISMISS_KEY)).toBe(today);
-
-    // Dismissed for today — the card is gone on this render pass.
+    // Dismissed for today: the card is gone on this render pass.
     expect(screen.queryByText(/streaks are for you/)).not.toBeInTheDocument();
-    off();
   });
 
   it("hides for streaks under 2", () => {

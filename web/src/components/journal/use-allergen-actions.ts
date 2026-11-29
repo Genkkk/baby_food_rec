@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { useApp } from "@/lib/app-state";
+import { track } from "@/lib/track";
 import type { AllergenGroup } from "@/lib/domain/types";
 
 /**
@@ -16,6 +17,7 @@ export function useAllergenActions() {
 
   const markReacted = useCallback(
     (group: AllergenGroup, note?: string) => {
+      track("reaction_marked", { group });
       resolveAllergen(group, "reacted", note);
       const avoid = state.profile?.allergenAvoid ?? [];
       if (state.profile && !avoid.includes(group)) {
@@ -41,7 +43,10 @@ export function useAllergenActions() {
 
   /** First taste today: the group starts its observation window. */
   const startObserving = useCallback(
-    (group: AllergenGroup, date?: string) => introduceAllergen(group, date),
+    (group: AllergenGroup, date?: string) => {
+      track("allergen_introduced", { group });
+      introduceAllergen(group, date);
+    },
     [introduceAllergen],
   );
 

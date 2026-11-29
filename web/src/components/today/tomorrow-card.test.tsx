@@ -2,6 +2,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppStateProvider, useApp } from "@/lib/app-state";
 import { TomorrowCard } from "./tomorrow-card";
+import { track } from "@/lib/track";
+
+vi.mock("@/lib/track", () => ({ track: vi.fn(), setTrackDeviceId: vi.fn(), flush: vi.fn() }));
 import { localIsoDate } from "@/lib/domain/tracking";
 import { nextDay } from "@/lib/domain/tomorrow";
 import type { DayPlan } from "@/lib/domain/types";
@@ -34,8 +37,8 @@ function seed(over: Record<string, unknown> = {}) {
     version: 2, deviceId: "t",
     profile: { name: "Milo", birthDate: "2026-02-24", feedingApproach: "mixed", dietStyle: "none", allergenAvoid: [], dislikedFoodIds: [], likedFoodIds: [], units: "us" },
     onboardedAt: today, consentAcceptedAt: today, plan, history: [], logs, exposures: [],
-    savedRecipeIds: [], pantryFoodIds: ["sweet-potato"], entitlement: { tier: "pro", since: today, plan: "yearly", expiresAt: nextDay(nextDay(nextDay(nextDay(nextDay(nextDay(nextDay(nextDay(today)))))))) },
-    usage: null, trialStartedAt: null, rejected: null, praise: { dismissedOn: today, earned: [1] },
+    savedRecipeIds: [], pantryFoodIds: ["sweet-potato"],
+    rejected: null, praise: { dismissedOn: today, earned: [1] },
     tomorrowPlan, shopping: { date: tomorrow, checked: [] },
     ...over,
   }));
@@ -47,7 +50,10 @@ function Probe() {
 }
 
 describe("TomorrowCard", () => {
-  afterEach(() => window.localStorage.clear());
+  afterEach(() => {
+    window.localStorage.clear();
+    vi.mocked(track).mockClear();
+  });
 
   it("shows tomorrow's meals and a shopping list of what the pantry lacks", async () => {
     seed();
@@ -81,16 +87,24 @@ describe("TomorrowCard", () => {
     expect(screen.queryByTestId("tomorrow-card")).toBeNull();
   });
 
-  it("plans tomorrow by itself once the day is complete in the evening", async () => {
+  it("plans tomorrow by itself on the device once the day is complete in the evening, and tracks it", async () => {
     seed({ tomorrowPlan: null, shopping: null });
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ plan: tomorrowPlan }), { status: 200 }));
+    const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     render(<AppStateProvider><TomorrowCard now={NOW} /><Probe /></AppStateProvider>);
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body) as { date: string };
-    expect(body.date).toBe(tomorrow);
-    await waitFor(() => expect(screen.getByTestId("probe").textContent).toContain("sweet-potato"));
+    expect(await screen.findByText("Tomorrow's table")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Tomorrow's meals" }).children.length).toBeGreaterThan(0);
+    expect(track).toHaveBeenCalledWith("plan_generated", expect.objectContaining({ kind: "tomorrow" }));
+    expect(fetchMock).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
+  });
+
+  it("copies the shopping list and tracks it", async () => {
+    seed();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
+    render(<AppStateProvider><TomorrowCard now={NOW} /></AppStateProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "Copy list" }));
+    await waitFor(() => expect(track).toHaveBeenCalledWith("shopping_copied", expect.objectContaining({ items: expect.any(Number) })));
   });
 });
 

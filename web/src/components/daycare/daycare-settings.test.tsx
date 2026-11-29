@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DaycareSettings } from "./daycare-settings";
 import { TimeBudgetPicker } from "./time-budget";
 import { AppStateProvider, useApp } from "@/lib/app-state";
-import { FREE_ENTITLEMENT } from "@/lib/domain/billing";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { track } from "@/lib/track";
 import type { TinyTableState } from "@/lib/app-state";
@@ -41,9 +40,6 @@ function seed(over: Record<string, unknown> = {}) {
       exposures: [],
       savedRecipeIds: [],
       pantryFoodIds: [],
-      entitlement: FREE_ENTITLEMENT,
-      usage: null,
-      trialStartedAt: null,
       rejected: null,
       praise: { dismissedOn: null, earned: [] },
       tomorrowPlan: null,

@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { ListNumbersIcon, PrinterIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
+import { track } from "@/lib/track";
 import { pediatricianSummary, localIsoDate, type PediatricianSummary } from "@/lib/domain/tracking";
 import { ALLERGEN_LABELS } from "@/lib/domain/types";
 import { formatDateLong, slotLabel } from "@/lib/format";
@@ -43,7 +44,12 @@ export function PediatricianCard() {
         label="Pediatrician summary"
         hint="Allergen introductions, flagged reactions and the last two weeks, on one page."
         trailing={
-          <Button variant="secondary" size="sm" aria-label="Print summary" onClick={() => setPrinting(true)}>
+          <Button variant="secondary" size="sm" aria-label="Print summary" onClick={() => {
+              track("pediatrician_summary_opened");
+              track("print", { what: "pediatrician_summary" });
+              setPrinting(true);
+            }}
+          >
             Print
           </Button>
         }

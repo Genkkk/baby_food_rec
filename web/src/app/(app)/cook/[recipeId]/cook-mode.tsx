@@ -35,6 +35,7 @@ import { ageInMonths } from "@/lib/domain/stages";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { SLOT_ORDER, TEXTURE_LABELS, type MealSlot } from "@/lib/domain/types";
 import { amountIn } from "@/components/recipes/amount";
+import { track } from "@/lib/track";
 
 type ScreenWakeLock = { release: () => Promise<void> };
 type WakeLockNavigator = Navigator & {
@@ -199,6 +200,23 @@ export function CookMode() {
     }
   }, [secondsLeft, timerStep, timerTotal]);
 
+  // Usage signals: entering the steps, and reaching the end (once each per visit).
+  const tracked = useRef({ started: false, finished: false });
+  useEffect(() => {
+    tracked.current = { started: false, finished: false };
+  }, [recipeIdParam]);
+  useEffect(() => {
+    if (!recipe) return;
+    if (phase === "cook" && !tracked.current.started) {
+      tracked.current.started = true;
+      track("cook_started");
+    }
+    if (phase === "serve" && !tracked.current.finished) {
+      tracked.current.finished = true;
+      track("cook_finished");
+    }
+  }, [phase, recipe]);
+
   // Each phase change starts at the top of the room.
   useEffect(() => {
     bodyRef.current?.scrollTo?.({ top: 0 });
@@ -303,7 +321,7 @@ export function CookMode() {
         <Link
           href={backHref}
           aria-label="Close cook mode"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
         >
           <XIcon size={20} weight="bold" aria-hidden />
         </Link>
@@ -328,7 +346,7 @@ export function CookMode() {
 
       {/* Phase switch */}
       <nav aria-label="Cook mode sections" className="px-3 pt-1 md:px-6">
-        <div className="mx-auto grid max-w-xl grid-cols-3 gap-1 rounded-full bg-white/10 p-1">
+        <div className="mx-auto grid max-w-xl grid-cols-3 gap-1 rounded-full bg-white/[0.12] p-1">
           {PHASES.map((p) => (
             <button
               key={p.id}
@@ -337,7 +355,7 @@ export function CookMode() {
               onClick={() => setPhase(p.id)}
               className={cn(
                 "min-h-11 rounded-full text-[15px] font-semibold transition-colors duration-150",
-                phase === p.id ? "bg-white text-fg" : "text-white/75 hover:text-white",
+                phase === p.id ? "bg-white text-fg" : "text-white/90 hover:bg-white/10 hover:text-white",
               )}
             >
               {p.label}
@@ -355,7 +373,7 @@ export function CookMode() {
       <div ref={bodyRef} className="flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-6 md:px-6">
         <div className="mx-auto flex min-h-full max-w-xl flex-col">
           {phase === "prep" ? (
-            <section aria-labelledby="prep-title" className="my-auto animate-enter py-2">
+            <section aria-labelledby="prep-title" className="animate-enter">
               <div className="flex items-center gap-4">
                 <Dish recipeId={recipe.id} size={96} tone={recipe.mealSlots[0] ?? "neutral"} />
                 <div className="min-w-0">
@@ -369,7 +387,7 @@ export function CookMode() {
                   {verdict ? <SafetyChip verdict={verdict} className="mt-2 inline-block" /> : null}
                 </div>
               </div>
-              <p className="t-footnote mt-5 text-white/60">Tap each one as you set it out.</p>
+              <p className="t-footnote mt-5 text-white/75">Tap each one as you set it out.</p>
               {verdict?.blocked ? (
                 <Callout tone="danger" title="Check before you cook" className="mt-5">
                   <ul className="space-y-1">
@@ -401,7 +419,7 @@ export function CookMode() {
                       >
                         <Dish foodId={ing.foodId} size={48} halo={false} className={on ? "opacity-60" : ""} />
                         <span className="min-w-0 flex-1">
-                          <span className={cn("block text-[17px] font-semibold leading-snug", on ? "text-white/60 line-through decoration-2" : "text-white")}>
+                          <span className={cn("block text-[17px] font-semibold leading-snug", on ? "text-white/75 line-through decoration-2" : "text-white")}>
                             {food?.name ?? ing.foodId}
                           </span>
                           <span className="tabular block text-[14px] text-white/70">{amountIn(ing, units)}</span>
@@ -439,7 +457,7 @@ export function CookMode() {
                     <span
                       className={cn(
                         "h-1.5 w-full rounded-full transition-colors duration-300",
-                        i < currentStep ? "bg-white/70" : i === currentStep ? "bg-brand-soft" : "bg-white/20 group-hover:bg-white/35",
+                        i < currentStep ? "bg-white/75" : i === currentStep ? "bg-brand-soft" : "bg-white/30 group-hover:bg-white/45",
                       )}
                     />
                   </button>
@@ -465,7 +483,7 @@ export function CookMode() {
                     <span aria-hidden className="text-[112px] tracking-[-0.04em] text-white">
                       {two(currentStep + 1)}
                     </span>
-                    <span aria-hidden className="text-[24px] text-white/55">
+                    <span aria-hidden className="text-[24px] text-white/75">
                       of {two(recipe.steps.length)}
                     </span>
                   </p>
@@ -516,7 +534,7 @@ export function CookMode() {
                     </div>
                   ) : null}
 
-                  <p className="t-footnote mt-auto pt-8 text-white/55 max-md:hidden">Use the arrow keys to move between steps.</p>
+                  <p className="t-footnote mt-auto pt-8 text-white/75 max-md:hidden">Use the arrow keys to move between steps.</p>
                 </motion.div>
             </section>
           ) : null}

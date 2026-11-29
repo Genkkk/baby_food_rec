@@ -4,19 +4,19 @@
  * PantryScreen (/pantry): "cook from what you have" (brief §4.6, v5 §5).
  *
  * Answer first: what you can make right now from what's on hand (and what
- * is one item away), then the Pro planner that builds a whole day around
- * the pantry, the shopping gap for today's plan, and finally the kitchen
- * itself: a searchable, grouped food grid you tap to tick off. Free users
- * can browse, tick and see matches; only the planner is Pro.
+ * is one item away), then the planner that builds today around the
+ * pantry, the shopping gap for today's plan, and finally the kitchen
+ * itself: a searchable, grouped food grid you tap to tick off.
  */
 
-import { CaretLeftIcon, CheckIcon, MagnifyingGlassIcon, SparkleIcon } from "@phosphor-icons/react";
+import { CalendarCheckIcon, CaretLeftIcon, CheckIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   Badge,
   Button,
+  Callout,
   Chip,
   Dish,
   EmptyState,
@@ -31,9 +31,10 @@ import {
 } from "@/components/ds";
 import { CHIP_RAIL, splitName } from "@/components/explore/display";
 import { FOOD_INDEX } from "@/components/explore/lookup-engine";
-import { PaywallSheet } from "@/components/pricing/pricing-sheet";
 import { FOODS } from "@/data/foods";
 import { useApp } from "@/lib/app-state";
+import { usePlanner } from "@/lib/use-planner";
+import { track } from "@/lib/track";
 import { ageInMonths } from "@/lib/domain/stages";
 import { CATEGORY_LABELS, type Food, type FoodCategory } from "@/lib/domain/types";
 import { matchPantry } from "./pantry-match";
@@ -49,7 +50,9 @@ export function PantryScreen() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<FoodCategory | "all">("all");
-  const [paywall, setPaywall] = useState(false);
+  const planner = usePlanner();
+  const [planning, setPlanning] = useState(false);
+  const [planError, setPlanError] = useState(false);
   const [expanded, setExpanded] = useState<ReadonlySet<FoodCategory>>(new Set());
   const [moreMatches, setMoreMatches] = useState(false);
 
@@ -76,12 +79,19 @@ export function PantryScreen() {
   const readyCount = matches.filter((m) => m.missing.length === 0).length;
   const shownMatches = moreMatches ? matches : matches.slice(0, MATCHES);
 
-  const planFromPantry = () => {
-    if (app.isPro) {
-      // The planner reads the pantry; ?pantry=1 tells Today where we came from.
-      router.push("/today?pantry=1");
-    } else {
-      setPaywall(true);
+  const planFromPantry = async () => {
+    // The planner reads the pantry from app state and keeps recipes it fully covers.
+    track("pantry_planned", { foods: onHand });
+    setPlanning(true);
+    setPlanError(false);
+    try {
+      const plan = await planner.generate();
+      if (plan) router.push("/today?pantry=1");
+      else setPlanError(true);
+    } catch {
+      setPlanError(true);
+    } finally {
+      setPlanning(false);
     }
   };
 
@@ -165,19 +175,28 @@ export function PantryScreen() {
         )}
 
         <div className="mt-4">
-          <Button block size="lg" icon={<SparkleIcon size={20} weight="fill" aria-hidden />} onClick={planFromPantry}>
-            Plan a day from my pantry
-            {!app.isPro ? (
-              <span className="ml-1 rounded-full bg-white px-2 py-px text-[12px] font-semibold text-brand-fg">Pro</span>
-            ) : null}
+          <Button
+            block
+            size="lg"
+            loading={planning}
+            disabled={onHand === 0 || !profile}
+            icon={<CalendarCheckIcon size={20} aria-hidden />}
+            onClick={() => void planFromPantry()}
+          >
+            Plan today from my pantry
           </Button>
+          {!profile ? (
+            <p className="t-footnote mt-2 text-center text-fg-subtle">Add your baby&rsquo;s birthday to plan a day.</p>
+          ) : onHand === 0 ? (
+            <p className="t-footnote mt-2 text-center text-fg-subtle">Tick a few foods first.</p>
+          ) : null}
+          {planError ? (
+            <Callout tone="warn" className="mt-3">
+              Couldn&rsquo;t build a day from these foods right now. Try again, or tick a few more staples.
+            </Callout>
+          ) : null}
         </div>
       </section>
-      <PaywallSheet
-        open={paywall}
-        onClose={() => setPaywall(false)}
-        reason="The pantry planner, which builds plans around what's already in the house, is part of Pro."
-      />
 
       <ShoppingGap />
 

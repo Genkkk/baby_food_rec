@@ -1,25 +1,25 @@
 "use client";
 
 /**
- * /me (spec §5 Me): inset grouped settings. Pro status at the top, then the
- * baby and siblings in one group (TT-27), food rules and units, cooking time and daycare
- * (TT-26/TT-10), reminders, what Pip learned (TT-03), the pediatrician
- * summary and allergen order (TT-15), encrypted backup (TT-13), privacy and
- * reset. The exit survey (TT-25) opens by itself after a week away and is
- * also reachable from "Taking a break?". The disclaimer footer lives in the
- * (app) shell, so it is not repeated here.
+ * /me (spec §5 Me, v6 free + rules-only): inset grouped settings. The baby
+ * and siblings in one group (TT-27), food rules and units, cooking time and
+ * daycare (TT-26/TT-10), reminders, foods learned from logs (TT-03), the
+ * pediatrician summary and allergen order (TT-15), encrypted backup (TT-13),
+ * About (free, rules-based, anonymous stats) with "Taking a break?", privacy
+ * and reset. The exit survey (TT-25) also opens by itself after a week away.
+ * The disclaimer footer lives in the (app) shell, so it is not repeated here.
  */
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CoffeeIcon } from "@phosphor-icons/react";
-import { PageHeader, Skeleton } from "@/components/ds";
+import Link from "next/link";
+import { CoffeeIcon, InfoIcon } from "@phosphor-icons/react";
+import { Button, PageHeader, Sheet, Skeleton } from "@/components/ds";
 import { BackupCard } from "@/components/profile/backup-card";
 import { ChildrenSwitcher } from "@/components/profile/children-switcher";
 import { LearnedFoodsCard } from "@/components/profile/learned-foods";
 import { PediatricianCard } from "@/components/profile/pediatrician-card";
 import { PrivacyCard } from "@/components/profile/privacy-card";
-import { ProCard } from "@/components/profile/pro-card";
 import { FoodRulesGroup } from "@/components/profile/quick-editors";
 import { GroupSection, SettingsRow } from "@/components/profile/settings-row";
 import { DaycareSettings } from "@/components/daycare/daycare-settings";
@@ -33,11 +33,50 @@ function MeSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading your settings" className="flex flex-col">
       <Skeleton className="mb-5 mt-2 h-9 w-24" />
-      <Skeleton className="h-[148px] w-full rounded-panel" />
-      <Skeleton className="mt-6 h-[168px] w-full rounded-panel" />
+      <Skeleton className="mt-3 h-6 w-28" />
+      <Skeleton className="mt-3 h-[148px] w-full rounded-panel" />
       <Skeleton className="mt-8 h-6 w-32" />
       <Skeleton className="mt-3 h-[224px] w-full rounded-panel" />
     </div>
+  );
+}
+
+function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="About TinyTable"
+      footer={
+        <Button block variant="secondary" onClick={onClose}>
+          Done
+        </Button>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <section>
+          <h3 className="t-body-strong text-fg">Free for everyone</h3>
+          <p className="t-callout mt-1 text-fg-muted">Every feature is available to every family. There&apos;s no account and nothing to buy.</p>
+        </section>
+        <section>
+          <h3 className="t-body-strong text-fg">Built on safety rules</h3>
+          <p className="t-callout mt-1 text-fg-muted">
+            Meals are picked at random from recipes that pass the safety rules for your baby&apos;s age, your food rules and
+            allergies. No AI writes or chooses them.
+          </p>
+        </section>
+        <section>
+          <h3 className="t-body-strong text-fg">Anonymous usage stats</h3>
+          <p className="t-callout mt-1 text-fg-muted">
+            We count which features get used, tied to a random device ID, to decide what to build next. Your baby&apos;s name,
+            birthday, foods and notes never leave this device.
+          </p>
+          <Link href="/privacy" className="t-callout mt-2 inline-flex min-h-11 items-center font-semibold text-brand hover:underline">
+            Read the privacy policy
+          </Link>
+        </section>
+      </div>
+    </Sheet>
   );
 }
 
@@ -47,6 +86,7 @@ export default function MePage() {
   // The automatic exit-survey question shows once per visit, however it's closed.
   const [surveyDismissed, setSurveyDismissed] = useState(false);
   const [surveyRequested, setSurveyRequested] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const askExitSurvey = !surveyDismissed && shouldAskExitSurvey(lastSeenAt, localIsoDate(), lapse?.askedAt);
 
   useEffect(() => {
@@ -58,8 +98,6 @@ export default function MePage() {
   return (
     <div className="flex flex-col pb-8">
       <PageHeader title="Me" />
-
-      <ProCard />
 
       <ChildrenSwitcher />
 
@@ -77,7 +115,13 @@ export default function MePage() {
 
       <BackupCard />
 
-      <GroupSection title="Feedback">
+      <GroupSection title="About">
+        <SettingsRow
+          icon={<InfoIcon size={18} />}
+          label="About TinyTable"
+          hint="Free, rules-based, anonymous stats"
+          onClick={() => setAboutOpen(true)}
+        />
         <SettingsRow
           icon={<CoffeeIcon size={18} />}
           label="Taking a break?"
@@ -87,6 +131,8 @@ export default function MePage() {
       </GroupSection>
 
       <PrivacyCard />
+
+      <AboutSheet open={aboutOpen} onClose={() => setAboutOpen(false)} />
 
       <ExitSurvey
         open={askExitSurvey || surveyRequested}

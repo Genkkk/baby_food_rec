@@ -1,35 +1,48 @@
 "use client";
 
 /**
- * NudgeRail: the one Pip note on Today (spec v5 §5, brief §5.2).
+ * NudgeRail: the one tip line on Today (spec v5 §5, v6 rules-only).
  *
- * A single quiet line, not a card: Pip's mark, the note, and its action(s).
- * Everything is computed from state with useMemo (no effects that write
- * state), so it can never re-render loop. At most one note is visible; the X
- * hides it for the session. Quiet is the default: when nothing needs a
- * decision it renders `fallback` (Today passes Pip's one-line day summary)
+ * A single quiet line, not a card: a lightbulb, the tip, and its action(s).
+ * Tips are rule-based (lib/domain/nudges); there is no assistant behind
+ * them. Everything is computed from state with useMemo (no effects that
+ * write state), so it can never re-render loop. At most one tip is visible;
+ * the X hides it for the session. Quiet is the default: when nothing needs a
+ * decision it renders `fallback` (Today passes the plan's one-line summary)
  * or nothing.
  */
 
-import { SparkleIcon, XIcon } from "@phosphor-icons/react";
+import { LightbulbIcon, XIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Button, IconButton, cn, useToast } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { buildNudges, topNudge, type Nudge, type NudgeAction } from "@/lib/domain/nudges";
-import { askPip } from "@/lib/pip-bus";
+import type { LogAmount, MealSlot } from "@/lib/domain/types";
 
-function PipMark() {
+function TipMark() {
   return (
     <span aria-hidden className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-      <SparkleIcon size={15} weight="fill" />
+      <LightbulbIcon size={15} weight="fill" />
     </span>
   );
 }
 
-export function NudgeRail({ className = "", fallback = null }: { className?: string; fallback?: string | null }) {
+export function NudgeRail({
+  className = "",
+  fallback = null,
+  onLog,
+  onSwap,
+}: {
+  className?: string;
+  fallback?: string | null;
+  /** A "log" action: with an amount it logs in one tap; without, it opens the log sheet. */
+  onLog?: (slot: MealSlot, amount?: LogAmount) => void;
+  /** A "swap" action: shuffle that slot. */
+  onSwap?: (slot: MealSlot) => void;
+}) {
   const app = useApp();
-  const { state, hydrated, isPro, usageLeftToday } = app;
+  const { state, hydrated } = app;
   const router = useRouter();
   const toast = useToast();
   const [dismissed, setDismissed] = useState<string | null>(null);
@@ -38,23 +51,14 @@ export function NudgeRail({ className = "", fallback = null }: { className?: str
 
   const nudge = useMemo<Nudge | null>(() => {
     if (!hydrated || !profile) return null;
-    const all = buildNudges({ profile, plan, logs, exposures, history, pantryFoodIds, isPro, usageLeftToday });
+    const all = buildNudges({ profile, plan, logs, exposures, history, pantryFoodIds });
     return topNudge(all.filter((n) => n.id !== dismissed));
-  }, [hydrated, profile, plan, logs, exposures, history, pantryFoodIds, isPro, usageLeftToday, dismissed]);
-
-  if (!nudge || !nudge.actions) {
-    if (!fallback || !hydrated) return null;
-    return (
-      <section aria-label="Pip says" className={cn("flex items-start gap-3", className)}>
-        <PipMark />
-        <p className="t-callout min-w-0 pt-0.5 text-fg-muted">{fallback}</p>
-      </section>
-    );
-  }
+  }, [hydrated, profile, plan, logs, exposures, history, pantryFoodIds, dismissed]);
 
   const run = (a: NudgeAction) => {
     if (a.kind === "link" && a.href) router.push(a.href);
-    else if (a.kind === "intent" && a.text) askPip(a.text);
+    else if (a.kind === "log" && a.slot) onLog?.(a.slot, a.amount ?? undefined);
+    else if (a.kind === "swap" && a.slot) onSwap?.(a.slot);
     else if (a.kind === "verdict" && a.group) {
       const group = a.group;
       app.resolveAllergen(group, "cleared");
@@ -65,17 +69,32 @@ export function NudgeRail({ className = "", fallback = null }: { className?: str
     }
   };
 
+  // Only actions this screen can carry out are offered.
+  const actions = (nudge?.actions ?? []).filter(
+    (a) => (a.kind === "link" && a.href) || a.kind === "verdict" || (a.kind === "log" && onLog) || (a.kind === "swap" && onSwap),
+  );
+
+  if (!nudge) {
+    if (!fallback || !hydrated) return null;
+    return (
+      <section aria-label="Tip" className={cn("flex items-start gap-3", className)}>
+        <TipMark />
+        <p className="t-callout min-w-0 pt-0.5 text-fg-muted">{fallback}</p>
+      </section>
+    );
+  }
+
   return (
-    <section aria-label="Pip's note" className={cn("flex items-start gap-3", className)}>
-      <PipMark />
+    <section aria-label="Tip" className={cn("flex items-start gap-3", className)}>
+      <TipMark />
       <div className="min-w-0 flex-1 pt-0.5">
         <p className="t-callout">
           <strong className="font-semibold text-fg">{nudge.title}</strong>{" "}
           <span className="text-fg-muted">{nudge.body}</span>
         </p>
-        {nudge.actions.length > 0 ? (
+        {actions.length > 0 ? (
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            {nudge.actions.map((a, i) => (
+            {actions.map((a, i) => (
               <Button key={a.label + i} variant={i === 0 ? "tonal" : "secondary"} onClick={() => run(a)}>
                 {a.label}
               </Button>
@@ -83,7 +102,7 @@ export function NudgeRail({ className = "", fallback = null }: { className?: str
           </div>
         ) : null}
       </div>
-      <IconButton label="Dismiss note" className="-mr-1.5 -mt-1" onClick={() => setDismissed(nudge.id)}>
+      <IconButton label="Dismiss tip" className="-mr-1.5 -mt-1" onClick={() => setDismissed(nudge.id)}>
         <XIcon size={16} weight="bold" aria-hidden />
       </IconButton>
     </section>

@@ -17,6 +17,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Callout, Dish, IconButton, Skeleton, cn, type DishTone } from "@/components/ds";
 import { SourceBadge } from "@/components/source-badge";
 import { useApp } from "@/lib/app-state";
+import { track } from "@/lib/track";
 import { ageInMonths } from "@/lib/domain/stages";
 import type { BabyProfile } from "@/lib/domain/types";
 import { BabyBasicsFields, EMPTY_BABY_BASICS, validateBirthDate, type BabyBasics } from "./baby-basics";
@@ -69,6 +70,15 @@ export function OnboardingWizard() {
   useEffect(() => {
     if (hydrated && state.profile && !finishing) router.replace("/today");
   }, [hydrated, state.profile, router, finishing]);
+
+  // Count setup starts once per visit (anonymous; no baby data).
+  const [startedTracked, setStartedTracked] = useState(false);
+  useEffect(() => {
+    if (hydrated && !state.profile && !startedTracked) {
+      setStartedTracked(true);
+      track("onboarding_started");
+    }
+  }, [hydrated, state.profile, startedTracked]);
 
   // Each screen starts at the top (one question, read from the title down).
   useEffect(() => {
@@ -124,6 +134,7 @@ export function OnboardingWizard() {
     };
     setProfile(profile);
     acceptConsent();
+    track("onboarding_completed", { age_months: ageInMonths(basics.birthDate) });
     router.push("/today");
   }
 
@@ -194,7 +205,7 @@ export function OnboardingWizard() {
     allergies: {
       title: "Any allergies to avoid?",
       lead: "Only known or suspected ones. These are blocked from every plan.",
-      why: "The safety engine hard-blocks these. They are never just hidden.",
+      why: "Safety rules hard-block these in every plan. They are never just hidden.",
       art: [{ foodId: "egg", tone: "breakfast" }, { foodId: "peanut-butter", tone: "snack" }],
     },
     diet: {
@@ -205,8 +216,8 @@ export function OnboardingWizard() {
     },
     dislikes: {
       title: `Anything ${who} pushes away?`,
-      lead: "Optional. These show up less often, and Pip learns more from your logs.",
-      why: "Babies often need many tries to accept a food, so these come back gently.",
+      lead: "Optional. These are left out of plans for now. You can change them anytime in Me.",
+      why: "Babies often need many tries to accept a food, so you can bring these back later.",
       art: [{ foodId: "peas", tone: "lunch" }, { foodId: "spinach", tone: "dinner" }],
     },
     units: {

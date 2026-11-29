@@ -7,6 +7,9 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
+const { trackSpy } = vi.hoisted(() => ({ trackSpy: vi.fn() }));
+vi.mock("@/lib/track", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/track")>()), track: trackSpy }));
+
 import { RecipeDetail } from "./recipe-detail";
 import { installStorageStub } from "@/components/explore/test-storage";
 import { AppStateProvider, initialState, useApp } from "@/lib/app-state";
@@ -15,8 +18,8 @@ import type { BabyProfile, DayPlan } from "@/lib/domain/types";
 
 /**
  * Recipe page: the personal verdict verbatim, units, the cook link, Add to
- * today (engine re-check, verbatim block, swap on success) and the Pro
- * favourite gate.
+ * today (engine re-check, verbatim block, swap on success), free favourites,
+ * print and the usage events.
  */
 
 const NOW = new Date(2026, 10, 24, 9, 0, 0);
@@ -80,6 +83,7 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
   installStorageStub();
   params.value = { id: "sweet-potato-puree" };
+  trackSpy.mockClear();
 });
 
 afterEach(() => {
@@ -166,20 +170,31 @@ describe("Add to today", () => {
   });
 });
 
-describe("Favourite (Pro)", () => {
-  it("opens the paywall for free users and saves nothing", () => {
+describe("Favourite (free)", () => {
+  it("saves and unsaves for everyone, and counts the save", () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Save to favourites (Pro)" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent(/saved favourite recipes are part of pro/i);
-    expect(probe().saved).toEqual([]);
-  });
-
-  it("saves and unsaves for Pro users", () => {
-    mount({ entitlement: { tier: "pro", since: "2026-11-01", plan: "yearly", expiresAt: "2027-11-01" } });
     fireEvent.click(screen.getByRole("button", { name: "Save to favourites" }));
     expect(probe().saved).toEqual(["sweet-potato-puree"]);
+    expect(trackSpy).toHaveBeenCalledWith("favourite_added");
     expect(screen.getByRole("button", { name: "Remove from favourites" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Remove from favourites" }));
     expect(probe().saved).toEqual([]);
+    expect(screen.queryByText("Pro")).toBeNull();
+  });
+});
+
+describe("Tracking and print", () => {
+  it("counts a recipe view once on open", () => {
+    mount();
+    expect(trackSpy.mock.calls.filter((c) => c[0] === "recipe_viewed")).toHaveLength(1);
+  });
+
+  it("prints the recipe and counts it", () => {
+    const print = vi.fn();
+    window.print = print;
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: "Print" }));
+    expect(print).toHaveBeenCalled();
+    expect(trackSpy).toHaveBeenCalledWith("print", { what: "recipe" });
   });
 });

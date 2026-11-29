@@ -85,7 +85,7 @@ export function PrivacyCard() {
       >
         <div className="flex flex-col gap-3">
           <p className="t-body text-fg">
-            This wipes the profile, today&apos;s plan, the journal, learned likes and dislikes, and Pro status from this device.
+            This wipes the profile, today&apos;s plan, the journal, and learned likes and dislikes from this device.
           </p>
           <p className="t-callout text-fg-muted">
             It can&apos;t be undone, and nothing was stored anywhere else. You&apos;d start over with a fresh setup.

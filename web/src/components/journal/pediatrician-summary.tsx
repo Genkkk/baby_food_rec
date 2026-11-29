@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { track } from "@/lib/track";
 import { PrinterIcon } from "@phosphor-icons/react";
 import { useApp } from "@/lib/app-state";
 import { pediatricianSummary, localIsoDate } from "@/lib/domain/tracking";
@@ -29,8 +30,7 @@ const STATUS_WORD: Record<string, string> = { observing: "Watching", cleared: "C
 /**
  * The printable feeding record for the pediatrician (PRD FR-12): baby,
  * avoided groups, the exposure board with dates, every logged reaction,
- * and the last 14 days at a glance. Free for everyone: safety is never
- * paywalled.
+ * and the last 14 days at a glance. Free for everyone.
  */
 export function PediatricianDocument({ generatedOn, printMode = false }: { generatedOn: string; printMode?: boolean }) {
   const { state } = useApp();
@@ -125,6 +125,9 @@ function DocSection({ title, children }: { title: string; children: ReactNode })
 /** On-screen preview of the document with a Print / Save as PDF button. */
 export function PediatricianSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const today = localIsoDate();
+  useEffect(() => {
+    if (open) track("pediatrician_summary_opened");
+  }, [open]);
   return (
     <>
       <Sheet
@@ -135,7 +138,10 @@ export function PediatricianSheet({ open, onClose }: { open: boolean; onClose: (
         description="Everything from the last 14 days, ready for the checkup"
         footer={
           <div className="flex flex-col gap-2">
-            <Button size="lg" block icon={<PrinterIcon size={18} weight="bold" />} onClick={() => window.print()}>
+            <Button size="lg" block icon={<PrinterIcon size={18} weight="bold" />} onClick={() => {
+              track("print", { what: "pediatrician_summary" });
+              window.print();
+            }}>
               Print or save as PDF
             </Button>
             <Button variant="plain" block onClick={onClose}>

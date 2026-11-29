@@ -14,7 +14,7 @@ import {
 /**
  * Well-visit companion (TT-07) — pure date + data maths around the AAP /
  * Bright Futures well-child schedule. The visits are the calendar US parents
- * already think in; Pip uses them as moments to hand over a clean one-pager.
+ * already think in; the app uses them as moments to hand over a clean one-pager.
  */
 
 /** AAP well-child visits inside TinyTable's window, in completed months. */
@@ -135,7 +135,7 @@ export function visitPrep(
     };
   });
 
-  // Loved / refused foods, last 14 days — same evidence bar as Pip's notes.
+  // Loved / refused foods, last 14 days — same evidence bar as the journal notes.
   const stats = new Map<string, { loved: number; none: number }>();
   for (const l of logs) {
     if (l.reaction || !inWindow(l, since14)) continue;

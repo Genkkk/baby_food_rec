@@ -2,16 +2,16 @@
 
 /**
  * TomorrowCard: the evening routine, the last step of Today's loop. Once
- * today's meals are all logged in the evening, Pip sets tomorrow's table by
- * itself, turns it into a shopping list in supermarket order and a short
+ * today's meals are all logged in the evening, tomorrow's table is set by
+ * itself (rules + random picks), turns it into a shopping list in supermarket order and a short
  * "tonight" prep list. The morning after, the plan is simply there
  * (app-state promotes it when the day arrives).
  */
 
-import { ArrowClockwiseIcon, ArrowsClockwiseIcon, CheckIcon, CopyIcon, MoonStarsIcon } from "@phosphor-icons/react";
+import { CheckIcon, CopyIcon, MoonStarsIcon, ShuffleIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { Button, ButtonLink, Dish, IconButton, Panel, Skeleton, cn, useToast } from "@/components/ds";
+import { Button, Dish, IconButton, Panel, Skeleton, cn, useToast } from "@/components/ds";
 import { FoodArt } from "@/components/food-art/food-art";
 import { ShareButton } from "@/components/share/share-button";
 import { RECIPES } from "@/data/recipes";
@@ -21,6 +21,7 @@ import { missingForPlan, nextDay, prepHints, sectionShopping, shoppingText } fro
 import { localIsoDate } from "@/lib/domain/tracking";
 import { SLOT_ORDER } from "@/lib/domain/types";
 import { formatDateLong, slotLabel } from "@/lib/format";
+import { track } from "@/lib/track";
 import { usePlanner } from "@/lib/use-planner";
 import { buzz } from "./log-choices";
 import { totalMinutes } from "./meal-facts";
@@ -30,7 +31,7 @@ export const EVENING_HOUR = 16;
 
 export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
   const app = useApp();
-  const { state, hydrated, isPro, usageLeftFor } = app;
+  const { state, hydrated } = app;
   const planner = usePlanner();
   const toast = useToast();
   const { profile, plan, logs, pantryFoodIds, tomorrowPlan: stored } = state;
@@ -41,13 +42,17 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
   const tomorrowPlan = stored?.date === tomorrow ? stored : null;
   const started = useRef(false);
 
-  // Agentic: the plan for tomorrow appears by itself once today is done.
+  const planTomorrow = async () => {
+    const made = await planner.generate({ date: tomorrow });
+    if (made) track("plan_generated", { kind: "tomorrow", meals: SLOT_ORDER.filter((s) => made.meals[s]).length });
+  };
+
+  // The plan for tomorrow appears by itself once today is done.
   useEffect(() => {
     if (!hydrated || !profile || !complete || !evening || tomorrowPlan || started.current) return;
-    if (!isPro && usageLeftFor(tomorrow) <= 0) return;
     started.current = true;
-    void planner.generate({ date: tomorrow });
-  }, [hydrated, profile, complete, evening, tomorrowPlan, tomorrow, isPro, usageLeftFor, planner]);
+    void planTomorrow();
+  });
 
   if (!hydrated || !profile || !evening || !complete) return null;
 
@@ -71,22 +76,6 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
         </Panel>
       );
     }
-    if (!isPro && usageLeftFor(tomorrow) <= 0) {
-      return (
-        <Panel>
-          <div className="flex items-start gap-3">
-            <MoonStarsIcon size={24} weight="duotone" aria-hidden className="mt-0.5 shrink-0 text-brand" />
-            <div className="min-w-0 flex-1">
-              <p className="t-body-strong text-fg">Tomorrow&apos;s free plan is already used</p>
-              <p className="t-footnote mt-0.5 text-fg-subtle">Pro sets tomorrow every evening, unlimited.</p>
-            </div>
-          </div>
-          <ButtonLink href="/pricing" variant="secondary" className="mt-3">
-            See Pro
-          </ButtonLink>
-        </Panel>
-      );
-    }
     return null;
   }
 
@@ -98,6 +87,7 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(shoppingText(missing, babyName, dateLabel));
+      track("shopping_copied", { items: missing.length });
       toast.show({ message: "Shopping list copied" });
     } catch {
       toast.show({ message: "Couldn't copy here. The list is still on screen." });
@@ -112,11 +102,9 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
           <h2 className="t-headline text-fg">Tomorrow&apos;s table</h2>
           <p className="t-footnote mt-0.5 text-fg-subtle">{dateLabel}. Set tonight, so the morning just happens.</p>
         </div>
-        {isPro ? (
-          <IconButton label="Re-plan tomorrow" onClick={() => void planner.generate({ date: tomorrow })} disabled={planner.loading}>
-            <ArrowClockwiseIcon size={20} aria-hidden />
-          </IconButton>
-        ) : null}
+        <IconButton label="Shuffle all of tomorrow" onClick={() => void planTomorrow()} disabled={planner.loading}>
+          <ShuffleIcon size={20} aria-hidden />
+        </IconButton>
       </header>
 
       {/* meals */}
@@ -139,12 +127,15 @@ export function TomorrowCard({ now = new Date() }: { now?: Date } = {}) {
                 </span>
               </Link>
               <IconButton
-                label={"Swap tomorrow's " + slot}
+                label={"Shuffle tomorrow's " + slot}
                 disabled={planner.swappingSlot === slot}
                 aria-busy={planner.swappingSlot === slot || undefined}
-                onClick={() => void planner.swap(slot, true, tomorrow)}
+                onClick={async () => {
+                  const pick = await planner.swap(slot, true, tomorrow);
+                  if (pick) track("meal_swapped", { slot });
+                }}
               >
-                <ArrowsClockwiseIcon size={20} aria-hidden className={planner.swappingSlot === slot ? "motion-safe:animate-spin" : ""} />
+                <ShuffleIcon size={20} aria-hidden className={planner.swappingSlot === slot ? "motion-safe:animate-spin" : ""} />
               </IconButton>
             </li>
           );

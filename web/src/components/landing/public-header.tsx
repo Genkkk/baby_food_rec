@@ -58,7 +58,6 @@ export function PublicFooter() {
         <nav aria-label="Footer" className="flex flex-wrap items-start gap-x-1 md:justify-end">
           {[
             { href: "/explore", label: "Food guides" },
-            { href: "/pricing", label: "Pricing" },
             { href: "/privacy", label: "Privacy policy" },
           ].map((l) => (
             <Link

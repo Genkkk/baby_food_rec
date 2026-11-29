@@ -76,7 +76,7 @@ export function ExitSurvey({ open, onClose }: ExitSurveyProps) {
       open={open}
       onClose={onClose}
       title="What changed?"
-      description="One tap helps Pip do better. That's all."
+      description="One tap helps us make TinyTable better. That's all."
       footer={
         reason ? (
           <div className="flex gap-2">

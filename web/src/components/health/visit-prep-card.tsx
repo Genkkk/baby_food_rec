@@ -17,7 +17,7 @@ function whenWords(days: number): string {
 }
 
 /**
- * Well-visit prep (TT-07): from 3 days out, Pip has the one-pager ready and
+ * Well-visit prep (TT-07): from 3 days out, the one-pager is ready and
  * hands it over for free: share, copy, or open the journal to read it.
  */
 export function VisitPrepCard({
@@ -65,7 +65,7 @@ export function VisitPrepCard({
             </p>
           ) : (
             <p>
-              Pip has your one-pager ready: {tried} of 9 allergens tried ({cleared} cleared), {prep.ironDays7} iron-rich
+              Your one-pager is ready: {tried} of 9 allergens tried ({cleared} cleared), {prep.ironDays7} iron-rich
               {prep.ironDays7 === 1 ? " day" : " days"} this week, about {prep.mealsPerDay} meals a day
               {prep.reactions.length > 0 ? `, and ${prep.reactions.length} reaction${prep.reactions.length === 1 ? "" : "s"} logged` : ""}.
             </p>

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Me: "What Pip learned". Liked and disliked foods as removable rows of food
+ * Me: "Learned from your logs". Liked and disliked foods as removable rows of food
  * chips, editable in place. Removing acts immediately and offers Undo in a
  * toast (undo over confirm).
  */
@@ -76,14 +76,14 @@ export function LearnedFoodsCard() {
 
   return (
     <GroupSection
-      title="What Pip learned"
-      footer="Pip learns from your meal logs: loved twice becomes a favorite, refused twice gets a rest. Remove anything that looks wrong."
+      title="Learned from your logs"
+      footer="Loved twice becomes a favorite, refused twice gets a rest from plans. Remove anything that looks wrong."
     >
       <Block icon={<HeartIcon size={16} weight="fill" className="text-brand" aria-hidden />} title="Loves">
         <FoodChips
           ids={profile.likedFoodIds}
           onRemove={(id) => remove("likedFoodIds", id)}
-          empty="Nothing yet. Log a few meals and Pip will notice."
+          empty="Nothing yet. Favorites show up after a few logged meals."
         />
       </Block>
       <Block icon={<ThumbsDownIcon size={16} weight="fill" className="text-fg-subtle" aria-hidden />} title="Not a fan of">

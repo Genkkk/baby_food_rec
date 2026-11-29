@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PackNote, isPackableRecipe } from "./pack-note";
 import { AppStateProvider } from "@/lib/app-state";
 import { RECIPES } from "@/data/recipes";
-import { FREE_ENTITLEMENT } from "@/lib/domain/billing";
 import { localIsoDate } from "@/lib/domain/tracking";
 
 const KEY = "tinytable.state.v2";
@@ -39,7 +38,6 @@ function seed(daycare: { days: number[]; nutFree: boolean; lunch: "packed" | "da
       exposures: [],
       savedRecipeIds: [],
       pantryFoodIds: [],
-      entitlement: FREE_ENTITLEMENT,
       usage: null,
       trialStartedAt: null,
       rejected: null,

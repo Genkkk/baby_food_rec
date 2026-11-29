@@ -500,7 +500,7 @@ describe("buildInsights", () => {
     expect(note).toMatchObject({
       kind: "rest",
       title: "Broccoli gets a rest",
-      body: "Broccoli was refused twice. Giving it a rest for a bit. I'll try it in a new combo next week.",
+      body: "Broccoli was refused twice. Giving it a rest for a bit, then it comes back in a new combo.",
       foodIds: ["broccoli"],
       tone: "peach",
     });
@@ -508,7 +508,7 @@ describe("buildInsights", () => {
     expect(thrice.body).toContain("Broccoli was refused 3 times");
   });
 
-  it("ignores meals flagged as reactions and foods Pip does not learn from", () => {
+  it("ignores meals flagged as reactions and foods the learning loop skips", () => {
     const logs = [
       L({ date: TUE, mealSlot: "lunch", recipeId: "sweet-potato-puree", amount: "loved" }),
       L({ date: WED, mealSlot: "lunch", recipeId: "sweet-potato-puree", amount: "loved" }),
@@ -543,7 +543,7 @@ describe("buildInsights", () => {
   it("celebrates an allergen cleared this week, naming the weekday", () => {
     const exposures = [exposure("egg", "cleared", TUE, { resolvedAt: WED })];
     const [note] = buildInsights([], exposures, NO_HISTORY, THURSDAY);
-    expect(note).toMatchObject({ kind: "cleared", title: "Egg cleared", body: "Egg cleared Wednesday. Keeping it in rotation 2–3× a week.", group: "egg", tone: "mint", mood: "excited" });
+    expect(note).toMatchObject({ kind: "cleared", title: "Egg cleared", body: "Egg cleared Wednesday. Keeping it in rotation 2–3× a week.", group: "egg", tone: "mint" });
   });
 
   it("does not mention allergens cleared in a previous week", () => {
@@ -555,7 +555,7 @@ describe("buildInsights", () => {
     const exposures = [exposure("peanut", "observing", TUE)];
     const [note] = buildInsights([], exposures, NO_HISTORY, THURSDAY);
     expect(note).toMatchObject({ kind: "first_taste", title: "How did peanut go?", group: "peanut", tone: "lilac" });
-    expect(note.body).toBe("First peanut taste was Tuesday. Tell Pip how it went so it can be cleared or flagged.");
+    expect(note.body).toBe("First peanut taste was Tuesday. Mark how it went so it can be cleared or flagged.");
   });
 
   it("just watches a first taste still inside its window", () => {

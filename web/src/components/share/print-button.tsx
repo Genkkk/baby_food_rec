@@ -12,7 +12,7 @@ export function PrintButton() {
       size="sm"
       icon={<PrinterIcon size={16} weight="bold" aria-hidden />}
       onClick={() => {
-        track("share_printed");
+        track("print", { from: "share" });
         window.print();
       }}
       className="print:hidden"

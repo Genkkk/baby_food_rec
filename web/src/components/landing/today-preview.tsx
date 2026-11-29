@@ -109,7 +109,7 @@ export function TodayPreview({ className }: { className?: string }) {
             <li key={m.slot} className="flex items-center gap-3 py-2.5">
               <Dish recipeId={DAY[m.slot].recipeId} size={44} tone={m.slot} />
               <span className="min-w-0 flex-1">
-                <span className="t-callout block truncate font-semibold text-fg">{m.name}</span>
+                <span className="t-callout line-clamp-2 font-semibold leading-snug text-fg">{m.name}</span>
                 <span className="t-caption block text-fg-subtle">{MEAL_SLOT_LABELS[m.slot]}</span>
               </span>
               <span className="tabular t-caption text-fg-subtle">{m.minutes} min</span>

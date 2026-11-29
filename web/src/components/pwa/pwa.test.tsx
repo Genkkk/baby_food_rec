@@ -65,9 +65,6 @@ function seedState(over: Record<string, unknown> = {}) {
       exposures: [],
       savedRecipeIds: [],
       pantryFoodIds: [],
-      entitlement: { tier: "free", since: today, plan: "free", expiresAt: null },
-      usage: null,
-      trialStartedAt: null,
       rejected: null,
       praise: { dismissedOn: null, earned: [] },
       tomorrowPlan: null,
@@ -147,7 +144,7 @@ describe("pwa helpers", () => {
     });
   });
 
-  it("carries Pip's text for the enabled slots only, naming today's dish", () => {
+  it("carries the reminder text for the enabled slots only, naming today's dish", () => {
     const msg = buildScheduleMessage(
       { breakfast: false, lunch: true, dinner: true },
       { meals: { lunch: "Cod, pea & leek purée", dinner: "Fluffy ricotta pancakes" }, catchUp: true },

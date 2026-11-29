@@ -8,7 +8,6 @@ import { Panel, SectionHeader, cn, useToast } from "@/components/ds";
 import { SourceLine } from "@/components/source-badge";
 import { ProgressHeader, ProgressSkeleton } from "../progress-header";
 import { useAllergenActions } from "../use-allergen-actions";
-import { PaywallSheet } from "../paywall-sheet";
 import { VerdictSheet } from "../verdict-sheet";
 import { AllergenGrid, displayGroupStates, shortAllergenLabel } from "./allergen-grid";
 import { AllergenRing } from "./allergen-ring";
@@ -37,15 +36,14 @@ function LegendRow({ status, label, value }: { status: GroupState["status"]; lab
 /**
  * Progress, Allergens view (/allergens): the Big-9 ring as the hero
  * (cleared, observing, untried), what needs a decision now, the 3×3 map
- * with each group's sheet, and the Pro introduction scheduler.
+ * with each group's sheet, and the 14-day introduction plan.
  */
 export function AllergensScreen() {
-  const { state, hydrated, isPro, setAllergenOrder } = useApp();
+  const { state, hydrated, setAllergenOrder } = useApp();
   const toast = useToast();
   const { startObserving, markCleared } = useAllergenActions();
   const [selected, setSelected] = useState<AllergenGroup | null>(null);
   const [verdict, setVerdict] = useState<{ group: AllergenGroup; step: "choice" | "reaction" } | null>(null);
-  const [paywall, setPaywall] = useState(false);
 
   const avoid = useMemo(() => state.profile?.allergenAvoid ?? [], [state.profile]);
   const states = useMemo(() => displayGroupStates(state.exposures, avoid), [state.exposures, avoid]);
@@ -120,13 +118,12 @@ export function AllergensScreen() {
             <AllergenGrid states={states} onSelect={setSelected} />
           </section>
 
-          <SchedulerTimeline exposures={state.exposures} avoid={avoid} isPro={isPro} order={state.allergenOrder} onUnlock={() => setPaywall(true)} />
+          <SchedulerTimeline exposures={state.exposures} avoid={avoid} order={state.allergenOrder} />
         </div>
       </div>
 
       <GroupSheet group={selected} onClose={() => setSelected(null)} />
       <VerdictSheet group={verdict?.group ?? null} initialStep={verdict?.step ?? "choice"} onClose={() => setVerdict(null)} />
-      <PaywallSheet open={paywall} feature="The 14-day allergen scheduler" onClose={() => setPaywall(false)} />
     </div>
   );
 }

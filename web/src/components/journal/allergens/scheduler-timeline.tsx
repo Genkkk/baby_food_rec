@@ -1,37 +1,30 @@
 "use client";
 
-import { LockSimpleIcon } from "@phosphor-icons/react";
 import { buildScheduler, nextToIntroduce, type SchedulerDay } from "@/lib/domain/allergens";
 import type { AllergenExposure, AllergenGroup } from "@/lib/domain/types";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { weekdayShort } from "@/lib/format";
-import { Badge, Button, SectionHeader, cn } from "@/components/ds";
+import { Badge, SectionHeader, cn } from "@/components/ds";
 import { shortAllergenLabel as label } from "./allergen-grid";
 
 /**
- * Pro: a 14-day introduction timeline (US-26), one new group per available
- * day in priority order (the pediatrician's order when set) plus
- * maintenance servings for cleared groups. Free users see the first days,
- * a blurred preview and the way to Pro. Tracking itself is always free.
+ * A 14-day introduction timeline (US-26): one new group per available day
+ * in priority order (the pediatrician's order when set) plus maintenance
+ * servings for cleared groups. Free for everyone.
  */
 export function SchedulerTimeline({
   exposures,
   avoid,
-  isPro,
   order = null,
-  onUnlock,
 }: {
   exposures: AllergenExposure[];
   avoid: AllergenGroup[];
-  isPro: boolean;
   /** The stored pediatrician order (TT-15), so the timeline introduces that group first. */
   order?: readonly AllergenGroup[] | null;
-  onUnlock: () => void;
 }) {
   const today = localIsoDate();
   const days = buildScheduler(exposures, avoid, today, 14, order);
   const hasPending = nextToIntroduce(exposures, avoid) !== null;
-  const visible = isPro ? days : days.slice(0, 3);
 
   const row = (d: SchedulerDay) => {
     const dd = Number(d.date.split("-")[2]);
@@ -63,32 +56,9 @@ export function SchedulerTimeline({
 
   return (
     <section aria-labelledby="scheduler-heading">
-      <div className="flex items-start justify-between gap-3">
-        <SectionHeader id="scheduler-heading" title="14-day introduction plan" description="Two weeks ahead, one new group at a time" />
-        {!isPro ? <Badge tone="warn" className="mt-1">Pro</Badge> : null}
-      </div>
+      <SectionHeader id="scheduler-heading" title="14-day introduction plan" description="Two weeks ahead, one new group at a time" />
       <div className="overflow-hidden rounded-panel bg-surface shadow-raised" data-testid="scheduler">
-        <ul className="divide-y divide-hairline">{visible.map(row)}</ul>
-        {!isPro ? (
-          <>
-            <div className="relative">
-              <ul className="pointer-events-none select-none divide-y divide-hairline border-t border-hairline blur-[3px]" aria-hidden>
-                {days.slice(3, 6).map(row)}
-              </ul>
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface/70">
-                <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-fg">
-                  <LockSimpleIcon size={18} weight="bold" />
-                </span>
-                <Button variant="secondary" onClick={onUnlock}>
-                  Unlock with Pro
-                </Button>
-              </div>
-            </div>
-            <p className="t-footnote border-t border-hairline px-4 py-3 text-fg-muted">
-              One new group every other day, with cleared groups kept in rotation. Tracking stays free.
-            </p>
-          </>
-        ) : null}
+        <ul className="divide-y divide-hairline">{days.map(row)}</ul>
       </div>
     </section>
   );

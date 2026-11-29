@@ -1,79 +1,61 @@
 import { NextResponse } from "next/server";
-import fs from "node:fs";
-import { kvEnabled, kvList, kvPush } from "@/lib/server/kv";
-import { dataFile } from "@/lib/server/doc-store";
-import path from "node:path";
+import { MAX_BODY_BYTES, adminKeyOk, cleanDeviceId, cleanEvents } from "@/lib/server/analytics";
+import { analyticsBackend, ingestEvents, loadDashboard } from "@/lib/server/analytics-store";
 
 /**
- * POST /api/events — append first-party counters to a JSONL file.
- * Body: { deviceId, events: [{ name, props?, at }] }. Nothing about the baby
- * is ever sent (see lib/track.ts). Props are size-capped and stringified.
- * GET /api/events?key=… — aggregated counts (requires TINYTABLE_ADMIN_KEY).
+ * POST /api/events: first-party usage events from lib/track.ts.
+ *   Body: { deviceId, events: [{ name, props?, at }] } (max 50 events, 32 KB).
+ *   Stores the raw events (capped log) and updates the daily aggregates the
+ *   owner dashboard reads (lib/server/analytics*.ts). Nothing about the baby
+ *   is accepted: prop keys and values are allow-listed and size-capped.
+ * GET /api/events?key=…[&days=30]: the dashboard as JSON, plus the older
+ *   `counts` / `byDay` shape. Key = TINYTABLE_ADMIN_KEY ("dev" outside production when unset).
  */
 
 export const runtime = "nodejs";
-
-const EVENTS_KEY = "tinytable:events";
-const FILE = process.env.TINYTABLE_EVENTS_FILE ?? dataFile("events.jsonl");
-
-function safeProps(p: unknown): Record<string, string | number | boolean> {
-  if (!p || typeof p !== "object") return {};
-  const out: Record<string, string | number | boolean> = {};
-  for (const [k, v] of Object.entries(p as Record<string, unknown>).slice(0, 12)) {
-    if (typeof v === "string") out[k] = v.slice(0, 60);
-    else if (typeof v === "number" || typeof v === "boolean") out[k] = v;
-  }
-  return out;
-}
+export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  let body: { deviceId?: string; events?: { name?: string; props?: unknown; at?: string }[] };
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > MAX_BODY_BYTES) return NextResponse.json({ error: "too_large" }, { status: 413 });
+  let text: string;
   try {
-    body = (await req.json()) as typeof body;
+    text = await req.text();
+  } catch {
+    return NextResponse.json({ error: "invalid_body" }, { status: 400 });
+  }
+  if (text.length > MAX_BODY_BYTES) return NextResponse.json({ error: "too_large" }, { status: 413 });
+  let body: { deviceId?: unknown; events?: unknown };
+  try {
+    body = JSON.parse(text) as typeof body;
   } catch {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
-  const events = Array.isArray(body?.events) ? body.events.slice(0, 50) : [];
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+  const now = new Date();
+  const events = cleanEvents(body.events, now);
   if (events.length === 0) return NextResponse.json({ ok: true, stored: 0 });
-  const deviceId = typeof body.deviceId === "string" ? body.deviceId.slice(0, 64) : "anonymous";
-  const lines = events
-    .filter((e) => typeof e?.name === "string" && e.name.length <= 64)
-    .map((e) => JSON.stringify({ d: deviceId, n: e.name, p: safeProps(e.props), t: typeof e.at === "string" ? e.at.slice(0, 30) : new Date().toISOString() }));
   try {
-    if (kvEnabled()) {
-      for (const line of lines) await kvPush(EVENTS_KEY, line);
-    } else {
-      fs.mkdirSync(path.dirname(FILE), { recursive: true });
-      fs.appendFileSync(FILE, lines.join("\n") + "\n");
-    }
-  } catch (err) {
+    const { stored } = await ingestEvents(cleanDeviceId(body.deviceId), events, now);
+    return NextResponse.json({ ok: true, stored });
+  } catch {
     return NextResponse.json({ ok: false, error: "storage_unavailable" }, { status: 507 });
   }
-  return NextResponse.json({ ok: true, stored: lines.length });
 }
 
 export async function GET(req: Request) {
-  const key = new URL(req.url).searchParams.get("key");
-  const admin = process.env.TINYTABLE_ADMIN_KEY;
-  if (!admin || key !== admin) return NextResponse.json({ error: "forbidden" }, { status: 403 });
-  const counts: Record<string, number> = {};
-  const byDay: Record<string, Record<string, number>> = {};
+  const url = new URL(req.url);
+  if (!adminKeyOk(url.searchParams.get("key"))) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const days = Math.min(90, Math.max(1, Math.round(Number(url.searchParams.get("days")) || 30)));
   try {
-    const text = kvEnabled() ? (await kvList(EVENTS_KEY)).join("\n") : fs.readFileSync(FILE, "utf8");
-    for (const line of text.split("\n")) {
-      if (!line) continue;
-      try {
-        const e = JSON.parse(line) as { d: string; n: string; t: string };
-        counts[e.n] = (counts[e.n] ?? 0) + 1;
-        const day = e.t.slice(0, 10);
-        byDay[day] = byDay[day] ?? {};
-        byDay[day][e.n] = (byDay[day][e.n] ?? 0) + 1;
-      } catch {
-        /* skip a torn line */
-      }
-    }
+    const dashboard = await loadDashboard(new Date(), days);
+    const byDay: Record<string, Record<string, number>> = {};
+    for (const d of dashboard.days) if (Object.keys(d.counts).length > 0) byDay[d.day] = d.counts;
+    return NextResponse.json(
+      { backend: analyticsBackend(), counts: dashboard.eventTotals, byDay, dashboard },
+      { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
+    );
   } catch {
-    /* no file yet */
+    return NextResponse.json({ error: "storage_unavailable" }, { status: 503 });
   }
-  return NextResponse.json({ counts, byDay });
 }

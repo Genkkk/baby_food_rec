@@ -217,7 +217,7 @@ export function BackupCard() {
       >
         <div className="flex flex-col gap-3">
           <p className="t-body text-fg">
-            Restoring replaces the profile, plans, journal, allergen history and Pro status currently on this device with
+            Restoring replaces the profile, plans, journal and allergen history currently on this device with
             what&apos;s in the backup.
           </p>
           <p className="t-callout text-fg-muted">

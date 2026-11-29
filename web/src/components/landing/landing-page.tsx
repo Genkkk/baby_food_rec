@@ -1,17 +1,17 @@
 /**
- * Landing (TT-18), v5 "Daylight". Server-rendered sections, each a different
- * layout family so the page reads as a story, not a template:
+ * Landing (TT-18), v6: free and rules-only. Server-rendered sections, each a
+ * different layout family:
  *
  *   hero          asymmetric split: the promise left, the live Today screen right
- *   lookup        interactive tool: "Can my baby eat…?" answered by the engine
- *   safety        rule grid with linked sources, on a full-bleed surface band
- *   how it works  sticky heading + a numbered loop with small product fragments
+ *   lookup        interactive tool: "Can my baby eat…?" answered by the safety rules
+ *   safety        heading over a 3-column rule grid with linked sources
+ *   how it works  three steps in a row, joined by a line
  *   food guides   a shelf of plates linking into /foods/<id>
- *   pricing       free vs Pro, side by side, prices stated plainly
  *   FAQ           heading + accordion (also shipped as FAQPage JSON-LD)
+ *   closing       "Free. No account. No ads." with the one signup CTA
  *
- * One label per intent: "Get started" is the only signup CTA (hero, header,
- * pricing). No fake stats, no testimonials.
+ * One label per intent: "Get started" is the only signup CTA. No fake stats,
+ * no testimonials, no prices: TinyTable is free.
  */
 
 import {
@@ -26,9 +26,7 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ButtonLink, Dish } from "@/components/ds";
-import { FREE_FEATURES, PRO_UNLOCKS } from "@/components/pricing/pro-features";
 import { SourceBadge, type SourceKey } from "@/components/source-badge";
-import { PLANS, formatPrice } from "@/lib/domain/billing";
 import { LANDING_FAQS } from "./faq";
 import { HeroLookup } from "./hero-lookup";
 import { PublicFooter, PublicHeader } from "./public-header";
@@ -37,7 +35,7 @@ import { topFoods } from "./top-foods";
 
 const CTA_LABEL = "Get started";
 
-/** The rules the engine enforces before any AI runs (lib/domain/safety.ts). */
+/** The pediatric safety rules every recipe passes (lib/domain/safety.ts). */
 const RULES: { rule: string; detail: string; sources: SourceKey[] }[] = [
   { rule: "No honey before 12 months", detail: "Infant botulism risk", sources: ["FDA", "AAP"] },
   { rule: "No added salt or sugar", detail: "No salt in year one, no added sugar before 2", sources: ["NHS", "AAP"] },
@@ -64,16 +62,12 @@ function H2({ id, children, className = "" }: { id: string; children: ReactNode;
 }
 
 export function LandingPage() {
-  const monthly = PLANS.find((p) => p.id === "monthly");
-  const yearly = PLANS.find((p) => p.id === "yearly");
-
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-canvas">
       <PublicHeader
         links={[
           { href: "#how-it-works", label: "How it works" },
           { href: "#safety", label: "Safety" },
-          { href: "#pricing", label: "Pricing" },
           { href: "/explore", label: "Food guides" },
         ]}
         action={
@@ -91,7 +85,7 @@ export function LandingPage() {
               What&apos;s on your baby&apos;s table today?
             </h1>
             <p className="mt-5 max-w-[40ch] text-[1.0625rem] leading-relaxed text-fg-muted md:text-[1.1875rem]">
-              Today&apos;s meals for your 6 to 24 month old, screened by pediatric safety rules, with one-tap logging.
+              Safe, age-right recipes for your 6 to 24 month old, shuffled fresh each day. Free, no account.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/onboarding" size="lg" trailingIcon={<ArrowRightIcon size={18} weight="bold" aria-hidden />}>
@@ -107,12 +101,12 @@ export function LandingPage() {
 
         {/* ---------- lookup: the interactive proof ---------- */}
         <section id="can-my-baby-eat" aria-labelledby="lookup-title" className="scroll-mt-20">
-          <Wrap className="pb-14 md:pb-16">
+          <Wrap className="pb-12 md:pb-16">
             <div className="rounded-modal bg-sunken p-5 md:p-10">
               <div className="mb-7 max-w-[46ch]">
                 <H2 id="lookup-title">Can my baby eat&hellip;?</H2>
                 <p className="t-body mt-3 text-fg-muted">
-                  Ask about any food. The answer comes from the same safety engine that screens every plan.
+                  Ask about any food. The answer comes from the same pediatric safety rules that check every recipe.
                 </p>
               </div>
               <HeroLookup />
@@ -122,22 +116,20 @@ export function LandingPage() {
 
         {/* ---------- safety: rules first, linked sources ---------- */}
         <section id="safety" aria-labelledby="safety-title" className="scroll-mt-20 border-y border-hairline bg-surface">
-          <Wrap className="grid gap-10 py-16 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-16 md:py-24">
-            <div>
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand">
+          <Wrap className="py-16 md:py-20">
+            <div className="flex items-start gap-4">
+              <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand sm:flex">
                 <ShieldCheckIcon size={26} weight="fill" aria-hidden />
               </span>
-              <H2 id="safety-title" className="mt-5">
-                Rules run first.
-                <br />
-                AI runs second.
-              </H2>
-              <p className="t-body mt-4 max-w-[40ch] text-fg-muted">
-                A pediatric safety engine screens every recipe before Pip picks, and again before it reaches your plate. The
-                AI never overrides a rule.
-              </p>
+              <div className="max-w-[56ch]">
+                <H2 id="safety-title">Safety rules decide what&apos;s on the plate</H2>
+                <p className="t-body mt-3 text-fg-muted">
+                  Every recipe is checked against pediatric safety rules for your baby&apos;s age, allergies and diet before it
+                  can be picked. Nothing gets past them.
+                </p>
+              </div>
             </div>
-            <ul className="grid gap-x-8 sm:grid-cols-2">
+            <ul className="mt-10 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
               {RULES.map((r) => (
                 <li key={r.rule} className="flex gap-3 border-t border-hairline py-5">
                   <CheckCircleIcon size={22} weight="fill" aria-hidden className="mt-0.5 shrink-0 text-brand" />
@@ -158,15 +150,15 @@ export function LandingPage() {
 
         {/* ---------- how it works ---------- */}
         <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-20">
-          <Wrap className="grid gap-10 py-20 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-16 md:py-28">
-            <div className="md:sticky md:top-28 md:self-start">
+          <Wrap className="py-16 md:py-24">
+            <div className="max-w-[52ch]">
               <H2 id="how-title">One loop, every day</H2>
-              <p className="t-body mt-3 max-w-[36ch] text-fg-muted">
-                Three answers a tired parent needs, in the order you need them.
+              <p className="t-body mt-3 text-fg-muted">
+                Safe, age-right recipes, shuffled fresh each day. Then how to make them, and how they went.
               </p>
             </div>
-            <ol className="flex flex-col">
-              <Step n={1} title="Know today's menu" body="Four meals ready when you wake up, each with a one-line reason.">
+            <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+              <Step n={1} title="Know today's menu" body="Four meals ready when you wake up, picked at random from what's safe for your baby today.">
                 <div className="flex -space-x-3">
                   <Dish recipeId="blueberry-yogurt-bowl" tone="breakfast" size={56} className="ring-4 ring-canvas" />
                   <Dish recipeId="lentil-veggie-dahl" tone="lunch" size={56} className="ring-4 ring-canvas" />
@@ -185,7 +177,7 @@ export function LandingPage() {
                   </span>
                 </div>
               </Step>
-              <Step n={3} title="Know how it went" body="One tap: loved it, ate some, not today. Tomorrow's plan learns from it." last>
+              <Step n={3} title="Know how it went" body="One tap: loved it, ate some, not today. Foods refused twice take a rest." last>
                 <div className="flex flex-wrap gap-1.5">
                   {["Loved it", "Ate some", "Not today"].map((l, i) => (
                     <span
@@ -235,66 +227,9 @@ export function LandingPage() {
           </Wrap>
         </section>
 
-        {/* ---------- pricing ---------- */}
-        <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-20 border-t border-hairline bg-surface">
-          <Wrap className="py-20 md:py-28">
-            <H2 id="pricing-title">Free to start. Pro if you want the extras.</H2>
-            <p className="t-body mt-3 max-w-[52ch] text-fg-muted">Safety is never paywalled. Every plan, free or Pro, passes the same rules.</p>
-
-            <div className="mt-10 grid gap-4 md:grid-cols-2">
-              <div className="rounded-panel p-6 ring-1 ring-inset ring-hairline-strong md:p-8">
-                <h3 className="t-headline text-fg">Free</h3>
-                <p className="tabular mt-2 font-heading text-[2.25rem] font-semibold leading-none tracking-[-0.02em] text-fg">$0</p>
-                <p className="t-footnote mt-1.5 text-fg-muted">Forever. No card, no account.</p>
-                <ul className="mt-6 flex flex-col gap-3">
-                  {FREE_FEATURES.map((f) => (
-                    <li key={f} className="t-callout flex items-start gap-3 text-fg">
-                      <CheckIcon size={18} weight="bold" aria-hidden className="mt-0.5 shrink-0 text-fg-muted" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-panel bg-brand-soft p-6 md:p-8">
-                <h3 className="t-headline text-brand-fg">Pro</h3>
-                <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="tabular font-heading text-[2.25rem] font-semibold leading-none tracking-[-0.02em] text-fg">
-                    {monthly ? formatPrice(monthly.priceCents) : ""}
-                    <span className="t-callout font-semibold tracking-normal text-fg-muted">/mo</span>
-                  </span>
-                  <span className="t-callout tabular text-fg-muted">
-                    or {yearly ? formatPrice(yearly.priceCents) : ""}/yr {yearly?.savingsLabel ? "(" + yearly.savingsLabel.toLowerCase() + ")" : ""}
-                  </span>
-                </p>
-                <p className="t-footnote mt-1.5 font-semibold text-brand-fg">{yearly?.trialDays ?? 7}-day free trial on every plan</p>
-                <ul className="mt-6 flex flex-col gap-3">
-                  {PRO_UNLOCKS.map((f) => (
-                    <li key={f} className="t-callout flex items-start gap-3 text-fg">
-                      <PlusIcon size={18} weight="bold" aria-hidden className="mt-0.5 shrink-0 text-brand" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <ButtonLink href="/onboarding" size="lg" className="mt-8">
-                  {CTA_LABEL}
-                </ButtonLink>
-              </div>
-            </div>
-
-            <p className="t-footnote mt-6 flex items-center gap-2 text-fg-muted">
-              <LockKeyIcon size={16} weight="bold" aria-hidden className="shrink-0" />
-              No account. Your baby&apos;s data stays on your phone.
-              <Link href="/privacy" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-2">
-                Privacy policy
-              </Link>
-            </p>
-          </Wrap>
-        </section>
-
         {/* ---------- FAQ ---------- */}
         <section aria-labelledby="faq-title" className="border-t border-hairline">
-          <Wrap className="grid gap-8 py-20 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-16 md:py-28">
+          <Wrap className="grid gap-8 py-16 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-16 md:py-24">
             <H2 id="faq-title">Good questions</H2>
             <div className="divide-y divide-hairline border-y border-hairline">
               {LANDING_FAQS.map((faq, i) => (
@@ -314,6 +249,32 @@ export function LandingPage() {
             </div>
           </Wrap>
         </section>
+
+        {/* ---------- closing: free, plainly ---------- */}
+        <section aria-labelledby="free-title">
+          <Wrap className="pb-20 md:pb-28">
+            <div className="grid items-center gap-8 rounded-modal bg-brand-soft p-6 md:grid-cols-[minmax(0,1fr)_auto] md:p-12">
+              <div>
+                <h2 id="free-title" className="font-heading text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.02em] text-brand-fg md:text-[2.25rem]">
+                  Free. No account. No ads.
+                </h2>
+                <p className="t-body mt-3 max-w-[52ch] text-fg">
+                  Every feature is free for everyone. Your baby&apos;s profile and logs stay on your phone.
+                </p>
+                <p className="t-footnote mt-3 flex flex-wrap items-center gap-x-2 text-fg-muted">
+                  <LockKeyIcon size={16} weight="bold" aria-hidden className="shrink-0" />
+                  We count anonymous app usage, never anything about your baby.
+                  <Link href="/privacy" className="inline-flex min-h-11 items-center font-semibold text-brand-fg underline underline-offset-2">
+                    Privacy policy
+                  </Link>
+                </p>
+              </div>
+              <ButtonLink href="/onboarding" size="lg" trailingIcon={<ArrowRightIcon size={18} weight="bold" aria-hidden />}>
+                {CTA_LABEL}
+              </ButtonLink>
+            </div>
+          </Wrap>
+        </section>
       </main>
 
       <PublicFooter />
@@ -323,12 +284,15 @@ export function LandingPage() {
 
 function Step({ n, title, body, children, last = false }: { n: number; title: string; body: string; children: ReactNode; last?: boolean }) {
   return (
-    <li className="relative grid grid-cols-[40px_minmax(0,1fr)] gap-x-5 pb-10 last:pb-0">
-      {!last ? <span aria-hidden className="absolute bottom-0 left-[19px] top-11 w-px bg-hairline-strong" /> : null}
-      <span aria-hidden className="tabular flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft font-heading text-[17px] font-semibold text-brand-fg">
+    <li className="relative grid grid-cols-[40px_minmax(0,1fr)] gap-x-5 md:grid-cols-1 md:gap-y-4">
+      {/* the loop's thread: down the left on phones, across the top on desktop */}
+      {!last ? (
+        <span aria-hidden className="absolute -bottom-10 left-[19px] top-11 w-px bg-hairline-strong md:-right-8 md:bottom-auto md:left-12 md:top-5 md:h-px md:w-auto" />
+      ) : null}
+      <span aria-hidden className="tabular relative flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft font-heading text-[17px] font-semibold text-brand-fg">
         {n}
       </span>
-      <div className="min-w-0 pt-1.5">
+      <div className="min-w-0 pt-1.5 md:pt-0">
         <h3 className="t-headline text-fg">{title}</h3>
         <p className="t-callout mt-1 max-w-[46ch] text-fg-muted">{body}</p>
         <div className="mt-4">{children}</div>

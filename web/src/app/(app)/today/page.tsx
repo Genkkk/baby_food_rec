@@ -6,7 +6,7 @@
  *   large-title greeting (date overline, one quiet summary line)
  *   the day timeline: four steps, logged / next / not logged, tap to focus
  *   the Up next hero: Dish, name, why, time, "How to make it", Swap, log row
- *   one Pip note (the top nudge, or the plan's one-line summary)
+ *   one tip line (the top rule-based nudge, or the plan's one-line summary)
  *   the rest of the day as a List with Dish thumbnails
  *   quieter secondary content: tomorrow, praise, welcome back, health, install
  *
@@ -16,10 +16,11 @@
 
 "use client";
 
-import { BowlFoodIcon, CalendarDotsIcon, CheckCircleIcon, CloudSlashIcon, CloudWarningIcon, HourglassMediumIcon, PrinterIcon, SparkleIcon } from "@phosphor-icons/react";
+import { BowlFoodIcon, CalendarDotsIcon, CheckCircleIcon, CloudWarningIcon, PrinterIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NudgeRail } from "@/components/agent/nudge-rail";
 import { PackNote } from "@/components/daycare/pack-note";
+import { useAllergenActions } from "@/components/journal/use-allergen-actions";
 import {
   Button,
   ButtonLink,
@@ -122,7 +123,6 @@ function TableSkeleton({ label }: { label?: string }) {
     <div aria-busy="true">
       {label ? (
         <p className="t-footnote mb-3 flex items-center gap-2 font-semibold text-fg-muted" role="status">
-          <SparkleIcon size={16} weight="fill" aria-hidden className="text-brand motion-safe:animate-pulse" />
           {label}
         </p>
       ) : null}
@@ -169,6 +169,7 @@ export default function TodayPage() {
   const { state, hydrated } = app;
   const planner = usePlanner();
   const toast = useToast();
+  const { startObserving } = useAllergenActions();
   const [logSheet, setLogSheet] = useState<LogSheetState>({ open: false, slot: "lunch" });
   /** The meal in the hero: picked by the parent, or the one just logged (so it doesn't jump away under her thumb). */
   const [focus, setFocus] = useState<{ slot: MealSlot; by: "user" | "log" } | null>(null);
@@ -181,16 +182,20 @@ export default function TodayPage() {
   const hasTodayPlan = state.plan?.date === today;
   const ageMonths = profile ? ageInMonths(profile.birthDate) : 0;
 
+  const generateToday = async () => {
+    const made = await planner.generate();
+    if (made) track("plan_generated", { kind: "today", meals: SLOT_ORDER.filter((s) => made.meals[s]).length });
+  };
+
   // First run: the plan makes itself (no screen opens on a Generate button).
-  // The ref guards StrictMode's double effect; the server counter tolerates it anyway.
+  // The ref guards StrictMode's double effect.
   useEffect(() => {
     if (!hydrated || !profile || ageMonths < 4) return;
-    if (hasTodayPlan || planner.loading || planner.quotaHit) return;
-    if (app.usageLeftToday <= 0) return;
+    if (hasTodayPlan || planner.loading) return;
     if (generatedFor.current === today) return;
     generatedFor.current = today;
-    void planner.generate();
-  }, [hydrated, profile, ageMonths, hasTodayPlan, planner, app.usageLeftToday, today]);
+    void generateToday();
+  });
 
   // ---- waking up ----
   if (!hydrated) {
@@ -278,7 +283,6 @@ export default function TodayPage() {
 
   const bringToHero = (slot: MealSlot) => {
     setFocus({ slot, by: "user" });
-    track("today_focus", { slot });
     requestAnimationFrame(() => {
       const el = heroRef.current;
       if (!el) return;
@@ -293,9 +297,10 @@ export default function TodayPage() {
   const handleSwap = async (slot: MealSlot) => {
     const pick = await planner.swap(slot);
     if (pick) {
-      toast.show({ message: `${slotLabel(slot)} is now ${recipeName(pick.recipeId) || "a new pick"}` });
+      track("meal_swapped", { slot });
+      toast.show({ message: `${slotLabel(slot)} is now ${recipeName(pick.recipeId) || "another safe pick"}` });
     } else {
-      toast.show({ message: `No safe swap for ${slotLabel(slot).toLowerCase()} under your rules. Keeping the original.` });
+      toast.show({ message: `No other safe recipe for ${slotLabel(slot).toLowerCase()} right now. Keeping this one.` });
     }
   };
 
@@ -315,9 +320,9 @@ export default function TodayPage() {
     });
     const firstTaste =
       pick?.introducesAllergen && !state.exposures.some((e) => e.group === pick.introducesAllergen) ? pick.introducesAllergen : null;
-    if (firstTaste) app.introduceAllergen(firstTaste, today);
+    if (firstTaste) startObserving(firstTaste, today);
     setFocus({ slot, by: "log" });
-    track("meal_logged", { slot, amount, quick: 1 });
+    track("meal_logged", { slot, amount });
     toast.show({
       message: firstTaste
         ? `${slotLabel(slot)} logged. First ${shortAllergen(firstTaste)} taste: watch for 2 days.`
@@ -396,38 +401,17 @@ export default function TodayPage() {
         </div>
       ) : null}
 
-      {/* ---- status: offline, error, quota ---- */}
-      <div className="no-print mt-4 space-y-3 empty:hidden">
-        {planner.offline ? (
-          <Callout tone="info" icon={<CloudSlashIcon size={20} weight="fill" aria-hidden />} title="Planned offline">
-            Pip planned this on your phone with the same safety rules. It re-syncs when you&apos;re back online.
-          </Callout>
-        ) : null}
-        {planner.error ? (
-          <div role="alert">
-            <Callout tone="warn">{planner.error}</Callout>
-          </div>
-        ) : null}
-        {planner.quotaHit && plan ? (
-          <Callout
-            tone="info"
-            title="Today's free plan is already on the table"
-            action={
-              <ButtonLink href="/pricing" variant="secondary">
-                See Pro
-              </ButtonLink>
-            }
-          >
-            Pro unlocks unlimited plans and swaps, the pantry planner and the allergen scheduler. The meals on the table stay either
-            way.
-          </Callout>
-        ) : null}
-      </div>
+      {/* ---- status: planner error ---- */}
+      {planner.error && plan ? (
+        <div role="alert" className="no-print mt-4">
+          <Callout tone="warn">{planner.error}</Callout>
+        </div>
+      ) : null}
 
       {/* ---- the hero ---- */}
       <section aria-label="Up next" className="mt-4">
         {generating ? (
-          <TableSkeleton label="Pip is setting today's table" />
+          <TableSkeleton label="Setting today's table" />
         ) : heroSlot ? (
           <div ref={heroRef} id={"meal-" + heroSlot} key={heroSlot} className="scroll-mt-20 animate-enter">
             {renderMeal(heroSlot, "hero")}
@@ -447,42 +431,32 @@ export default function TodayPage() {
             ) : null}
           </div>
         ) : !plan ? (
-          planner.quotaHit || (!app.isPro && app.usageLeftToday <= 0) ? (
-            <DegradedState
-              icon={<HourglassMediumIcon size={28} weight="duotone" aria-hidden />}
-              title="Today's free plan is used up"
-              body={`A new plan arrives at midnight. Until then, browse recipes screened for ${profile.name || "your baby"}, or get unlimited plans with Pro.`}
-              primary={<ButtonLink href="/pricing">See Pro</ButtonLink>}
-              secondary={
-                <ButtonLink href="/explore" variant="secondary">
-                  Browse recipes
-                </ButtonLink>
-              }
-            />
-          ) : (
-            <DegradedState
-              icon={<CloudWarningIcon size={28} weight="duotone" aria-hidden />}
-              title="Pip couldn't set the table"
-              body="The planner didn't answer just now. Your profile and logs are safe on this phone."
-              primary={
-                <Button loading={planner.loading} onClick={() => void planner.generate()}>
-                  Try again
-                </Button>
-              }
-              secondary={
-                <ButtonLink href="/explore" variant="secondary">
-                  Browse recipes
-                </ButtonLink>
-              }
-            />
-          )
+          <DegradedState
+            icon={<CloudWarningIcon size={28} weight="duotone" aria-hidden />}
+            title="Couldn't set today's table"
+            body={planner.error ?? "Something went wrong while picking meals. Your profile and logs are safe on this phone."}
+            primary={
+              <Button loading={planner.loading} onClick={() => void generateToday()}>
+                Try again
+              </Button>
+            }
+            secondary={
+              <ButtonLink href="/explore" variant="secondary">
+                Browse recipes
+              </ButtonLink>
+            }
+          />
         ) : null}
       </section>
 
-      {/* ---- one Pip note ---- */}
+      {/* ---- one tip ---- */}
       {!generating ? (
         <div className="no-print mt-5">
-          <NudgeRail fallback={plan?.summary ? plan.summary : null} />
+          <NudgeRail
+            fallback={plan?.summary ? plan.summary : null}
+            onLog={(slot, amount) => (amount ? logSlot(slot, amount) : openSheet(slot))}
+            onSwap={(slot) => void handleSwap(slot)}
+          />
         </div>
       ) : null}
 
@@ -511,9 +485,10 @@ export default function TodayPage() {
         </section>
       ) : null}
 
-      <div className="no-print mt-4 flex flex-wrap items-center gap-2">
-        <ButtonLink href="/week" variant="secondary" icon={<CalendarDotsIcon size={18} aria-hidden />}>
-          Plan the week
+      {/* Three equal tools: one row, equal widths on phones. */}
+      <div className="no-print mt-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+        <ButtonLink href="/week" variant="secondary" className="w-full sm:w-auto" icon={<CalendarDotsIcon size={18} aria-hidden />}>
+          Week
         </ButtonLink>
         {plan ? (
           <ShareButton
@@ -522,20 +497,23 @@ export default function TodayPage() {
             babyName={profile.name || "baby"}
             date={today}
             profileUnits={profile.units}
-            label="Share today"
+            label="Share"
             size="md"
+            className="w-full sm:w-auto [&>button]:w-full"
           />
         ) : null}
         {plan ? (
-          app.isPro ? (
-            <Button variant="secondary" icon={<PrinterIcon size={18} aria-hidden />} onClick={() => window.print()}>
-              Print
-            </Button>
-          ) : (
-            <ButtonLink href="/pricing" variant="secondary" icon={<PrinterIcon size={18} aria-hidden />}>
-              Print with Pro
-            </ButtonLink>
-          )
+          <Button
+            variant="secondary"
+            className="w-full sm:w-auto"
+            icon={<PrinterIcon size={18} aria-hidden />}
+            onClick={() => {
+              track("print", { screen: "today" });
+              window.print();
+            }}
+          >
+            Print
+          </Button>
         ) : null}
       </div>
 

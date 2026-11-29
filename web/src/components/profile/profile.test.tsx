@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ds";
 import { AppStateProvider, useApp } from "@/lib/app-state";
-import { FREE_ENTITLEMENT } from "@/lib/domain/billing";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { track } from "@/lib/track";
 import { BackupCard } from "./backup-card";
@@ -11,7 +10,6 @@ import { ChildrenSwitcher } from "./children-switcher";
 import { LearnedFoodsCard } from "./learned-foods";
 import { PediatricianCard } from "./pediatrician-card";
 import { PrivacyCard } from "./privacy-card";
-import { ProCard } from "./pro-card";
 import { FoodRulesGroup } from "./quick-editors";
 
 const push = vi.fn();
@@ -28,7 +26,6 @@ vi.mock("@/lib/backup", () => ({
 
 const KEY = "tinytable.state.v2";
 const today = localIsoDate(new Date());
-const inAMonth = localIsoDate(new Date(Date.now() + 30 * 86_400_000));
 
 function doc(over: Record<string, unknown> = {}, profile: Record<string, unknown> = {}) {
   return {
@@ -53,9 +50,6 @@ function doc(over: Record<string, unknown> = {}, profile: Record<string, unknown
     exposures: [],
     savedRecipeIds: [],
     pantryFoodIds: [],
-    entitlement: FREE_ENTITLEMENT,
-    usage: null,
-    trialStartedAt: null,
     rejected: null,
     praise: { dismissedOn: null, earned: [] },
     tomorrowPlan: null,
@@ -79,7 +73,6 @@ function Probe() {
     <div
       data-testid="probe"
       data-profile={JSON.stringify(state.profile)}
-      data-tier={state.entitlement.tier}
       data-children={children.map((c) => c.name).join(",")}
     />
   );
@@ -151,7 +144,7 @@ describe("LearnedFoodsCard", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Remove Banana" }));
     await waitFor(() => expect(profileOf().likedFoodIds).toEqual([]));
     expect(track).toHaveBeenCalledWith("learned_removed", { kind: "like" });
-    expect(screen.getByText("Nothing yet. Log a few meals and Pip will notice.")).toBeInTheDocument();
+    expect(screen.getByText("Nothing yet. Favorites show up after a few logged meals.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     await waitFor(() => expect(profileOf().likedFoodIds).toEqual(["banana"]));
@@ -204,45 +197,6 @@ describe("ChildrenSwitcher", () => {
   });
 });
 
-describe("ProCard", () => {
-  it("offers Pro to free users and restores a purchase found for this device", async () => {
-    seed();
-    const fetchMock = vi.fn(async () => ({
-      json: async () => ({ entitlement: { tier: "pro", since: today, plan: "yearly", expiresAt: inAMonth } }),
-    }));
-    vi.stubGlobal("fetch", fetchMock);
-    renderWithApp(<ProCard />);
-    expect(await screen.findByRole("link", { name: "See what Pro adds" })).toHaveAttribute("href", "/pricing");
-    fireEvent.click(screen.getByRole("button", { name: /Restore purchases/ }));
-    expect((await screen.findAllByText("Purchases restored. Pro is back on.")).length).toBeGreaterThan(0);
-    expect(fetchMock).toHaveBeenCalledWith("/api/entitlement?deviceId=device-123");
-    expect(probe().getAttribute("data-tier")).toBe("pro");
-    expect(track).toHaveBeenCalledWith("purchases_restore");
-  });
-
-  it("says so when no purchase is found, and when the store is unreachable", async () => {
-    seed();
-    vi.stubGlobal("fetch", vi.fn(async () => ({ json: async () => ({ entitlement: null }) })));
-    renderWithApp(<ProCard />);
-    fireEvent.click(await screen.findByRole("button", { name: /Restore purchases/ }));
-    expect((await screen.findAllByText("No purchases found for this device yet.")).length).toBeGreaterThan(0);
-
-    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("offline"))));
-    fireEvent.click(screen.getByRole("button", { name: /Restore purchases/ }));
-    expect((await screen.findAllByText("Couldn't reach the store just now. Try again in a moment.")).length).toBeGreaterThan(0);
-  });
-
-  it("lets a Pro user downgrade behind a confirmation", async () => {
-    seed({ entitlement: { tier: "pro", since: today, plan: "yearly", expiresAt: inAMonth } });
-    renderWithApp(<ProCard />);
-    fireEvent.click(await screen.findByRole("button", { name: "Downgrade to free" }));
-    const dialog = await screen.findByRole("dialog", { name: "Downgrade to free?" });
-    expect(probe().getAttribute("data-tier")).toBe("pro");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Downgrade" }));
-    await waitFor(() => expect(probe().getAttribute("data-tier")).toBe("free"));
-  });
-});
-
 describe("PediatricianCard", () => {
   it("prints the summary and shows the allergen order in use", async () => {
     seed({ allergenOrder: ["peanut", "egg"] });
@@ -255,6 +209,8 @@ describe("PediatricianCard", () => {
     expect(order).toHaveTextContent("Peanut first");
     fireEvent.click(screen.getByRole("button", { name: "Print summary" }));
     await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+    expect(track).toHaveBeenCalledWith("pediatrician_summary_opened");
+    expect(track).toHaveBeenCalledWith("print", { what: "pediatrician_summary" });
   });
 
   it("falls back to the recommended order", async () => {

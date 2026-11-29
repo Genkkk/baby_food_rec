@@ -5,7 +5,7 @@ import type { DayPlan, MealLog } from "./types";
 /**
  * Praise — the reward for logging every meal, every day.
  *
- * When today's planned meals are all logged, Pip celebrates on Today with a
+ * When today's planned meals are all logged, Today celebrates with a
  * sticker that grows with the streak (Duolingo-style streak rewards). Pure
  * and deterministic: everything is computed from (plan, logs) + "now".
  */
@@ -29,7 +29,7 @@ export const PRAISE_TIERS: readonly PraiseTier[] = [
     days: 2,
     sticker: "Two in a row",
     title: "2 days in a row",
-    body: "Two complete days back to back. Pip can already see the pattern.",
+    body: "Two complete days back to back. A pattern is starting to show.",
   },
   {
     days: 3,

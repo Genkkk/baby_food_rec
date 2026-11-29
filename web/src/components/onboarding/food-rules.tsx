@@ -233,7 +233,7 @@ export function AllergenPickGrid({
  * Foods they refuse (soft preference, not a safety rule)
  * ------------------------------------------------------------------ */
 
-/** Common first foods babies push away: a quick start, Pip learns the rest from logs. */
+/** Common first foods babies push away: a quick start; refusals logged later are learned too. */
 export const COMMON_DISLIKE_IDS: readonly string[] = [
   "sweet-potato",
   "carrot",
@@ -289,8 +289,8 @@ export function DislikedFoodsPicker({
       </div>
       <p className="t-footnote mt-3 text-fg-muted" aria-live="polite">
         {value.length === 0
-          ? "Nothing yet? Skip it. Pip learns from how meals go."
-          : value.length + (value.length === 1 ? " food" : " foods") + " will be served less often, never banned."}
+          ? "Nothing yet? Skip it. Foods refused twice in your logs take a rest on their own."
+          : value.length + (value.length === 1 ? " food" : " foods") + " left out of plans for now. Change it anytime in Me."}
       </p>
     </div>
   );

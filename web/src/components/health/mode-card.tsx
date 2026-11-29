@@ -66,7 +66,7 @@ export function ModeCard({
     <MomentShell
       kind="mode"
       title="A different kind of week?"
-      body={<p>Sick or away, Pip can change the table for the week, and change it back the moment you are.</p>}
+      body={<p>Sick or away, the table can change for the week, and change back the moment you are.</p>}
       actions={
         <>
           <Button

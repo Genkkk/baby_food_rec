@@ -194,15 +194,15 @@ export function GroupSheet({ group, onClose }: { group: AllergenGroup | null; on
           ) : null}
 
           {status === "untried" && recipe ? (
-            <div className="flex items-center gap-3 rounded-control bg-sunken/70 p-2.5 pr-3">
+            <div className="flex items-start gap-3 rounded-control bg-sunken/70 p-3">
               <Dish recipeId={recipe.id} size={52} tone="brand" />
               <div className="min-w-0 flex-1">
                 <p className="t-caption text-fg-muted">First-taste recipe</p>
-                <p className="t-callout line-clamp-2 font-semibold text-fg">{recipe.name}</p>
+                <p className="t-callout font-semibold text-fg">{recipe.name}</p>
+                <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" size="md" className="mt-2 px-4">
+                  See recipe
+                </ButtonLink>
               </div>
-              <ButtonLink href={`/recipes/${recipe.id}`} variant="secondary" size="md" className="px-4">
-                See recipe
-              </ButtonLink>
             </div>
           ) : null}
 

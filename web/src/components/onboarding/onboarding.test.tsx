@@ -13,6 +13,12 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+const track = vi.fn();
+vi.mock("@/lib/track", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/track")>()),
+  track: (...args: unknown[]) => track(...args),
+}));
+
 /** Local-ISO date N months away (negative = past), robust to month lengths. */
 function isoMonthsAway(months: number): string {
   const d = new Date();
@@ -144,6 +150,9 @@ describe("OnboardingWizard", () => {
     fireEvent.click(finish);
 
     expect(push).toHaveBeenCalledWith("/today");
+    // Anonymous funnel events: started on arrival, completed with the age in months only.
+    expect(track).toHaveBeenCalledWith("onboarding_started");
+    expect(track).toHaveBeenCalledWith("onboarding_completed", { age_months: 8 });
     await waitFor(() => {
       expect(readState().profile).toEqual({
         name: "Milo",

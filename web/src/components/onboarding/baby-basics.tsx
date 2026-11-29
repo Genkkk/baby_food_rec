@@ -22,7 +22,7 @@ export const EMPTY_BABY_BASICS: BabyBasics = { name: "", birthDate: "" };
 
 /** Inline validation for the one field that can't be skipped. */
 export function validateBirthDate(value: string): string | null {
-  if (!value) return "Add a birthday so Pip can plan safely.";
+  if (!value) return "Add a birthday so meals can be planned safely.";
   if (value > localIsoDate()) return "Birth date can't be in the future";
   return null;
 }

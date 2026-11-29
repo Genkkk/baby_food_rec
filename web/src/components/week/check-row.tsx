@@ -7,8 +7,9 @@ import { cn } from "@/components/ds";
 
 /**
  * One checklist row (shopping list, batch checklist). The whole row is the
- * target; a real checkbox sits over it for keyboard and screen readers, the
- * round tick is the visual. Checked rows fade and strike through in place
+ * target; a real checkbox covers the full row for pointer, keyboard and
+ * screen readers, the square tick is the visual (brand fill + check, the
+ * same selection language as Chip). Checked rows fade and strike through in place
  * (no reordering under her thumb).
  */
 export function CheckRow({
@@ -47,7 +48,7 @@ export function CheckRow({
         <span
           aria-hidden
           className={cn(
-            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors duration-150",
+            "flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] transition-colors duration-150",
             checked ? "bg-brand text-fg-inverse" : "bg-surface ring-[1.5px] ring-inset ring-hairline-strong",
           )}
         >

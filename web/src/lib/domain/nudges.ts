@@ -9,31 +9,39 @@ import {
   type AllergenGroup,
   type BabyProfile,
   type DayPlan,
+  type LogAmount,
   type MealLog,
   type MealSlot,
-  type PipMood,
   type PlanHistoryEntry,
 } from "./types";
 
 /**
- * Proactive notes ("nudges") — the quiet heartbeat of the agent. At most one
- * is visible on Today at a time; priority 1 is the most important. Everything
- * is computed pure from state + an injectable "now".
+ * Rule-based tips ("nudges"). At most one is visible on Today at a time;
+ * priority 1 is the most important. Everything is computed pure from state
+ * and an injectable "now". Plain tips, no persona.
  */
 
+/**
+ * What a tip's button does:
+ * - link: navigate to `href`
+ * - verdict: mark allergen `group` as all good (cleared)
+ * - log: log meal `slot`; with `amount` it is a one-tap log, without it the
+ *   UI opens the log sheet for that slot
+ * - swap: swap meal `slot` for another safe recipe
+ */
 export interface NudgeAction {
   label: string;
-  kind: "link" | "intent" | "verdict";
+  kind: "link" | "verdict" | "log" | "swap";
   href?: string;
-  text?: string;
   group?: AllergenGroup;
+  slot?: MealSlot;
+  amount?: LogAmount;
 }
 
 export interface Nudge {
   id: string;
   priority: number;
   tone: "butter" | "peach" | "mint" | "berry" | "sky" | "lilac";
-  mood: PipMood;
   title: string;
   body: string;
   actions: NudgeAction[];
@@ -46,13 +54,11 @@ export interface NudgeInput {
   exposures: AllergenExposure[];
   history: PlanHistoryEntry[];
   pantryFoodIds: string[];
-  isPro: boolean;
-  usageLeftToday: number;
   now?: Date;
 }
 
 export function buildNudges(input: NudgeInput): Nudge[] {
-  const { profile, plan, logs, exposures, pantryFoodIds, isPro, usageLeftToday } = input;
+  const { plan, logs, exposures, pantryFoodIds } = input;
   const now = input.now ?? new Date();
   const today = localIsoDate(now);
   const nudges: Nudge[] = [];
@@ -64,7 +70,6 @@ export function buildNudges(input: NudgeInput): Nudge[] {
       id: "verdict-" + e.group,
       priority: 1,
       tone: "butter",
-      mood: "thinking",
       title: "How did " + ALLERGEN_LABELS[e.group].toLowerCase() + " go?",
       body: "The watch window is over. Mark it all good, or log a reaction so every plan skips it.",
       actions: [
@@ -85,11 +90,10 @@ export function buildNudges(input: NudgeInput): Nudge[] {
         id: "first-taste-" + slot,
         priority: 2,
         tone: "lilac",
-        mood: "excited",
         title: "First " + ALLERGEN_LABELS[pick.introducesAllergen].toLowerCase() + " taste at " + slot,
-        body: "Start small, early in the day, and watch closely. Then tell me how it went.",
+        body: "Start small, early in the day, and watch closely. Log how it went afterward.",
         actions: [
-          { label: "How did it go?", kind: "intent", text: "Log " + slot + ": loved it" },
+          { label: "How did it go?", kind: "log", slot },
           { label: "Open cook mode", kind: "link", href: "/cook/" + pick.recipeId + "?slot=" + slot },
         ],
       });
@@ -109,12 +113,11 @@ export function buildNudges(input: NudgeInput): Nudge[] {
         id: "mealtime-" + due,
         priority: 3,
         tone: "peach",
-        mood: "cook",
         title: due.charAt(0).toUpperCase() + due.slice(1) + "time!",
-        body: name + " is on the table. Tap when you're done and tell me how it went.",
+        body: name + " is on the table. Log how it went when you're done.",
         actions: [
           { label: "Open cook mode", kind: "link", href: "/cook/" + pick.recipeId + "?slot=" + due },
-          { label: "Log: loved it", kind: "intent", text: "Log " + due + ": loved it" },
+          { label: "Log: loved it", kind: "log", slot: due, amount: "loved" },
         ],
       });
     }
@@ -135,12 +138,11 @@ export function buildNudges(input: NudgeInput): Nudge[] {
             id: "pantry-gap-" + slot,
             priority: 4,
             tone: "sky",
-            mood: "thinking",
             title: "You're missing " + (missing.length === 1 ? "1 thing" : missing.length + " things") + " for " + slot,
             body: "Today's " + slot + " needs " + names.join(", ") + ". Add them to the pantry or swap the meal.",
             actions: [
               { label: "See pantry", kind: "link", href: "/pantry" },
-              { label: "Swap " + slot, kind: "intent", text: "Swap " + slot },
+              { label: "Swap " + slot, kind: "swap", slot },
             ],
           });
         }
@@ -164,9 +166,8 @@ export function buildNudges(input: NudgeInput): Nudge[] {
         id: "rest-" + r.id,
         priority: 5,
         tone: "mint",
-        mood: "worried",
         title: r.name + " refused twice",
-        body: "I'll rest it for 10 days and try it in a new combo after that.",
+        body: "It sits out of plans for 10 days, then comes back.",
         actions: [{ label: "See the journal", kind: "link", href: "/journal" }],
       });
     }
@@ -181,7 +182,6 @@ export function buildNudges(input: NudgeInput): Nudge[] {
       id: "cleared-" + c.group,
       priority: 6,
       tone: "mint",
-      mood: "excited",
       title: ALLERGEN_LABELS[c.group].toLowerCase() + " cleared!",
       body: "Keeping it in rotation 2–3 times a week is what cements tolerance.",
       actions: [{ label: "Open the allergen map", kind: "link", href: "/allergens" }],
@@ -197,23 +197,9 @@ export function buildNudges(input: NudgeInput): Nudge[] {
       id: "maintenance-" + m.group,
       priority: 6.5,
       tone: "lilac",
-      mood: "thinking",
       title: label + " in " + m.daysSince + " days?",
       body: label + " hasn't been served in " + m.daysSince + " days. Keep it in rotation 2–3× a week.",
-      actions: [{ label: "We have " + label, kind: "intent", text: "We have " + label }],
-    });
-  }
-
-  // 7. Quota (free tier, after the plan exists).
-  if (!isPro && usageLeftToday <= 0 && plan?.date === today) {
-    nudges.push({
-      id: "quota",
-      priority: 7,
-      tone: "butter",
-      mood: "happy",
-      title: "Today's free plan is already on the table",
-      body: "Pro unlocks unlimited plans, swaps and the pantry planner. First 7 days free.",
-      actions: [{ label: "See Pro", kind: "link", href: "/pricing" }],
+      actions: [{ label: "Open the allergen map", kind: "link", href: "/allergens" }],
     });
   }
 

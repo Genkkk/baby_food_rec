@@ -12,7 +12,7 @@ import { LANDING_FAQS, faqJsonLd } from "@/components/landing/faq";
 export const metadata: Metadata = {
   title: { absolute: "TinyTable: what's on your baby's table today?" },
   description:
-    "Today's meals for your 6 to 24 month old, how to make them, and one-tap logging. Safety-screened on AAP, NHS, FDA and WHO guidance. Ask \u201ccan my baby eat\u201d right on this page.",
+    "Safe, age-right meals for your 6 to 24 month old, shuffled fresh each day, with how to make them and one-tap logging. Checked against AAP, NHS, FDA and WHO guidance. Free, no account.",
   alternates: { canonical: "/" },
 };
 

@@ -4,16 +4,17 @@
  * RecipeDetail (/recipes/[id]): everything in the data, read-only (§4.5,
  * v5 spec §5): a hero Dish with the personal verdict, the safety check
  * (engine strings verbatim in Callouts, source badges beside every line),
- * Start cooking, Add to today and favourite (Pro), then ingredients with
+ * Start cooking, Add to today, Save and Print, then ingredients with
  * units, method, tips, nutrition and the source note. Unknown id is a
  * teaching empty state, never a dead end.
  */
 
-import { CaretLeftIcon, CookingPotIcon, ForkKnifeIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, CookingPotIcon, ForkKnifeIcon, PrinterIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  Button,
   ButtonLink,
   Callout,
   Dish,
@@ -32,6 +33,7 @@ import {
   sourcesForWarning,
   verdictMessages,
 } from "@/components/explore/lookup-engine";
+import { splitName } from "@/components/explore/display";
 import { RecipeCard, slotToneFor } from "@/components/explore/recipe-card";
 import { SafetyChip } from "@/components/safety/safety-chip";
 import { SourceBadge, type SourceKey } from "@/components/source-badge";
@@ -41,6 +43,7 @@ import { checkRecipe } from "@/lib/domain/safety";
 import { ageInMonths } from "@/lib/domain/stages";
 import { TEXTURE_LABELS, type Nutrition, type Recipe } from "@/lib/domain/types";
 import { amountIn } from "@/components/recipes/amount";
+import { track } from "@/lib/track";
 import { AddToToday } from "./add-to-today";
 import { FavouriteButton } from "./favourite-button";
 
@@ -68,6 +71,10 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
   const profile = state.profile;
   const [units, setUnits] = useState<"us" | "metric">(profile?.units ?? "us");
 
+  useEffect(() => {
+    track("recipe_viewed");
+  }, [recipe.id]);
+
   const verdict = useMemo(() => {
     if (!profile) return null;
     return checkRecipe(recipe, FOOD_INDEX, {
@@ -89,8 +96,8 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
 
   return (
     <article className="pb-4">
-      {/* Top bar: back to Foods */}
-      <div className="-mx-2 flex items-center">
+      {/* Top bar: back to Foods, print */}
+      <div className="-mx-2 flex items-center justify-between print:hidden">
         <Link
           href="/explore"
           className="t-callout inline-flex min-h-11 items-center gap-1 rounded-full pl-1.5 pr-3 font-semibold text-fg-muted transition-colors hover:bg-fg/[0.05] hover:text-fg"
@@ -98,6 +105,17 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
           <CaretLeftIcon size={18} weight="bold" aria-hidden />
           Foods
         </Link>
+        <Button
+          variant="plain"
+          size="sm"
+          icon={<PrinterIcon size={18} aria-hidden />}
+          onClick={() => {
+            track("print", { what: "recipe" });
+            window.print();
+          }}
+        >
+          Print
+        </Button>
       </div>
 
       {/* Hero: the Dish, the name, the verdict */}
@@ -170,7 +188,7 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
       </Section>
 
       {/* Actions: one primary */}
-      <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-[1.5fr_1fr_1fr]">
+      <div className="mt-5 grid grid-cols-2 gap-2.5 print:hidden sm:grid-cols-[1.5fr_1fr_1fr]">
         <ButtonLink href={cookHref} size="lg" block className="col-span-2 sm:col-span-1" icon={<CookingPotIcon size={20} weight="bold" aria-hidden />}>
           Start cooking
         </ButtonLink>
@@ -274,9 +292,9 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
       ) : null}
 
       {related.length > 0 ? (
-        <Section aria-labelledby="related-title">
+        <Section aria-labelledby="related-title" className="print:hidden">
           <SectionHeader id="related-title" title="More like this" />
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3">
             {related.map((r) => (
               <li key={r.id}>
                 <RecipeCard recipe={r} verdict={null} />
@@ -319,7 +337,18 @@ function relatedTo(recipe: Recipe): Recipe[] {
     .map((i) => i.foodId)
     .filter((id) => !STAPLE_CATEGORIES.has(FOOD_INDEX.get(id)?.category ?? ""))
     .slice(0, 2);
-  return RECIPES.filter((r) => r.id !== recipe.id && r.ingredients.some((i) => keys.includes(i.foodId))).slice(0, 4);
+  const seen = new Set([splitName(recipe.name).main.toLowerCase()]);
+  const out: Recipe[] = [];
+  for (const r of RECIPES) {
+    if (r.id === recipe.id || !r.ingredients.some((i) => keys.includes(i.foodId))) continue;
+    // Two recipes can share a display name (a puree and its finger-food twin): show one.
+    const key = splitName(r.name).main.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(r);
+    if (out.length === 4) break;
+  }
+  return out;
 }
 
 function BadgeRow({ sources }: { sources: SourceKey[] }) {

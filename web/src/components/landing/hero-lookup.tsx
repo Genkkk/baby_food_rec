@@ -2,8 +2,8 @@
 
 /**
  * HeroLookup (TT-18): "Can my baby eat…?" as the landing's interactive proof.
- * Pick an age, type or tap a food, and get the safety engine's own answer
- * (explore/lookup-engine → checkRecipe), with the engine's messages verbatim
+ * Pick an age, type or tap a food, and get the safety rules' own answer
+ * (explore/lookup-engine → checkRecipe), with the rule messages verbatim
  * and their sources linked. No profile is needed to ask. It opens on an
  * answer (honey at 9 months), never on a blank box.
  */
@@ -67,14 +67,18 @@ export function HeroLookup() {
   const pick = (id: string) => {
     setSelectedId(id);
     setQuery("");
-    track("lookup", { surface: "landing" });
+    const f = FOODS.find((x) => x.id === id);
+    if (f) {
+      const a = answerFor(f, { ageMonths: Number(age), profile: { allergenAvoid: [] }, exposures: [] });
+      track("food_lookup", { verdict: a.kind, surface: "landing" });
+    }
   };
 
   const typing = query.trim() !== "";
   const chips = typing ? suggestions : popular;
 
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10">
       <div className="min-w-0">
         <p className="t-footnote mb-2 font-semibold text-fg">Baby&apos;s age</p>
         <Segmented label="Baby's age" value={age} onChange={setAge} options={AGES.map((a) => ({ ...a }))} />
@@ -92,7 +96,7 @@ export function HeroLookup() {
 
         <p className="t-footnote mt-4 text-fg-subtle">{typing ? "Matches" : "Most asked"}</p>
         {chips.length > 0 ? (
-          <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <ul className="mt-2 grid grid-cols-2 gap-2">
             {chips.map((f) => {
               const on = f.id === selectedId && !typing;
               return (
@@ -103,12 +107,12 @@ export function HeroLookup() {
                     aria-label={"Ask about " + f.name}
                     onClick={() => pick(f.id)}
                     className={cn(
-                      "flex min-h-11 w-full items-center gap-2 rounded-full py-1 pl-1 pr-4 text-left text-[15px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97]",
+                      "flex min-h-11 w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-left text-[14px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97]",
                       on ? "bg-brand text-fg-inverse" : "bg-surface text-fg ring-1 ring-inset ring-hairline-strong hover:bg-sunken/60",
                     )}
                   >
-                    <Dish foodId={f.id} size={36} halo={false} />
-                    <span className="line-clamp-2 min-w-0 leading-tight">{shortName(f.name)}</span>
+                    <Dish foodId={f.id} size={34} halo={false} />
+                    <span className="line-clamp-2 min-w-0 break-words leading-tight">{shortName(f.name)}</span>
                   </button>
                 </li>
               );
@@ -213,7 +217,6 @@ function Answer({ food, answer, age }: { food: Food; answer: LookupAnswer; age: 
           </ButtonLink>
           <Link
             href={"/explore?q=" + encodeURIComponent(food.name)}
-            onClick={() => track("lookup", { surface: "landing" })}
             className="t-footnote inline-flex min-h-11 items-center rounded-full px-3 font-semibold text-brand hover:underline"
           >
             Ask about another food in the app

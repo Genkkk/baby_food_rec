@@ -71,7 +71,7 @@ export function DaycareSettings() {
           <div className="flex min-h-14 items-center gap-3 px-4 py-3">
             <span className="min-w-0 flex-1">
               <span className="t-body-strong block text-fg">Nut-free classroom</span>
-              <span className="t-footnote mt-0.5 block text-fg-muted">Pip keeps peanut and tree nuts off daycare-day plans.</span>
+              <span className="t-footnote mt-0.5 block text-fg-muted">Peanut and tree nuts stay off daycare-day plans.</span>
             </span>
             <Switch
               checked={nutFree}

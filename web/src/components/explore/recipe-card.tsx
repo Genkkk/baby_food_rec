@@ -51,8 +51,9 @@ export function RecipeCard({
         />
       </span>
       <span className="flex min-w-0 flex-1 flex-col px-1 pb-1 pt-2">
-        <span className={cn("text-fg", feature ? "t-headline" : "t-body-strong line-clamp-2")}>{name.main}</span>
-        {name.note ? <span className="t-footnote mt-0.5 line-clamp-2 text-fg-muted">{name.note}</span> : null}
+        {/* Fixed rows (2-line name, 1-line note) so neighbouring cards align. */}
+        <span className={cn("text-fg", feature ? "t-headline" : "t-body-strong line-clamp-2 min-h-[2.9em]")}>{name.main}</span>
+        <span className="t-footnote mt-0.5 line-clamp-2 min-h-[1.45em] text-fg-muted">{name.note ?? ""}</span>
         <span className="t-footnote tabular mt-1 flex items-center gap-1.5 text-fg-subtle">
           <span>Stage {recipe.stage}</span>
           <span aria-hidden>·</span>
@@ -60,7 +61,7 @@ export function RecipeCard({
           <span>{totalMin} min</span>
         </span>
         {verdict || iron ? (
-          <span className="mt-auto flex flex-wrap gap-1.5 pt-2.5">
+          <span className="mt-auto flex min-h-[2.1rem] flex-wrap content-end gap-1.5 pt-2.5">
             {verdict ? <SafetyChip verdict={verdict} size="sm" /> : null}
             {iron ? (
               <Badge tone="neutral" icon={<DropIcon size={12} weight="fill" aria-hidden />}>

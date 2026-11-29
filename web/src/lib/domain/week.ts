@@ -30,7 +30,7 @@ function dayIndex(label: string): number {
 }
 
 /**
- * The seven ISO dates Pip plans, Monday first: the coming Monday is tomorrow
+ * The seven ISO dates the week planner covers, Monday first: the coming Monday is tomorrow
  * on a Sunday (the "plan the week" moment), today on a Monday, and otherwise
  * next Monday — so the week is never mostly in the past.
  */

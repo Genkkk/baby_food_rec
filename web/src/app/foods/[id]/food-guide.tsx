@@ -95,8 +95,8 @@ export function FoodGuide({ food }: { food: Food }) {
   const readyAt = firstSafeAge(food);
   const nutrition = nutritionStats(food);
   const groups = groupRows(rows);
-  // The hero line: green only when it's fine from the first band, red otherwise.
-  const heroVerdict: BandVerdict = readyAt === null ? "never" : readyAt === AGE_BANDS[0] ? "safe" : "not_yet";
+  // The hero verdict: a danger Callout when the first band is blocked.
+  const firstBlocked = rows[0].verdict !== "safe" && rows[0].message !== null ? rows[0] : null;
   const more = FOODS.filter((f) => f.category === food.category && f.id !== food.id).slice(0, 10);
 
   return (
@@ -108,10 +108,30 @@ export function FoodGuide({ food }: { food: Food }) {
           <h1 id="guide-title" className="t-display mt-2 max-w-[16ch] text-fg">
             Can baby eat {name.toLowerCase()}?
           </h1>
-          <p className={"t-headline mt-3 flex max-w-[34ch] items-start gap-2 " + VERDICT[heroVerdict].text}>
-            <span className="mt-[3px] shrink-0">{VERDICT_ICON[heroVerdict]}</span>
-            <span className="text-fg">{summaryLine(food)}</span>
-          </p>
+          {firstBlocked ? (
+            // Blocked first, then when it opens up: the danger line leads.
+            <>
+              <Callout
+                tone="danger"
+                className="mt-4 max-w-[46ch]"
+                title={readyAt === null ? "Not for babies" : "Not before " + readyAt + " months"}
+              >
+                <span className="text-fg">{firstBlocked.message}</span>
+                <BadgeRow sources={firstBlocked.sources} />
+              </Callout>
+              {readyAt !== null ? (
+                <p className="t-headline mt-3 flex max-w-[34ch] items-start gap-2 text-brand">
+                  <span className="mt-[3px] shrink-0">{VERDICT_ICON.safe}</span>
+                  <span className="text-fg">{summaryLine(food)}</span>
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="t-headline mt-3 flex max-w-[34ch] items-start gap-2 text-brand">
+              <span className="mt-[3px] shrink-0">{VERDICT_ICON.safe}</span>
+              <span className="text-fg">{summaryLine(food)}</span>
+            </p>
+          )}
 
           <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-5">
             <div>

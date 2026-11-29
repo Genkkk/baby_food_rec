@@ -1,5 +1,8 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+const { trackSpy } = vi.hoisted(() => ({ trackSpy: vi.fn() }));
+vi.mock("@/lib/track", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/track")>()), track: trackSpy }));
+
 import { FoodLookup } from "./food-lookup";
 import { installStorageStub } from "./test-storage";
 import { AppStateProvider, initialState } from "@/lib/app-state";
@@ -52,6 +55,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
   installStorageStub();
+  trackSpy.mockClear();
 });
 
 afterEach(() => {
@@ -132,6 +136,14 @@ describe("FoodLookup: engine answers for this baby", () => {
     expect(screen.getByTestId("lookup-no-profile")).toBeInTheDocument();
     expect(screen.getByText(/add your baby/i)).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Honey: the answer" })).queryByText("Not before 12 months")).toBeNull();
+  });
+
+  it("counts a lookup (verdict only, no food) when a parent opens an answer, not for the desktop preview", () => {
+    seed();
+    mount();
+    expect(trackSpy).not.toHaveBeenCalledWith("food_lookup", expect.anything());
+    askAbout("honey", "honey");
+    expect(trackSpy).toHaveBeenCalledWith("food_lookup", { verdict: "redline" });
   });
 
   it("explains an unknown food instead of a blank list", () => {

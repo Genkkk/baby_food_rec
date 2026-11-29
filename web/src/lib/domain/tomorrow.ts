@@ -4,7 +4,7 @@ import { SLOT_ORDER, type DayPlan, type FoodCategory, type MealSlot } from "./ty
 
 /**
  * "Tomorrow, sorted" — the evening routine. Once today's meals are all
- * logged, Pip sets tomorrow's table and turns it into a shopping list and a
+ * logged, the app sets tomorrow's table and turns it into a shopping list and a
  * short "do tonight" prep list. Pure functions over (plan, pantry).
  */
 

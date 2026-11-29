@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PlusIcon, PrinterIcon } from "@phosphor-icons/react";
 import { useApp } from "@/lib/app-state";
+import { track } from "@/lib/track";
 import { buildInsights, localIsoDate, weekSummary } from "@/lib/domain/tracking";
 import type { AllergenGroup, LogSlot, MealLog } from "@/lib/domain/types";
 import { formatDateShort } from "@/lib/format";
@@ -23,8 +24,8 @@ import { PediatricianSheet } from "./pediatrician-summary";
 /**
  * Progress, Meals view (/journal): "how has eating been going?" One hero
  * number (foods tried) with the streak, the week strip with this week's
- * numbers and the one primary action (add a meal), Pip's notes, what Pip
- * learned, the foods-tried collection, streak stickers, and the
+ * numbers and the one primary action (add a meal), notes from the logs,
+ * what the planner learned, the foods-tried collection, streak stickers, and the
  * pediatrician summary. Everything reads from useApp().
  */
 export function JournalScreen() {
@@ -45,7 +46,10 @@ export function JournalScreen() {
     if (typeof window === "undefined" || !hydrated) return;
     if (new URLSearchParams(window.location.search).get("print") !== "1") return;
     setSummaryOpen(true);
-    const t = window.setTimeout(() => window.print(), 400);
+    const t = window.setTimeout(() => {
+      track("print", { what: "pediatrician_summary", auto: true });
+      window.print();
+    }, 400);
     window.history.replaceState(null, "", "/journal");
     return () => window.clearTimeout(t);
   }, [hydrated]);
@@ -115,7 +119,7 @@ export function JournalScreen() {
               <Panel tone="sunken" className="mt-3">
                 <p className="t-body-strong text-fg">Nothing logged this week</p>
                 <p className="t-callout mt-1 text-fg-muted">
-                  Log from Today right after a meal, or add one here. Pip learns what works from what you log.
+                  Log from Today right after a meal, or add one here. Plans adapt to what you log.
                 </p>
               </Panel>
             ) : null}

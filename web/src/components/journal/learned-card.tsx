@@ -8,7 +8,7 @@ import { track } from "@/lib/track";
 import { Button, Dish, SectionHeader } from "@/components/ds";
 
 /**
- * "Pip learned": the visible, undoable learning loop (TT-03). Every
+ * "Learned from your logs": the visible, undoable learning loop (TT-03). Every
  * preference picked up from the meal logs, with the food and an Undo.
  */
 export function LearnedCard({ limit = 5 }: { limit?: number }) {
@@ -21,7 +21,7 @@ export function LearnedCard({ limit = 5 }: { limit?: number }) {
 
   return (
     <section aria-labelledby="learned-heading" data-testid="learned-card">
-      <SectionHeader id="learned-heading" title="Pip learned" description="Loved twice: more of it. Refused twice: resting it. Undo anything." />
+      <SectionHeader id="learned-heading" title="Learned from your logs" description="Loved twice: more of it. Refused twice: resting it. Undo anything." />
       <ul className="divide-y divide-hairline overflow-hidden rounded-panel bg-surface shadow-raised">
         {entries.map((e) => (
           <li key={e.id} className="flex min-h-14 items-center gap-3 py-2 pl-3 pr-1.5">

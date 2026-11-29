@@ -14,6 +14,9 @@ vi.mock("@/components/today/log-sheet", () => ({
     p.open ? <div data-testid="log-sheet">{[p.slot, p.date, p.recipeId].join("|")}</div> : null,
 }));
 
+const { trackSpy } = vi.hoisted(() => ({ trackSpy: vi.fn() }));
+vi.mock("@/lib/track", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/track")>()), track: trackSpy }));
+
 import { CookMode, minutesIn } from "./cook-mode";
 import { installStorageStub } from "@/components/explore/test-storage";
 import { AppStateProvider, initialState } from "@/lib/app-state";
@@ -53,6 +56,7 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
   installStorageStub();
   nav.id = "sweet-potato-puree";
+  trackSpy.mockClear();
 });
 
 afterEach(() => {
@@ -131,6 +135,17 @@ describe("CookMode", () => {
     mount();
     expect(screen.getByRole("alert")).toHaveTextContent(/check before you cook/i);
     expect(screen.getByRole("alert")).toHaveTextContent("your baby is 8 months");
+  });
+
+  it("counts cook_started on entering the steps and cook_finished at the end, once each", () => {
+    mount();
+    expect(trackSpy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /start cooking/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^prep/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^cook$/i }));
+    expect(trackSpy.mock.calls.filter((c) => c[0] === "cook_started")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: /^serve$/i }));
+    expect(trackSpy.mock.calls.filter((c) => c[0] === "cook_finished")).toHaveLength(1);
   });
 
   it("offers a way back for an unknown recipe", () => {

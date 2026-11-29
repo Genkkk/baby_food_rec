@@ -38,6 +38,8 @@ if (!window.matchMedia) {
 }
 
 const push = vi.fn();
+const trackSpy = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/track", async (orig) => ({ ...(await orig<typeof import("@/lib/track")>()), track: trackSpy }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, prefetch: vi.fn(), replace: vi.fn(), back: vi.fn() }),
   usePathname: () => "/journal",
@@ -84,7 +86,6 @@ const profile = (over: Partial<NonNullable<TinyTableState["profile"]>> = {}) => 
   units: "us" as const,
   ...over,
 });
-const proEntitlement = { tier: "pro" as const, since: "2026-11-20", plan: "trial" as const, expiresAt: "2026-12-20" };
 let seq = 0;
 const log = (o: Partial<TinyTableState["logs"][number]> & { date: string; mealSlot: TinyTableState["logs"][number]["mealSlot"] }) => ({
   id: "log-" + ++seq,
@@ -109,6 +110,7 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
   window.localStorage.clear();
   push.mockClear();
+  trackSpy.mockClear();
   seq = 0;
 });
 afterEach(() => {
@@ -289,13 +291,15 @@ describe("JournalScreen", () => {
     expect(within(sheet).getByText("Milk (dairy)")).toBeInTheDocument();
     fireEvent.click(within(sheet).getByRole("button", { name: /Print or save as PDF/ }));
     expect(print).toHaveBeenCalledTimes(1);
+    expect(trackSpy).toHaveBeenCalledWith("pediatrician_summary_opened");
+    expect(trackSpy).toHaveBeenCalledWith("print", { what: "pediatrician_summary" });
   });
 
-  it("surfaces a pending first-taste verdict in Pip's notes and clears it in one tap", async () => {
+  it("surfaces a pending first-taste verdict in the notes and clears it in one tap", async () => {
     seed({ profile: profile(), exposures: [{ group: "egg", status: "observing", firstTriedDate: "2026-11-24" }] });
     renderWith(<JournalScreen />);
-    const notes = await screen.findByRole("region", { name: "Pip's notes" });
-    fireEvent.click(within(notes).getByRole("button", { name: "Tell Pip how it went" }));
+    const notes = await screen.findByRole("region", { name: "Notes" });
+    fireEvent.click(within(notes).getByRole("button", { name: "How did it go?" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByRole("heading", { name: "How did egg go?" })).toBeInTheDocument();
     fireEvent.click(within(sheet).getByRole("button", { name: "All good, clear egg" }));
@@ -305,7 +309,7 @@ describe("JournalScreen", () => {
     expect(screen.getByText(/1 cleared/)).toBeInTheDocument();
   });
 
-  it("shows what Pip learned with an Undo per entry", async () => {
+  it("shows what was learned from the logs with an Undo per entry", async () => {
     seed({ profile: profile(), learned: [{ id: "l1", foodId: "banana", kind: "like", date: "2026-11-26" }] });
     renderWith(<JournalScreen />);
     const learned = await screen.findByTestId("learned-card");
@@ -334,6 +338,7 @@ describe("AllergensScreen", () => {
     expect(await within(grid).findByRole("button", { name: /^Peanut: \d+ days? left$/ })).toBeInTheDocument();
     expect(within(screen.getByTestId("next-up")).getByRole("heading", { name: /^Peanut: \d+ days? left$/ })).toBeInTheDocument();
     expect(persisted().exposures[0]).toMatchObject({ group: "peanut", status: "observing", firstTriedDate: "2026-11-26" });
+    expect(trackSpy).toHaveBeenCalledWith("allergen_introduced", { group: "peanut" });
   });
 
   it("honors the pediatrician's order for Next up, with Undo back to the evidence order", async () => {
@@ -348,19 +353,13 @@ describe("AllergensScreen", () => {
     expect(await within(screen.getByTestId("next-up")).findByRole("heading", { name: "Next up: Peanut" })).toBeInTheDocument();
   });
 
-  it("locks the 14-day scheduler behind Pro", async () => {
+  it("shows the full 14-day introduction plan to everyone, with no paywall", async () => {
     seed({ profile: profile() });
     renderWith(<AllergensScreen />);
     const scheduler = await screen.findByTestId("scheduler");
-    expect(within(scheduler).getAllByRole("listitem", { hidden: true })).toHaveLength(3 + 3); // 3 visible + 3 blurred preview rows
-    fireEvent.click(within(scheduler).getByRole("button", { name: "Unlock with Pro" }));
-    expect(await within(dialog()).findByText("The 14-day allergen scheduler is part of Pro")).toBeInTheDocument();
-    expect(within(dialog()).getByRole("link", { name: "See Pro plans" })).toHaveAttribute("href", "/pricing");
-    cleanup();
-
-    seed({ profile: profile(), entitlement: proEntitlement });
-    renderWith(<AllergensScreen />);
-    expect(within(await screen.findByTestId("scheduler")).getAllByRole("listitem")).toHaveLength(14);
+    expect(within(scheduler).getAllByRole("listitem")).toHaveLength(14);
+    expect(within(scheduler).getByText("New: Peanut")).toBeInTheDocument();
+    expect(screen.queryByText(/Pro\b/)).not.toBeInTheDocument();
   });
 
   it("logging a reaction shows the emergency copy, marks the group reacted and adds it to the avoid list", async () => {
@@ -375,6 +374,7 @@ describe("AllergensScreen", () => {
     expect(await screen.findByRole("button", { name: "Egg: Reacted" })).toBeInTheDocument();
     await waitFor(() => {
       expect(persisted().exposures[0]).toMatchObject({ group: "egg", status: "reacted", note: "hives on cheeks" });
+      expect(trackSpy).toHaveBeenCalledWith("reaction_marked", { group: "egg" });
       expect(persisted().profile?.allergenAvoid).toEqual(["egg"]);
     });
   });

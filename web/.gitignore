@@ -12,3 +12,4 @@ coverage/
 .shots/
 .npm-cache/
 .next-check/
+.next-preview/

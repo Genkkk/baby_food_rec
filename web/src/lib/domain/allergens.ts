@@ -76,7 +76,7 @@ export function awaitingVerdict(exposures: AllergenExposure[], today = new Date(
 }
 
 /**
- * US-26: Pro week-by-week introduction timeline. One new group per available
+ * US-26: week-by-week introduction timeline. One new group per available
  * day (skipping observing days), in priority order, plus maintenance
  * servings for cleared groups at ~2–3×/week cadence.
  */
@@ -155,7 +155,7 @@ export function foodsForGroup(group: AllergenGroup): string[] {
   return FOODS.filter((f) => f.allergenGroup === group).map((f) => f.id);
 }
 
-/** Days a cleared group may go unserved before Pip nudges — 2–3× a week means never a full week off. */
+/** Days a cleared group may go unserved before a tip nudges — 2–3× a week means never a full week off. */
 export const MAINTENANCE_INTERVAL_DAYS = 7;
 
 export interface MaintenanceDue {

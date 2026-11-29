@@ -8,15 +8,14 @@ import { Badge, Button, Dish, SectionHeader } from "@/components/ds";
 const FOOD_NAMES = new Map(FOODS.map((f) => [f.id, f.name.replace(/\s*\([^)]*\)/g, "")] as const));
 
 /**
- * Pip's notes: a short numbered list. Pip speaks once, in the section title;
- * each note is a numeral, a headline and one plain sentence, with the foods
+ * Notes from the logs: a short numbered list. Each note is a numeral, a headline and one plain sentence, with the foods
  * it is about. A first taste waiting for its verdict gets the one action.
  */
 export function InsightList({ insights, onVerdict }: { insights: Insight[]; onVerdict?: (group: AllergenGroup) => void }) {
   if (insights.length === 0) return null;
   return (
-    <section aria-labelledby="pip-notes-heading">
-      <SectionHeader id="pip-notes-heading" title="Pip's notes" description="What the logs say about this week" />
+    <section aria-labelledby="notes-heading">
+      <SectionHeader id="notes-heading" title="Notes" description="What the logs say about this week" />
       <ol className="divide-y divide-hairline rounded-panel bg-surface px-4 shadow-raised">
         {insights.map((insight, i) => (
           <InsightCard key={insight.kind + i} insight={insight} index={i} onVerdict={onVerdict} />
@@ -53,7 +52,7 @@ export function InsightCard({ insight, index = 0, onVerdict }: { insight: Insigh
         {insight.kind === "first_taste" && insight.group && onVerdict ? (
           <div className="mt-3">
             <Button variant="tonal" size="sm" onClick={() => onVerdict(insight.group as AllergenGroup)}>
-              Tell Pip how it went
+              How did it go?
             </Button>
           </div>
         ) : null}

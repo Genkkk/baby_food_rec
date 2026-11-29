@@ -12,7 +12,7 @@
 
 import { ArrowRightIcon, CaretRightIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Badge,
   ButtonLink,
@@ -29,10 +29,10 @@ import {
 import { SourceBadge, type SourceKey } from "@/components/source-badge";
 import { FOODS } from "@/data/foods";
 import { useApp } from "@/lib/app-state";
+import { track } from "@/lib/track";
 import type { SafetyContext } from "@/lib/domain/safety";
 import { ageInMonths } from "@/lib/domain/stages";
 import { CATEGORY_LABELS, type Food, type FoodCategory } from "@/lib/domain/types";
-import { CHIP_RAIL } from "./display";
 import {
   answerFor,
   searchFoods,
@@ -134,83 +134,93 @@ export function FoodLookup({ initialQuery = "" }: { initialQuery?: string }) {
   const listTitle =
     category !== null ? CATEGORY_LABELS[category] : q === "" ? "Most asked" : results.length === 1 ? "1 match" : results.length + " matches";
 
+  // Desktop shows an answer from the start (the first row), so the right
+  // column is never empty; on phones the answer only opens on a tap.
+  const preview = selected ?? capped[0] ?? null;
+
   return (
     <section aria-label="Food lookup">
       <h2 aria-hidden className="t-headline mb-3 text-fg">
         {question}
       </h2>
-      <div className="md:max-w-[calc(50%-12px)]">
-      <SearchField
-        label={question}
-        icon={<MagnifyingGlassIcon size={20} aria-hidden />}
-        autoComplete="off"
-        placeholder="Strawberries, salmon, honey"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setSelectedId(null);
-        }}
-      />
-      </div>
-
-      <div role="group" aria-label="Food groups" data-scroll-x className={"mt-3 " + CHIP_RAIL}>
-        {categories.map((c) => (
-          <Chip
-            key={c}
-            selected={category === c}
-            onClick={() => {
-              setCategory(category === c ? null : c);
-              setShowAll(false);
-              setSelectedId(null);
-            }}
-          >
-            {CATEGORY_LABELS[c]}
-          </Chip>
-        ))}
-      </div>
-
-      <div className="mt-4 grid items-start gap-6 md:grid-cols-2">
-        <div className={selected ? "max-md:hidden" : undefined}>
-          {results.length === 0 ? (
-            <Panel tone="sunken" className="t-callout text-fg-muted">
-              No food by that name yet. Try &ldquo;banana&rdquo;, &ldquo;salmon&rdquo; or &ldquo;yogurt&rdquo;.
-            </Panel>
-          ) : (
-            <>
-              <p className="t-footnote mb-2 px-1 font-semibold text-fg-subtle">{listTitle}</p>
-              <List label="Foods">
-                {capped.map((food) => (
-                  <FoodRow key={food.id} food={food} ctx={ctx} selected={food.id === selectedId} onPick={() => setSelectedId(food.id)} />
-                ))}
-              </List>
-              {capped.length < results.length ? (
-                <button
-                  type="button"
-                  onClick={() => setShowAll(true)}
-                  className="t-footnote mt-1 inline-flex min-h-11 items-center px-1 font-semibold text-brand hover:underline"
+      <div className="grid grid-cols-1 items-start gap-x-6 md:grid-cols-2">
+        <div className={selected ? "max-md:hidden md:contents" : "md:contents"}>
+          <div className="min-w-0 md:col-start-1">
+            <SearchField
+              label={question}
+              icon={<MagnifyingGlassIcon size={20} aria-hidden />}
+              autoComplete="off"
+              placeholder="Strawberries, salmon, honey"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSelectedId(null);
+              }}
+            />
+            <div role="group" aria-label="Food groups" data-scroll-x className={"mt-3 " + SCROLL_RAIL}>
+              {categories.map((c) => (
+                <Chip
+                  key={c}
+                  selected={category === c}
+                  onClick={() => {
+                    setCategory(category === c ? null : c);
+                    setShowAll(false);
+                    setSelectedId(null);
+                  }}
                 >
-                  Show all {results.length} {category !== null ? CATEGORY_LABELS[category].toLowerCase() : "foods"}
-                </button>
-              ) : null}
-            </>
-          )}
+                  {CATEGORY_LABELS[c]}
+                </Chip>
+              ))}
+            </div>
+            <div className="mt-4">
+              {results.length === 0 ? (
+                <Panel tone="sunken" className="t-callout text-fg-muted">
+                  No food by that name yet. Try &ldquo;banana&rdquo;, &ldquo;salmon&rdquo; or &ldquo;yogurt&rdquo;.
+                </Panel>
+              ) : (
+                <>
+                  <p className="t-footnote mb-2 px-1 font-semibold text-fg-subtle">{listTitle}</p>
+                  <List label="Foods">
+                    {capped.map((food) => (
+                      <FoodRow
+                        key={food.id}
+                        food={food}
+                        ctx={ctx}
+                        selected={food.id === preview?.id}
+                        onPick={() => setSelectedId(food.id)}
+                      />
+                    ))}
+                  </List>
+                  {capped.length < results.length ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowAll(true)}
+                      className="t-footnote mt-1 inline-flex min-h-11 items-center px-1 font-semibold text-brand hover:underline"
+                    >
+                      Show all {results.length} {category !== null ? CATEGORY_LABELS[category].toLowerCase() : "foods"}
+                    </button>
+                  ) : null}
+                </>
+              )}
+            </div>
+          </div>
         </div>
-        <div className={(selected ? "" : "max-md:hidden ") + "md:sticky md:top-8 md:pt-7"}>
+        <div className={(selected ? "" : "max-md:hidden ") + "min-w-0 md:sticky md:top-8 md:col-start-2 md:row-start-1"}>
           {selected ? (
             <AnswerPanel food={selected} ctx={ctx} onClose={() => setSelectedId(null)} />
-          ) : (
-            <Panel tone="sunken" className="flex items-center gap-4">
-              <Dish foodId={(capped[0] ?? popular[0])?.id} size={64} halo={false} />
-              <p className="t-callout text-fg-muted">
-                Pick a food for the full answer: what to watch for, the safe shape, and the guidance behind it.
-              </p>
-            </Panel>
-          )}
+          ) : preview ? (
+            <AnswerPanel food={preview} ctx={ctx} preview />
+          ) : null}
         </div>
       </div>
     </section>
   );
 }
+
+/** Chip rail that scrolls (with a trailing fade) at every width: it sits in a half column on desktop. */
+const SCROLL_RAIL =
+  "-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden " +
+  "[mask-image:linear-gradient(to_right,transparent_0,black_16px,black_calc(100%-48px),transparent)] md:[mask-image:linear-gradient(to_right,black_0,black_calc(100%-48px),transparent)]";
 
 function FoodRow({ food, ctx, selected, onPick }: { food: Food; ctx: SafetyContext | null; selected?: boolean; onPick: () => void }) {
   const badge = useMemo(() => {
@@ -234,13 +244,31 @@ function FoodRow({ food, ctx, selected, onPick }: { food: Food; ctx: SafetyConte
   );
 }
 
-function AnswerPanel({ food, ctx, onClose }: { food: Food; ctx: SafetyContext | null; onClose: () => void }) {
+function AnswerPanel({
+  food,
+  ctx,
+  onClose,
+  preview = false,
+}: {
+  food: Food;
+  ctx: SafetyContext | null;
+  onClose?: () => void;
+  /** Desktop's default answer (first row); not a lookup the parent asked for. */
+  preview?: boolean;
+}) {
   const answer = useMemo<LookupAnswer | null>(() => (ctx ? answerFor(food, ctx) : null), [food, ctx]);
-  const closeBtn = (
+
+  const kind = answer ? answer.kind : "no_profile";
+  useEffect(() => {
+    if (preview) return;
+    // Anonymous: the verdict kind only, never the food.
+    track("food_lookup", { verdict: kind });
+  }, [food.id, preview, kind]);
+  const closeBtn = onClose ? (
     <IconButton label="Look up another food" onClick={onClose} className="-mr-2 -mt-2">
       <XIcon size={20} aria-hidden />
     </IconButton>
-  );
+  ) : null;
 
   if (!answer) {
     return (

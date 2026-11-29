@@ -247,7 +247,7 @@ export function AddMealSheet({ open, onClose, date, initialSlot = "extra", editi
                     )}
                   >
                     <Dish foodId={f.id} size={40} halo={false} />
-                    <span className="line-clamp-2 text-center text-[12px] font-medium leading-tight text-fg">{f.name}</span>
+                    <span className="line-clamp-3 break-words text-center text-[12px] font-medium leading-tight text-fg">{f.name}</span>
                     {selected ? (
                       <span aria-hidden className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-fg-inverse">
                         <CheckIcon size={12} weight="bold" />
