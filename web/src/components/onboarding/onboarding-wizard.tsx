@@ -184,7 +184,7 @@ export function OnboardingWizard() {
             <ContinueButton />
             <p className="t-footnote flex items-center justify-center gap-1.5 text-fg-subtle">
               <LockSimpleIcon size={14} weight="bold" aria-hidden />
-              Everything stays on this device.
+              Everything stays in this browser. Export a copy anytime in Settings.
             </p>
           </div>
         }

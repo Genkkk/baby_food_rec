@@ -57,13 +57,14 @@ export function PrivacyPolicy({ updatedAt = "November 29, 2026" }: { updatedAt?:
         allergen avoid list, the foods they love or refuse, daily plans, meal logs and reactions, the allergen map,
         your pantry list, streak stickers, and reminder and daycare settings. Daily plans are generated right here on
         the device. Siblings
-        are kept as separate documents. Backups you export are encrypted with a passphrase you choose (AES-GCM);
-        we never see it.
+        are kept as separate documents. When you export your data, the file is saved to your own device or cloud
+        drive; it is plain, readable JSON, so keep it somewhere private. We never receive it.
       </p>
       <p>
-        This data never leaves the device on its own. Clearing the browser&apos;s site data for TinyTable, or tapping{" "}
-        <strong>Settings → Clear all my data</strong>, deletes it permanently. There is no server copy to restore from
-        unless you saved an encrypted backup.
+        This data never leaves the device on its own. Clearing the browser&apos;s site data for TinyTable, browsing in
+        a private window, some browsers removing storage for sites you haven&apos;t opened in a while, or tapping{" "}
+        <strong>Settings → Clear all my data</strong> deletes it permanently. There is no server copy, so the only way
+        to get it back is a file you exported (<strong>Settings → Export my data</strong>).
       </p>
 
       <H id="what-we-receive">2. What our server receives, and why</H>
@@ -132,13 +133,13 @@ export function PrivacyPolicy({ updatedAt = "November 29, 2026" }: { updatedAt?:
 
       <H id="security">7. Security</H>
       <p>
-        All traffic is HTTPS. There is no password to steal because there is no account. Backups are end-to-end
-        encrypted with your passphrase.
+        All traffic is HTTPS. There is no password to steal because there is no account. Exported files are not
+        encrypted, so store them like any other private document.
       </p>
 
       <H id="your-rights">8. Your choices and rights</H>
       <ul className="mt-3 list-disc space-y-2.5 pl-5 marker:text-brand-fg">
-        <li><strong>Access &amp; portability:</strong> Settings → Backup &amp; restore (encrypted file); Journal → pediatrician summary (print/PDF).</li>
+        <li><strong>Access &amp; portability:</strong> Settings → Export my data / Import from a file (one JSON file, works on any device); Journal → pediatrician summary (print/PDF).</li>
         <li><strong>Delete on-device data:</strong> Settings → Clear all my data.</li>
         <li>
           <strong>Delete server records:</strong> email{" "}

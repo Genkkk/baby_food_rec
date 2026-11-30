@@ -36,6 +36,7 @@ import {
 import { WelcomeBackCard } from "@/components/habit/welcome-back-card";
 import { HealthMoments } from "@/components/health/health-moments";
 import { InstallCard } from "@/components/pwa/install-card";
+import { BackupReminder } from "@/components/today/backup-reminder";
 import { ShareButton } from "@/components/share/share-button";
 import { SourceLine } from "@/components/source-badge";
 import { DayTimeline } from "@/components/today/day-arc";
@@ -503,6 +504,7 @@ export default function TodayPage() {
             {dayDone ? null : <PraiseCard />}
             {dayDone ? null : <TomorrowCard />}
             <WelcomeBackMount />
+            <BackupReminder />
             <HealthMoments />
             <InstallCard />
           </div>

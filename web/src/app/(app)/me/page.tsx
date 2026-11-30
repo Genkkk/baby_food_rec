@@ -5,7 +5,7 @@
  * chip (with gear) in the header and sidebar. Order: Baby (profile, siblings,
  * food rules incl. allergies, allergen order, foods to skip, cooking time,
  * units; foods learned from logs once there are some) -> Reminders ->
- * Daycare -> Data (pediatrician summary, backup/restore, data requests,
+ * Daycare -> Data (pediatrician summary, export/import, data requests,
  * clear) -> About (about, privacy policy, taking a break). The exit survey
  * (TT-25) is only offered from About and before clearing data. The
  * disclaimer footer lives in the (app) shell.

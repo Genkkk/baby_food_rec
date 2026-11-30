@@ -198,7 +198,7 @@ export function ChildrenSwitcher() {
       >
         <p className="t-body text-fg-muted">
           This deletes {removing ? label(removing) : "this baby"}&apos;s profile, plans, journal and allergen history from this device. It
-          can&apos;t be undone, so save an encrypted backup first if you might want it back.
+          can&apos;t be undone, so export your data first if you might want it back.
         </p>
       </Sheet>
     </>

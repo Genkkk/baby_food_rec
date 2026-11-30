@@ -85,7 +85,7 @@ describe("OnboardingWizard", () => {
     renderWizard();
     await heading(/who's at the table\?/i);
     expect(screen.getByRole("progressbar", { name: /setup progress/i })).toHaveAttribute("aria-valuetext", "Step 1 of 3");
-    expect(screen.getByText("Everything stays on this device.")).toBeInTheDocument();
+    expect(screen.getByText("Everything stays in this browser. Export a copy anytime in Settings.")).toBeInTheDocument();
 
     // A locale-proof picker: Month / Day / Year, not the OS date input.
     expect(screen.getByRole("group", { name: "Birthday" })).toBeInTheDocument();

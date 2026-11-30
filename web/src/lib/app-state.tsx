@@ -159,7 +159,18 @@ function loadState(): TinyTableState {
     const v1 = window.localStorage.getItem("tinytable.state.v1");
     const raw = window.localStorage.getItem(STORAGE_KEY) ?? (v1 ? v1 : null);
     if (!raw) return initialState();
-    return normalizeState(JSON.parse(raw), localIsoDate());
+    try {
+      return normalizeState(JSON.parse(raw), localIsoDate());
+    } catch {
+      // Unreadable document: keep the raw text so it can be recovered, instead
+      // of letting the fresh empty state overwrite it on the next save.
+      try {
+        window.localStorage.setItem("tinytable.state.corrupt." + Date.now(), raw);
+      } catch {
+        /* storage full: nothing more we can do */
+      }
+      return initialState();
+    }
   } catch {
     return initialState();
   }
@@ -320,6 +331,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setChildrenDocs(kids);
     setState(loaded);
     setHydrated(true);
+    // Ask the browser not to evict this site's storage under pressure.
+    void navigator.storage?.persist?.().catch(() => undefined);
   }, []);
 
   // Re-render once a minute so a session left open across midnight promotes

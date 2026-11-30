@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { createRef, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ds";
 import { AppStateProvider, useApp } from "@/lib/app-state";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { track } from "@/lib/track";
 import { BackupCard } from "./backup-card";
+import { ImportFlow, type ImportFlowHandle } from "./data-transfer-ui";
 import { ChildrenSwitcher } from "./children-switcher";
 import { LearnedFoodsCard } from "./learned-foods";
 import { PediatricianCard } from "./pediatrician-card";
@@ -251,46 +252,55 @@ describe("PediatricianCard", () => {
   });
 });
 
-describe("BackupCard", () => {
-  it("only saves when the passphrases match, then downloads an encrypted file", async () => {
+describe("BackupCard (export and import)", () => {
+  it("explains that data lives in this browser and exports everything in one tap", async () => {
     seed();
     const createObjectURL = vi.fn(() => "blob:x");
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
-    const { encryptBackup } = await import("@/lib/backup");
     renderWithApp(<BackupCard />);
-    fireEvent.click(await screen.findByRole("button", { name: /Save a backup/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Save an encrypted backup" });
-    const save = within(dialog).getByRole("button", { name: "Save backup" });
-    fireEvent.change(within(dialog).getByLabelText("Passphrase"), { target: { value: "carrots" } });
-    fireEvent.change(within(dialog).getByLabelText("Confirm passphrase"), { target: { value: "carrot" } });
-    expect(save).toBeDisabled();
-    expect(within(dialog).getByText("The two passphrases don't match yet.")).toBeInTheDocument();
-    fireEvent.change(within(dialog).getByLabelText("Confirm passphrase"), { target: { value: "carrots" } });
-    await act(async () => {
-      fireEvent.click(save);
-    });
-    expect(encryptBackup).toHaveBeenCalledWith(expect.any(String), "carrots");
-    expect(createObjectURL).toHaveBeenCalled();
-    expect(track).toHaveBeenCalledWith("backup_saved");
-    expect(await screen.findByText(/Backup saved/)).toBeInTheDocument();
+    expect(screen.getByText(/saved in this browser only/)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: /Export my data/ }));
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(track).toHaveBeenCalledWith("backup_saved", expect.objectContaining({ babies: 1 }));
+    expect(window.localStorage.getItem("tinytable.backup.lastExport")).toBe(localIsoDate());
+    expect(await screen.findByText(/Last exported/)).toBeInTheDocument();
   });
 
-  it("confirms before restoring and shows the error when the backup can't be opened", async () => {
+  it("imports a file only after showing who is in it, then reloads", async () => {
     seed();
-    renderWithApp(<BackupCard />);
-    const input = (await screen.findByLabelText("Backup file")) as HTMLInputElement;
-    const file = new File(["{}"], "tinytable-backup.json", { type: "application/json" });
-    fireEvent.change(input, { target: { files: [file] } });
-    const sheet = await screen.findByRole("dialog", { name: "Restore from a backup" });
-    expect(within(sheet).getByText("tinytable-backup.json")).toBeInTheDocument();
-    fireEvent.change(within(sheet).getByLabelText("Backup passphrase"), { target: { value: "wrong-pass" } });
-    fireEvent.click(within(sheet).getByRole("button", { name: "Restore this backup" }));
-    const confirm = await screen.findByRole("dialog", { name: "Replace everything on this device?" });
+    const reload = vi.fn();
+    const ref = createRef<ImportFlowHandle>();
+    renderWithApp(<ImportFlow ref={ref} reload={reload} />);
+    const exported = {
+      format: "tinytable-export",
+      version: 1,
+      app: "TinyTable",
+      exportedAt: "2026-11-20T10:00:00.000Z",
+      data: { "tinytable.state.v2": JSON.stringify(doc({ logs: [{ id: "1" }, { id: "2" }] }, { name: "Ava" })) },
+    };
+    const input = screen.getByLabelText("TinyTable export file") as HTMLInputElement;
+    const file = new File([JSON.stringify(exported)], "tinytable-ava.json", { type: "application/json" });
     await act(async () => {
-      fireEvent.click(within(confirm).getByRole("button", { name: "Yes, restore" }));
+      fireEvent.change(input, { target: { files: [file] } });
     });
-    expect(await screen.findByText("That passphrase doesn't open this backup.")).toBeInTheDocument();
-    expect(track).toHaveBeenCalledWith("backup_restore_failed");
+    const sheet = await screen.findByRole("dialog", { name: "Import this data?" });
+    expect(within(sheet).getByText(/Ava · 2 meals logged/)).toBeInTheDocument();
+    expect(reload).not.toHaveBeenCalled();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Replace and import" }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(window.localStorage.getItem(KEY)!).profile.name).toBe("Ava");
+    expect(track).toHaveBeenCalledWith("backup_restored", { meals: 2 });
+  });
+
+  it("refuses a file that isn't a TinyTable export and changes nothing", async () => {
+    seed();
+    const ref = createRef<ImportFlowHandle>();
+    renderWithApp(<ImportFlow ref={ref} reload={vi.fn()} />);
+    const input = screen.getByLabelText("TinyTable export file") as HTMLInputElement;
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [new File(["hello"], "notes.json")] } });
+    });
+    expect(await screen.findByRole("dialog", { name: "Couldn't import this file" })).toBeInTheDocument();
     expect(profileOf().name).toBe("Milo");
   });
 });

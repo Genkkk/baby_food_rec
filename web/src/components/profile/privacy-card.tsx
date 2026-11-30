@@ -117,7 +117,7 @@ export function PrivacyCard({ onTakeBreak }: { onTakeBreak?: () => void } = {}) 
   return (
     <GroupSection
       title="Privacy"
-      footer="Everything about your baby stays on this device. There's no account, and plan requests only send what the planner needs."
+      footer="Everything about your baby stays in this browser. There's no account and no server copy, so export your data to keep it safe or move it."
     >
       <SettingsRow icon={<LockSimpleIcon size={18} />} label="Privacy policy" href="/privacy" />
       <DataRequestsRow />
