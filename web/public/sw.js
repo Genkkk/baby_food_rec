@@ -24,7 +24,7 @@
  *   so the latest schedule is mirrored into IndexedDB here.
  */
 
-const VERSION = "v1";
+const VERSION = "v2";
 const NAV_CACHE = "tinytable-" + VERSION + "-pages";
 const ASSET_CACHE = "tinytable-" + VERSION + "-assets";
 const CACHE_PREFIX = "tinytable-";
