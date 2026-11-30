@@ -34,8 +34,11 @@ import { buildShoppingRows, displayNames, groupRows } from "./shopping";
 import { WeekScreen } from "./week-screen";
 
 const KEY = "tinytable.state.v2";
-const today = localIsoDate(new Date());
+// The clock is pinned, never the real wall clock: the screen treats a day that
+// already has today's table as set, so seeding `today` from new Date() made the
+// suite depend on the day it ran (it failed the moment 30 Nov became "today").
 const NOW = new Date("2026-11-29T19:30:00"); // Sunday evening: the plan-the-week moment
+const today = localIsoDate(NOW); // Sunday, outside the planned week (Mon 30 Nov .. Sun 6 Dec)
 const WEEK = ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"];
 
 const pick = (recipeId: string): PlanPick => ({ recipeId, reason: "", safetyNotes: [], introducesAllergen: null });
