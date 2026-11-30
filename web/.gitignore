@@ -9,3 +9,9 @@ coverage/
 # server-side counters and share snapshots (local, never committed)
 .data/
 .vercel
+.shots/
+.npm-cache/
+.next-check/
+.next-preview/
+.assets-src/
+.next-v6/

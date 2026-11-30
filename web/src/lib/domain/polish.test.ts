@@ -64,7 +64,7 @@ describe("US-22 — awaiting verdict after the observation window", () => {
   });
 });
 
-describe("US-26 — two-week introduction scheduler (Pro)", () => {
+describe("US-26 — two-week introduction scheduler", () => {
   it("introduces one new group every other day in priority order and keeps cleared ones in rotation", () => {
     const exposures: AllergenExposure[] = [{ group: "peanut", firstTriedDate: "2026-11-01", status: "cleared" }];
     const sched = buildScheduler(exposures, [], "2026-11-20", 14);

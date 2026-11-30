@@ -76,7 +76,7 @@ export function awaitingVerdict(exposures: AllergenExposure[], today = new Date(
 }
 
 /**
- * US-26: Pro week-by-week introduction timeline. One new group per available
+ * US-26: week-by-week introduction timeline. One new group per available
  * day (skipping observing days), in priority order, plus maintenance
  * servings for cleared groups at ~2–3×/week cadence.
  */
@@ -155,7 +155,7 @@ export function foodsForGroup(group: AllergenGroup): string[] {
   return FOODS.filter((f) => f.allergenGroup === group).map((f) => f.id);
 }
 
-/** Days a cleared group may go unserved before Pip nudges — 2–3× a week means never a full week off. */
+/** Days a cleared group may go unserved before a tip nudges — 2–3× a week means never a full week off. */
 export const MAINTENANCE_INTERVAL_DAYS = 7;
 
 export interface MaintenanceDue {
@@ -182,14 +182,15 @@ export function maintenanceDue(exposures: AllergenExposure[], today: Date = new 
   return out.sort((x, y) => y.daysSince - x.daysSince);
 }
 
-/** Find a spotlight recipe (tagged allergen-first) that introduces a group. */
+/**
+ * Find a spotlight recipe that introduces a group: preferably one tagged
+ * allergen-first (the group is its only Big-9 allergen), otherwise any recipe
+ * containing the group. Null when the library has none (tree nuts, shellfish).
+ */
 export function spotlightRecipeIdFor(group: AllergenGroup, recs: { id: string; ingredients: { foodId: string }[]; tags: string[] }[], foods = FOODS): string | null {
-  for (const r of recs) {
-    if (!r.tags.includes("allergen-first")) continue;
-    const introduces = r.ingredients.some((i) => foods.find((f) => f.id === i.foodId)?.allergenGroup === group);
-    if (introduces) return r.id;
-  }
-  return null;
+  const has = (r: { ingredients: { foodId: string }[] }) =>
+    r.ingredients.some((i) => foods.find((f) => f.id === i.foodId)?.allergenGroup === group);
+  return recs.find((r) => r.tags.includes("allergen-first") && has(r))?.id ?? recs.find(has)?.id ?? null;
 }
 
 export function allergenLabel(group: AllergenGroup): string {

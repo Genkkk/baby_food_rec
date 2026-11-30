@@ -1,10 +1,14 @@
 import { RECIPES } from "@/data/recipes";
 import { foodIndex } from "@/data/foods";
 import { SLOT_ORDER, type DayPlan, type FoodCategory, type MealSlot } from "./types";
+import { timeStated } from "./recipe-time";
+
+/** Ingredients nobody buys at a shop: they never appear on a shopping list. */
+export const NOT_SHOPPED: ReadonlySet<string> = new Set(["water", "breast-milk-formula"]);
 
 /**
  * "Tomorrow, sorted" — the evening routine. Once today's meals are all
- * logged, Pip sets tomorrow's table and turns it into a shopping list and a
+ * logged, the app sets tomorrow's table and turns it into a shopping list and a
  * short "do tonight" prep list. Pure functions over (plan, pantry).
  */
 
@@ -47,7 +51,7 @@ export function missingForPlan(plan: DayPlan | null, pantryFoodIds: string[]): S
     const recipe = RECIPES.find((r) => r.id === pick.recipeId);
     if (!recipe) continue;
     for (const ing of recipe.ingredients) {
-      if (pantryFoodIds.includes(ing.foodId)) continue;
+      if (pantryFoodIds.includes(ing.foodId) || NOT_SHOPPED.has(ing.foodId)) continue;
       const food = foods.get(ing.foodId);
       const existing = byFood.get(ing.foodId);
       if (existing) {
@@ -98,9 +102,9 @@ export function prepHints(plan: DayPlan | null): PrepHint[] {
     if (r.cookMin >= 30) {
       out.push({ slot, recipeId: r.id, recipeName: r.name, text: `Cook the ${r.name.toLowerCase()} tonight (${r.cookMin} min in the pan/oven) and reheat tomorrow.` });
     } else if (r.tags.includes("batch-cook") && r.servingsPerBatch && r.servingsPerBatch > 1) {
-      out.push({ slot, recipeId: r.id, recipeName: r.name, text: `${r.name} batch-cooks well — make a double batch tonight and freeze the rest.` });
-    } else if (r.tags.includes("freezer-friendly") && total <= 15) {
-      out.push({ slot, recipeId: r.id, recipeName: r.name, text: `Check the freezer for ${r.name.toLowerCase()} — it is a 10-minute reheat.` });
+      out.push({ slot, recipeId: r.id, recipeName: r.name, text: `${r.name} batch-cooks well: make a double batch tonight and freeze the rest.` });
+    } else if (r.tags.includes("freezer-friendly") && timeStated(r) && total <= 15) {
+      out.push({ slot, recipeId: r.id, recipeName: r.name, text: `Check the freezer for ${r.name.toLowerCase()}: it is a 10-minute reheat.` });
     }
   }
   return out;

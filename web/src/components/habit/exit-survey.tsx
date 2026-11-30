@@ -1,5 +1,5 @@
 /**
- * ExitSurvey (TT-25) — one question on the way out. After a week away, ask
+ * ExitSurvey (TT-25): one question on the way out. After a week away, ask
  * what changed, record the reason, and offer a judgement-free 2-month
  * pause. `shouldAskExitSurvey` is the pure gate the host page calls.
  */
@@ -7,8 +7,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PipBubble } from "@/components/pip/pip-bubble";
-import { Button, Sheet } from "@/components/ui";
+import { Button, Callout, Chip, Sheet } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { track } from "@/lib/track";
@@ -31,15 +30,11 @@ function plusDaysIso(date: string, n: number): string {
 }
 
 /**
- * True when the last open was 7+ days ago and the survey hasn’t been
+ * True when the last open was 7+ days ago and the survey hasn't been
  * answered in the last 30 days. Pass `lapse.askedAt` as the optional third
- * argument — the two-arg form checks only the 7-day gap.
+ * argument; the two-arg form checks only the 7-day gap.
  */
-export function shouldAskExitSurvey(
-  lastSeenAt: string | null,
-  today: string,
-  askedAt?: string | null,
-): boolean {
+export function shouldAskExitSurvey(lastSeenAt: string | null, today: string, askedAt?: string | null): boolean {
   if (!lastSeenAt) return false;
   if (daysBetweenIso(lastSeenAt, today) < 7) return false;
   if (askedAt && daysBetweenIso(askedAt, today) < 30) return false;
@@ -77,49 +72,36 @@ export function ExitSurvey({ open, onClose }: ExitSurveyProps) {
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="What changed?">
-      <p className="text-[14px] leading-relaxed text-cocoa-soft">
-        One tap helps Pip do better — that’s all.
-      </p>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {REASONS.map((r) => {
-          const on = reason?.key === r.key;
-          return (
-            <button
-              key={r.key}
-              type="button"
-              aria-pressed={on}
-              onClick={() => choose(r)}
-              className={
-                "min-h-11 rounded-full border-2 px-3.5 text-[13px] font-bold transition-colors " +
-                (on
-                  ? "border-peach bg-peach-soft text-peach-deep"
-                  : "border-line bg-paper text-cocoa-soft hover:border-line-strong hover:text-cocoa")
-              }
-            >
-              {r.label}
-            </button>
-          );
-        })}
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="What changed?"
+      description="One tap helps us make TinyTable better. That's all."
+      footer={
+        reason ? (
+          <div className="flex gap-2">
+            <Button block size="lg" onClick={pause}>
+              Pause
+            </Button>
+            <Button block size="lg" variant="secondary" onClick={onClose}>
+              Keep going
+            </Button>
+          </div>
+        ) : undefined
+      }
+    >
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Reasons">
+        {REASONS.map((r) => (
+          <Chip key={r.key} selected={reason?.key === r.key} onClick={() => choose(r)}>
+            {r.label}
+          </Chip>
+        ))}
       </div>
 
       {reason ? (
-        <div className="mt-4">
-          <PipBubble mood="happy" tone="mint" size={48}>
-            <span className="block">Thanks — no judgement. Want to pause for 2 months?</span>
-            <span className="mt-1 block text-[12px] text-cocoa-soft">
-              Nothing is deleted; your journal and stickers wait for you.
-            </span>
-            <span className="mt-2.5 flex flex-wrap gap-2">
-              <Button size="sm" variant="mint" onClick={pause}>
-                Pause
-              </Button>
-              <Button size="sm" variant="secondary" onClick={onClose}>
-                Keep going
-              </Button>
-            </span>
-          </PipBubble>
-        </div>
+        <Callout tone="safe" className="mt-4" title="Thanks, no judgement. Want to pause for 2 months?">
+          Nothing is deleted. Your journal and stickers wait for you.
+        </Callout>
       ) : null}
     </Sheet>
   );

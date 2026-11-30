@@ -1,0 +1,3750 @@
+[
+  {
+    "name": "Apple porridge made with soya milk",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 55 (printed page 56)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 120 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "porridge oats",
+        "amountSourceText": "40g porridge oats",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "unsweetened calcium-fortified soya milk",
+        "amountSourceText": "400ml unsweetened calcium-fortified soya milk",
+        "amountUs": "1 2/3 cup (13.5 fl oz)",
+        "amountMetric": "400 ml"
+      },
+      {
+        "item": "grated apple",
+        "amountSourceText": "120g grated apple (1/2 large apple, cored and peeled)",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "teaspoon cinnamon",
+        "amountSourceText": "1/2 teaspoon cinnamon",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      }
+    ],
+    "steps": [
+      "Put everything in a non-stick saucepan and simmer for 10 minutes, stirring constantly, until the porridge is cooked.",
+      "Let it cool before serving."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Banana cut into fingers so it is easy to hold.",
+      "Source portion guidance: 4 portions of about 120 g."
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Creamy egg purée with white beans",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 56 (printed page 57)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "puree",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "eggs",
+        "amountSourceText": "4 eggs",
+        "amountUs": "4 eggs",
+        "amountMetric": "4 eggs"
+      },
+      {
+        "item": "small  can cannellini beans, drained",
+        "amountSourceText": "1 small (285g) can cannellini beans, drained (drained weight 175g)",
+        "amountUs": "10 oz",
+        "amountMetric": "285 g"
+      },
+      {
+        "item": "tablespoon full-fat milk yoghurt",
+        "amountSourceText": "1 tablespoon full-fat milk yoghurt",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Hard-boil the eggs, then cool and peel them.",
+      "Mash the eggs, beans and yoghurt together in a bowl until smooth, or blend to a smooth consistency."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Hard-boiled egg, peeled and cut into quarters.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "milk",
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Greek yoghurt with mixed berries",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 57 (printed page 58)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "puree",
+    "servings": "4 portions of about 80 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "frozen mixed berries",
+        "amountSourceText": "120g frozen mixed berries",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "Greek yoghurt",
+        "amountSourceText": "200g Greek yoghurt",
+        "amountUs": "7.1 oz",
+        "amountMetric": "200 g"
+      }
+    ],
+    "steps": [
+      "Defrost the berries and mash them until smooth.",
+      "Stir the berries into the yoghurt."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Rice cake fingers (plain rice cakes with no added salt, cut into fingers).",
+      "Source portion guidance: 4 portions of about 80 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Ground rice made with soya milk, with banana",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 58 (printed page 59)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "puree",
+    "servings": "4 portions of about 110 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "unsweetened calcium-fortified soya milk",
+        "amountSourceText": "350ml unsweetened calcium-fortified soya milk",
+        "amountUs": "1 1/2 cup (11.8 fl oz)",
+        "amountMetric": "350 ml"
+      },
+      {
+        "item": "ground rice",
+        "amountSourceText": "40g ground rice",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "small banana",
+        "amountSourceText": "1 small banana",
+        "amountUs": "1 small banana",
+        "amountMetric": "1 small banana"
+      }
+    ],
+    "steps": [
+      "Mix the soya milk and ground rice in a saucepan, bring to the boil, then simmer for about 15 to 20 minutes until cooked.",
+      "Peel and mash the banana.",
+      "Top each bowl with a dessertspoon of the banana before serving."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Kiwi: peel a large kiwi and slice it lengthways into pieces long enough to hold.",
+      "Source portion guidance: 4 portions of about 110 g."
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Pear and prune compote with soya yoghurt",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 59 (printed page 60)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "ripe or soft-poached pear",
+        "amountSourceText": "1 ripe or soft-poached pear",
+        "amountUs": "1 ripe or soft-poached pear",
+        "amountMetric": "1 ripe or soft-poached pear"
+      },
+      {
+        "item": "prunes canned in juice, drained",
+        "amountSourceText": "60g prunes canned in juice, drained",
+        "amountUs": "2.1 oz",
+        "amountMetric": "60 g"
+      },
+      {
+        "item": "unsweetened calcium-fortified soya milk yoghurt",
+        "amountSourceText": "200g unsweetened calcium-fortified soya milk yoghurt",
+        "amountUs": "7.1 oz",
+        "amountMetric": "200 g"
+      }
+    ],
+    "steps": [
+      "If the pear is ripe, peel and finely chop it; if firm, peel it, poach it in a little water until soft, then chop finely.",
+      "Finely chop the prunes.",
+      "Mix the fruit together and spoon it over the yoghurt."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Pear fingers (keep some of the poached pear aside to slice).",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Porridge with mango",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 60 (printed page 61)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 120 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large mango, peeled and stone removed",
+        "amountSourceText": "1/4 large mango, peeled and stone removed",
+        "amountUs": "1/4 large mango",
+        "amountMetric": "1/4 large mango"
+      },
+      {
+        "item": "porridge oats",
+        "amountSourceText": "80g porridge oats",
+        "amountUs": "2.8 oz",
+        "amountMetric": "80 g"
+      },
+      {
+        "item": "full-fat milk",
+        "amountSourceText": "400ml full-fat milk",
+        "amountUs": "1 2/3 cup (13.5 fl oz)",
+        "amountMetric": "400 ml"
+      }
+    ],
+    "steps": [
+      "Finely chop the mango and mash it to a smooth paste.",
+      "Bring the oats and milk to the boil in a saucepan, then simmer, stirring constantly, until cooked.",
+      "Cool the porridge and add a dessertspoon of mango to each bowl."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Mango sticks (peeled, stone removed).",
+      "Source portion guidance: 4 portions of about 120 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Scrambled egg with mashed raspberries",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 61 (printed page 62)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "eggs",
+        "amountSourceText": "4 eggs",
+        "amountUs": "4 eggs",
+        "amountMetric": "4 eggs"
+      },
+      {
+        "item": "tablespoons full-fat milk",
+        "amountSourceText": "4 tablespoons full-fat milk",
+        "amountUs": "4 tbsp",
+        "amountMetric": "60 ml"
+      },
+      {
+        "item": "tablespoon butter",
+        "amountSourceText": "1 tablespoon butter",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "tablespoons full-fat plain yoghurt",
+        "amountSourceText": "2 tablespoons full-fat plain yoghurt",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      },
+      {
+        "item": "raspberries",
+        "amountSourceText": "80g raspberries",
+        "amountUs": "2.8 oz",
+        "amountMetric": "80 g"
+      }
+    ],
+    "steps": [
+      "Whisk the eggs and milk together with a fork.",
+      "Melt the butter in a non-stick frying pan, add the eggs and stir until scrambled and cooked.",
+      "Stir the yoghurt into the egg for a smooth mixture.",
+      "Mash the raspberries until smooth.",
+      "Serve the egg with a dessertspoon of raspberries."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Raspberries (soft and easily crushed in the mouth).",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "milk",
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Wheat biscuits with soya milk and sultanas",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 62 (printed page 63)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "weet bisks",
+        "amountSourceText": "4 weet bisks",
+        "amountUs": "4 weet bisks",
+        "amountMetric": "4 weet bisks"
+      },
+      {
+        "item": "unsweetened calcium-fortified soya milk",
+        "amountSourceText": "350ml unsweetened calcium-fortified soya milk",
+        "amountUs": "1 1/2 cup (11.8 fl oz)",
+        "amountMetric": "350 ml"
+      },
+      {
+        "item": "sultanas",
+        "amountSourceText": "60g sultanas",
+        "amountUs": "2.1 oz",
+        "amountMetric": "60 g"
+      }
+    ],
+    "steps": [
+      "Crumble the wheat biscuits and pour over the soya milk.",
+      "Chop the sultanas and stir them into the cereal."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Canned peach slices (in juice), cut into long fingers.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "wheat",
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Weet bisks are whole-wheat biscuit cereal (US: shredded whole-wheat biscuits such as Weetabix). Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Yoghurt with mandarins",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 63 (printed page 64)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "puree",
+    "servings": "4 portions of about 80 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "full-fat plain yoghurt",
+        "amountSourceText": "200g full-fat plain yoghurt",
+        "amountUs": "7.1 oz",
+        "amountMetric": "200 g"
+      },
+      {
+        "item": "small  can mandarins in fruit juice",
+        "amountSourceText": "1 small (312g) can mandarins in fruit juice (drained weight 175g)",
+        "amountUs": "11 oz",
+        "amountMetric": "312 g"
+      }
+    ],
+    "steps": [
+      "Drain the mandarins and mash two-thirds of them (keep the rest for finger food another time).",
+      "Mix the mashed mandarins into the yoghurt."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Toast fingers lightly spread with butter or fat spread.",
+      "Source portion guidance: 4 portions of about 80 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Avocado and peas with mashed potato",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 65 (printed page 66)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 95 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large potato, peeled and diced",
+        "amountSourceText": "1 large potato, peeled and diced",
+        "amountUs": "1 large potato",
+        "amountMetric": "1 large potato"
+      },
+      {
+        "item": "tablespoon unsweetened calcium-fortified soya milk",
+        "amountSourceText": "1 tablespoon unsweetened calcium-fortified soya milk",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "frozen peas",
+        "amountSourceText": "90g frozen peas",
+        "amountUs": "3.2 oz",
+        "amountMetric": "90 g"
+      },
+      {
+        "item": "large ripe avocado, stoned and peeled",
+        "amountSourceText": "1 large ripe avocado, stoned and peeled",
+        "amountUs": "1 large ripe avocado",
+        "amountMetric": "1 large ripe avocado"
+      },
+      {
+        "item": "tablespoon mint, finely chopped",
+        "amountSourceText": "1/4 tablespoon mint, finely chopped (optional)",
+        "amountUs": "1/4 tbsp",
+        "amountMetric": "3.8 ml"
+      }
+    ],
+    "steps": [
+      "Boil the potato until tender, drain and mash with the soya milk.",
+      "Boil the peas until tender, drain and let them cool.",
+      "Mash the peas with the avocado and mint and serve with the potato."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Cooked carrots.",
+      "Source portion guidance: 4 portions of about 95 g."
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Chickpea and spinach dahl with mashed sweet potato",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 66 (printed page 67)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "teaspoon vegetable oil",
+        "amountSourceText": "1 teaspoon vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "small onion, peeled and diced",
+        "amountSourceText": "1 small onion, peeled and diced",
+        "amountUs": "1 small onion",
+        "amountMetric": "1 small onion"
+      },
+      {
+        "item": "teaspoon garlic purée",
+        "amountSourceText": "1 teaspoon garlic purée",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "teaspoon turmeric",
+        "amountSourceText": "1/2 teaspoon turmeric",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "small  can chick peas canned in water, drained",
+        "amountSourceText": "1 small (210g) can chick peas canned in water, drained (drained weight 130g)",
+        "amountUs": "7.4 oz",
+        "amountMetric": "210 g"
+      },
+      {
+        "item": "fresh or frozen spinach",
+        "amountSourceText": "150g fresh or frozen spinach",
+        "amountUs": "5.3 oz",
+        "amountMetric": "150 g"
+      },
+      {
+        "item": "large sweet potato, peeled and diced",
+        "amountSourceText": "1 large sweet potato, peeled and diced",
+        "amountUs": "1 large sweet potato",
+        "amountMetric": "1 large sweet potato"
+      }
+    ],
+    "steps": [
+      "Heat the oil in a frying pan and cook the onion until soft, then add the garlic and turmeric and cook for 2 to 3 minutes.",
+      "Add the chickpeas and spinach and cook until the spinach wilts (or, if frozen, until defrosted and cooked through).",
+      "Mash with a fork until smooth with soft lumps.",
+      "Boil the sweet potato until tender and mash it.",
+      "Serve the cooled dahl with the sweet potato."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Cooked red pepper.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Chicken, callaloo and sweet potato",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 67 (printed page 68)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "chicken breast, diced",
+        "amountSourceText": "120g chicken breast, diced",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "medium sweet potato, peeled and diced",
+        "amountSourceText": "1 medium sweet potato, peeled and diced",
+        "amountUs": "1 medium sweet potato",
+        "amountMetric": "1 medium sweet potato"
+      },
+      {
+        "item": "callaloo",
+        "amountSourceText": "100g callaloo (or 100g spinach leaves, or 2 parcels of frozen spinach)",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "teaspoon dried thyme",
+        "amountSourceText": "1 teaspoon dried thyme",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "150ml water",
+        "amountUs": "2/3 cup (5.1 fl oz)",
+        "amountMetric": "150 ml"
+      },
+      {
+        "item": "tablespoon full-fat plain yoghurt",
+        "amountSourceText": "1 tablespoon full-fat plain yoghurt",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Put everything except the yoghurt in a saucepan, bring to the boil and simmer gently, covered, until the chicken and vegetables are soft.",
+      "Blend with the yoghurt until smooth with some soft lumps, or mash to the texture you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Plantain fingers: peel ripe plantain, cut into fingers and dry-fry until soft; cool before serving.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Chicken and vegetable stew",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 68 (printed page 69)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "small onion, peeled and diced",
+        "amountSourceText": "1 small onion, peeled and diced",
+        "amountUs": "1 small onion",
+        "amountMetric": "1 small onion"
+      },
+      {
+        "item": "green pepper, cored, de-seeded and diced",
+        "amountSourceText": "1/2 green pepper, cored, de-seeded and diced",
+        "amountUs": "1/2 green pepper",
+        "amountMetric": "1/2 green pepper"
+      },
+      {
+        "item": "medium carrot, peeled and diced",
+        "amountSourceText": "1 medium carrot, peeled and diced",
+        "amountUs": "1 medium carrot",
+        "amountMetric": "1 medium carrot"
+      },
+      {
+        "item": "large broccoli floret, finely chopped",
+        "amountSourceText": "1 large broccoli floret, finely chopped",
+        "amountUs": "1 large broccoli floret",
+        "amountMetric": "1 large broccoli floret"
+      },
+      {
+        "item": "chicken breast, diced",
+        "amountSourceText": "120g chicken breast, diced",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "small can  tomatoes",
+        "amountSourceText": "1 small can (200g) tomatoes",
+        "amountUs": "7.1 oz",
+        "amountMetric": "200 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "100ml water",
+        "amountUs": "0.4 cup (3.4 fl oz)",
+        "amountMetric": "100 ml"
+      }
+    ],
+    "steps": [
+      "Put all the ingredients in a saucepan and bring to the boil, then simmer covered until the vegetables and chicken are cooked.",
+      "Blend until smooth with soft lumps, or mash well to the texture you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Sweet potato fingers (boiled, baked or microwaved until soft).",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Cheesy broccoli and potato",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 69 (printed page 70)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large potato, peeled and diced",
+        "amountSourceText": "1 large potato, peeled and diced",
+        "amountUs": "1 large potato",
+        "amountMetric": "1 large potato"
+      },
+      {
+        "item": "head broccoli, florets cut off",
+        "amountSourceText": "1/2 head broccoli, florets cut off",
+        "amountUs": "1/2 head broccoli",
+        "amountMetric": "1/2 head broccoli"
+      },
+      {
+        "item": "tablespoons cream cheese",
+        "amountSourceText": "2 tablespoons cream cheese",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      }
+    ],
+    "steps": [
+      "Cook the potato and broccoli until both are soft.",
+      "Mash them with the cream cheese until smooth with some soft lumps."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Parsnip fingers, woody parts removed, boiled until tender.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Kidney bean, apple and root vegetable stew",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 70 (printed page 71)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large parsnip, peeled and diced",
+        "amountSourceText": "1/2 large parsnip, peeled and diced",
+        "amountUs": "1/2 large parsnip",
+        "amountMetric": "1/2 large parsnip"
+      },
+      {
+        "item": "swede, peeled and diced",
+        "amountSourceText": "1/8 swede, peeled and diced",
+        "amountUs": "1/8 swede",
+        "amountMetric": "1/8 swede"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "200ml water",
+        "amountUs": "0.8 cup (6.8 fl oz)",
+        "amountMetric": "200 ml"
+      },
+      {
+        "item": "apple, peeled, cored and diced",
+        "amountSourceText": "1/2 apple, peeled, cored and diced",
+        "amountUs": "1/2 apple",
+        "amountMetric": "1/2 apple"
+      },
+      {
+        "item": "small  can kidney beans in water, drained",
+        "amountSourceText": "1 small (210g) can kidney beans in water, drained (drained weight 130g)",
+        "amountUs": "7.4 oz",
+        "amountMetric": "210 g"
+      }
+    ],
+    "steps": [
+      "Put the parsnip and swede in a saucepan with the water and bring to the boil.",
+      "Lower the heat and simmer for 10 minutes.",
+      "Add the apple and kidney beans and simmer for 10 minutes more until everything is thoroughly cooked.",
+      "Mash with the cooking liquid until mostly smooth with some soft lumps."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Cooked macaroni or pasta shapes.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Swede = rutabaga (US). Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Lamb and barley hotpot",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 71 (printed page 72)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "pearl barley",
+        "amountSourceText": "60g pearl barley",
+        "amountUs": "2.1 oz",
+        "amountMetric": "60 g"
+      },
+      {
+        "item": "lamb, finely chopped",
+        "amountSourceText": "120g lamb, finely chopped (lean leg steak or fillet, or leftover roast)",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "onion, peeled and diced",
+        "amountSourceText": "1/2 onion, peeled and diced",
+        "amountUs": "1/2 onion",
+        "amountMetric": "1/2 onion"
+      },
+      {
+        "item": "medium carrot, peeled and diced",
+        "amountSourceText": "1 medium carrot, peeled and diced",
+        "amountUs": "1 medium carrot",
+        "amountMetric": "1 medium carrot"
+      },
+      {
+        "item": "teaspoon ground rosemary",
+        "amountSourceText": "1 teaspoon ground rosemary",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "200ml water",
+        "amountUs": "0.8 cup (6.8 fl oz)",
+        "amountMetric": "200 ml"
+      }
+    ],
+    "steps": [
+      "Soak the pearl barley in water for several hours, then drain.",
+      "Put the barley and all the other ingredients in a saucepan, bring to the boil and simmer until the meat, vegetables and barley are soft.",
+      "Blend until smooth with soft lumps, or mash to the consistency you need."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Courgette fingers, steamed until soft.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Pink risotto (beetroot)",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 72 (printed page 73)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "tablespoon vegetable oil",
+        "amountSourceText": "1/2 tablespoon vegetable oil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "small onion, peeled and finely chopped",
+        "amountSourceText": "1/2 small onion, peeled and finely chopped",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "basmati rice",
+        "amountSourceText": "50g basmati rice",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "boiling water",
+        "amountSourceText": "100ml boiling water",
+        "amountUs": "0.4 cup (3.4 fl oz)",
+        "amountMetric": "100 ml"
+      },
+      {
+        "item": "cooked beetroot , finely diced",
+        "amountSourceText": "150g (2 or 3) cooked beetroot (vacuum-packed, not in vinegar), finely diced",
+        "amountUs": "5.3 oz",
+        "amountMetric": "150 g"
+      },
+      {
+        "item": "small  can chopped tomatoes",
+        "amountSourceText": "1/2 small (220g) can chopped tomatoes",
+        "amountUs": "7.8 oz",
+        "amountMetric": "220 g"
+      }
+    ],
+    "steps": [
+      "Heat the oil and sauté the onion until soft.",
+      "Stir in the rice until it is coated.",
+      "Pour over the boiling water, cover and cook for 8 minutes.",
+      "Stir in the beetroot, lower the heat, cover and cook for about 12 minutes until the water is absorbed.",
+      "Add the tomatoes and mash until smooth with soft lumps. Cool before serving."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Fried tofu cubes: press the tofu for 5 to 10 minutes, cube and fry gently in oil until lightly browned; cool before serving.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Poached haddock, sweetcorn and butternut squash",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 73 (printed page 74)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "haddock, skin and bones removed",
+        "amountSourceText": "120g haddock, skin and bones removed",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "full-fat milk",
+        "amountSourceText": "100ml full-fat milk",
+        "amountUs": "0.4 cup (3.4 fl oz)",
+        "amountMetric": "100 ml"
+      },
+      {
+        "item": "butternut squash, peeled, de-seeded and diced",
+        "amountSourceText": "1/2 butternut squash, peeled, de-seeded and diced",
+        "amountUs": "1/2 butternut squash",
+        "amountMetric": "1/2 butternut squash"
+      },
+      {
+        "item": "tablespoons frozen sweetcorn",
+        "amountSourceText": "2 tablespoons frozen sweetcorn (or sweetcorn canned in water)",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      }
+    ],
+    "steps": [
+      "Poach the haddock in the milk until cooked, then flake it into the milk, checking there are no bones.",
+      "Boil the squash in a separate pan until soft, then add the sweetcorn and leave it in the water for 1 to 2 minutes.",
+      "Drain the vegetables, mix with the fish and milk and mash until smooth with soft lumps."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Butternut squash fingers, boiled until soft.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "milk",
+      "fish"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Pork with rice, parsnip and apple",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 74 (printed page 75)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "lean pork, diced",
+        "amountSourceText": "120g lean pork, diced",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "dessert apple, peeled, cored and diced",
+        "amountSourceText": "1 dessert apple, peeled, cored and diced",
+        "amountUs": "1 dessert apple",
+        "amountMetric": "1 dessert apple"
+      },
+      {
+        "item": "medium parsnip, peeled and diced",
+        "amountSourceText": "1 medium parsnip, peeled and diced",
+        "amountUs": "1 medium parsnip",
+        "amountMetric": "1 medium parsnip"
+      },
+      {
+        "item": "tablespoons white rice",
+        "amountSourceText": "2 tablespoons white rice",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "300ml water",
+        "amountUs": "1 1/4 cup (10.1 fl oz)",
+        "amountMetric": "300 ml"
+      }
+    ],
+    "steps": [
+      "Put everything in a saucepan and bring to the boil, stirring constantly. Cover and simmer until the rice, pork and vegetables are cooked.",
+      "Blend until smooth with soft lumps, or mash to the consistency you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Steamed cauliflower florets with the stalk left on as a handle.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Potato, mint and soya yoghurt mash with sweet potato",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 75 (printed page 76)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large potato, peeled and diced",
+        "amountSourceText": "1 large potato, peeled and diced",
+        "amountUs": "1 large potato",
+        "amountMetric": "1 large potato"
+      },
+      {
+        "item": "unsweetened soya yoghurt",
+        "amountSourceText": "50g unsweetened soya yoghurt",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "tablespoon chopped mint",
+        "amountSourceText": "1/2 tablespoon chopped mint",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "large sweet potato, peeled and diced",
+        "amountSourceText": "1 large sweet potato, peeled and diced",
+        "amountUs": "1 large sweet potato",
+        "amountMetric": "1 large sweet potato"
+      }
+    ],
+    "steps": [
+      "Boil the potato until tender.",
+      "Drain and mash it with the yoghurt and mint.",
+      "Boil the sweet potato until soft, mash it, cool it, and serve with the potato mixture."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Runner beans, trimmed and destrung, steamed until tender and cut into manageable pieces.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Rice with red lentils and cauliflower",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 76 (printed page 77)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large carrot, peeled and diced",
+        "amountSourceText": "1/2 large carrot, peeled and diced",
+        "amountUs": "1/2 large carrot",
+        "amountMetric": "1/2 large carrot"
+      },
+      {
+        "item": "medium sweet potato, peeled and diced",
+        "amountSourceText": "1/2 medium sweet potato, peeled and diced",
+        "amountUs": "1/2 medium sweet potato",
+        "amountMetric": "1/2 medium sweet potato"
+      },
+      {
+        "item": "cooking apple, cored, peeled and diced",
+        "amountSourceText": "1/2 cooking apple, cored, peeled and diced",
+        "amountUs": "1/2 cooking apple",
+        "amountMetric": "1/2 cooking apple"
+      },
+      {
+        "item": "red lentils",
+        "amountSourceText": "40g red lentils",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "200ml water",
+        "amountUs": "0.8 cup (6.8 fl oz)",
+        "amountMetric": "200 ml"
+      },
+      {
+        "item": "cauliflower florets",
+        "amountSourceText": "6 cauliflower florets",
+        "amountUs": "6 cauliflower florets",
+        "amountMetric": "6 cauliflower florets"
+      },
+      {
+        "item": "white rice, cooked in boiling water until tender",
+        "amountSourceText": "60g white rice, cooked in boiling water until tender",
+        "amountUs": "2.1 oz",
+        "amountMetric": "60 g"
+      }
+    ],
+    "steps": [
+      "Put the carrot, sweet potato, apple, lentils and water in a saucepan and bring to the boil.",
+      "Lower the heat, cover and simmer for 30 minutes.",
+      "Add the cauliflower and cook for 10 minutes more.",
+      "Mash until smooth with soft lumps and cool before serving.",
+      "Serve with the cooked rice."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Green beans, trimmed and steamed until tender.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Salmon pie",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 77 (printed page 78)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large potato, peeled and diced",
+        "amountSourceText": "1 large potato, peeled and diced",
+        "amountUs": "1 large potato",
+        "amountMetric": "1 large potato"
+      },
+      {
+        "item": "salmon, skin and bones removed",
+        "amountSourceText": "120g salmon, skin and bones removed",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "tablespoons milk",
+        "amountSourceText": "2 tablespoons milk",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      },
+      {
+        "item": "teaspoon butter",
+        "amountSourceText": "1 teaspoon butter",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "tablespoon full-fat yoghurt",
+        "amountSourceText": "1 tablespoon full-fat yoghurt",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Boil the potato until cooked.",
+      "Poach the salmon in the milk, then mash it into the milk, checking there are no bones.",
+      "Mash the potato with the butter and yoghurt and mix in the fish."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Tenderstem broccoli, cooked until the florets are tender.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "milk",
+      "fish"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Scrambled egg with creamed spinach",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 78 (printed page 79)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "eggs",
+        "amountSourceText": "4 eggs",
+        "amountUs": "4 eggs",
+        "amountMetric": "4 eggs"
+      },
+      {
+        "item": "tablespoons milk",
+        "amountSourceText": "4 tablespoons milk",
+        "amountUs": "4 tbsp",
+        "amountMetric": "60 ml"
+      },
+      {
+        "item": "frozen spinach bundles or 200g raw spinach",
+        "amountSourceText": "4 frozen spinach bundles or 200g raw spinach",
+        "amountUs": "7.1 oz",
+        "amountMetric": "200 g"
+      },
+      {
+        "item": "tablespoon butter",
+        "amountSourceText": "1 tablespoon butter",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "tablespoons plain fromage frais",
+        "amountSourceText": "2 tablespoons plain fromage frais",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      }
+    ],
+    "steps": [
+      "Whisk the eggs and milk together with a fork.",
+      "Defrost frozen spinach in a pan or microwave; or wash fresh spinach, leave some water on the leaves and cook it in a pan until wilted and soft.",
+      "Melt the butter in a non-stick pan and scramble the eggs until soft and well cooked.",
+      "Blend or mash the spinach with the fromage frais until smooth.",
+      "Serve the egg and spinach separately or mixed together."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Boiled potato pieces.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "milk",
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Eggy bread fingers with strawberries",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 86 (printed page 87)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "finger-food",
+    "servings": "4 portions of about 80 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "eggs",
+        "amountSourceText": "2 eggs",
+        "amountUs": "2 eggs",
+        "amountMetric": "2 eggs"
+      },
+      {
+        "item": "tablespoons full-fat milk",
+        "amountSourceText": "2 tablespoons full-fat milk",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      },
+      {
+        "item": "slices bread",
+        "amountSourceText": "2 slices bread",
+        "amountUs": "2 slices bread",
+        "amountMetric": "2 slices bread"
+      },
+      {
+        "item": "teaspoons butter",
+        "amountSourceText": "2 teaspoons butter",
+        "amountUs": "2 tsp",
+        "amountMetric": "10 ml"
+      },
+      {
+        "item": "teaspoon cinnamon",
+        "amountSourceText": "1/2 teaspoon cinnamon",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "strawberries, washed, hulled and cut into pieces",
+        "amountSourceText": "120g strawberries, washed, hulled and cut into pieces",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      }
+    ],
+    "steps": [
+      "Whisk the eggs and milk in a bowl with a fork.",
+      "Soak the bread in the egg mixture, turning to coat both sides.",
+      "Heat the butter in a frying pan and cook the bread on both sides until the egg is cooked through.",
+      "Sprinkle with cinnamon, cut into slices and serve with the strawberries."
+    ],
+    "sourceTips": [
+      "Source portion guidance: 4 portions of about 80 g."
+    ],
+    "allergens": [
+      "milk",
+      "egg",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Instant oat cereal with milk and strawberries",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 88 (printed page 89)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 140 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "instant oat cereal",
+        "amountSourceText": "80g instant oat cereal",
+        "amountUs": "2.8 oz",
+        "amountMetric": "80 g"
+      },
+      {
+        "item": "hot full-fat milk",
+        "amountSourceText": "400ml hot full-fat milk",
+        "amountUs": "1 2/3 cup (13.5 fl oz)",
+        "amountMetric": "400 ml"
+      },
+      {
+        "item": "strawberries, washed and hulled",
+        "amountSourceText": "120g strawberries, washed and hulled",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      }
+    ],
+    "steps": [
+      "Stir the instant oat cereal into the hot milk until smooth, adding more milk for the consistency you want.",
+      "Mash the strawberries and put a dessertspoon on top of each bowl."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Kiwi slices from a larger kiwi, peeled.",
+      "Source portion guidance: 4 portions of about 140 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Soya milk porridge with apple and fig compote",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 89 (printed page 90)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 150 g (120 g porridge and 30 g compote)",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "small apple, peeled, cored and finely chopped",
+        "amountSourceText": "1/2 small apple, peeled, cored and finely chopped",
+        "amountUs": "1/2 small apple",
+        "amountMetric": "1/2 small apple"
+      },
+      {
+        "item": "figs , finely chopped",
+        "amountSourceText": "4 figs (dried, ready to eat), finely chopped",
+        "amountUs": "4 figs",
+        "amountMetric": "4 figs"
+      },
+      {
+        "item": "teaspoon cinnamon powder",
+        "amountSourceText": "1/3 teaspoon cinnamon powder",
+        "amountUs": "1/3 tsp",
+        "amountMetric": "1.7 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "100ml water",
+        "amountUs": "0.4 cup (3.4 fl oz)",
+        "amountMetric": "100 ml"
+      },
+      {
+        "item": "rolled oats",
+        "amountSourceText": "75g rolled oats",
+        "amountUs": "2.6 oz",
+        "amountMetric": "75 g"
+      },
+      {
+        "item": "unsweetened calcium-fortified soya milk",
+        "amountSourceText": "500ml unsweetened calcium-fortified soya milk",
+        "amountUs": "2 1/8 cup (16.9 fl oz)",
+        "amountMetric": "500 ml"
+      }
+    ],
+    "steps": [
+      "For the compote, bring the apple, figs, cinnamon and water to the boil, then simmer until the fruit is soft; cool before serving.",
+      "For the porridge, put the oats and soya milk in a non-stick saucepan, heat gently to the boil, then lower the heat and simmer, stirring now and then, until the oats are soft and have absorbed the milk.",
+      "Serve the porridge with a tablespoon of compote."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Apple fingers.",
+      "Source portion guidance: 4 portions of about 150 g (120 g porridge and 30 g compote)."
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Porridge with yoghurt and dates",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 90 (printed page 91)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 110 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "porridge oats",
+        "amountSourceText": "60g porridge oats",
+        "amountUs": "2.1 oz",
+        "amountMetric": "60 g"
+      },
+      {
+        "item": "full-fat milk",
+        "amountSourceText": "300ml full-fat milk",
+        "amountUs": "1 1/4 cup (10.1 fl oz)",
+        "amountMetric": "300 ml"
+      },
+      {
+        "item": "full-fat plain yoghurt",
+        "amountSourceText": "80g full-fat plain yoghurt",
+        "amountUs": "2.8 oz",
+        "amountMetric": "80 g"
+      },
+      {
+        "item": "dates, finely chopped",
+        "amountSourceText": "10 dates, finely chopped",
+        "amountUs": "10 dates",
+        "amountMetric": "10 dates"
+      }
+    ],
+    "steps": [
+      "Mix the oats and milk, bring to the boil, stirring constantly, and simmer until cooked.",
+      "Take off the heat, cool slightly and stir in the yoghurt.",
+      "Sprinkle with the chopped dates."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Rice cake fingers (salt-free rice cakes).",
+      "Source portion guidance: 4 portions of about 110 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Scrambled egg with canned tomatoes",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 91 (printed page 92)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 110 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "eggs",
+        "amountSourceText": "4 eggs",
+        "amountUs": "4 eggs",
+        "amountMetric": "4 eggs"
+      },
+      {
+        "item": "tablespoons full-fat milk",
+        "amountSourceText": "4 tablespoons full-fat milk",
+        "amountUs": "4 tbsp",
+        "amountMetric": "60 ml"
+      },
+      {
+        "item": "tablespoon butter",
+        "amountSourceText": "1 tablespoon butter",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "small  can chopped tomatoes",
+        "amountSourceText": "1 small (200g) can chopped tomatoes",
+        "amountUs": "7.1 oz",
+        "amountMetric": "200 g"
+      }
+    ],
+    "steps": [
+      "Whisk the eggs and milk together with a fork.",
+      "Melt the butter in a frying pan, add the eggs and scramble until cooked through.",
+      "Tip the tomatoes into a bowl and chop out any cores, leaving some soft lumps; warm gently if you like.",
+      "Serve the egg with the tomatoes."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Toast fingers lightly spread with butter or fat spread.",
+      "Source portion guidance: 4 portions of about 110 g."
+    ],
+    "allergens": [
+      "milk",
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Shredded wheat with soya milk and raisins",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 92 (printed page 93)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 140 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "shredded wheat",
+        "amountSourceText": "4 shredded wheat",
+        "amountUs": "4 shredded wheat",
+        "amountMetric": "4 shredded wheat"
+      },
+      {
+        "item": "unsweetened calcium-fortified soya milk",
+        "amountSourceText": "450ml unsweetened calcium-fortified soya milk",
+        "amountUs": "1.9 cup (15.2 fl oz)",
+        "amountMetric": "450 ml"
+      },
+      {
+        "item": "raisins",
+        "amountSourceText": "40g raisins",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      }
+    ],
+    "steps": [
+      "Crumble the shredded wheat and soak it in the soya milk.",
+      "Sprinkle in the raisins and stir."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Sliced banana.",
+      "Source portion guidance: 4 portions of about 140 g."
+    ],
+    "allergens": [
+      "wheat",
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Raisins are added whole in the source; the integrator may want to apply its own choking rules for dried fruit. Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Wheat biscuits with full-fat milk and mandarins",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 93 (printed page 94)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "4 portions of about 120 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "weet bisks",
+        "amountSourceText": "4 weet bisks",
+        "amountUs": "4 weet bisks",
+        "amountMetric": "4 weet bisks"
+      },
+      {
+        "item": "full-fat milk",
+        "amountSourceText": "400ml full-fat milk",
+        "amountUs": "1 2/3 cup (13.5 fl oz)",
+        "amountMetric": "400 ml"
+      },
+      {
+        "item": "small  can mandarins, drained",
+        "amountSourceText": "1/2 small (312g) can mandarins, drained (drained weight 80g)",
+        "amountUs": "11 oz",
+        "amountMetric": "312 g"
+      }
+    ],
+    "steps": [
+      "Crumble the wheat biscuits into the milk and mix.",
+      "Mash the mandarins and put a dessertspoon on each bowl."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Dried apple.",
+      "Source portion guidance: 4 portions of about 120 g."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Cow's milk on cereal (fine in food; not as a main drink before 12 months). Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Butternut squash and coconut stew",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 94 (printed page 95)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 120 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "butternut squash, peeled, de-seeded and finely cubed",
+        "amountSourceText": "1/3 butternut squash, peeled, de-seeded and finely cubed",
+        "amountUs": "1/3 butternut squash",
+        "amountMetric": "1/3 butternut squash"
+      },
+      {
+        "item": "small carrot, peeled and finely chopped",
+        "amountSourceText": "1 small carrot, peeled and finely chopped",
+        "amountUs": "1 small carrot",
+        "amountMetric": "1 small carrot"
+      },
+      {
+        "item": "teaspoon vegetable oil",
+        "amountSourceText": "1 teaspoon vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "small onion, peeled and finely diced",
+        "amountSourceText": "1 small onion, peeled and finely diced",
+        "amountUs": "1 small onion",
+        "amountMetric": "1 small onion"
+      },
+      {
+        "item": "tablespoon canned or frozen sweetcorn",
+        "amountSourceText": "1 tablespoon canned or frozen sweetcorn",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "coconut milk",
+        "amountSourceText": "200ml coconut milk (half of a 400ml can)",
+        "amountUs": "0.8 cup (6.8 fl oz)",
+        "amountMetric": "200 ml"
+      }
+    ],
+    "steps": [
+      "Boil the squash and carrot until soft.",
+      "Heat the oil in a pan and soften the onion.",
+      "Add the squash, carrot, sweetcorn and coconut milk and simmer, covered, for about 10 minutes.",
+      "Cool, then mash or chop to the texture you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Pieces of boiled potato.",
+      "Source portion guidance: 4 portions of about 120 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Chicken and mushroom pie",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 95 (printed page 96)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large potato, washed and diced, or peeled and diced",
+        "amountSourceText": "1 large potato, washed and diced, or peeled and diced",
+        "amountUs": "1 large potato",
+        "amountMetric": "1 large potato"
+      },
+      {
+        "item": "tablespoon full-fat milk",
+        "amountSourceText": "1 tablespoon full-fat milk",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "teaspoon vegetable oil",
+        "amountSourceText": "1 teaspoon vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "small onion, peeled and diced",
+        "amountSourceText": "1/2 small onion, peeled and diced",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "mushrooms, diced",
+        "amountSourceText": "4 mushrooms, diced",
+        "amountUs": "4 mushrooms",
+        "amountMetric": "4 mushrooms"
+      },
+      {
+        "item": "tablespoons frozen peas",
+        "amountSourceText": "2 tablespoons frozen peas",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      },
+      {
+        "item": "chicken breast, diced",
+        "amountSourceText": "100g chicken breast, diced",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "100ml water",
+        "amountUs": "0.4 cup (3.4 fl oz)",
+        "amountMetric": "100 ml"
+      },
+      {
+        "item": "teaspoon cornflour",
+        "amountSourceText": "1 teaspoon cornflour",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "tablespoon soft cheese",
+        "amountSourceText": "1 tablespoon soft cheese",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Boil the potato until tender, drain well, add the milk and mash.",
+      "Heat the oil and fry the onion for several minutes to soften.",
+      "Add the mushrooms, peas, chicken and water and cook for 15 minutes until the chicken is cooked.",
+      "Mix the cornflour with a little water to a smooth paste, stir it in, bring to the boil and cook for a few minutes to thicken.",
+      "Mix in the mashed potato and soft cheese, then chop or mash to the texture you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Peas.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Cornflour = cornstarch (US). Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Egg-fried rice",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 97 (printed page 98)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "water",
+        "amountSourceText": "150ml water",
+        "amountUs": "2/3 cup (5.1 fl oz)",
+        "amountMetric": "150 ml"
+      },
+      {
+        "item": "white rice",
+        "amountSourceText": "50g white rice",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "eggs",
+        "amountSourceText": "2 eggs",
+        "amountUs": "2 eggs",
+        "amountMetric": "2 eggs"
+      },
+      {
+        "item": "tablespoon vegetable oil",
+        "amountSourceText": "1/2 tablespoon vegetable oil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "small onion, peeled and diced",
+        "amountSourceText": "1/2 small onion, peeled and diced",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "red pepper, de-seeded and diced",
+        "amountSourceText": "1/4 red pepper, de-seeded and diced",
+        "amountUs": "1/4 red pepper",
+        "amountMetric": "1/4 red pepper"
+      }
+    ],
+    "steps": [
+      "Bring the water to the boil, add the rice, return to the boil, cover and simmer for about 5 to 10 minutes; then turn off the heat and leave covered until the water is absorbed and the rice is tender.",
+      "Beat the eggs until yolks and whites are mixed.",
+      "Heat the oil in a frying pan and soften the onion and red pepper.",
+      "Add the rice and heat through.",
+      "Pour over the egg and cook, stirring constantly, until the egg is cooked.",
+      "Chop or mash to the texture you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Broccoli.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Fish pie",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 98 (printed page 99)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large potato, washed and diced",
+        "amountSourceText": "1 large potato, washed and diced",
+        "amountUs": "1 large potato",
+        "amountMetric": "1 large potato"
+      },
+      {
+        "item": "tablespoons semi-skimmed milk",
+        "amountSourceText": "2 tablespoons semi-skimmed milk",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      },
+      {
+        "item": "fresh or frozen white fish fillets",
+        "amountSourceText": "100g fresh or frozen white fish fillets",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "teaspoon butter",
+        "amountSourceText": "1 teaspoon butter",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "semi-skimmed milk",
+        "amountSourceText": "50ml semi-skimmed milk",
+        "amountUs": "3 1/3 tbsp",
+        "amountMetric": "50 ml"
+      },
+      {
+        "item": "teaspoon cornflour",
+        "amountSourceText": "1 teaspoon cornflour",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "tablespoons frozen mixed vegetables",
+        "amountSourceText": "2 tablespoons frozen mixed vegetables",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      },
+      {
+        "item": "Pinch of black pepper",
+        "amountSourceText": "Pinch of black pepper",
+        "amountUs": "Pinch of",
+        "amountMetric": "Pinch of"
+      }
+    ],
+    "steps": [
+      "Boil the potato for about 15 minutes until soft, then drain and mash with the 2 tablespoons of milk.",
+      "Cook the fish by microwaving gently for about 5 minutes, or between two heatproof plates over the potato pan, then flake it, removing all bones.",
+      "Heat the butter in another pan and add the 50 ml milk; mix the cornflour with a little water, stir it in, bring to the boil and cook a few minutes until thick, then add the mixed vegetables.",
+      "Off the heat, add the fish and black pepper.",
+      "Mix the fish with the mashed potato, then chop or mash to the texture you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Courgette fingers.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "milk",
+      "fish"
+    ],
+    "nutrition": {},
+    "notes": "Semi-skimmed milk used in cooking (as stated by the source). Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Pork goulash",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 99 (printed page 100)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "tablespoon vegetable oil",
+        "amountSourceText": "1/2 tablespoon vegetable oil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "small onion, peeled and diced",
+        "amountSourceText": "1/2 small onion, peeled and diced",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "lean pork meat, diced",
+        "amountSourceText": "100g lean pork meat, diced",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "green pepper, de-seeded and sliced",
+        "amountSourceText": "1/4 green pepper, de-seeded and sliced",
+        "amountUs": "1/4 green pepper",
+        "amountMetric": "1/4 green pepper"
+      },
+      {
+        "item": "medium potato, washed and diced",
+        "amountSourceText": "1 medium potato, washed and diced",
+        "amountUs": "1 medium potato",
+        "amountMetric": "1 medium potato"
+      },
+      {
+        "item": "small  can chopped tomatoes",
+        "amountSourceText": "1 small (200g) can chopped tomatoes",
+        "amountUs": "7.1 oz",
+        "amountMetric": "200 g"
+      },
+      {
+        "item": "can  cannellini beans drained and rinsed",
+        "amountSourceText": "1/4 can (400g) cannellini beans drained and rinsed (60g drained weight)",
+        "amountUs": "14 oz",
+        "amountMetric": "400 g"
+      },
+      {
+        "item": "teaspoon paprika powder",
+        "amountSourceText": "1/2 teaspoon paprika powder (can be left out for a less spicy taste)",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "teaspoon dried mixed herbs",
+        "amountSourceText": "1/2 teaspoon dried mixed herbs",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      }
+    ],
+    "steps": [
+      "Heat the oil in a large pan and fry the onion and pork until the meat is browned all over and the onion begins to soften.",
+      "Add the green pepper and potato and fry for 1 to 2 minutes.",
+      "Add everything else, bring to the boil and simmer, covered, for 15 to 20 minutes until cooked.",
+      "Chop or mash to the texture you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Bread pieces.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Jacket potato with beef stir-fry",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 100 (printed page 101)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "baby potatoes",
+        "amountSourceText": "4 baby potatoes",
+        "amountUs": "4 baby potatoes",
+        "amountMetric": "4 baby potatoes"
+      },
+      {
+        "item": "tablespoon vegetable oil",
+        "amountSourceText": "1/2 tablespoon vegetable oil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "small onion, peeled and diced",
+        "amountSourceText": "1/2 small onion, peeled and diced",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "lean beef, diced",
+        "amountSourceText": "100g lean beef, diced",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "medium carrot, peeled and sliced into thin sticks",
+        "amountSourceText": "1 medium carrot, peeled and sliced into thin sticks",
+        "amountUs": "1 medium carrot",
+        "amountMetric": "1 medium carrot"
+      },
+      {
+        "item": "small courgette, washed, topped and tailed, and sliced into thin sticks",
+        "amountSourceText": "1 small courgette, washed, topped and tailed, and sliced into thin sticks",
+        "amountUs": "1 small courgette",
+        "amountMetric": "1 small courgette"
+      },
+      {
+        "item": "red pepper, cored and seeds removed, and cut into slices",
+        "amountSourceText": "1/4 red pepper, cored and seeds removed, and cut into slices",
+        "amountUs": "1/4 red pepper",
+        "amountMetric": "1/4 red pepper"
+      }
+    ],
+    "steps": [
+      "Cook the potatoes in their skins in a microwave or oven.",
+      "Heat the oil in a large pan and fry the onion and beef, stirring, until the meat is browned.",
+      "Add the carrot, courgette and red pepper and stir-fry over a high heat until the vegetables soften and the meat is cooked.",
+      "Chop and mash the potato and filling together to the texture you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Cauliflower.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Jerk chicken with rice and beans",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 101 (printed page 102)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 110 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "chicken breast, diced",
+        "amountSourceText": "100g chicken breast, diced",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "teaspoon jerk seasoning",
+        "amountSourceText": "1 teaspoon jerk seasoning (homemade, see below)",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "tablespoon vegetable oil",
+        "amountSourceText": "1/2 tablespoon vegetable oil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "small onion, peeled and diced",
+        "amountSourceText": "1/2 small onion, peeled and diced",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "green pepper, de-seeded and sliced",
+        "amountSourceText": "1/2 green pepper, de-seeded and sliced",
+        "amountUs": "1/2 green pepper",
+        "amountMetric": "1/2 green pepper"
+      },
+      {
+        "item": "large can  red kidney beans, drained and rinsed",
+        "amountSourceText": "1/4 large can (410g) red kidney beans, drained and rinsed (drained weight 60g)",
+        "amountUs": "14 oz",
+        "amountMetric": "410 g"
+      },
+      {
+        "item": "white rice",
+        "amountSourceText": "50g white rice",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "300ml water",
+        "amountUs": "1 1/4 cup (10.1 fl oz)",
+        "amountMetric": "300 ml"
+      },
+      {
+        "item": "Jerk seasoning: 1 teaspoon allspice",
+        "amountSourceText": "Jerk seasoning: 1 teaspoon allspice",
+        "amountUs": "Jerk seasoning: 1 teaspoon allspice",
+        "amountMetric": "Jerk seasoning: 1 teaspoon allspice"
+      },
+      {
+        "item": "teaspoon cinnamon",
+        "amountSourceText": "1/4 teaspoon cinnamon",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "teaspoon ground cloves",
+        "amountSourceText": "1/4 teaspoon ground cloves",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "teaspoon ground cumin",
+        "amountSourceText": "1/4 teaspoon ground cumin",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "teaspoon chilli powder",
+        "amountSourceText": "1/4 teaspoon chilli powder",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "teaspoon garlic purée",
+        "amountSourceText": "1 teaspoon garlic purée",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "tablespoons vegetable oil",
+        "amountSourceText": "2 tablespoons vegetable oil",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      }
+    ],
+    "steps": [
+      "Mix all the jerk seasoning ingredients together.",
+      "Coat the chicken in 1 teaspoon of the seasoning, stir well and marinate in the fridge for an hour (save the rest of the seasoning for other dishes).",
+      "Heat the oil in a large saucepan and fry the onion and green pepper for 2 to 3 minutes.",
+      "Add the chicken and cook for 2 to 3 minutes.",
+      "Add the kidney beans, rice and water and bring to the boil.",
+      "Cover and simmer for about 20 minutes until the rice has absorbed the water and the chicken and vegetables are cooked.",
+      "Chop or mash to the texture you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Yam sticks.",
+      "Source portion guidance: 4 portions of about 110 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "The homemade jerk seasoning has no salt. Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Lentil and carrot soup",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 102 (printed page 103)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "tablespoon vegetable oil",
+        "amountSourceText": "1/2 tablespoon vegetable oil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "small onion, peeled and diced",
+        "amountSourceText": "1/2 small onion, peeled and diced",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "teaspoon garlic paste",
+        "amountSourceText": "1/2 teaspoon garlic paste",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "large carrot, peeled and diced",
+        "amountSourceText": "1 large carrot, peeled and diced",
+        "amountUs": "1 large carrot",
+        "amountMetric": "1 large carrot"
+      },
+      {
+        "item": "dried red lentils",
+        "amountSourceText": "50g dried red lentils",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "300ml water",
+        "amountUs": "1 1/4 cup (10.1 fl oz)",
+        "amountMetric": "300 ml"
+      }
+    ],
+    "steps": [
+      "Heat the oil in a large pan and gently fry the onion, garlic and carrot for 5 minutes, stirring often.",
+      "Add the lentils and water and bring to the boil, stirring occasionally.",
+      "Cover and simmer for about 20 minutes until the lentils are soft.",
+      "Mash or blend to the texture you want and cool before serving."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Pitta bread.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Mediterranean pie",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 103 (printed page 104)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large potato, washed and diced",
+        "amountSourceText": "1 large potato, washed and diced",
+        "amountUs": "1 large potato",
+        "amountMetric": "1 large potato"
+      },
+      {
+        "item": "tablespoon full-fat milk",
+        "amountSourceText": "1 tablespoon full-fat milk",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "tablespoon vegetable oil",
+        "amountSourceText": "1/2 tablespoon vegetable oil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "small onion, peeled and diced",
+        "amountSourceText": "1/2 small onion, peeled and diced",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "teaspoon garlic paste",
+        "amountSourceText": "1/2 teaspoon garlic paste",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "red pepper, washed, de-seeded and sliced",
+        "amountSourceText": "1/4 red pepper, washed, de-seeded and sliced",
+        "amountUs": "1/4 red pepper",
+        "amountMetric": "1/4 red pepper"
+      },
+      {
+        "item": "green beans, frozen or fresh, cut into small pieces",
+        "amountSourceText": "10 green beans, frozen or fresh, cut into small pieces",
+        "amountUs": "10 green beans",
+        "amountMetric": "10 green beans"
+      },
+      {
+        "item": "can  chick peas, drained and rinsed",
+        "amountSourceText": "1/4 can (400g) chick peas, drained and rinsed (drained weight 60g)",
+        "amountUs": "14 oz",
+        "amountMetric": "400 g"
+      },
+      {
+        "item": "tablespoons tomato purée",
+        "amountSourceText": "2 tablespoons tomato purée",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      },
+      {
+        "item": "teaspoon dried mixed herbs",
+        "amountSourceText": "1 teaspoon dried mixed herbs",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "sunflower seeds, crushed",
+        "amountSourceText": "10g sunflower seeds, crushed",
+        "amountUs": "0.4 oz",
+        "amountMetric": "10 g"
+      }
+    ],
+    "steps": [
+      "Boil the potato until soft, drain and mash with the milk.",
+      "Heat the oil and gently fry the onion and garlic, stirring, until the onion softens.",
+      "Add the red pepper, green beans, chickpeas, tomato purée and herbs and simmer until all the vegetables are soft.",
+      "Mix the vegetables with the mashed potato and chop or mash to the texture you want.",
+      "Sprinkle the crushed sunflower seeds on top."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Rice cake fingers.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Sunflower seeds are crushed (as stated by the source), not whole. Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Pasta with savoury soya mince",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 104 (printed page 105)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 120 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "macaroni",
+        "amountSourceText": "100g macaroni",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "teaspoon vegetable oil",
+        "amountSourceText": "1 teaspoon vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "small onion, peeled and finely diced",
+        "amountSourceText": "1/2 small onion, peeled and finely diced",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "frozen soya mince",
+        "amountSourceText": "120g frozen soya mince",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "tablespoon tomato purée",
+        "amountSourceText": "1 tablespoon tomato purée",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "tablespoons water",
+        "amountSourceText": "2 tablespoons water",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      }
+    ],
+    "steps": [
+      "Cook the macaroni in boiling water until tender, following the packet.",
+      "Heat the oil and fry the onion until soft.",
+      "Add the soya mince, tomato purée and water and simmer until thoroughly hot.",
+      "Chop the macaroni, mix it with the sauce and cool before serving."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Cooked green beans.",
+      "Source portion guidance: 4 portions of about 120 g."
+    ],
+    "allergens": [
+      "wheat",
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Peanut butter and banana sandwiches",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 105 (printed page 106)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "finger-food",
+    "servings": "4 portions of about 70 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "slices wholemeal bread",
+        "amountSourceText": "4 slices wholemeal bread",
+        "amountUs": "4 slices wholemeal bread",
+        "amountMetric": "4 slices wholemeal bread"
+      },
+      {
+        "item": "smooth peanut butter",
+        "amountSourceText": "80g (2 heaped tablespoons) smooth peanut butter",
+        "amountUs": "2.8 oz",
+        "amountMetric": "80 g"
+      },
+      {
+        "item": "large banana, peeled and sliced",
+        "amountSourceText": "1 large banana, peeled and sliced",
+        "amountUs": "1 large banana",
+        "amountMetric": "1 large banana"
+      }
+    ],
+    "steps": [
+      "Spread two slices of bread with the peanut butter and cover with banana slices.",
+      "Top with the other two slices and cut into fingers."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Carrot sticks.",
+      "Source portion guidance: 4 portions of about 70 g."
+    ],
+    "allergens": [
+      "wheat",
+      "peanut"
+    ],
+    "nutrition": {},
+    "notes": "Smooth peanut butter (introduce peanut as an allergen first). Carrot sticks for 10-12 months per the source; the integrator may want them cooked soft. Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Potato, pea and cauliflower mash",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 106 (printed page 107)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 120 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large potatoes, peeled and diced",
+        "amountSourceText": "2 large potatoes, peeled and diced",
+        "amountUs": "2 large potatoes",
+        "amountMetric": "2 large potatoes"
+      },
+      {
+        "item": "cauliflower cut into florets",
+        "amountSourceText": "1/4 cauliflower cut into florets",
+        "amountUs": "1/4 cauliflower cut into florets",
+        "amountMetric": "1/4 cauliflower cut into florets"
+      },
+      {
+        "item": "tablespoons frozen peas, defrosted",
+        "amountSourceText": "4 tablespoons frozen peas, defrosted",
+        "amountUs": "4 tbsp",
+        "amountMetric": "60 ml"
+      },
+      {
+        "item": "tablespoon dairy-free fat spread",
+        "amountSourceText": "1 tablespoon dairy-free fat spread",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "tablespoon unsweetened calcium-fortified soya milk",
+        "amountSourceText": "1 tablespoon unsweetened calcium-fortified soya milk",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Boil the potatoes, steaming the cauliflower in a colander over the pan until soft.",
+      "Drain the potatoes and return them to the pan with the cauliflower and peas; stir until the peas are warm.",
+      "Add the fat spread and soya milk and mash to a lumpy consistency."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Fried tofu cubes (pressed, cubed and fried until lightly browned; cool before serving).",
+      "Source portion guidance: 4 portions of about 120 g."
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Tofu, red pepper and rice",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 107 (printed page 108)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 120 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "teaspoon vegetable oil",
+        "amountSourceText": "1 teaspoon vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "small onion, peeled and finely diced",
+        "amountSourceText": "1/2 small onion, peeled and finely diced",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "red pepper, de-seeded and finely chopped",
+        "amountSourceText": "1/2 red pepper, de-seeded and finely chopped",
+        "amountUs": "1/2 red pepper",
+        "amountMetric": "1/2 red pepper"
+      },
+      {
+        "item": "white rice",
+        "amountSourceText": "50g white rice",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "boiling water",
+        "amountSourceText": "150ml boiling water",
+        "amountUs": "2/3 cup (5.1 fl oz)",
+        "amountMetric": "150 ml"
+      },
+      {
+        "item": "tofu, drained",
+        "amountSourceText": "120g tofu, drained",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      }
+    ],
+    "steps": [
+      "Heat the oil and fry the onion until soft.",
+      "Add the red pepper and stir for about 1 minute.",
+      "Add the rice and boiling water, stir, cover and simmer for about 10 minutes until the water is absorbed.",
+      "Cube the tofu and stir it into the rice. Cool before serving."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Baby sweetcorn.",
+      "Source portion guidance: 4 portions of about 120 g."
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Tuna pasta",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 108 (printed page 109)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "small pasta pieces or spaghetti",
+        "amountSourceText": "50g small pasta pieces or spaghetti",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "tablespoon vegetable oil",
+        "amountSourceText": "1/2 tablespoon vegetable oil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "small onion, peeled and diced",
+        "amountSourceText": "1/2 small onion, peeled and diced",
+        "amountUs": "1/2 small onion",
+        "amountMetric": "1/2 small onion"
+      },
+      {
+        "item": "green pepper, de-seeded and diced",
+        "amountSourceText": "1/4 green pepper, de-seeded and diced",
+        "amountUs": "1/4 green pepper",
+        "amountMetric": "1/4 green pepper"
+      },
+      {
+        "item": "teaspoon garlic paste",
+        "amountSourceText": "1/4 teaspoon garlic paste",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "teaspoon dried mixed herbs",
+        "amountSourceText": "1/4 teaspoon dried mixed herbs",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "large can  chopped tomatoes",
+        "amountSourceText": "1/2 large can (400g) chopped tomatoes (200g)",
+        "amountUs": "14 oz",
+        "amountMetric": "400 g"
+      },
+      {
+        "item": "can  tuna in water or oil, drained",
+        "amountSourceText": "1/2 can (185g) tuna in water or oil, drained (70g drained weight)",
+        "amountUs": "6.5 oz",
+        "amountMetric": "185 g"
+      }
+    ],
+    "steps": [
+      "Boil the pasta until cooked, following the packet.",
+      "Heat the oil and fry the onion, pepper, garlic and herbs, stirring, until the onion and pepper are soft.",
+      "Add the tomatoes and tuna and heat through.",
+      "Chop the pasta into small pieces, stir it into the sauce and chop or mash to the right consistency."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Tomato: large wedges to hold, or chopped cherry tomatoes (whole cherry tomatoes can be a choking hazard).",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "wheat",
+      "fish"
+    ],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Turkey and vegetable pilaf",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 109 (printed page 110)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Savoury Meal"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "tablespoon vegetable oil",
+        "amountSourceText": "1/2 tablespoon vegetable oil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "teaspoon garlic paste",
+        "amountSourceText": "1/2 teaspoon garlic paste",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "teaspoon dried mixed herbs",
+        "amountSourceText": "1/2 teaspoon dried mixed herbs",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "turkey breast, diced",
+        "amountSourceText": "100g turkey breast, diced",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "green pepper, de-seeded and diced",
+        "amountSourceText": "1/4 green pepper, de-seeded and diced",
+        "amountUs": "1/4 green pepper",
+        "amountMetric": "1/4 green pepper"
+      },
+      {
+        "item": "large tomato, diced",
+        "amountSourceText": "1/4 large tomato, diced",
+        "amountUs": "1/4 large tomato",
+        "amountMetric": "1/4 large tomato"
+      },
+      {
+        "item": "tablespoon frozen sweetcorn",
+        "amountSourceText": "1 tablespoon frozen sweetcorn",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "white rice",
+        "amountSourceText": "50g white rice",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "200ml water",
+        "amountUs": "0.8 cup (6.8 fl oz)",
+        "amountMetric": "200 ml"
+      }
+    ],
+    "steps": [
+      "Heat the oil in a large pan, add the garlic, herbs and turkey and cook for a few minutes, stirring, until lightly browned.",
+      "Add the pepper, tomato, sweetcorn and rice and cook gently for 1 minute.",
+      "Pour in the water, bring to the boil, stirring, then cover and simmer gently until the rice and vegetables are cooked and soft.",
+      "Chop or mash to the texture you want."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Cucumber sticks.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Apricot egg custard",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 111 (printed page 112)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "snack",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Dessert"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 60 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "eggs",
+        "amountSourceText": "2 eggs",
+        "amountUs": "2 eggs",
+        "amountMetric": "2 eggs"
+      },
+      {
+        "item": "full-fat milk",
+        "amountSourceText": "250ml full-fat milk",
+        "amountUs": "1 cup (8.5 fl oz)",
+        "amountMetric": "250 ml"
+      },
+      {
+        "item": "soft dried apricots, finely chopped",
+        "amountSourceText": "5 soft dried apricots, finely chopped",
+        "amountUs": "5 soft dried apricots",
+        "amountMetric": "5 soft dried apricots"
+      },
+      {
+        "item": "A sprinkling of ground nutmeg or cloves",
+        "amountSourceText": "A sprinkling of ground nutmeg or cloves",
+        "amountUs": "A sprinkling of ground nutmeg or cloves",
+        "amountMetric": "A sprinkling of ground nutmeg or cloves"
+      }
+    ],
+    "steps": [
+      "Beat the eggs, milk and apricots together.",
+      "Pour into a greased heatproof bowl and sprinkle with nutmeg or cloves.",
+      "Bake at 180°C (350°F, gas mark 5 as printed) for about 45 minutes until set.",
+      "Cool before serving."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Melon.",
+      "Source portion guidance: 4 portions of about 60 g."
+    ],
+    "allergens": [
+      "milk",
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": "Listed by the source as a dessert after the savoury meal. Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Baked apple with Greek yoghurt",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 112 (printed page 113)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "snack",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Dessert"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 80 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "dessert apples, cored but with the skin left on",
+        "amountSourceText": "2 dessert apples, cored but with the skin left on",
+        "amountUs": "2 dessert apples",
+        "amountMetric": "2 dessert apples"
+      },
+      {
+        "item": "A sprinkling of cinnamon",
+        "amountSourceText": "A sprinkling of cinnamon",
+        "amountUs": "A sprinkling of cinnamon",
+        "amountMetric": "A sprinkling of cinnamon"
+      },
+      {
+        "item": "tablespoon water",
+        "amountSourceText": "1 tablespoon water",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "Greek yoghurt",
+        "amountSourceText": "120g Greek yoghurt",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      }
+    ],
+    "steps": [
+      "Score a line through the skin around the middle of each apple, sprinkle with cinnamon and put in a microwave or ovenproof dish with the water.",
+      "Cover and microwave for about 1 to 2 minutes, or cover with foil and bake for 30 to 40 minutes, until soft inside the skin.",
+      "Finely chop or mash the apple, making sure there are no large pieces of skin.",
+      "Serve with the Greek yoghurt."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Strawberries.",
+      "Source portion guidance: 4 portions of about 80 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Listed by the source as a dessert after the savoury meal. Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Cottage cheese and fruit platter",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 113 (printed page 114)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "snack",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Dessert"
+    ],
+    "texture": "finger-food",
+    "servings": "4 portions of about 80 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "cottage cheese",
+        "amountSourceText": "80g cottage cheese",
+        "amountUs": "2.8 oz",
+        "amountMetric": "80 g"
+      },
+      {
+        "item": "large or 8 small strawberries, hulled, washed and sliced",
+        "amountSourceText": "4 large or 8 small strawberries, hulled, washed and sliced",
+        "amountUs": "4 large or 8 small strawberries",
+        "amountMetric": "4 large or 8 small strawberries"
+      },
+      {
+        "item": "melon, skinned, de-seeded and sliced",
+        "amountSourceText": "1/4 melon, skinned, de-seeded and sliced",
+        "amountUs": "1/4 melon",
+        "amountMetric": "1/4 melon"
+      },
+      {
+        "item": "mango, skinned, de-stoned and sliced",
+        "amountSourceText": "1/2 mango, skinned, de-stoned and sliced",
+        "amountUs": "1/2 mango",
+        "amountMetric": "1/2 mango"
+      }
+    ],
+    "steps": [
+      "Put the cottage cheese in a small bowl and serve with the fruit pieces."
+    ],
+    "sourceTips": [
+      "Source portion guidance: 4 portions of about 80 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Listed by the source as a dessert after the savoury meal. Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Ground rice pudding with stewed rhubarb and plum",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 114 (printed page 115)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "snack",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Dessert"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 60 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "ground rice",
+        "amountSourceText": "25g ground rice",
+        "amountUs": "0.9 oz",
+        "amountMetric": "25 g"
+      },
+      {
+        "item": "full-fat milk",
+        "amountSourceText": "200ml full-fat milk",
+        "amountUs": "0.8 cup (6.8 fl oz)",
+        "amountMetric": "200 ml"
+      },
+      {
+        "item": "sticks of rhubarb, chopped",
+        "amountSourceText": "2 sticks of rhubarb, chopped",
+        "amountUs": "2 sticks of rhubarb",
+        "amountMetric": "2 sticks of rhubarb"
+      },
+      {
+        "item": "plums, stones removed, and chopped",
+        "amountSourceText": "2 plums, stones removed, and chopped",
+        "amountUs": "2 plums",
+        "amountMetric": "2 plums"
+      },
+      {
+        "item": "tablespoons water",
+        "amountSourceText": "2 tablespoons water",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      }
+    ],
+    "steps": [
+      "Put the ground rice and milk in a pan, bring to the boil, stirring constantly, and simmer until thick and cooked.",
+      "Put the fruit and water in a small pan, bring to a simmer, stirring constantly, and cook until soft.",
+      "Serve the pudding with the stewed fruit."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Plum slices.",
+      "Source portion guidance: 4 portions of about 60 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "No sugar is added in the source recipe. Listed by the source as a dessert after the savoury meal. Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Mango fool with soya yoghurt",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 115 (printed page 116)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "snack",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Dessert"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 75 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "large mango, peeled, stoned and diced",
+        "amountSourceText": "1/2 large mango, peeled, stoned and diced",
+        "amountUs": "1/2 large mango",
+        "amountMetric": "1/2 large mango"
+      },
+      {
+        "item": "unsweetened soya yoghurt",
+        "amountSourceText": "200g unsweetened soya yoghurt",
+        "amountUs": "7.1 oz",
+        "amountMetric": "200 g"
+      }
+    ],
+    "steps": [
+      "Roughly mash the mango.",
+      "Mix it into the yoghurt."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Watermelon sticks.",
+      "Source portion guidance: 4 portions of about 75 g."
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Listed by the source as a dessert after the savoury meal. Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Semolina made with soya milk, with prune purée",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 116 (printed page 117)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "snack",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Dessert"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 100 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "semolina",
+        "amountSourceText": "50g semolina",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "unsweetened calcium-fortified soya milk",
+        "amountSourceText": "350ml unsweetened calcium-fortified soya milk",
+        "amountUs": "1 1/2 cup (11.8 fl oz)",
+        "amountMetric": "350 ml"
+      },
+      {
+        "item": "prunes canned in juice , stones removed",
+        "amountSourceText": "150g prunes canned in juice (about half of a 290g can), stones removed",
+        "amountUs": "5.3 oz",
+        "amountMetric": "150 g"
+      }
+    ],
+    "steps": [
+      "Bring the semolina and soya milk to the boil in a pan, then simmer until soft, stirring regularly.",
+      "Roughly chop the prunes into their juice and push through a sieve to make a purée.",
+      "Cool the semolina and serve with the prune purée."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Pineapple.",
+      "Source portion guidance: 4 portions of about 100 g."
+    ],
+    "allergens": [
+      "wheat",
+      "soy"
+    ],
+    "nutrition": {},
+    "notes": "Listed by the source as a dessert after the savoury meal. Prep/cook times are not stated by the source."
+  },
+  {
+    "name": "Yoghurt with dates",
+    "source": {
+      "publisher": "First Steps Nutrition Trust",
+      "title": "Eating well: the first year (A guide to introducing solids and eating well up to baby's first birthday), 2015, reprinted 2022",
+      "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+      "accessed": "2026-11-29",
+      "page": "PDF page 117 (printed page 118)"
+    },
+    "alsoIn": [],
+    "ageFromMonths": 10,
+    "ageToMonths": 24,
+    "sourceStageLabel": "10 to 12 months",
+    "mealType": [
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Dessert"
+    ],
+    "texture": "soft-pieces",
+    "servings": "4 portions of about 50 g",
+    "prepMin": null,
+    "cookMin": null,
+    "ingredients": [
+      {
+        "item": "full-fat plain yoghurt",
+        "amountSourceText": "160g full-fat plain yoghurt",
+        "amountUs": "5.6 oz",
+        "amountMetric": "160 g"
+      },
+      {
+        "item": "ready-to-eat dates, finely chopped",
+        "amountSourceText": "6-8 ready-to-eat dates, finely chopped",
+        "amountUs": "6-8 ready-to-eat dates",
+        "amountMetric": "6-8 ready-to-eat dates"
+      }
+    ],
+    "steps": [
+      "Sprinkle the finely chopped dates over the yoghurt."
+    ],
+    "sourceTips": [
+      "Suggested finger food alongside: Pear.",
+      "Source portion guidance: 4 portions of about 50 g."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Listed by the source as a dessert after the savoury meal. Prep/cook times are not stated by the source."
+  }
+]

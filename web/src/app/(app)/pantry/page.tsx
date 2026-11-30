@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { PantryScreen } from "@/components/pantry/pantry-screen";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Pantry — TinyTable" };
-
+/** The pantry now lives inside Foods ("Cook from what you have"). */
 export default function PantryPage() {
-  return <PantryScreen />;
+  redirect("/explore#pantry");
 }

@@ -1,30 +1,32 @@
 "use client";
 
 /**
- * AddToToday — "Add to today's table" (brief §4.5).
+ * AddToToday: "Add to today" (brief §4.5).
  *
- * Opens a sheet to choose which of today's filled slots this recipe
- * replaces, re-runs the safety engine on confirm, shows a block verbatim
- * (and changes nothing) if the engine says no, and otherwise swaps the pick
- * in through the app state. No plan today → offer to set the table first.
+ * Opens a sheet to choose which of today's slots this recipe takes,
+ * re-runs the safety engine on confirm, shows a block verbatim (and changes
+ * nothing) if the engine says no, and otherwise swaps the pick in through
+ * the app state with an Undo toast. No plan today, or no profile, means a
+ * clear way to set the table first.
  */
 
-import Link from "next/link";
+import { CalendarPlusIcon, CheckCircleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import { Button, ButtonLink, Callout, Dish, Segmented, Sheet, useToast } from "@/components/ds";
 import { FOOD_INDEX } from "@/components/explore/lookup-engine";
-import { Button, Card, Segmented, Sheet } from "@/components/ui";
 import { useApp } from "@/lib/app-state";
-import { recipeName, slotLabel } from "@/lib/format";
 import { checkRecipe, introducedAllergens } from "@/lib/domain/safety";
 import { ageInMonths } from "@/lib/domain/stages";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { SLOT_ORDER, type MealSlot, type Recipe } from "@/lib/domain/types";
+import { recipeName, slotLabel } from "@/lib/format";
 
 export function AddToToday({ recipe }: { recipe: Recipe }) {
   const app = useApp();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
   const [slot, setSlot] = useState<MealSlot | null>(null);
-  const [blockedMsg, setBlockedMsg] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState<string[] | null>(null);
   const [added, setAdded] = useState<MealSlot | null>(null);
 
   const today = localIsoDate();
@@ -32,7 +34,15 @@ export function AddToToday({ recipe }: { recipe: Recipe }) {
   const profile = app.state.profile;
   const filled = planToday !== null ? SLOT_ORDER.filter((s) => planToday.meals[s] != null) : [];
   const slotChoices = filled.length > 0 ? filled : SLOT_ORDER;
-  const effectiveSlot = slot ?? slotChoices[0] ?? null;
+  const preferred = slotChoices.find((s) => recipe.mealSlots.includes(s)) ?? slotChoices[0] ?? null;
+  const effectiveSlot = slot ?? preferred;
+  const current = effectiveSlot !== null && planToday ? planToday.meals[effectiveSlot] ?? null : null;
+  const ready = planToday !== null && profile !== null;
+
+  const close = () => {
+    setOpen(false);
+    setBlocked(null);
+  };
 
   const confirm = () => {
     if (effectiveSlot === null || !profile) return;
@@ -42,84 +52,105 @@ export function AddToToday({ recipe }: { recipe: Recipe }) {
       exposures: app.state.exposures,
     });
     if (verdict.blocked) {
-      setBlockedMsg(verdict.messages.join(" "));
+      setBlocked(verdict.messages);
       return;
     }
-    app.swapMealInPlan(effectiveSlot, {
+    const previous = planToday?.meals[effectiveSlot] ?? null;
+    const target = effectiveSlot;
+    app.swapMealInPlan(target, {
       recipeId: recipe.id,
       reason: "You picked this one",
       safetyNotes: verdict.warnings,
-      introducesAllergen:
-        introducedAllergens(recipe, FOOD_INDEX, app.state.exposures, profile.allergenAvoid)[0] ?? null,
+      introducesAllergen: introducedAllergens(recipe, FOOD_INDEX, app.state.exposures, profile.allergenAvoid)[0] ?? null,
     });
-    setBlockedMsg(null);
-    setAdded(effectiveSlot);
+    setBlocked(null);
+    setAdded(target);
     setSlot(null);
     setOpen(false);
+    toast.show({
+      message: "Added to today's " + slotLabel(target).toLowerCase(),
+      action: {
+        label: "Undo",
+        onClick: () => {
+          app.swapMealInPlan(target, previous);
+          setAdded(null);
+        },
+      },
+    });
   };
 
   return (
     <div>
+      <Button
+        variant="secondary"
+        size="lg"
+        block
+        className="px-4"
+        icon={added !== null ? <CheckCircleIcon size={20} weight="fill" className="text-ok" aria-hidden /> : <CalendarPlusIcon size={20} aria-hidden />}
+        onClick={() => setOpen(true)}
+      >
+        {added !== null ? "Added" : "Add to today"}
+      </Button>
       {added !== null ? (
-        <p className="mb-2 text-center text-[13px] font-bold text-mint-deep" role="status">
-          Added to today&rsquo;s {slotLabel(added).toLowerCase()} ✓
+        <p className="sr-only" role="status">
+          Added to today&rsquo;s {slotLabel(added).toLowerCase()}
         </p>
       ) : null}
-      <Button variant="secondary" full onClick={() => setOpen(true)}>
-        Add to today&rsquo;s table
-      </Button>
 
       <Sheet
         open={open}
-        onClose={() => {
-          setOpen(false);
-          setBlockedMsg(null);
-        }}
-        title="Add to today's table"
+        onClose={close}
+        title="Add to today"
+        description={ready ? recipe.name + " takes one seat at today's table." : undefined}
+        footer={
+          ready ? (
+            <Button block size="lg" onClick={confirm} disabled={effectiveSlot === null}>
+              {effectiveSlot !== null ? "Add to " + slotLabel(effectiveSlot).toLowerCase() : "Add it"}
+            </Button>
+          ) : undefined
+        }
       >
-        {planToday === null || profile === null ? (
+        {!ready ? (
           <div className="flex flex-col gap-4">
-            <p className="text-[13px] leading-relaxed text-cocoa-soft">
+            <p className="t-callout text-fg-muted">
               {profile === null
-                ? "Add your baby's birthday first and this recipe can take a seat — I'll check it against the safety rules too."
+                ? "Add your baby's birthday first. Then this recipe can take a seat, checked against the safety rules."
                 : "There's no plan for today yet. Set the table first, then this recipe can slot straight in."}
             </p>
-            <Link
-              href={profile === null ? "/onboarding" : "/today"}
-              onClick={() => setOpen(false)}
-              className="inline-flex h-12 w-full items-center justify-center rounded-full bg-peach font-display text-[15px] font-bold text-white shadow-pop transition-all hover:bg-peach-deep"
-            >
+            <ButtonLink href={profile === null ? "/onboarding" : "/today"} onClick={() => setOpen(false)} block size="lg">
               {profile === null ? "Add birthday" : "Set today's plan first"}
-            </Link>
+            </ButtonLink>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <p className="text-[13px] leading-relaxed text-cocoa-soft">
-              {recipe.name} takes one seat — pick the slot it replaces.
-            </p>
             <Segmented
-              ariaLabel="Slot to replace"
+              label="Meal to replace"
               options={slotChoices.map((s) => ({ value: s, label: slotLabel(s) }))}
               value={effectiveSlot ?? slotChoices[0]}
               onChange={(s) => {
                 setSlot(s);
-                setBlockedMsg(null);
+                setBlocked(null);
               }}
             />
-            {effectiveSlot !== null && planToday.meals[effectiveSlot] != null ? (
-              <p className="text-[12px] text-cocoa-faint">
-                Replaces{" "}
-                {recipeName(planToday.meals[effectiveSlot]?.recipeId ?? null) || "the current pick"}
-              </p>
+            {current ? (
+              <div className="flex items-center gap-3 rounded-control bg-sunken px-3 py-2.5">
+                <Dish recipeId={current.recipeId} size={40} halo={false} />
+                <p className="t-footnote min-w-0 text-fg-muted">
+                  Replaces <span className="font-semibold text-fg">{recipeName(current.recipeId) || "the current pick"}</span>
+                </p>
+              </div>
             ) : null}
-            {blockedMsg !== null ? (
-              <Card tone="berry" className="p-3">
-                <p className="text-[13px] font-bold leading-relaxed text-berry-deep">{blockedMsg}</p>
-              </Card>
+            {blocked !== null ? (
+              <Callout tone="danger" title="This one can't go on the table">
+                <ul className="space-y-1">
+                  {blocked.map((m) => (
+                    <li key={m} className="text-fg">
+                      {m}
+                    </li>
+                  ))}
+                </ul>
+              </Callout>
             ) : null}
-            <Button full onClick={confirm}>
-              Add it
-            </Button>
           </div>
         )}
       </Sheet>

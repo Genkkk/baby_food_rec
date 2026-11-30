@@ -41,7 +41,7 @@ describe("order override (TT-15)", () => {
     expect(resolveOrder(["egg", "egg", "milk"])).toEqual(["egg", "milk", "peanut", "wheat", "soy", "sesame", "fish", "tree_nut", "shellfish"]);
   });
 
-  it("lets the Pro scheduler introduce the chosen group first", () => {
+  it("lets the scheduler introduce the chosen group first", () => {
     const days = buildScheduler([], [], "2026-11-20", 14, orderWithFirst("egg"));
     expect(days.find((d) => d.introduce)?.introduce).toBe("egg");
     expect(days.find((d) => d.introduce && d.introduce !== "egg")?.introduce).toBe("peanut");
@@ -84,7 +84,7 @@ describe("maintenance (TT-12)", () => {
     expect(MAINTENANCE_INTERVAL_DAYS).toBe(7);
   });
 
-  it("becomes a priority-6.5 nudge with a 'we have {group}' action, after the celebration and before quota", () => {
+  it("becomes a priority-6.5 nudge with a link to the allergen map, after the celebration", () => {
     const profile: BabyProfile = {
       name: "Milo",
       birthDate: "2026-02-20",
@@ -97,15 +97,15 @@ describe("maintenance (TT-12)", () => {
     };
     const logs: MealLog[] = [];
     const exposures = [cleared("egg", { resolvedAt: "2026-11-11" }), cleared("peanut", { resolvedAt: "2026-11-18" })];
-    const nudges = buildNudges({ profile, plan: null, logs, exposures, history: [], pantryFoodIds: [], isPro: false, usageLeftToday: 1, now: TODAY });
+    const nudges = buildNudges({ profile, plan: null, logs, exposures, history: [], pantryFoodIds: [], now: TODAY });
     const ids = nudges.map((n) => n.id);
     expect(ids).toContain("maintenance-egg");
     const n = nudges.find((x) => x.id === "maintenance-egg")!;
     expect(n).toMatchObject({
       priority: 6.5,
-      title: "egg in 9 days?",
-      body: "egg hasn't been served in 9 days — keep it in rotation 2–3× a week.",
-      actions: [{ label: "We have egg", kind: "intent", text: "We have egg" }],
+      title: "No egg in 9 days",
+      body: "Egg hasn't been served in 9 days. Keep it in rotation 2 to 3 times a week.",
+      actions: [{ label: "Open the allergen map", kind: "link", href: "/allergens" }],
     });
     // peanut cleared this week (celebration, 6) sits above maintenance (6.5)
     expect(ids.indexOf("cleared-peanut")).toBeLessThan(ids.indexOf("maintenance-egg"));

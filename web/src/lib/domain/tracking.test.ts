@@ -287,7 +287,7 @@ describe("slotState", () => {
 
 describe("foodsInRecipe", () => {
   it("returns recipe ingredients plus extras, de-duplicated, recipe order first", () => {
-    expect(foodsInRecipe("sweet-potato-puree", ["banana", "sweet-potato"])).toEqual(["sweet-potato", "olive-oil", "banana"]);
+    expect(foodsInRecipe("root-vegetable-mash", ["banana", "sweet-potato"])).toEqual(["sweet-potato", "carrot", "banana"]);
   });
   it("falls back to the extras for ad-hoc meals and unknown recipes", () => {
     expect(foodsInRecipe(null, ["banana", "banana"])).toEqual(["banana"]);
@@ -298,8 +298,8 @@ describe("foodsInRecipe", () => {
 
 describe("isIronRichLog", () => {
   it("follows the planner's rule for recipes and the ironRich flag for ad-hoc foods", () => {
-    expect(isIronRichLog(L({ date: THU, mealSlot: "breakfast", recipeId: "peanut-oatmeal" }))).toBe(true);
-    expect(isIronRichLog(L({ date: THU, mealSlot: "lunch", recipeId: "broccoli-beef-puree" }))).toBe(true);
+    expect(isIronRichLog(L({ date: THU, mealSlot: "breakfast", recipeId: "blueberry-porridge" }))).toBe(true);
+    expect(isIronRichLog(L({ date: THU, mealSlot: "lunch", recipeId: "chicken-and-apple-puree" }))).toBe(true);
     expect(isIronRichLog(L({ date: THU, mealSlot: "dinner", recipeId: "sweet-potato-puree" }))).toBe(false);
     expect(isIronRichLog(L({ date: THU, mealSlot: "extra", foodIds: ["oatmeal-infant"] }))).toBe(true);
     expect(isIronRichLog(L({ date: THU, mealSlot: "extra", foodIds: ["banana"] }))).toBe(false);
@@ -310,10 +310,10 @@ describe("isIronRichLog", () => {
 
 describe("weekSummary", () => {
   const plan = planFor(THU, {
-    breakfast: pick("avocado-banana-smash"),
+    breakfast: pick("smashed-avocado-and-banana"),
     lunch: pick("sweet-potato-puree"),
-    snack: pick("pear-spinach-puree"),
-    dinner: pick("broccoli-beef-puree"),
+    snack: pick("mango-pear-and-spinach-puree"),
+    dinner: pick("chicken-and-apple-puree"),
   });
   const exposures: AllergenExposure[] = [
     exposure("peanut", "cleared", "2026-11-15", { resolvedAt: "2026-11-16" }), // last week: neither list
@@ -323,21 +323,21 @@ describe("weekSummary", () => {
   ];
   const logs = [
     // Sun 22 Nov — outside the week, must not be counted.
-    L({ date: "2026-11-22", mealSlot: "dinner", recipeId: "peanut-oatmeal", amount: "loved" }),
+    L({ date: "2026-11-22", mealSlot: "dinner", recipeId: "blueberry-porridge", amount: "loved" }),
     // Mon — fully logged (4 planned slots inferred from the logs), two iron-rich recipes.
-    L({ date: MON, mealSlot: "breakfast", recipeId: "peanut-oatmeal", amount: "loved" }),
-    L({ date: MON, mealSlot: "lunch", recipeId: "broccoli-beef-puree", amount: "some" }),
-    L({ date: MON, mealSlot: "snack", recipeId: "avocado-banana-smash", amount: "loved" }),
+    L({ date: MON, mealSlot: "breakfast", recipeId: "blueberry-porridge", amount: "loved" }),
+    L({ date: MON, mealSlot: "lunch", recipeId: "chicken-and-apple-puree", amount: "some" }),
+    L({ date: MON, mealSlot: "snack", recipeId: "smashed-avocado-and-banana", amount: "loved" }),
     L({ date: MON, mealSlot: "dinner", recipeId: "sweet-potato-puree", amount: "none" }),
     // Tue — fully logged, one iron-rich recipe.
-    L({ date: TUE, mealSlot: "breakfast", recipeId: "peanut-oatmeal", amount: "loved" }),
+    L({ date: TUE, mealSlot: "breakfast", recipeId: "blueberry-porridge", amount: "loved" }),
     L({ date: TUE, mealSlot: "lunch", recipeId: "sweet-potato-puree", amount: "loved" }),
-    L({ date: TUE, mealSlot: "snack", recipeId: "avocado-banana-smash", amount: "loved" }),
-    L({ date: TUE, mealSlot: "dinner", recipeId: "pear-spinach-puree", amount: "loved" }),
+    L({ date: TUE, mealSlot: "snack", recipeId: "smashed-avocado-and-banana", amount: "loved" }),
+    L({ date: TUE, mealSlot: "dinner", recipeId: "mango-pear-and-spinach-puree", amount: "loved" }),
     // Wed — only an ad-hoc banana: nothing planned, so the day is not complete, and no iron.
     L({ date: WED, mealSlot: "extra", foodIds: ["banana"], amount: "some" }),
     // Thu (today) — one of four planned slots logged; iron comes from an ad-hoc egg only.
-    L({ date: THU, mealSlot: "breakfast", recipeId: "avocado-banana-smash", amount: "loved" }),
+    L({ date: THU, mealSlot: "breakfast", recipeId: "smashed-avocado-and-banana", amount: "loved" }),
     L({ date: THU, mealSlot: "extra", foodIds: ["egg"], amount: "some" }),
   ];
 
@@ -409,9 +409,9 @@ describe("weekSummary", () => {
 describe("streak", () => {
   const base = [...fullDay(MON), ...fullDay(TUE), ...fullDay(WED)];
   const fourPlan = planFor(THU, {
-    breakfast: pick("peanut-oatmeal"),
-    lunch: pick("broccoli-beef-puree"),
-    snack: pick("avocado-banana-smash"),
+    breakfast: pick("blueberry-porridge"),
+    lunch: pick("chicken-and-apple-puree"),
+    snack: pick("smashed-avocado-and-banana"),
     dinner: pick("sweet-potato-puree"),
   });
 
@@ -428,7 +428,7 @@ describe("streak", () => {
   });
 
   it("ignores a plan with empty slots — only non-empty slots count as planned", () => {
-    const twoSlots = planFor(THU, { breakfast: pick("peanut-oatmeal"), lunch: pick("broccoli-beef-puree"), snack: null, dinner: null });
+    const twoSlots = planFor(THU, { breakfast: pick("blueberry-porridge"), lunch: pick("chicken-and-apple-puree"), snack: null, dinner: null });
     const thu = [L({ date: THU, mealSlot: "breakfast" }), L({ date: THU, mealSlot: "lunch" })];
     expect(weekSummary([...base, ...thu], twoSlots, [], THURSDAY).streak).toBe(4);
   });
@@ -450,7 +450,7 @@ describe("streak", () => {
 
   it("holds a past day to its plan when one is still stored for it", () => {
     // The plan in state is still Wednesday's (two slots) and only one was logged.
-    const stalePlan = planFor(WED, { breakfast: pick("peanut-oatmeal"), dinner: pick("sweet-potato-puree") });
+    const stalePlan = planFor(WED, { breakfast: pick("blueberry-porridge"), dinner: pick("sweet-potato-puree") });
     const logs = [...fullDay(MON), ...fullDay(TUE), L({ date: WED, mealSlot: "breakfast" }), ...fullDay(THU)];
     expect(weekSummary(logs, stalePlan, [], THURSDAY).streak).toBe(1); // Thu only; Wed's dinner was never logged
   });
@@ -461,9 +461,9 @@ describe("streak", () => {
 describe("buildInsights", () => {
   const baseLogs = (): MealLog[] => [
     // Mon–Wed fully logged (one planned meal each is enough without a plan).
-    L({ date: MON, mealSlot: "breakfast", recipeId: "avocado-banana-smash" }),
-    L({ date: TUE, mealSlot: "breakfast", recipeId: "avocado-banana-smash" }),
-    L({ date: WED, mealSlot: "breakfast", recipeId: "avocado-banana-smash" }),
+    L({ date: MON, mealSlot: "breakfast", recipeId: "smashed-avocado-and-banana" }),
+    L({ date: TUE, mealSlot: "breakfast", recipeId: "smashed-avocado-and-banana" }),
+    L({ date: WED, mealSlot: "breakfast", recipeId: "smashed-avocado-and-banana" }),
     // Iron-rich ad-hoc egg on Mon–Thu → 4 iron days.
     L({ date: MON, mealSlot: "extra", foodIds: ["egg"] }),
     L({ date: TUE, mealSlot: "extra", foodIds: ["egg"] }),
@@ -477,7 +477,7 @@ describe("buildInsights", () => {
     const logs = [...sweetPotatoLoved("2026-11-20"), ...sweetPotatoLoved(TUE), ...sweetPotatoLoved(WED)];
     const notes = buildInsights(logs, [], NO_HISTORY, THURSDAY);
     const loved = notes.find((n) => n.kind === "loved");
-    expect(loved).toMatchObject({ title: "Sweet potato is a keeper", body: "Sweet potato is 3 for 3 — a keeper.", foodIds: ["sweet-potato"], tone: "mint" });
+    expect(loved).toMatchObject({ title: "Sweet potato is a keeper", body: "Sweet potato is 3 for 3, a keeper.", foodIds: ["sweet-potato"], tone: "mint" });
     expect(notes).toHaveLength(1); // one meal a day on 3 days → no streak (needs ≥2), nothing else
   });
 
@@ -490,7 +490,7 @@ describe("buildInsights", () => {
       L({ date: WED, mealSlot: "lunch", foodIds: ["banana"], amount: "loved" }),
     ];
     const loved = buildInsights(logs, [], NO_HISTORY, THURSDAY).find((n) => n.kind === "loved");
-    expect(loved?.body).toBe("Sweet potato was loved 2 of 3 times — a keeper. Banana too.");
+    expect(loved?.body).toBe("Sweet potato was loved 2 of 3 times, a keeper. Banana too.");
     expect(loved?.foodIds).toEqual(["sweet-potato", "banana"]);
   });
 
@@ -500,7 +500,7 @@ describe("buildInsights", () => {
     expect(note).toMatchObject({
       kind: "rest",
       title: "Broccoli gets a rest",
-      body: "Broccoli was refused twice — giving it a rest for a bit. I'll try it in a new combo next week.",
+      body: "Broccoli was refused twice. Giving it a rest for a bit, then it comes back in a new combo.",
       foodIds: ["broccoli"],
       tone: "peach",
     });
@@ -508,7 +508,7 @@ describe("buildInsights", () => {
     expect(thrice.body).toContain("Broccoli was refused 3 times");
   });
 
-  it("ignores meals flagged as reactions and foods Pip does not learn from", () => {
+  it("ignores meals flagged as reactions and foods the learning loop skips", () => {
     const logs = [
       L({ date: TUE, mealSlot: "lunch", recipeId: "sweet-potato-puree", amount: "loved" }),
       L({ date: WED, mealSlot: "lunch", recipeId: "sweet-potato-puree", amount: "loved" }),
@@ -543,7 +543,7 @@ describe("buildInsights", () => {
   it("celebrates an allergen cleared this week, naming the weekday", () => {
     const exposures = [exposure("egg", "cleared", TUE, { resolvedAt: WED })];
     const [note] = buildInsights([], exposures, NO_HISTORY, THURSDAY);
-    expect(note).toMatchObject({ kind: "cleared", title: "Egg cleared", body: "Egg cleared Wednesday — keeping it in rotation 2–3× a week.", group: "egg", tone: "mint", mood: "excited" });
+    expect(note).toMatchObject({ kind: "cleared", title: "Egg cleared", body: "Egg cleared Wednesday. Keeping it in rotation 2–3× a week.", group: "egg", tone: "mint" });
   });
 
   it("does not mention allergens cleared in a previous week", () => {
@@ -555,23 +555,23 @@ describe("buildInsights", () => {
     const exposures = [exposure("peanut", "observing", TUE)];
     const [note] = buildInsights([], exposures, NO_HISTORY, THURSDAY);
     expect(note).toMatchObject({ kind: "first_taste", title: "How did peanut go?", group: "peanut", tone: "lilac" });
-    expect(note.body).toBe("First peanut taste was Tuesday — tell Pip how it went so it can be cleared or flagged.");
+    expect(note.body).toBe("First peanut taste was Tuesday. Mark how it went so it can be cleared or flagged.");
   });
 
   it("just watches a first taste still inside its window", () => {
     const exposures = [exposure("sesame", "observing", THU)];
     const [note] = buildInsights([], exposures, NO_HISTORY, THURSDAY);
     expect(note.title).toBe("Watching sesame");
-    expect(note.body).toBe("First sesame taste was Thursday — watch closely and keep serving it 2–3× a week once it goes well.");
+    expect(note.body).toBe("First sesame taste was Thursday. Watch closely and keep serving it 2–3× a week once it goes well.");
   });
 
   it("cheers a streak of two or more days and iron coverage of four or more days", () => {
     // Mon–Wed fully logged; today (Thu) has nothing yet, so the chain ends yesterday at 3.
     const streak = buildInsights([...fullDay(MON), ...fullDay(TUE), ...fullDay(WED)], [], NO_HISTORY, THURSDAY).find((n) => n.kind === "streak");
-    expect(streak).toMatchObject({ title: "3-day streak", body: "3 days in a row fully logged — nice.", tone: "butter" });
+    expect(streak).toMatchObject({ title: "3-day streak", body: "3 days in a row fully logged, nice.", tone: "butter" });
     expect(buildInsights([...fullDay(MON), ...fullDay(TUE)], [], NO_HISTORY, THURSDAY)).toEqual([]); // Wed gap → no streak
     const iron = buildInsights(
-      ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26"].map((date) => L({ date, mealSlot: "breakfast", recipeId: "peanut-oatmeal" })),
+      ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26"].map((date) => L({ date, mealSlot: "breakfast", recipeId: "blueberry-porridge" })),
       [],
       NO_HISTORY,
       THURSDAY,
@@ -579,7 +579,7 @@ describe("buildInsights", () => {
     expect(iron.map((n) => n.kind)).toEqual(["streak", "iron"]);
     expect(iron[1]).toMatchObject({ kind: "iron", title: "Iron on track", body: "Iron-rich meals on 4 of 7 days.", tone: "sky" });
     // Three iron days is quiet, not a note.
-    expect(buildInsights(["2026-11-23", "2026-11-24", "2026-11-25"].map((date) => L({ date, mealSlot: "breakfast", recipeId: "peanut-oatmeal" })), [], NO_HISTORY, THURSDAY).map((n) => n.kind)).toEqual(["streak"]);
+    expect(buildInsights(["2026-11-23", "2026-11-24", "2026-11-25"].map((date) => L({ date, mealSlot: "breakfast", recipeId: "blueberry-porridge" })), [], NO_HISTORY, THURSDAY).map((n) => n.kind)).toEqual(["streak"]);
   });
 
   it("returns at most four notes in priority order when everything applies at once", () => {
@@ -600,15 +600,15 @@ describe("buildInsights", () => {
   it("drops to the lower-priority notes when the top ones do not apply", () => {
     const notes = buildInsights(baseLogs(), [exposure("sesame", "observing", THU)], NO_HISTORY, THURSDAY);
     expect(notes.map((n) => n.kind)).toEqual(["first_taste", "streak", "iron"]);
-    expect(notes[1].body).toBe("3 days in a row fully logged — nice.");
+    expect(notes[1].body).toBe("3 days in a row fully logged, nice.");
   });
 
   it("uses the plan to judge today for the streak, like weekSummary does", () => {
     const fourPlan = planFor(THU, { breakfast: pick("a"), lunch: pick("b"), snack: pick("c"), dinner: pick("d") });
     const logs = [...fullDay(MON), ...fullDay(TUE), ...fullDay(WED), L({ date: THU, mealSlot: "breakfast" })];
     // Without the plan today looks complete (one planned meal, logged); with it, 1 of 4.
-    expect(buildInsights(logs, [], NO_HISTORY, THURSDAY).find((n) => n.kind === "streak")?.body).toBe("4 days in a row fully logged — nice.");
-    expect(buildInsights(logs, [], NO_HISTORY, THURSDAY, fourPlan).find((n) => n.kind === "streak")?.body).toBe("3 days in a row fully logged — nice.");
+    expect(buildInsights(logs, [], NO_HISTORY, THURSDAY).find((n) => n.kind === "streak")?.body).toBe("4 days in a row fully logged, nice.");
+    expect(buildInsights(logs, [], NO_HISTORY, THURSDAY, fourPlan).find((n) => n.kind === "streak")?.body).toBe("3 days in a row fully logged, nice.");
   });
 
   it("is quiet when there is nothing to say", () => {
@@ -706,13 +706,13 @@ describe("restsFromLogs", () => {
     const logs = [
       L({ date: "2026-11-17", mealSlot: "dinner", recipeId: "sweet-potato-puree", amount: "none" }),
       L({ date: WED, mealSlot: "dinner", recipeId: "sweet-potato-puree", amount: "none" }),
-      L({ date: "2026-11-16", mealSlot: "lunch", recipeId: "broccoli-beef-puree", amount: "none" }), // 10 days ago → out
-      L({ date: TUE, mealSlot: "lunch", recipeId: "avocado-banana-smash", amount: "some" }),
-      L({ date: THU, mealSlot: "dinner", recipeId: "pear-spinach-puree", amount: "none" }),
-      L({ date: THU, mealSlot: "snack", recipeId: "peanut-oatmeal", amount: "none", reaction: true }), // a reaction is not a refusal
+      L({ date: "2026-11-16", mealSlot: "lunch", recipeId: "chicken-and-apple-puree", amount: "none" }), // 10 days ago → out
+      L({ date: TUE, mealSlot: "lunch", recipeId: "smashed-avocado-and-banana", amount: "some" }),
+      L({ date: THU, mealSlot: "dinner", recipeId: "mango-pear-and-spinach-puree", amount: "none" }),
+      L({ date: THU, mealSlot: "snack", recipeId: "blueberry-porridge", amount: "none", reaction: true }), // a reaction is not a refusal
       L({ date: THU, mealSlot: "extra", foodIds: ["banana"], amount: "none" }), // ad-hoc: no recipe to rest
     ];
-    expect(restsFromLogs(logs, THURSDAY)).toEqual(["pear-spinach-puree", "sweet-potato-puree"]);
+    expect(restsFromLogs(logs, THURSDAY)).toEqual(["mango-pear-and-spinach-puree", "sweet-potato-puree"]);
   });
 
   it("includes a refusal exactly 9 days back and excludes one exactly 10 days back", () => {

@@ -12,13 +12,13 @@ const strawberry = foodById("strawberry")!;
 const grape = foodById("grape")!;
 
 describe("food guide age bands", () => {
-  it("honey is never safe under 12 months and fine after", () => {
+  it("honey is never safe under 2 years and fine from 24 months", () => {
     const rows = verdictRows(honey);
-    expect(rows.map((r) => r.verdict)).toEqual(["not_yet", "not_yet", "safe", "safe", "safe"]);
-    expect(rows[0].message).toContain("Honey is off the table before 12 months");
+    expect(rows.map((r) => r.verdict)).toEqual(["not_yet", "not_yet", "not_yet", "not_yet", "safe"]);
+    expect(rows[0].message).toContain("No honey before 2 years");
     expect(rows[0].sources).toContain("FDA");
     expect(rows[0].sources).toContain("AAP");
-    expect(firstSafeAge(honey)).toBe(12);
+    expect(firstSafeAge(honey)).toBe(24);
   });
 
   it("strawberries are safe at every band from 6 months", () => {
@@ -26,15 +26,20 @@ describe("food guide age bands", () => {
     expect(firstSafeAge(strawberry)).toBe(6);
   });
 
-  it("grapes lift at 9 months and carry the choking shape rule", () => {
+  it("grapes are fine from 6 months but always carry the choking shape rule", () => {
     const rows = verdictRows(grape);
-    expect(rows[0].verdict).toBe("not_yet");
-    expect(rows[0].message).toContain("starts at 9 months");
-    expect(rows[2].verdict).toBe("safe");
+    expect(rows.every((r) => r.verdict === "safe")).toBe(true);
     // whole/halved grapes are the hazard; the rule says quarter them
     const guidance = chokingGuidance(grape);
     expect(guidance).toContain("quarter");
     expect(guidance).toContain("grapes");
+  });
+
+  it("a later first food (edamame) lifts at 9 months with the engine's own line", () => {
+    const rows = verdictRows(foodById("edamame")!);
+    expect(rows[0].verdict).toBe("not_yet");
+    expect(rows[0].message).toContain("starts at 9 months");
+    expect(rows[1].verdict).toBe("safe");
   });
 
   it("first-taste guidance fires only for Big-9 allergen foods", () => {

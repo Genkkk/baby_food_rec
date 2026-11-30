@@ -1,10 +1,16 @@
 import Link from "next/link";
-import { FoodArt } from "@/components/food-art/food-art";
-import { MealArt } from "@/components/food-art/meal-art";
-import { SourceBadge, type SourceKey } from "@/components/source-badge";
-import { ButtonLink, Card, Chip, Row } from "@/components/ui";
-import { ALLERGEN_LABELS, type Food, type Nutrition } from "@/lib/domain/types";
+import { monthsLabel } from "@/lib/format";
+import { CheckCircleIcon, ClockCountdownIcon, MagnifyingGlassIcon, ProhibitIcon } from "@phosphor-icons/react/dist/ssr";
+import type { ReactNode } from "react";
+import { Badge, ButtonLink, Callout, Dish, Panel, type BadgeTone } from "@/components/ds";
+import { RecipeCard } from "@/components/explore/recipe-card";
+import { answerFor } from "@/components/explore/lookup-engine";
+import { CheckedAgainst } from "@/components/safety/checked-against";
+import type { SourceKey } from "@/components/source-badge";
+import { FOODS } from "@/data/foods";
+import { ALLERGEN_LABELS, CATEGORY_LABELS, type Food, type Nutrition } from "@/lib/domain/types";
 import {
+  AGE_BANDS,
   chokingGuidance,
   firstSafeAge,
   firstTasteGuidance,
@@ -13,12 +19,15 @@ import {
   shortName,
   summaryLine,
   verdictRows,
+  type AgeRow,
+  type BandVerdict,
 } from "./_lib";
 
 /**
- * FoodGuide (TT-19) — the presentational body of /foods/<id>. Pure props,
- * no hooks, no client runtime: everything the static page shows is computed
- * from the safety engine in _lib.ts at build time.
+ * FoodGuide (TT-19): the editorial body of /foods/<id>. Pure props, no
+ * hooks, no client runtime: everything the static page shows is computed
+ * from the safety engine in _lib.ts at build time, and engine strings render
+ * verbatim in Callouts.
  */
 
 const NUTRITION_LABELS: { key: keyof Nutrition; label: string }[] = [
@@ -36,165 +45,270 @@ const NUTRITION_LABELS: { key: keyof Nutrition; label: string }[] = [
   { key: "omega3G", label: "g omega-3" },
 ];
 
+/** The guide speaks for a neutral 6-month-old: no avoid list, nothing tried yet. */
+const NEUTRAL_6M = { ageMonths: 6, profile: { allergenAvoid: [] }, exposures: [] };
+
+const VERDICT: Record<BandVerdict, { label: string; tone: BadgeTone; track: string; text: string }> = {
+  safe: { label: "Safe", tone: "ok", track: "bg-ok", text: "text-ok" },
+  not_yet: { label: "Not yet", tone: "info", track: "bg-info/45", text: "text-info" },
+  never: { label: "Never", tone: "danger", track: "bg-danger", text: "text-danger" },
+};
+
+const VERDICT_ICON: Record<BandVerdict, ReactNode> = {
+  safe: <CheckCircleIcon size={22} weight="fill" aria-hidden />,
+  not_yet: <ClockCountdownIcon size={22} weight="fill" aria-hidden />,
+  never: <ProhibitIcon size={22} weight="bold" aria-hidden />,
+};
+
+const VERDICT_ICON_SM: Record<BandVerdict, ReactNode> = {
+  safe: <CheckCircleIcon size={13} weight="fill" aria-hidden />,
+  not_yet: <ClockCountdownIcon size={13} weight="fill" aria-hidden />,
+  never: <ProhibitIcon size={13} weight="bold" aria-hidden />,
+};
+
+interface AgeGroup {
+  from: number;
+  to: number;
+  verdict: BandVerdict;
+  /** The first band's engine message, verbatim (null when safe). */
+  message: string | null;
+  sources: SourceKey[];
+}
+
+/**
+ * Merge neighbouring age bands with the same verdict into one row ("6 to 9
+ * months: Not yet"), keeping the earliest band's engine sentence verbatim.
+ */
+function groupRows(rows: AgeRow[]): AgeGroup[] {
+  const out: AgeGroup[] = [];
+  for (const r of rows) {
+    const last = out[out.length - 1];
+    if (last && last.verdict === r.verdict) {
+      last.to = r.ageMonths;
+      continue;
+    }
+    out.push({ from: r.ageMonths, to: r.ageMonths, verdict: r.verdict, message: r.message, sources: r.sources });
+  }
+  return out;
+}
+
 export function FoodGuide({ food }: { food: Food }) {
   const rows = verdictRows(food);
   const shape = chokingGuidance(food);
   const firstTaste = firstTasteGuidance(food);
   const name = shortName(food.name);
   const recipes = relatedRecipes(food);
+  const readyAt = firstSafeAge(food);
+  const nutrition = nutritionStats(food);
+  const groups = groupRows(rows);
+  // The page verdict, said once. A true hazard (honey, salt, never-foods) is a
+  // danger Callout with the rule verbatim; "too young for it yet" is a calm info line.
+  const firstBlocked = rows[0].verdict !== "safe" && rows[0].message !== null ? rows[0] : null;
+  const hazard = firstBlocked !== null && (readyAt === null || answerFor(food, NEUTRAL_6M).kind === "redline");
+  const pageSources: SourceKey[] = [
+    ...rows.flatMap((r) => r.sources),
+    ...(shape !== null ? (["AAP"] as SourceKey[]) : []),
+    ...firstTasteSources(food),
+  ];
+  const more = FOODS.filter((f) => f.category === food.category && f.id !== food.id).slice(0, 10);
 
   return (
-    <main id="main" className="flex flex-col gap-5">
-      <section className="rounded-card border-2 border-line bg-paper p-5 shadow-card">
-        <div className="flex items-start gap-4">
-          <FoodArt id={food.id} size={64} className="shrink-0" title={food.name} />
-          <div className="min-w-0">
-            <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-tight text-cocoa">
-              Can baby eat {name.toLowerCase()}?
-            </h1>
-            <p className="mt-1 text-[15px] leading-relaxed text-cocoa-soft">{summaryLine(food)}</p>
-          </div>
-        </div>
-        <div className="mt-4">
-          <ButtonLink href="/onboarding">Get a plan for your baby</ButtonLink>
-          <p className="mt-2 text-[12px] leading-relaxed text-cocoa-soft">
-            Pip screens every meal for age, allergens and choking rules — and sets the table daily,
-            free.
-          </p>
-        </div>
-      </section>
+    <main id="main" className="flex flex-col gap-12">
+      {/* Hero: the question, the answer, the dish */}
+      <section aria-labelledby="guide-title" className="grid items-center gap-6 sm:grid-cols-[1fr_auto]">
+        <div className="min-w-0">
+          <p className="t-footnote text-fg-subtle">Food guide · {CATEGORY_LABELS[food.category]}</p>
+          <h1 id="guide-title" className="t-display mt-2 max-w-[16ch] text-fg">
+            Can baby eat {name.toLowerCase()}?
+          </h1>
+          {firstBlocked ? (
+            // Blocked first, then when it opens up: the danger line leads.
+            <>
+              <Callout
+                tone={hazard ? "danger" : "info"}
+                className="mt-4 max-w-[46ch]"
+                title={readyAt === null ? "Not for babies" : "Not before " + monthsLabel(readyAt)}
+              >
+                <span className="text-fg">
+                  {hazard ? firstBlocked.message : "Usually offered from " + readyAt + " months, once babies are ready for it."}
+                </span>
+              </Callout>
+              {readyAt !== null ? (
+                <p className="t-headline mt-3 flex max-w-[34ch] items-start gap-2 text-ok">
+                  <span className="mt-[3px] shrink-0">{VERDICT_ICON.safe}</span>
+                  <span className="text-fg">{summaryLine(food)}</span>
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="t-headline mt-3 flex max-w-[34ch] items-start gap-2 text-ok">
+              <span className="mt-[3px] shrink-0">{VERDICT_ICON.safe}</span>
+              <span className="text-fg">{summaryLine(food)}</span>
+            </p>
+          )}
 
-      <section aria-labelledby="by-age-title">
-        <h2 id="by-age-title" className="font-display text-[20px] font-bold tracking-tight text-cocoa">
-          By age
-        </h2>
-        <Card className="mt-2 divide-y-2 divide-line p-0">
-          {rows.map((row) => (
-            <div key={row.ageMonths} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-              <span className="w-12 shrink-0 font-display text-[15px] font-extrabold text-cocoa">
-                {row.ageMonths} mo
-              </span>
-              <VerdictChip verdict={row.verdict} />
-              <span className="min-w-0 flex-1 text-[13px] leading-relaxed text-cocoa-soft">
-                {row.message !== null ? (
+          <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-5">
+            <div>
+              <p className="t-footnote text-fg-subtle">{readyAt !== null ? "Ready from" : "Verdict"}</p>
+              <p className="tabular mt-1 font-heading font-semibold leading-none tracking-tight text-fg">
+                {readyAt !== null ? (
                   <>
-                    <span className={row.verdict === "safe" ? "" : "font-bold " + (row.verdict === "never" ? "text-berry-deep" : "text-butter-deep")}>
-                      {row.message}
-                    </span>
-                    <BadgeRow sources={row.sources} />
+                    <span className="text-[52px]">{readyAt}</span>
+                    <span className="ml-1.5 text-[20px]">months</span>
                   </>
                 ) : (
-                  <>
-                    Fine at this age
-                    {row.ageMonths === firstSafeAge(food) ? (
-                      <span> — from {food.minAgeMonths} months</span>
-                    ) : null}
-                  </>
+                  <span className="text-[30px]">Off the menu</span>
                 )}
-              </span>
+              </p>
             </div>
-          ))}
-        </Card>
+            <ButtonLink
+              href={"/explore?q=" + encodeURIComponent(name)}
+              variant="secondary"
+              icon={<MagnifyingGlassIcon size={18} aria-hidden />}
+            >
+              Check it for your baby
+            </ButtonLink>
+          </div>
+        </div>
+        <div className="order-first flex justify-center sm:order-none">
+          <Dish foodId={food.id} size={208} tone="neutral" title={food.name} />
+        </div>
       </section>
 
-      {shape !== null ? (
-        <section aria-label="Safe shape">
-          <Card tone="sky" className="p-4">
-            <p className="text-[12px] font-extrabold uppercase tracking-wide text-sky-deep">Safe shape</p>
-            <p className="mt-1 text-[14px] leading-relaxed text-cocoa">{shape}</p>
-            <BadgeRow sources={["AAP"]} />
-          </Card>
+      {/* Verdict by age, 6 to 24 months */}
+      <section aria-labelledby="by-age-title">
+        <h2 id="by-age-title" className="t-headline text-fg">
+          By age
+        </h2>
+        <p className="t-footnote mt-0.5 text-fg-subtle">At each well-child checkup age.</p>
+        <div aria-hidden className="mt-4 flex gap-1">
+          {rows.map((row) => (
+            <div key={row.ageMonths} className="flex-1">
+              <div className={"h-2 rounded-full " + VERDICT[row.verdict].track} />
+              <p className="t-caption tabular mt-1.5 text-fg-subtle">{row.ageMonths} mo</p>
+            </div>
+          ))}
+        </div>
+        <ol className="mt-4 divide-y divide-hairline overflow-hidden rounded-panel bg-surface shadow-raised">
+          {groups.map((g) => (
+            <li key={g.from} className="grid grid-cols-[88px_1fr] gap-3 px-4 py-4 md:grid-cols-[120px_1fr] md:px-5">
+              <p className="tabular pt-0.5 font-heading text-[20px] font-semibold leading-tight text-fg">
+                {g.from === g.to ? g.from : g.from + " to " + g.to}
+                <span className="t-caption mt-0.5 block font-sans text-fg-subtle">months</span>
+              </p>
+              <div className="min-w-0">
+                <Badge tone={VERDICT[g.verdict].tone} icon={VERDICT_ICON_SM[g.verdict]}>
+                  {VERDICT[g.verdict].label}
+                </Badge>
+                {g.message !== null ? (
+                  <p className="t-callout mt-1.5 text-fg-muted">
+                    {g.verdict === "never" || readyAt === null ? "Not served to babies or toddlers." : "Wait until " + monthsLabel(readyAt) + "."}
+                  </p>
+                ) : (
+                  <p className="t-callout mt-1.5 text-fg-muted">
+                    {g.to === AGE_BANDS[AGE_BANDS.length - 1]
+                      ? "Fine to serve from " + g.from + " months on" + (shape !== null ? ", in the safe shape below." : ".")
+                      : "Fine to serve at " + (g.from === g.to ? g.from + " months." : g.from + " to " + g.to + " months.")}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {shape !== null || firstTaste !== null ? (
+        <section aria-label="How to serve it" className="grid gap-3 sm:grid-cols-2">
+          {shape !== null ? (
+            <Callout tone="warn" title="Safe shape">
+              <span className="text-fg">{shape}</span>
+            </Callout>
+          ) : null}
+          {firstTaste !== null ? (
+            <Callout
+              tone="info"
+              title={"First taste" + (food.allergenGroup ? ": " + ALLERGEN_LABELS[food.allergenGroup].toLowerCase() : "")}
+            >
+              <span className="font-semibold text-fg">{firstTaste}</span>
+              <span className="mt-2 block">
+                TinyTable watches the window for you and asks how it went, then keeps serving it 2 to 3 times a week once it
+                goes well.
+              </span>
+            </Callout>
+          ) : null}
         </section>
       ) : null}
 
-      {firstTaste !== null ? (
-        <section aria-label="First taste">
-          <Card tone="lilac" className="p-4">
-            <p className="text-[12px] font-extrabold uppercase tracking-wide text-lilac-deep">
-              First taste{food.allergenGroup ? " — " + ALLERGEN_LABELS[food.allergenGroup].toLowerCase() : ""}
-            </p>
-            <p className="mt-1 text-[14px] font-bold leading-relaxed text-cocoa">{firstTaste}</p>
-            <BadgeRow sources={firstTasteSources(food)} />
-            <p className="mt-1.5 text-[13px] leading-relaxed text-cocoa-soft">
-              TinyTable watches the window for you and asks how it went — then keeps serving it
-              2–3× a week once it goes well.
-            </p>
-          </Card>
-        </section>
-      ) : null}
-
-      {nutritionChips(food).length > 0 ? (
+      {nutrition.length > 0 ? (
         <section aria-labelledby="nutrition-title">
-          <h2 id="nutrition-title" className="font-display text-[20px] font-bold tracking-tight text-cocoa">
+          <h2 id="nutrition-title" className="t-headline text-fg">
             Nutrition
           </h2>
-          <p className="mt-1 text-[12px] text-cocoa-faint">Per 100 g, cooked where applicable (USDA averages).</p>
-          <Row className="mt-2" gap="gap-2">
-            {nutritionChips(food).map((c) => (
-              <Chip key={c} tone="paper">
-                {c}
-              </Chip>
+          <p className="t-footnote mt-0.5 text-fg-subtle">Per 100 g, cooked where applicable (USDA averages).</p>
+          <dl className="mt-4 grid grid-cols-3 gap-x-4 gap-y-5 rounded-panel bg-surface p-4 shadow-raised sm:grid-cols-4 md:p-5">
+            {nutrition.map((n) => (
+              <div key={n.label} className="min-w-0">
+                <dt className="t-footnote text-fg-subtle">{n.label}</dt>
+                <dd className="tabular mt-1 font-heading text-[22px] font-semibold leading-none text-fg">
+                  {n.value}
+                  <span className="ml-0.5 text-[13px] font-medium text-fg-muted">{n.unit}</span>
+                </dd>
+              </div>
             ))}
-          </Row>
+          </dl>
         </section>
       ) : null}
 
       {recipes.length > 0 ? (
         <section aria-labelledby="recipes-title">
-          <h2 id="recipes-title" className="font-display text-[20px] font-bold tracking-tight text-cocoa">
+          <h2 id="recipes-title" className="t-headline text-fg">
             Recipes with {name.toLowerCase()}
           </h2>
-          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {recipes.map((recipe) => (
-              <Link
-                key={recipe.id}
-                href={"/recipes/" + recipe.id}
-                className="block rounded-card focus-visible:outline-none"
-              >
-                <Card lift className="flex h-full items-center gap-3 p-3 transition-colors hover:border-line-strong">
-                  <MealArt recipeId={recipe.id} size={56} className="shrink-0" />
-                  <div className="min-w-0">
-                    <p className="font-display text-[15px] font-bold leading-snug text-cocoa">{recipe.name}</p>
-                    <p className="mt-0.5 text-[12px] text-cocoa-soft">
-                      Stage {recipe.stage} · {recipe.prepMin + recipe.cookMin} min
-                    </p>
-                  </div>
-                </Card>
-              </Link>
+              <li key={recipe.id}>
+                <RecipeCard recipe={recipe} verdict={null} />
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ) : null}
 
-      <section aria-label="Get the plan">
-        <Card tone="peach" className="flex flex-col items-center gap-3 p-5 text-center sm:flex-row sm:text-left">
-          <p className="min-w-0 flex-1 text-[14px] leading-relaxed text-cocoa">
-            Get a plan for your baby — four meals a day, screened and explained, with a cook mode
-            and a journal. Free, and no account needed.
+      <CheckedAgainst sources={pageSources.length > 0 ? pageSources : ["AAP"]} className="-mt-6" />
+
+      <Panel tone="brand" as="section" aria-label="Get the plan" className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <p className="t-headline text-brand-fg">Four meals a day, screened and explained.</p>
+          <p className="t-callout mt-1.5 max-w-[44ch] text-brand-fg">
+            Get a plan for your baby, with a cook mode and a journal. Free, and no account needed.
           </p>
-          <ButtonLink href="/onboarding" size="lg">
-            Get a plan for your baby
-          </ButtonLink>
-        </Card>
-      </section>
+        </div>
+        <ButtonLink href="/onboarding" size="lg" className="shrink-0">
+          Get a plan for your baby
+        </ButtonLink>
+      </Panel>
+
+      {more.length > 0 ? (
+        <nav aria-labelledby="more-title">
+          <h2 id="more-title" className="t-body-strong text-fg">
+            More {CATEGORY_LABELS[food.category].toLowerCase()} guides
+          </h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {more.map((f) => (
+              <li key={f.id}>
+                <Link
+                  href={"/foods/" + f.id}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface py-1 pl-1.5 pr-4 text-[14px] font-semibold text-fg ring-1 ring-inset ring-hairline-strong transition-colors hover:bg-sunken/60"
+                >
+                  <Dish foodId={f.id} size={32} halo={false} />
+                  {shortName(f.name)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
     </main>
-  );
-}
-
-function VerdictChip({ verdict }: { verdict: "safe" | "not_yet" | "never" }) {
-  if (verdict === "safe") return <Chip tone="mint">Safe</Chip>;
-  if (verdict === "not_yet") return <Chip tone="butter">Not yet</Chip>;
-  return <Chip tone="berry">Never</Chip>;
-}
-
-function BadgeRow({ sources }: { sources: SourceKey[] }) {
-  if (sources.length === 0) return null;
-  return (
-    <span className="ml-1.5 inline-flex gap-1 align-middle">
-      {sources.map((s) => (
-        <SourceBadge key={s} source={s} />
-      ))}
-    </span>
   );
 }
 
@@ -202,11 +316,17 @@ function num(v: number): string {
   return Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10);
 }
 
-function nutritionChips(food: Food): string[] {
-  const out: string[] = [];
+function nutritionStats(food: Food): { label: string; value: string; unit: string }[] {
+  const out: { label: string; value: string; unit: string }[] = [];
   for (const { key, label } of NUTRITION_LABELS) {
     const v = food.nutrition[key];
-    if (v !== undefined) out.push(num(v) + " " + label);
+    if (v === undefined) continue;
+    const [unit, ...rest] = label.split(" ");
+    out.push({ label: rest.length > 0 ? capitalize(rest.join(" ")) : "Energy", value: num(v), unit });
   }
   return out;
+}
+
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }

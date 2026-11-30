@@ -151,8 +151,6 @@ export const SLOT_WINDOWS: Record<MealSlot, { start: string; end: string }> = {
   dinner: { start: "17:30", end: "19:30" },
 };
 
-/** Pip the chick's expressions (shared by the mascot component and domain nudges). */
-export type PipMood = "happy" | "wave" | "excited" | "thinking" | "sleepy" | "worried" | "cook";
 
 /** Feeding stages mapped to completed months. */
 export type StageId = 1 | 2 | 3 | 4;
@@ -189,6 +187,8 @@ export const DIET_STYLE_LABELS: Record<DietStyle, string> = {
 
 export interface RecipeIngredient {
   foodId: string;
+  /** The ingredient line as the source wrote it (e.g. "cherry tomatoes, quartered"). */
+  item?: string;
   /** e.g. "1/2 cup (60 g)" US customary first, metric in parens. */
   amountUs: string;
   amountMetric: string;
@@ -205,18 +205,48 @@ export interface Recipe {
   mealSlots: MealSlot[];
   /** Feeding approaches this recipe suits. */
   approach: FeedingApproach[];
+  /** Minutes as stated by the source; 0 with `timeNotStated` when the source gives none. */
   prepMin: number;
   cookMin: number;
-  /** Batch size in toddler servings (omitted = single serving). */
+  /** True when the source states no prep/cook time (show "Time not stated", never "0 min"). */
+  timeNotStated?: boolean;
+  /** Batch size in servings when the source states a number (omitted = not stated). */
   servingsPerBatch?: number;
+  /** The source's own servings wording, e.g. "4 baby portions". */
+  servingsText?: string;
   steps: string[];
   ingredients: RecipeIngredient[];
   nutritionPerServing: Partial<Nutrition>;
   /** Serving / BLW-shape / storage tips. */
   tips?: string[];
   tags: string[];
-  /** Guidance source note, e.g. "Aligned with NHS Start4Life". */
+  /** @deprecated never set by the sourced library; use `source`. */
   sourceNote?: string;
+  /** Where this recipe comes from (owner rule: every recipe is sourced). */
+  source: RecipeSource;
+  /** The source's own age/stage label, e.g. "7 to 9 months". */
+  sourceStage?: string;
+  /** The same recipe published elsewhere (other publishers or stage versions). */
+  alsoIn?: RecipeAlsoIn[];
+}
+
+export interface RecipeSource {
+  publisher: string;
+  title: string;
+  url: string;
+  /** ISO date the page was opened. */
+  accessed: string;
+  /** PDF page reference, e.g. "PDF page 64 (printed page 65)". */
+  page?: string | null;
+}
+
+export interface RecipeAlsoIn {
+  publisher: string;
+  title?: string;
+  url: string;
+  page?: string | null;
+  /** Stage label at that link, e.g. "10 to 12 months". */
+  stage?: string;
 }
 
 export interface BabyProfile {
@@ -235,7 +265,7 @@ export interface BabyProfile {
   timeBudget?: 10 | 20 | 40;
 }
 
-/** Transient life modes that change what Pip plans (TT-21, TT-24). */
+/** Transient life modes that change what gets planned (TT-21, TT-24). */
 export type AppMode = "sick" | "travel";
 
 export type ExposureStatus = "untried" | "observing" | "cleared" | "reacted";
@@ -256,7 +286,7 @@ export interface AllergenExposure {
 /** A rule-engine verdict for one candidate recipe. */
 export interface SafetyVerdict {
   blocked: boolean;
-  /** Violation codes, e.g. "honey_under_12m". */
+  /** Violation codes, e.g. "honey_under_24m". */
   codes: string[];
   /** Human-readable notes to surface to the parent. */
   messages: string[];

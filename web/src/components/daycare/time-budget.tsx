@@ -1,12 +1,15 @@
 /**
- * TimeBudgetPicker (TT-26) — the Me-section segmented control for the
- * weeknight time budget. "Any" clears the preference; 10/20/40 minutes
- * filters what the planner picks for dinner and lunch.
+ * Time budget (TT-26): the weeknight cooking-time preference. "Any" (the
+ * default) clears it; 10/20/40 minutes filters what the planner picks for
+ * lunch and dinner. Settings shows it as a "Cooking time" row in the food
+ * rules group (TimeBudgetControl inside a sheet); TimeBudgetPicker is the
+ * standalone group kept for other surfaces.
  */
 
 "use client";
 
-import { Card, CardTitle, Segmented } from "@/components/ui";
+import { Segmented } from "@/components/ds";
+import { GroupSection } from "@/components/profile/settings-row";
 import { useApp } from "@/lib/app-state";
 import { track } from "@/lib/track";
 
@@ -19,7 +22,13 @@ const BUDGETS: { value: BudgetValue; label: string; min: 10 | 20 | 40 | undefine
   { value: "40", label: "40 min", min: 40 },
 ];
 
-export function TimeBudgetPicker() {
+/** Row value: "Any" or "Up to 20 min". */
+export function timeBudgetLabel(min: number | undefined): string {
+  return min === 10 || min === 20 || min === 40 ? "Up to " + min + " min" : "Any";
+}
+
+/** The segmented control alone (writes the profile and tracks the change). */
+export function TimeBudgetControl() {
   const app = useApp();
   if (!app.hydrated || !app.state.profile) return null;
 
@@ -33,19 +42,25 @@ export function TimeBudgetPicker() {
   };
 
   return (
-    <Card className="p-4">
-      <CardTitle sub="Dinner and lunch pick recipes that fit">Weeknight time budget</CardTitle>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-cocoa-soft">
-        Set it once — busy weeks get quick meals without you asking.
-      </p>
-      <div className="mt-3">
-        <Segmented
-          options={BUDGETS.map(({ value: v, label }) => ({ value: v, label }))}
-          value={value}
-          onChange={choose}
-          ariaLabel="Weeknight time budget"
-        />
-      </div>
-    </Card>
+    <Segmented<BudgetValue>
+      options={BUDGETS.map(({ value: v, label }) => ({ value: v, label }))}
+      value={value}
+      onChange={choose}
+      label="Weeknight time budget"
+    />
+  );
+}
+
+export function TimeBudgetPicker() {
+  const app = useApp();
+  if (!app.hydrated || !app.state.profile) return null;
+  return (
+    <GroupSection title="Cooking time" footer="Set it once. Busy weeks get quick lunches and dinners without you asking.">
+      <li className="px-4 py-3.5">
+        <p className="t-body-strong text-fg">Weeknight time budget</p>
+        <p className="t-footnote mb-3 mt-0.5 text-fg-muted">Lunch and dinner pick recipes that fit.</p>
+        <TimeBudgetControl />
+      </li>
+    </GroupSection>
   );
 }

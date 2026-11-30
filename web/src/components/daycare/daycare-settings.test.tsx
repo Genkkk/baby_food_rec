@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DaycareSettings } from "./daycare-settings";
+import { TimeBudgetPicker } from "./time-budget";
 import { AppStateProvider, useApp } from "@/lib/app-state";
-import { FREE_ENTITLEMENT } from "@/lib/domain/billing";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { track } from "@/lib/track";
 import type { TinyTableState } from "@/lib/app-state";
@@ -40,9 +40,6 @@ function seed(over: Record<string, unknown> = {}) {
       exposures: [],
       savedRecipeIds: [],
       pantryFoodIds: [],
-      entitlement: FREE_ENTITLEMENT,
-      usage: null,
-      trialStartedAt: null,
       rejected: null,
       praise: { dismissedOn: null, earned: [] },
       tomorrowPlan: null,
@@ -60,7 +57,7 @@ function seed(over: Record<string, unknown> = {}) {
 function Probe() {
   const { state } = useApp();
   const daycare = (state as TinyTableState).daycare;
-  return <div data-testid="probe">{JSON.stringify(daycare)}</div>;
+  return <div data-testid="probe" data-budget={String(state.profile?.timeBudget ?? "any")}>{JSON.stringify(daycare)}</div>;
 }
 
 describe("DaycareSettings", () => {
@@ -131,5 +128,49 @@ describe("DaycareSettings", () => {
       nutFree: true,
       lunch: "daycare",
     });
+  });
+
+  it("keeps nut-free and lunch disabled until a daycare day is picked", async () => {
+    seed();
+    render(
+      <AppStateProvider>
+        <DaycareSettings />
+        <Probe />
+      </AppStateProvider>,
+    );
+    expect(await screen.findByRole("switch", { name: "Nut-free classroom" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "Daycare provides" })).toBeDisabled();
+    expect(screen.getAllByText("Pick daycare days first.")).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Mon" }));
+    expect(screen.getByRole("switch", { name: "Nut-free classroom" })).toBeEnabled();
+    expect(screen.getByRole("radio", { name: "Daycare provides" })).toBeEnabled();
+    expect(screen.queryByText("Pick daycare days first.")).toBeNull();
+    expect(screen.getByText("Peanut and tree nuts stay off daycare-day lunches.")).toBeInTheDocument();
+  });
+});
+
+describe("TimeBudgetPicker", () => {
+  beforeEach(() => vi.clearAllMocks());
+  afterEach(() => window.localStorage.clear());
+
+  it("writes the weeknight budget and clears it with Any", async () => {
+    seed();
+    render(
+      <AppStateProvider>
+        <TimeBudgetPicker />
+        <Probe />
+      </AppStateProvider>,
+    );
+    const any = await screen.findByRole("radio", { name: "Any" });
+    expect(any).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "20 min" }));
+    expect(screen.getByTestId("probe")).toHaveAttribute("data-budget", "20");
+    expect(track).toHaveBeenCalledWith("time_budget_set", { min: 20 });
+    expect(screen.getByRole("radio", { name: "20 min" })).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(screen.getByRole("radio", { name: "Any" }));
+    expect(screen.getByTestId("probe")).toHaveAttribute("data-budget", "any");
+    expect(track).toHaveBeenCalledWith("time_budget_set", { min: 0 });
   });
 });

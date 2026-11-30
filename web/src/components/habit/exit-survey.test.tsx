@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ExitSurvey, shouldAskExitSurvey } from "./exit-survey";
 import { AppStateProvider, useApp } from "@/lib/app-state";
-import { FREE_ENTITLEMENT } from "@/lib/domain/billing";
 import { localIsoDate } from "@/lib/domain/tracking";
 
 const KEY = "tinytable.state.v2";
@@ -36,9 +35,6 @@ function seed(lapse: Record<string, unknown> | null) {
       exposures: [],
       savedRecipeIds: [],
       pantryFoodIds: [],
-      entitlement: FREE_ENTITLEMENT,
-      usage: null,
-      trialStartedAt: null,
       rejected: null,
       praise: { dismissedOn: null, earned: [] },
       tomorrowPlan: null,
@@ -95,7 +91,7 @@ describe("ExitSurvey", () => {
         reason: "Too much logging",
       });
     });
-    expect(await screen.findByText("Thanks — no judgement. Want to pause for 2 months?")).toBeInTheDocument();
+    expect(await screen.findByText("Thanks, no judgement. Want to pause for 2 months?")).toBeInTheDocument();
   });
 
   it("pause records a 60-day pause and closes; keep going just closes", async () => {

@@ -1,5 +1,5 @@
 /**
- * Server-side KV for the small durable stores (quota, shares, entitlements,
+ * Server-side KV for the small durable stores (shares, events,
  * counters). On Vercel the function filesystem is ephemeral and read-only,
  * so when a Redis REST endpoint (Vercel Marketplace "Upstash for Redis" or
  * Upstash direct) is configured we use it; locally we keep the JSON files.

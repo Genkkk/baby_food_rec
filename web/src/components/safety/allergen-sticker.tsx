@@ -1,8 +1,9 @@
 import { ALLERGEN_LABELS, type AllergenGroup, type ExposureStatus } from "@/lib/domain/types";
+import { CheckIcon, MinusIcon, XIcon } from "@phosphor-icons/react/dist/ssr";
 import { FoodArt } from "@/components/food-art/food-art";
 
 /**
- * Allergen sticker — one of the Big 9 as a round sticker showing the group's
+ * Allergen stamp (v4, flat: no rotation, no white border) — one of the Big 9 as a round stamp showing the group's
  * signature food, with a status badge: untried (dashed ring), observing
  * (butter ring + countdown), cleared (mint check), reacted (berry cross),
  * avoided (grey, slash).
@@ -10,20 +11,21 @@ import { FoodArt } from "@/components/food-art/food-art";
 
 export type StickerStatus = "untried" | ExposureStatus | "avoided";
 
+/** v4 stamp: a flat tinted disc with a 2px inset status ring; untried is a dashed outline. */
 const RING: Record<StickerStatus, string> = {
-  untried: "border-dashed border-line-strong bg-paper",
-  observing: "border-butter bg-butter-soft",
-  cleared: "border-mint bg-mint-soft",
-  reacted: "border-berry bg-berry-soft",
-  avoided: "border-line-strong bg-cream-deep",
+  untried: "border-[1.5px] border-dashed border-hairline-strong bg-transparent",
+  observing: "bg-warn-soft ring-2 ring-inset ring-warn/50",
+  cleared: "bg-ok-soft ring-2 ring-inset ring-ok/60",
+  reacted: "bg-danger-soft ring-2 ring-inset ring-danger/60",
+  avoided: "bg-sunken",
 };
 
 const BADGE: Record<StickerStatus, { cls: string; label: string }> = {
   untried: { cls: "hidden", label: "" },
-  observing: { cls: "bg-butter text-cocoa", label: "clock" },
-  cleared: { cls: "bg-mint text-white", label: "cleared" },
-  reacted: { cls: "bg-berry text-white", label: "reaction" },
-  avoided: { cls: "bg-cocoa-faint text-white", label: "avoid" },
+  observing: { cls: "bg-warn text-white", label: "clock" },
+  cleared: { cls: "bg-ok text-white", label: "cleared" },
+  reacted: { cls: "bg-danger text-white", label: "reaction" },
+  avoided: { cls: "bg-fg-subtle text-white", label: "avoid" },
 };
 
 const SHORT: Record<AllergenGroup, string> = {
@@ -85,25 +87,22 @@ export function AllergenSticker({
       <div
         role="img"
         aria-label={label + ": " + statusText}
-        title={label + " — " + statusText}
-        style={{ width: size, height: size, transform: "rotate(-2deg)" }}
-        className={
-          "relative flex items-center justify-center rounded-full border-[3px] shadow-sticker transition-transform duration-150 ease-spring hover:rotate-0 hover:scale-105 " +
-          RING[status]
-        }
+        title={label + ": " + statusText}
+        style={{ width: size, height: size }}
+        className={"relative flex items-center justify-center rounded-full " + RING[status]}
       >
         {status === "avoided" ? (
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
-            <span className="h-[3px] w-[86%] rotate-45 rounded-full bg-cocoa-faint" />
+            <span className="h-[3px] w-[86%] rotate-45 rounded-full bg-fg-subtle" />
           </span>
         ) : null}
-        <FoodArt id={SIGNATURE[group]} size={Math.round(size * 0.68)} className={status === "avoided" ? "opacity-50 grayscale" : ""} />
+        <FoodArt id={SIGNATURE[group]} size={Math.round(size * 0.68)} className={status === "avoided" ? "opacity-50 grayscale" : status === "untried" ? "opacity-70" : ""} />
         {status !== "untried" ? (
           <span
             aria-hidden
             style={{ width: badgeSize, height: badgeSize, right: -2, bottom: -2 }}
             className={
-              "absolute flex items-center justify-center rounded-full border-2 border-white font-display text-[11px] font-extrabold leading-none " +
+              "tabular absolute flex items-center justify-center rounded-full text-[11px] font-bold leading-none ring-2 ring-surface " +
               badge.cls
             }
           >
@@ -111,29 +110,23 @@ export function AllergenSticker({
               (daysLeft ?? 0) <= 0 ? (
                 "!"
               ) : (
-                <span className="nums">{daysLeft}d</span>
+                <span className="tabular">{daysLeft}d</span>
               )
             ) : status === "cleared" ? (
-              <svg viewBox="0 0 16 16" style={{ width: badgeSize * 0.6 }} fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3.5 8.5 L6.5 11.5 L12.5 4.5" />
-              </svg>
+              <CheckIcon size={Math.round(badgeSize * 0.6)} weight="bold" />
             ) : status === "reacted" ? (
-              <svg viewBox="0 0 16 16" style={{ width: badgeSize * 0.6 }} fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round">
-                <path d="M4 4 L12 12 M12 4 L4 12" />
-              </svg>
+              <XIcon size={Math.round(badgeSize * 0.6)} weight="bold" />
             ) : (
-              <svg viewBox="0 0 16 16" style={{ width: badgeSize * 0.6 }} fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round">
-                <path d="M4 12 L12 4" />
-              </svg>
+              <MinusIcon size={Math.round(badgeSize * 0.6)} weight="bold" className="-rotate-45" />
             )}
           </span>
         ) : null}
       </div>
       {showLabel ? (
-        <span className="text-center text-[11px] font-bold leading-tight text-cocoa-soft">
+        <span className="text-center text-[12px] font-semibold leading-tight text-fg-muted">
           {SHORT[group]}
           {status === "observing" && daysLeft !== undefined && daysLeft > 0 ? (
-            <span className="nums block text-[10px] text-butter-deep">{daysLeft}d</span>
+            <span className="tabular block text-[11px] text-warn">{daysLeft}d</span>
           ) : null}
         </span>
       ) : null}

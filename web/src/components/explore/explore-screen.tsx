@@ -2,26 +2,22 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { PageHeader } from "@/components/ds";
 import { FoodLookup } from "@/components/explore/food-lookup";
 import { Library } from "@/components/explore/library";
+import { PantryBlock } from "@/components/pantry/pantry-block";
 
 /**
- * Explore (§4.5) — the lookup on top, the library below. A deep link
- * /explore?q=<food> (from the landing hero or a food guide) prefills the
- * lookup once on mount; the param is then dropped from the URL so a
- * refresh starts clean.
+ * Foods tab (/explore): search-first. The "Can my baby eat…" lookup opens
+ * the screen with instant verdicts, then "Cook from what you have" (the
+ * pantry, #pantry) and the recipe library. A deep link /explore?q=<food>
+ * (landing hero, food guides) prefills the lookup once on mount; the param
+ * is then dropped from the URL so a refresh starts clean.
  */
 export function ExploreScreen() {
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-display text-[30px] font-extrabold leading-tight tracking-tight text-cocoa">
-          Explore
-        </h1>
-        <p className="mt-0.5 text-[15px] text-cocoa-soft">
-          Look a food up, browse the library, peek at a recipe.
-        </p>
-      </div>
+    <div className="pb-4">
+      <PageHeader title="Foods" />
       {/*
         useSearchParams needs a Suspense boundary while the page prerenders;
         the fallback renders the plain lookup so static HTML is complete.
@@ -29,6 +25,7 @@ export function ExploreScreen() {
       <Suspense fallback={<FoodLookup />}>
         <DeepLinkedLookup />
       </Suspense>
+      <PantryBlock />
       <Library />
     </div>
   );
@@ -43,7 +40,7 @@ function DeepLinkedLookup() {
   useEffect(() => {
     if (applied.current) return;
     applied.current = true;
-    // Read once, then clean the URL — the input owns the query from here.
+    // Read once, then clean the URL: the input owns the query from here.
     if (q !== null && q !== "") {
       router.replace("/explore", { scroll: false });
     }

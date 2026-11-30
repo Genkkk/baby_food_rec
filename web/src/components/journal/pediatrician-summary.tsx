@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
-import { Printer } from "lucide-react";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { track } from "@/lib/track";
+import { PrinterIcon } from "@phosphor-icons/react";
 import { useApp } from "@/lib/app-state";
 import { pediatricianSummary, localIsoDate } from "@/lib/domain/tracking";
 import { ALLERGEN_LABELS, type AllergenGroup } from "@/lib/domain/types";
+import { FOODS } from "@/data/foods";
 import { formatDateShort, recipeName } from "@/lib/format";
-import { Button, Card, Sheet } from "@/components/ui";
+import { Button, Sheet, cn } from "@/components/ds";
 import { DISCLAIMER_COPY } from "./reaction-notice";
 
 /** Print-only CSS: everything on the page vanishes except the .print-area document. */
@@ -22,126 +24,135 @@ export function PrintStyles() {
 }
 
 const label = (g: AllergenGroup) => ALLERGEN_LABELS[g];
+const FOOD_NAMES = new Map(FOODS.map((f) => [f.id, f.name] as const));
+const STATUS_WORD: Record<string, string> = { observing: "Watching", cleared: "Cleared", reacted: "Reacted" };
 
 /**
- * The printable feeding record for the pediatrician (Pro, brief `4.3 /
- * PRD FR-12): baby, avoided groups, the exposure board with dates, every
- * logged reaction, and the last 14 days at a glance.
+ * The printable feeding record for the pediatrician (PRD FR-12): baby,
+ * avoided groups, the exposure board with dates, every logged reaction,
+ * and the last 14 days at a glance. Free for everyone.
  */
 export function PediatricianDocument({ generatedOn, printMode = false }: { generatedOn: string; printMode?: boolean }) {
   const { state } = useApp();
   const summary = useMemo(
-    () =>
-      state.profile
-        ? pediatricianSummary(state.profile, state.exposures, state.logs, state.history)
-        : null,
+    () => (state.profile ? pediatricianSummary(state.profile, state.exposures, state.logs, state.history) : null),
     [state.profile, state.exposures, state.logs, state.history],
   );
   if (!summary) return null;
 
   return (
-    <article className={`print-area ${printMode ? "hidden print:block" : ""}`} aria-label="Pediatrician summary">
-      <header className="border-b-2 border-line pb-3">
-        <p className="text-[12px] font-bold uppercase tracking-widest text-cocoa-faint">TinyTable · feeding summary</p>
-        <h2 className="mt-1 font-display text-[24px] font-extrabold leading-tight text-cocoa">
+    <article className={cn("print-area text-fg", printMode && "hidden print:block")} aria-label="Pediatrician summary">
+      <header className="border-b border-hairline-strong pb-3">
+        <p className="t-footnote text-fg-muted">TinyTable feeding summary, generated {formatDateShort(generatedOn)}</p>
+        <h3 className="t-headline mt-1 text-fg">
           {summary.baby.name} · {summary.baby.ageMonths} months · {summary.baby.stage}
-        </h2>
-        <p className="text-[12px] text-cocoa-soft">Generated {formatDateShort(generatedOn)}</p>
+        </h3>
       </header>
 
-      <section className="mt-3">
-        <h3 className="font-display text-[17px] font-bold text-cocoa">Avoids</h3>
-        <p className="text-[14px] text-cocoa">
-          {summary.avoided.length === 0 ? "No groups on the avoid list." : summary.avoided.map(label).join(", ")}
-        </p>
-      </section>
+      <DocSection title="Avoids">
+        <p className="t-callout">{summary.avoided.length === 0 ? "No groups on the avoid list." : summary.avoided.map(label).join(", ")}</p>
+      </DocSection>
 
-      <section className="mt-3">
-        <h3 className="font-display text-[17px] font-bold text-cocoa">Allergen exposure board</h3>
+      <DocSection title="Allergen exposure board">
         {summary.exposures.length === 0 ? (
-          <p className="text-[14px] text-cocoa-soft">No allergens introduced yet.</p>
+          <p className="t-callout text-fg-muted">No allergens introduced yet.</p>
         ) : (
-          <table className="mt-1.5 w-full border-collapse text-left text-[13px] text-cocoa">
-            <thead>
-              <tr className="border-b-2 border-line text-[12px] uppercase tracking-wide text-cocoa-soft">
-                <th className="py-1 pr-2 font-bold">Group</th>
-                <th className="py-1 pr-2 font-bold">Status</th>
-                <th className="py-1 pr-2 font-bold">First tried</th>
-                <th className="py-1 pr-2 font-bold">Resolved</th>
-                <th className="py-1 font-bold">Note</th>
-              </tr>
-            </thead>
-            <tbody>
-              {summary.exposures.map((e) => (
-                <tr key={e.group} className="border-b border-line align-top">
-                  <td className="py-1 pr-2 font-bold">{label(e.group)}</td>
-                  <td className="py-1 pr-2 capitalize">{e.status}</td>
-                  <td className="py-1 pr-2">{formatDateShort(e.firstTriedDate)}</td>
-                  <td className="py-1 pr-2">{e.resolvedAt ? formatDateShort(e.resolvedAt) : "—"}</td>
-                  <td className="py-1">{e.note ?? ""}</td>
+          <div className="-mx-1 overflow-x-auto px-1">
+            <table className="t-footnote mt-1 w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-hairline-strong text-fg-muted">
+                  <th className="py-1.5 pr-2 font-semibold">Group</th>
+                  <th className="py-1.5 pr-2 font-semibold">Status</th>
+                  <th className="py-1.5 pr-2 font-semibold">First tried</th>
+                  <th className="py-1.5 pr-2 font-semibold">Resolved</th>
+                  <th className="py-1.5 font-semibold">Note</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {summary.exposures.map((e) => (
+                  <tr key={e.group} className="border-b border-hairline align-top">
+                    <td className="py-1.5 pr-2 font-semibold">{label(e.group)}</td>
+                    <td className="py-1.5 pr-2">{STATUS_WORD[e.status] ?? e.status}</td>
+                    <td className="tabular py-1.5 pr-2">{formatDateShort(e.firstTriedDate)}</td>
+                    <td className="tabular py-1.5 pr-2">{e.resolvedAt ? formatDateShort(e.resolvedAt) : "Open"}</td>
+                    <td className="py-1.5">{e.note ?? ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </section>
+      </DocSection>
 
-      <section className="mt-3">
-        <h3 className="font-display text-[17px] font-bold text-cocoa">Reactions logged</h3>
+      <DocSection title="Reactions logged">
         {summary.recentReactions.length === 0 ? (
-          <p className="text-[14px] text-cocoa-soft">None.</p>
+          <p className="t-callout text-fg-muted">None.</p>
         ) : (
           <ul className="mt-1 flex flex-col gap-1">
             {summary.recentReactions.map((l) => {
-              const foods = l.recipeId ? recipeName(l.recipeId) : l.foodIds.map((id) => id).join(", ");
+              const foods = l.recipeId ? recipeName(l.recipeId) : l.foodIds.map((id) => FOOD_NAMES.get(id) ?? id).join(", ");
               return (
-                <li key={l.id} className="text-[14px] leading-snug text-cocoa">
-                  <span className="font-bold">{formatDateShort(l.date)}</span> — {foods}
-                  {l.reactionNote ? ` · ${l.reactionNote}` : ""}
+                <li key={l.id} className="t-callout">
+                  <span className="font-semibold">{formatDateShort(l.date)}:</span> {foods}
+                  {l.reactionNote ? `. ${l.reactionNote}` : ""}
                 </li>
               );
             })}
           </ul>
         )}
-      </section>
+      </DocSection>
 
-      <section className="mt-3">
-        <h3 className="font-display text-[17px] font-bold text-cocoa">Last 14 days</h3>
-        <p className="text-[14px] text-cocoa">
-          {summary.mealsLogged14d} meals logged · {Math.round(summary.lovedRate14d * 100)}% loved
+      <DocSection title="Last 14 days">
+        <p className="t-callout tabular">
+          {summary.mealsLogged14d} meals logged, {Math.round(summary.lovedRate14d * 100)}% loved
         </p>
-      </section>
+      </DocSection>
 
-      <footer className="mt-4 border-t-2 border-line pt-2 text-[12px] leading-relaxed text-cocoa-soft">
-        {DISCLAIMER_COPY}
-      </footer>
+      <footer className="t-footnote mt-5 border-t border-hairline-strong pt-2.5 text-fg-muted">{DISCLAIMER_COPY}</footer>
     </article>
+  );
+}
+
+function DocSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-4">
+      <h4 className="t-body-strong text-fg">{title}</h4>
+      <div className="mt-0.5">{children}</div>
+    </section>
   );
 }
 
 /** On-screen preview of the document with a Print / Save as PDF button. */
 export function PediatricianSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const today = localIsoDate();
+  useEffect(() => {
+    if (open) track("pediatrician_summary_opened");
+  }, [open]);
   return (
     <>
       <Sheet
         open={open}
         onClose={onClose}
+        size="tall"
         title="Pediatrician summary"
+        description="Everything from the last 14 days, ready for the checkup"
         footer={
           <div className="flex flex-col gap-2">
-            <Button variant="primary" full icon={<Printer />} onClick={() => window.print()}>
+            <Button size="lg" block icon={<PrinterIcon size={18} weight="bold" />} onClick={() => {
+              track("print", { what: "pediatrician_summary" });
+              window.print();
+            }}>
               Print or save as PDF
             </Button>
-            <Button variant="ghost" full onClick={onClose}>
+            <Button variant="plain" block onClick={onClose}>
               Close
             </Button>
           </div>
         }
       >
-        <Card tone="cream" className="p-4">
+        <div className="rounded-panel bg-surface p-4 ring-1 ring-inset ring-hairline-strong md:p-5">
           <PediatricianDocument generatedOn={today} />
-        </Card>
+        </div>
       </Sheet>
       {open ? (
         <>

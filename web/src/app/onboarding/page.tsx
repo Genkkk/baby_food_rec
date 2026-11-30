@@ -4,7 +4,8 @@ import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
 export const metadata: Metadata = {
   title: "Set the table",
   description:
-    "Three quick questions with Pip: baby's birthday, any food rules, and units. Consent happens on-device.",
+    "A one-minute setup: your baby's birthday, any food rules, and units. Everything stays on your device.",
+  alternates: { canonical: "/onboarding" },
 };
 
 export default function OnboardingPage() {

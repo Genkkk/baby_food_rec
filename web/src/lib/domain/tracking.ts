@@ -18,7 +18,6 @@ import {
   type LogSlot,
   type MealLog,
   type MealSlot,
-  type PipMood,
   type PlanHistoryEntry,
   type Recipe,
 } from "./types";
@@ -48,7 +47,7 @@ const ALLERGEN_RANK: ReadonlyMap<AllergenGroup, number> = new Map(
 /** Display / sort order of every slot a log can sit in ("extra" ad-hoc meals last). */
 export const LOG_SLOT_ORDER: readonly LogSlot[] = [...SLOT_ORDER, "extra"];
 
-/** Pip never shows more than this many notes at once (brief §4.3: 1–3 cards). */
+/** Never show more than this many notes at once (brief §4.3: 1–3 cards). */
 export const MAX_INSIGHTS = 4;
 
 /** Learning window: "loved ≥ 2 of a food in 14 days → liked; none ≥ 2 → disliked". */
@@ -58,14 +57,30 @@ export const LEARNING_WINDOW_DAYS = 14;
 export const REST_COOLDOWN_DAYS = 10;
 
 /**
- * Foods Pip refuses to learn taste preferences for: a loved purée says
+ * Foods never learned as taste preferences for: a loved purée says
  * nothing about olive oil or cinnamon, and "liked: olive oil" would nudge
  * the score of nearly every recipe. Avocado is filed under fats in the
  * database but is a food babies plainly love, so only pure oils are excluded
  * by id rather than the whole category.
  */
 const NON_LEARNABLE_CATEGORIES: ReadonlySet<FoodCategory> = new Set<FoodCategory>(["herb_spice"]);
-const NON_LEARNABLE_FOOD_IDS: ReadonlySet<string> = new Set(["olive-oil", "avocado-oil"]);
+const NON_LEARNABLE_FOOD_IDS: ReadonlySet<string> = new Set([
+  "olive-oil",
+  "avocado-oil",
+  // Cooking carriers and bases from the sourced library: a refused stew says
+  // nothing about the water, oil, flour or the onion it was started with, and
+  // a learned dislike now EXCLUDES every recipe containing the food.
+  "water",
+  "breast-milk-formula",
+  "vegetable-oil",
+  "vegetable-oil-spread",
+  "butter",
+  "cornstarch",
+  "wheat-flour",
+  "breadcrumbs",
+  "onion",
+  "spring-onion",
+]);
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 const WEEKDAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
@@ -420,7 +435,7 @@ function foodStats(logs: MealLog[], today: string, windowDays: number): Map<stri
   return stats;
 }
 
-function learnable(foodId: string): boolean {
+export function learnable(foodId: string): boolean {
   const f = FOODS_BY_ID.get(foodId);
   return f !== undefined && !NON_LEARNABLE_CATEGORIES.has(f.category) && !NON_LEARNABLE_FOOD_IDS.has(f.id);
 }
@@ -434,7 +449,7 @@ export interface LearnedChange {
 export interface LearnedPreferences {
   likedFoodIds: string[];
   dislikedFoodIds: string[];
-  /** Only the changes that are new against the profile (what "Pip learned" shows + undoes). */
+  /** Only the changes that are new against the profile (what "Learned from your logs" shows + undoes). */
   changes: LearnedChange[];
 }
 
@@ -490,7 +505,7 @@ export function restsFromLogs(logs: MealLog[], anchor: Date = new Date()): strin
   return out;
 }
 
-// ---------- Pip's notes ----------
+// ---------- Journal notes ----------
 
 export type InsightKind = "loved" | "rest" | "cleared" | "streak" | "iron" | "first_taste";
 export type InsightTone = "butter" | "peach" | "mint" | "berry" | "sky" | "lilac";
@@ -502,11 +517,10 @@ export interface Insight {
   /** Foods the note is about (render FoodArt chips). */
   foodIds?: string[];
   group?: AllergenGroup;
-  mood: PipMood;
   tone: InsightTone;
 }
 
-/** Which note Pip shows first when more than MAX_INSIGHTS apply. */
+/** Which note shows first when more than MAX_INSIGHTS apply. */
 export const INSIGHT_PRIORITY: readonly InsightKind[] = ["cleared", "rest", "loved", "first_taste", "streak", "iron"];
 
 function refusedWord(n: number): string {
@@ -514,7 +528,7 @@ function refusedWord(n: number): string {
 }
 
 /**
- * Pip's notes for the Journal (at most MAX_INSIGHTS): foods that are keepers
+ * Notes for the Journal (at most MAX_INSIGHTS): foods that are keepers
  * (loved ≥ 2 in 14 days), foods at rest (refused ≥ 2), allergens cleared this
  * week, a logging streak, iron coverage, and a first taste still awaiting its
  * verdict. Computed from logs + exposures only (brief §6); `history` is
@@ -530,7 +544,7 @@ export function buildInsights(
   void history;
   const today = localIsoDate(anchor);
   const week = weekDays(anchor);
-  // Same learnable set as learnedFromLogs, so Pip's notes never contradict what it learned.
+  // Same learnable set as learnedFromLogs, so the notes never contradict what it learned.
   const stats = [...foodStats(logs, today, LEARNING_WINDOW_DAYS).values()].filter((s) => learnable(s.foodId));
   const keepers = stats.filter((s) => s.loved >= 2 && s.loved > s.none).sort(
     (a, b) => b.loved - a.loved || b.serves - a.serves || a.foodId.localeCompare(b.foodId),
@@ -562,10 +576,9 @@ export function buildInsights(
         label +
         " cleared " +
         weekdayOf(latest.resolvedAt ?? latest.firstTriedDate) +
-        " — keeping it in rotation 2–3× a week." +
+        ". Keeping it in rotation 2–3× a week." +
         (others.length > 0 ? " " + joinNames(others) + " too." : ""),
       group: latest.group,
-      mood: "excited",
       tone: "mint",
     });
   }
@@ -580,9 +593,8 @@ export function buildInsights(
         name +
         " was refused " +
         refusedWord(top.none) +
-        " — giving it a rest for a bit. I'll try it in a new combo next week.",
+        ". Giving it a rest for a bit, then it comes back in a new combo.",
       foodIds: rested.map((s) => s.foodId),
-      mood: "thinking",
       tone: "peach",
     });
   }
@@ -596,11 +608,10 @@ export function buildInsights(
       title: name + " is a keeper",
       body:
         (top.loved === top.serves
-          ? name + " is " + top.loved + " for " + top.serves + " — a keeper."
-          : name + " was loved " + top.loved + " of " + top.serves + " times — a keeper.") +
+          ? name + " is " + top.loved + " for " + top.serves + ", a keeper."
+          : name + " was loved " + top.loved + " of " + top.serves + " times, a keeper.") +
         (others.length > 0 ? " " + joinNames(others) + " too." : ""),
       foodIds: keepers.map((s) => s.foodId),
-      mood: "happy",
       tone: "mint",
     });
   }
@@ -614,11 +625,10 @@ export function buildInsights(
       title: awaiting ? "How did " + label.toLowerCase() + " go?" : "Watching " + label.toLowerCase(),
       body: awaiting
         ? "First " + label.toLowerCase() + " taste was " + weekdayOf(pending.firstTriedDate) +
-          " — tell Pip how it went so it can be cleared or flagged."
+          ". Mark how it went so it can be cleared or flagged."
         : "First " + label.toLowerCase() + " taste was " + weekdayOf(pending.firstTriedDate) +
-          " — watch closely and keep serving it 2–3× a week once it goes well.",
+          ". Watch closely and keep serving it 2–3× a week once it goes well.",
       group: pending.group,
-      mood: "thinking",
       tone: "lilac",
     });
   }
@@ -627,8 +637,7 @@ export function buildInsights(
     notes.push({
       kind: "streak",
       title: streak + "-day streak",
-      body: streak + " days in a row fully logged — nice.",
-      mood: "excited",
+      body: streak + " days in a row fully logged, nice.",
       tone: "butter",
     });
   }
@@ -638,7 +647,6 @@ export function buildInsights(
       kind: "iron",
       title: "Iron on track",
       body: "Iron-rich meals on " + ironDays + " of 7 days.",
-      mood: "happy",
       tone: "sky",
     });
   }
@@ -671,7 +679,7 @@ export interface PediatricianSummary {
   lovedRate14d: number;
 }
 
-/** A plain printout of the baby's feeding record for the pediatrician (Pro, brief §4.3). */
+/** A plain printout of the baby's feeding record for the pediatrician (brief §4.3). */
 export function pediatricianSummary(
   profile: BabyProfile,
   exposures: AllergenExposure[],

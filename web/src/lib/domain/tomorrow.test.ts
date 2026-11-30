@@ -5,10 +5,10 @@ import type { DayPlan } from "./types";
 const plan: DayPlan = {
   date: "2026-11-25",
   meals: {
-    breakfast: { recipeId: "peanut-oatmeal", reason: "", safetyNotes: [], introducesAllergen: null },
-    lunch: { recipeId: "cod-pea-leek-puree", reason: "", safetyNotes: [], introducesAllergen: null },
-    snack: { recipeId: "blueberry-yogurt-bowl", reason: "", safetyNotes: [], introducesAllergen: null },
-    dinner: { recipeId: "sweet-potato-puree", reason: "", safetyNotes: [], introducesAllergen: null },
+    breakfast: { recipeId: "blueberry-porridge", reason: "", safetyNotes: [], introducesAllergen: null },
+    lunch: { recipeId: "jamaican-fish-curry", reason: "", safetyNotes: [], introducesAllergen: null },
+    snack: { recipeId: "fruity-sticks-banana", reason: "", safetyNotes: [], introducesAllergen: null },
+    dinner: { recipeId: "sweet-potato-and-peach-puree", reason: "", safetyNotes: [], introducesAllergen: null },
   },
   summary: "",
   stageId: 2,
@@ -16,9 +16,13 @@ const plan: DayPlan = {
 
 describe("tomorrow", () => {
   it("lists what the plan needs and the pantry lacks, with the slots that need it", () => {
-    const items = missingForPlan(plan, ["sweet-potato", "oatmeal-infant", "peanut-butter"]);
+    const items = missingForPlan(plan, ["sweet-potato", "rolled-oats"]);
     const ids = items.map((i) => i.foodId);
     expect(ids).not.toContain("sweet-potato");
+    expect(ids).not.toContain("rolled-oats");
+    // Water and baby's milk are never on a shopping list.
+    expect(ids).not.toContain("water");
+    expect(items.find((i) => i.foodId === "yogurt-whole")?.slots).toEqual(["breakfast", "snack"]);
     expect(ids).toContain("cod");
     expect(ids).toContain("peas");
     expect(items.find((i) => i.foodId === "cod")?.slots).toEqual(["lunch"]);
@@ -35,7 +39,7 @@ describe("tomorrow", () => {
 
   it("writes do-tonight hints from long cooks", () => {
     const hints = prepHints(plan);
-    expect(hints.some((h) => /sweet potato/.test(h.text) && /tonight/.test(h.text))).toBe(true);
+    expect(hints.some((h) => /sweet potato/.test(h.text) && /tonight/.test(h.text))).toBe(true); // 60-minute bake
   });
 
   it("formats a shareable list", () => {

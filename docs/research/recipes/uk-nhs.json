@@ -1,0 +1,4635 @@
+[
+  {
+    "name": "African stew",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "African stew",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/african-stew/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "First Steps Nutrition Trust",
+        "title": "Eating well: the first year: African sweet potato stew",
+        "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+        "page": "PDF page 64 (printed page 65)",
+        "sourceStageLabel": "7 to 9 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "African bean stew",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/african-bean-stew/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "African sweet potato stew",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/african-sweet-potato-stew/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Dinner",
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "4 (approx)",
+    "prepMin": 10,
+    "cookMin": 25,
+    "ingredients": [
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "1/3 small onion, peeled (20g)",
+        "amountUs": "0.7 oz",
+        "amountMetric": "20 g"
+      },
+      {
+        "item": "medium red pepper, deseeded",
+        "amountSourceText": "1/3 medium red pepper, deseeded (25g)",
+        "amountUs": "0.9 oz",
+        "amountMetric": "25 g"
+      },
+      {
+        "item": "small sweet potato, peeled",
+        "amountSourceText": "1/3 small sweet potato, peeled (45g)",
+        "amountUs": "1.6 oz",
+        "amountMetric": "45 g"
+      },
+      {
+        "item": "green beans, trimmed",
+        "amountSourceText": "1 tbsp green beans, trimmed (17g)",
+        "amountUs": "1 tbsp",
+        "amountMetric": "17 g"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "tin chopped tomatoes",
+        "amountSourceText": "60g tin chopped tomatoes",
+        "amountUs": "2.1 oz",
+        "amountMetric": "60 g"
+      },
+      {
+        "item": "tin kidney beans, drained",
+        "amountSourceText": "70g tin kidney beans, drained",
+        "amountUs": "2.5 oz",
+        "amountMetric": "70 g"
+      },
+      {
+        "item": "peanut butter",
+        "amountSourceText": "1/2 heaped tsp peanut butter (7g)",
+        "amountUs": "1/2 heaped tsp",
+        "amountMetric": "7 g"
+      },
+      {
+        "item": "Pinch of chilli powder",
+        "amountSourceText": "Pinch of chilli powder",
+        "amountUs": "Pinch of",
+        "amountMetric": "Pinch of"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "60ml water",
+        "amountUs": "1/4 cup (2 fl oz)",
+        "amountMetric": "60 ml"
+      },
+      {
+        "item": "small slice wholemeal bread",
+        "amountSourceText": "1 small slice wholemeal bread (1 portion)",
+        "amountUs": "1 small slice wholemeal bread",
+        "amountMetric": "1 small slice wholemeal bread"
+      },
+      {
+        "item": "vegetable oil spread",
+        "amountSourceText": "1 tsp vegetable oil spread",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      }
+    ],
+    "steps": [
+      "Chop the onion, red pepper and sweet potato; trim the green beans and halve them.",
+      "Warm the oil in a pan and soften the onion for 2 to 3 minutes.",
+      "Add all the other stew ingredients, bring to the boil, cover and simmer for about 20 minutes, stirring now and then, until the vegetables are cooked.",
+      "Mash or blend the stew until smooth with soft lumps.",
+      "Spread the bread with the vegetable oil spread and cut it into fingers.",
+      "Serve a quarter of the stew in a bowl with a spoon, with the bread fingers on the side."
+    ],
+    "sourceTips": [
+      "Freeze the rest of the stew in an airtight container.",
+      "Offer sips of water with meals rather than sweet drinks."
+    ],
+    "allergens": [
+      "wheat",
+      "peanut"
+    ],
+    "nutrition": {},
+    "notes": "Contains smooth peanut butter (introduce peanut as an allergen first). Stage variants: 10 to 12 months chops or minces the stew instead of mashing; 12 months+ is a larger family batch. Vegetable oil spread may contain milk or soy depending on brand."
+  },
+  {
+    "name": "Apple and blueberry stew",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Apple and blueberry stew",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/apple-and-blueberry-stew/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "breakfast",
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "First tastes"
+    ],
+    "texture": "puree",
+    "servings": "5",
+    "prepMin": 5,
+    "cookMin": 10,
+    "ingredients": [
+      {
+        "item": "medium apple, peeled, cored and chopped",
+        "amountSourceText": "1 medium apple, peeled, cored and chopped",
+        "amountUs": "1 medium apple",
+        "amountMetric": "1 medium apple"
+      },
+      {
+        "item": "frozen blueberries",
+        "amountSourceText": "60g frozen blueberries",
+        "amountUs": "2.1 oz",
+        "amountMetric": "60 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "150ml water",
+        "amountUs": "2/3 cup (5.1 fl oz)",
+        "amountMetric": "150 ml"
+      }
+    ],
+    "steps": [
+      "Put the chopped apple and the blueberries in a saucepan with the 150 ml water.",
+      "Cook for about 10 minutes until both fruits are completely soft, adding a splash more water if it sticks.",
+      "Tip into a bowl and stir, then let it cool before serving."
+    ],
+    "sourceTips": [
+      "Stir the purée into cereal or porridge for a fruity breakfast."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Autumn lentil soup",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Autumn lentil soup",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/autumn-lentil-soup/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Squash and lentil soup",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/squash-and-lentil-soup/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Butternut squash and red pepper soup",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/butternut-squash-and-red-pepper-soup/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "4 (infant-sized)",
+    "prepMin": 10,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "butternut squash, peeled",
+        "amountSourceText": "160g butternut squash, peeled (approx handful)",
+        "amountUs": "5.6 oz",
+        "amountMetric": "160 g"
+      },
+      {
+        "item": "large red pepper, deseeded",
+        "amountSourceText": "¼ large red pepper, deseeded (50g)",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "medium onion, peeled",
+        "amountSourceText": "¼ medium onion, peeled (40g)",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "mixed dried herbs",
+        "amountSourceText": "½ tsp mixed dried herbs",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "260ml water",
+        "amountUs": "1 1/8 cup (8.8 fl oz)",
+        "amountMetric": "260 ml"
+      },
+      {
+        "item": "dried red lentils",
+        "amountSourceText": "30g dried red lentils",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "Small slice wholemeal bread",
+        "amountSourceText": "Small slice wholemeal bread (1 portion)",
+        "amountUs": "Small slice wholemeal bread",
+        "amountMetric": "Small slice wholemeal bread"
+      }
+    ],
+    "steps": [
+      "Deseed the squash and pepper and cut them into small dice; dice the onion.",
+      "Heat the oil in a pan and cook the squash, pepper and onion for about 5 minutes until they begin to soften.",
+      "Add the dried herbs, water and lentils, bring to the boil, cover and simmer gently for 15 to 20 minutes until the vegetables are soft and the lentils cooked, adding a little water if needed.",
+      "Cool slightly, then blend or mash until smooth. Serve a quarter in a bowl and freeze the other 3 portions.",
+      "Toast the bread and cut it into fingers to serve alongside."
+    ],
+    "sourceTips": [
+      "Cooked vegetable sticks such as broccoli, green beans or courgette make good finger foods on the side."
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Stage variants: 10 to 12 months (squash and lentil soup) is the same recipe served less smooth; 12 months+ (butternut squash and red pepper soup) is a larger batch."
+  },
+  {
+    "name": "Baked plantain",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Baked plantain",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/baked-plantain/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "snack",
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "finger-food",
+    "servings": "4",
+    "prepMin": 5,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "plantain",
+        "amountSourceText": "1 plantain",
+        "amountUs": "1 plantain",
+        "amountMetric": "1 plantain"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 to 2 tsp vegetable oil",
+        "amountUs": "1 to 2 tsp",
+        "amountMetric": "5 to 10 ml"
+      },
+      {
+        "item": "plain full-fat yoghurt",
+        "amountSourceText": "1 tbsp plain full-fat yoghurt (one portion)",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 180°C fan (350°F).",
+      "Trim the ends off the plantain, peel it and cut it diagonally into thick slices.",
+      "Oil a baking tray, lay the slices on it and turn them so both sides are coated.",
+      "Bake for about 20 minutes, turning halfway, until the edges are golden.",
+      "Cool, then serve with the plain full-fat yoghurt on the side for dipping."
+    ],
+    "sourceTips": [
+      "Family members over 5 can use low-fat plain yoghurt instead."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Beanie dip with breadsticks",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Beanie dip with breadsticks",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/beanie-dip-with-breadsticks/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "snack",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "puree",
+    "servings": "8 (approx)",
+    "prepMin": 10,
+    "cookMin": 0,
+    "ingredients": [
+      {
+        "item": "garlic cloves, peeled",
+        "amountSourceText": "2 garlic cloves, peeled",
+        "amountUs": "2 garlic cloves",
+        "amountMetric": "2 garlic cloves"
+      },
+      {
+        "item": "sprigs fresh mint",
+        "amountSourceText": "2 to 3 sprigs fresh mint",
+        "amountUs": "2 to 3 sprigs fresh mint",
+        "amountMetric": "2 to 3 sprigs fresh mint"
+      },
+      {
+        "item": "tin  butter beans, no added salt or sugar, drained",
+        "amountSourceText": "1 tin (400g) butter beans, no added salt or sugar, drained",
+        "amountUs": "14 oz",
+        "amountMetric": "400 g"
+      },
+      {
+        "item": "olive oil",
+        "amountSourceText": "1 tbsp olive oil",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "plain breadstick , to serve",
+        "amountSourceText": "1 plain breadstick (snapped into finger lengths), to serve",
+        "amountUs": "1 plain breadstick",
+        "amountMetric": "1 plain breadstick"
+      }
+    ],
+    "steps": [
+      "Crush the garlic and roughly chop the mint.",
+      "Warm the butter beans in a pan with the olive oil, then add the garlic and mint.",
+      "Simmer for 5 to 10 minutes until the beans are tender, adding a little water if needed.",
+      "Blend until smooth and serve one portion in a bowl with breadsticks on the side."
+    ],
+    "sourceTips": [
+      "Keep the rest in an airtight container in the fridge.",
+      "Soft cooked carrot sticks can replace the breadsticks."
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Beef curry with rice",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Beef curry with rice",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/beef-curry-with-rice/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Aromatic beef curry",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/aromatic-beef-curry/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Beefy veg curry",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/beefy-veg-curry/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Dinner"
+    ],
+    "texture": "mashed",
+    "servings": "4",
+    "prepMin": 10,
+    "cookMin": 30,
+    "ingredients": [
+      {
+        "item": "medium onion, peeled",
+        "amountSourceText": "¼ medium onion, peeled",
+        "amountUs": "¼ medium onion",
+        "amountMetric": "¼ medium onion"
+      },
+      {
+        "item": "small tomato",
+        "amountSourceText": "¼ small tomato",
+        "amountUs": "¼ small tomato",
+        "amountMetric": "¼ small tomato"
+      },
+      {
+        "item": "diced beef",
+        "amountSourceText": "160g diced beef",
+        "amountUs": "5.6 oz",
+        "amountMetric": "160 g"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "tomato purée",
+        "amountSourceText": "½ tbsp tomato purée",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "ground turmeric",
+        "amountSourceText": "¼ tsp ground turmeric",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "mild chilli powder",
+        "amountSourceText": "¼ tsp (or pinch) mild chilli powder",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "mild curry powder",
+        "amountSourceText": "¼ tsp mild curry powder",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "150ml water",
+        "amountUs": "2/3 cup (5.1 fl oz)",
+        "amountMetric": "150 ml"
+      },
+      {
+        "item": "spinach",
+        "amountSourceText": "40g spinach",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "white rice",
+        "amountSourceText": "15g white rice",
+        "amountUs": "0.5 oz",
+        "amountMetric": "15 g"
+      },
+      {
+        "item": "frozen peas",
+        "amountSourceText": "1 tbsp frozen peas",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Chop the onion and tomato.",
+      "Heat the oil in a pan and brown the diced beef, then add the onion and tomato and cook for 5 minutes.",
+      "Stir in the tomato purée, turmeric, chilli powder, curry powder and water; bring to the boil, cover and simmer gently for 15 to 20 minutes until the beef is cooked through and tender, adding water if needed.",
+      "Meanwhile boil the rice for about 10 minutes until cooked, then drain.",
+      "Boil the peas for 5 to 6 minutes until soft (or microwave).",
+      "Roughly chop the spinach, add it to the curry and cook for 3 to 4 minutes more.",
+      "Blend or mash the curry with the rice until smooth with soft lumps. Serve a quarter in a bowl with the peas on the side as a finger food."
+    ],
+    "sourceTips": [
+      "A spoonful of full-fat yoghurt goes well with it."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Stage variants: aromatic beef curry (10 to 12 months) is served chopped rather than mashed; beefy veg curry (12 months+) is a larger batch."
+  },
+  {
+    "name": "Beetroot dip with pitta bread fingers",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Beetroot dip with pitta bread fingers",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/beetroot-dip-with-pitta-bread-fingers/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "puree",
+    "servings": "7 (approx)",
+    "prepMin": 10,
+    "cookMin": 15,
+    "ingredients": [
+      {
+        "item": "medium beetroot, peeled and chopped",
+        "amountSourceText": "1 medium beetroot, peeled and chopped (130g)",
+        "amountUs": "4.6 oz",
+        "amountMetric": "130 g"
+      },
+      {
+        "item": "ground cumin",
+        "amountSourceText": "Half tsp ground cumin",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "sprigs of fresh mint  – optional",
+        "amountSourceText": "2 to 3 sprigs of fresh mint (4g) – optional",
+        "amountUs": "0.1 oz",
+        "amountMetric": "4 g"
+      },
+      {
+        "item": "lemon juice",
+        "amountSourceText": "1 tsp lemon juice",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "crème fraiche",
+        "amountSourceText": "1 tbsp crème fraiche",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "cream cheese",
+        "amountSourceText": "1 tbsp cream cheese",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "mini pitta bread, cut into finger slices",
+        "amountSourceText": "Half a mini pitta bread, cut into finger slices (1 portion)",
+        "amountUs": "½ mini pitta bread",
+        "amountMetric": "½ mini pitta bread"
+      }
+    ],
+    "steps": [
+      "Peel and chop the beetroot, cover with water in a pan, bring to the boil and simmer for 10 to 15 minutes until tender. Drain and cool.",
+      "In a bowl, mix the cumin, mint (if using), lemon juice, crème fraîche and cream cheese.",
+      "Blend the cooled beetroot and stir it into the crème fraîche mixture.",
+      "Cut the pitta into fingers and serve with the beetroot dip."
+    ],
+    "sourceTips": [
+      "Wholemeal pitta can be used instead of white.",
+      "Keep leftovers in an airtight container in the fridge."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Blueberry porridge",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Blueberry porridge",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/blueberry-porridge/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Fruity porridge",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/fruity-porridge/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Banana and berry porridge",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/banana-and-berry-porridge/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "1",
+    "prepMin": 5,
+    "cookMin": 5,
+    "ingredients": [
+      {
+        "item": "porridge oats",
+        "amountSourceText": "2tbsp (20g) porridge oats",
+        "amountUs": "2 tbsp",
+        "amountMetric": "20 g"
+      },
+      {
+        "item": "full-fat milk",
+        "amountSourceText": "120ml full-fat milk",
+        "amountUs": "1/2 cup (4.1 fl oz)",
+        "amountMetric": "120 ml"
+      },
+      {
+        "item": "medium banana",
+        "amountSourceText": "1/4 medium banana",
+        "amountUs": "1/4 medium banana",
+        "amountMetric": "1/4 medium banana"
+      },
+      {
+        "item": "frozen berries",
+        "amountSourceText": "10g frozen berries",
+        "amountUs": "0.4 oz",
+        "amountMetric": "10 g"
+      },
+      {
+        "item": "plain full-fat yoghurt",
+        "amountSourceText": "1tsp plain full-fat yoghurt",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      }
+    ],
+    "steps": [
+      "Put the oats and milk in a saucepan and heat, stirring all the time, until it thickens.",
+      "Lower the heat and simmer gently for 2 to 3 minutes, stirring, until the oats are cooked.",
+      "Cut the banana into finger-sized sticks.",
+      "Stir the berries into the porridge and heat through until completely soft, adding a little more milk for a runnier texture.",
+      "Pour into a bowl, top with the yoghurt and serve with the banana sticks."
+    ],
+    "sourceTips": [
+      "A sprinkle of cinnamon once cooked adds a warm flavour."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Uses cow's milk in cooking (fine from 6 months; not as a main drink before 12 months). Stage variants: fruity porridge (10 to 12 months) and banana and berry porridge (12 months+) are the same recipe."
+  },
+  {
+    "name": "Butterbean goulash with cooked green beans",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Butterbean goulash with cooked green beans",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/butterbean-goulash-green-beans/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "mashed",
+    "servings": "25 infant (approx)",
+    "prepMin": 10,
+    "cookMin": 35,
+    "ingredients": [
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "1 small onion, peeled",
+        "amountUs": "1 small onion",
+        "amountMetric": "1 small onion"
+      },
+      {
+        "item": "medium green pepper, deseeded",
+        "amountSourceText": "half medium green pepper, deseeded",
+        "amountUs": "½ medium green pepper",
+        "amountMetric": "½ medium green pepper"
+      },
+      {
+        "item": "mushrooms",
+        "amountSourceText": "2 mushrooms",
+        "amountUs": "2 mushrooms",
+        "amountMetric": "2 mushrooms"
+      },
+      {
+        "item": "medium carrot, peeled",
+        "amountSourceText": "Half medium carrot, peeled",
+        "amountUs": "½ medium carrot",
+        "amountMetric": "½ medium carrot"
+      },
+      {
+        "item": "clove garlic, peeled",
+        "amountSourceText": "1 clove garlic, peeled",
+        "amountUs": "1 clove garlic",
+        "amountMetric": "1 clove garlic"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "can butterbeans, no added salt or sugar, drained",
+        "amountSourceText": "1 can butterbeans, no added salt or sugar, drained (240g)",
+        "amountUs": "8.5 oz",
+        "amountMetric": "240 g"
+      },
+      {
+        "item": "paprika",
+        "amountSourceText": "Half tbsp paprika",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "can chopped tomatoes",
+        "amountSourceText": "1 can chopped tomatoes (400g)",
+        "amountUs": "14 oz",
+        "amountMetric": "400 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "150ml water",
+        "amountUs": "2/3 cup (5.1 fl oz)",
+        "amountMetric": "150 ml"
+      },
+      {
+        "item": "green beans, washed and ends trimmed",
+        "amountSourceText": "25g (1 heaped tbsp) green beans, washed and ends trimmed",
+        "amountUs": "0.9 oz",
+        "amountMetric": "25 g"
+      }
+    ],
+    "steps": [
+      "Chop the vegetables and garlic.",
+      "Heat the oil and cook the onion for a few minutes.",
+      "Add the pepper, mushrooms, carrot, garlic, butter beans, paprika, tomatoes and water and stir well. Cover and simmer for 30 minutes, stirring occasionally.",
+      "Meanwhile steam or boil the green beans for 5 to 6 minutes until soft.",
+      "When slightly cooled, blend or mash the goulash until smooth with soft lumps and serve with the green beans as a finger food."
+    ],
+    "sourceTips": [
+      "Freeze leftovers in an ice cube tray for ready portions."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Cheese and mushroom cakes",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Cheese and mushroom cakes",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/cheese-and-mushroom-cakes/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months and older",
+    "mealType": [
+      "lunch",
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Lunch"
+    ],
+    "texture": "finger-food",
+    "servings": "10 (approx)",
+    "prepMin": 10,
+    "cookMin": 30,
+    "ingredients": [
+      {
+        "item": "medium potato , peeled",
+        "amountSourceText": "1 medium potato (150g), peeled",
+        "amountUs": "5.3 oz",
+        "amountMetric": "150 g"
+      },
+      {
+        "item": "small leek",
+        "amountSourceText": "half a small leek (60g)",
+        "amountUs": "2.1 oz",
+        "amountMetric": "60 g"
+      },
+      {
+        "item": "mushrooms",
+        "amountSourceText": "3 mushrooms (50g)",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "fresh chives",
+        "amountSourceText": "1 tbsp fresh chives (optional)",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "full-fat hard cheese",
+        "amountSourceText": "75g full-fat hard cheese",
+        "amountUs": "2.6 oz",
+        "amountMetric": "75 g"
+      },
+      {
+        "item": "medium egg",
+        "amountSourceText": "1 medium egg",
+        "amountUs": "1 medium egg",
+        "amountMetric": "1 medium egg"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "plain flour",
+        "amountSourceText": "2 heaped tbsp plain flour",
+        "amountUs": "2 heaped tbsp",
+        "amountMetric": "30 ml (heaped)"
+      },
+      {
+        "item": "breadcrumbs",
+        "amountSourceText": "50g breadcrumbs",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      }
+    ],
+    "steps": [
+      "Dice the potatoes and boil for about 10 minutes until tender, then drain and mash.",
+      "Finely slice the leeks, dice the mushrooms, chop the chives (if using), grate the cheese and beat the egg.",
+      "Heat the oil and cook the leeks and mushrooms for 4 to 5 minutes until soft.",
+      "Mix the cheese, leeks, mushrooms and chives into the mashed potato.",
+      "Heat the oven to 180°C (350°F, gas mark 4).",
+      "Shape the mixture into 8 to 10 small palm-sized patties.",
+      "Put the flour, beaten egg and breadcrumbs in three bowls and coat each cake in flour, then egg, then breadcrumbs.",
+      "Bake on a tray for 15 to 20 minutes until golden. Cool and serve one cake for your baby to pick up."
+    ],
+    "sourceTips": [
+      "Keep leftovers in an airtight container in the fridge for the next day, or freeze; defrost thoroughly before serving."
+    ],
+    "allergens": [
+      "milk",
+      "egg",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Cheesy beans on toast",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Cheesy beans on toast",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/cheesy-beans-on-toast/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "1",
+    "prepMin": 15,
+    "cookMin": 8,
+    "ingredients": [
+      {
+        "item": "canned five bean salad, no added sugar and salt, drained",
+        "amountSourceText": "45g (3 tbsp) canned five bean salad, no added sugar and salt, drained",
+        "amountUs": "1.6 oz",
+        "amountMetric": "45 g"
+      },
+      {
+        "item": "full fat hard cheese, grated",
+        "amountSourceText": "10g full fat hard cheese, grated",
+        "amountUs": "0.4 oz",
+        "amountMetric": "10 g"
+      },
+      {
+        "item": "small slice wholemeal bread",
+        "amountSourceText": "1 small slice wholemeal bread",
+        "amountUs": "1 small slice wholemeal bread",
+        "amountMetric": "1 small slice wholemeal bread"
+      },
+      {
+        "item": "vegetable oil spread butter",
+        "amountSourceText": "1tsp vegetable oil spread butter",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "small red pepper, washed and sliced into sticks",
+        "amountSourceText": "¼ small red pepper, washed and sliced into sticks",
+        "amountUs": "¼ small red pepper",
+        "amountMetric": "¼ small red pepper"
+      }
+    ],
+    "steps": [
+      "Blend or mash the beans and cheese together until smooth with soft lumps.",
+      "Steam or boil the red pepper sticks for 3 to 5 minutes until soft.",
+      "Toast the bread, spread thinly with butter and cut into fingers.",
+      "Serve the bean mixture in a bowl with the toast fingers and pepper sticks on the side."
+    ],
+    "sourceTips": [
+      "Warm the beans for 1 to 2 minutes before mashing to serve them warm.",
+      "Store leftover beans covered in the fridge for up to 2 days, or add them to a soup, stew or curry."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Vegetable oil spread may contain milk or soy depending on brand."
+  },
+  {
+    "name": "Cheesy English muffins and cucumber sticks",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Cheesy English muffins and cucumber sticks",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/cheesy-english-muffins-and-cucumber-sticks/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 12,
+    "ageToMonths": 24,
+    "sourceStageLabel": "12 months and older",
+    "mealType": [
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Snacks"
+    ],
+    "texture": "finger-food",
+    "servings": "2",
+    "prepMin": 5,
+    "cookMin": 2,
+    "ingredients": [
+      {
+        "item": "thick cucumber finger sticks, washed and halved lengthways",
+        "amountSourceText": "4 thick cucumber finger sticks, washed and halved lengthways",
+        "amountUs": "4 thick cucumber finger sticks",
+        "amountMetric": "4 thick cucumber finger sticks"
+      },
+      {
+        "item": "English muffin, halved",
+        "amountSourceText": "1 English muffin, halved",
+        "amountUs": "1 English muffin",
+        "amountMetric": "1 English muffin"
+      },
+      {
+        "item": "full-fat cream cheese",
+        "amountSourceText": "30g full-fat cream cheese",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      }
+    ],
+    "steps": [
+      "Toast or grill the muffin until golden, then spread evenly with the cream cheese.",
+      "Serve with the cucumber sticks."
+    ],
+    "sourceTips": [
+      "Try carrot, pepper or celery sticks on the side for variety."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Cheesy pasta and peas",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Cheesy pasta and peas",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/cheesy-pasta-and-peas/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Mac, cheese and peas",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/macaroni-cheese-and-peas/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Mac and cheese",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/mac-and-cheese/",
+        "sourceStageLabel": "12 months or older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Dinner"
+    ],
+    "texture": "mashed",
+    "servings": "4 (approx)",
+    "prepMin": 5,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "macaroni pasta",
+        "amountSourceText": "20g macaroni pasta",
+        "amountUs": "0.7 oz",
+        "amountMetric": "20 g"
+      },
+      {
+        "item": "full-fat hard cheese",
+        "amountSourceText": "5g full-fat hard cheese",
+        "amountUs": "0.2 oz",
+        "amountMetric": "5 g"
+      },
+      {
+        "item": "small tomato",
+        "amountSourceText": "¼ small tomato",
+        "amountUs": "¼ small tomato",
+        "amountMetric": "¼ small tomato"
+      },
+      {
+        "item": "vegetable oil spread",
+        "amountSourceText": "½ tsp vegetable oil spread",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "plain flour",
+        "amountSourceText": "½ tsp. plain flour",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "full-fat milk",
+        "amountSourceText": "40ml full-fat milk",
+        "amountUs": "2 2/3 tbsp",
+        "amountMetric": "40 ml"
+      },
+      {
+        "item": "frozen peas",
+        "amountSourceText": "30g frozen peas",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      }
+    ],
+    "steps": [
+      "Cover the pasta with cold water, bring to the boil and cook for 10 to 12 minutes until soft.",
+      "Grate the cheese and dice the tomato.",
+      "For the white sauce, melt the spread over a low heat, stir in the flour, then add the milk, stirring continuously until smooth and thick.",
+      "Stir in the cheese and tomato, then combine the drained pasta with the sauce.",
+      "Boil the peas for 5 to 6 minutes until soft.",
+      "Blend or mash the dish until smooth with soft lumps, keeping some pasta back as a finger food, and serve with the peas on the side."
+    ],
+    "sourceTips": [
+      "Flaked tinned salmon can be stirred in just before serving."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Stage variants: macaroni cheese and peas (10 to 12 months) and mac and cheese (12 months+). Vegetable oil spread may contain milk or soy depending on brand."
+  },
+  {
+    "name": "Cheesy toast fingers and cucumber",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Cheesy toast fingers and cucumber",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/cheesy-toast-fingers-and-cucumber/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "snack",
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "finger-food",
+    "servings": "2 (approx)",
+    "prepMin": 5,
+    "cookMin": 2,
+    "ingredients": [
+      {
+        "item": "small slice wholemeal bread",
+        "amountSourceText": "1 small slice wholemeal bread",
+        "amountUs": "1 small slice wholemeal bread",
+        "amountMetric": "1 small slice wholemeal bread"
+      },
+      {
+        "item": "full-fat cream cheese",
+        "amountSourceText": "1 tsp full-fat cream cheese",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "finger-sized sticks of cucumber",
+        "amountSourceText": "2 finger-sized sticks of cucumber (washed, skin removed and halved lengthways)",
+        "amountUs": "2 finger-sized sticks of cucumber",
+        "amountMetric": "2 finger-sized sticks of cucumber"
+      }
+    ],
+    "steps": [
+      "Toast or grill the bread and spread evenly with the cream cheese.",
+      "Cut into fingers big enough for your baby to grip with half sticking out of their hand.",
+      "Serve with the cucumber sticks."
+    ],
+    "sourceTips": [
+      "Pitta, a plain bagel, an English muffin or crumpets work as alternatives."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Chicken noodles",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Chicken noodles",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/chicken-noodles/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Chicken noodle stew",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/chicken-noodle-stew/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Chicken, veg and noodle dinner",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/chicken-veg-and-noodle-dinner/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "4 (approx)",
+    "prepMin": 10,
+    "cookMin": 25,
+    "ingredients": [
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "¼ small onion, peeled (20g)",
+        "amountUs": "0.7 oz",
+        "amountMetric": "20 g"
+      },
+      {
+        "item": "medium carrot, peeled",
+        "amountSourceText": "¼ medium carrot, peeled (30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "chicken breast",
+        "amountSourceText": "125g chicken breast",
+        "amountUs": "4.4 oz",
+        "amountMetric": "125 g"
+      },
+      {
+        "item": "boiling water",
+        "amountSourceText": "235ml boiling water",
+        "amountUs": "1 cup (7.9 fl oz)",
+        "amountMetric": "235 ml"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "tinned sweetcorn",
+        "amountSourceText": "45g tinned sweetcorn",
+        "amountUs": "1.6 oz",
+        "amountMetric": "45 g"
+      },
+      {
+        "item": "egg noodles",
+        "amountSourceText": "60g egg noodles (dried)",
+        "amountUs": "2.1 oz",
+        "amountMetric": "60 g"
+      }
+    ],
+    "steps": [
+      "Slice the onion and carrot and dice the chicken.",
+      "Heat the oil and cook the chicken for 5 to 6 minutes until it starts to brown.",
+      "Add the onion, carrot and sweetcorn and cook for 3 to 4 minutes.",
+      "Add the water and simmer for 5 minutes.",
+      "Break up the noodles a little, add them and simmer for 5 to 10 minutes more until the chicken, vegetables and noodles are cooked, adding water if needed.",
+      "Mash or blend until smooth with soft lumps and serve a quarter in a bowl, slightly cooled."
+    ],
+    "sourceTips": [
+      "Frozen sweetcorn works instead of tinned."
+    ],
+    "allergens": [
+      "egg",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Stage variants: chicken noodle stew (10 to 12 months) and chicken, veg and noodle dinner (12 months+)."
+  },
+  {
+    "name": "Cinnamon toasty fingers",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Cinnamon toasty fingers",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/cinnamon-toasty-fingers/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Cinnamon toast and banana sticks",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/cinnamon-toast-and-banana-sticks/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Cinnamon and banana toast",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/cinnamon-and-banana-toast/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "finger-food",
+    "servings": "1",
+    "prepMin": 5,
+    "cookMin": 3,
+    "ingredients": [
+      {
+        "item": "medium slice wholemeal bread",
+        "amountSourceText": "¾ medium slice wholemeal bread",
+        "amountUs": "¾ medium slice wholemeal bread",
+        "amountMetric": "¾ medium slice wholemeal bread"
+      },
+      {
+        "item": "vegetable oil spread",
+        "amountSourceText": "1tsp vegetable oil spread",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "Pinch of ground cinnamon",
+        "amountSourceText": "Pinch of ground cinnamon",
+        "amountUs": "Pinch of",
+        "amountMetric": "Pinch of"
+      },
+      {
+        "item": "medium banana, peeled and mashed",
+        "amountSourceText": "¼ medium banana, peeled and mashed",
+        "amountUs": "¼ medium banana",
+        "amountMetric": "¼ medium banana"
+      }
+    ],
+    "steps": [
+      "Toast the bread until golden while you peel and mash the banana.",
+      "Spread the toast with the vegetable spread and sprinkle with the cinnamon.",
+      "Cut into easy-to-hold fingers and serve with the mashed banana in a bowl or spread on top."
+    ],
+    "sourceTips": [],
+    "allergens": [
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Stage variants: cinnamon toast and banana sticks (10 to 12 months, banana as sticks, optional yoghurt) and cinnamon and banana toast (12 months+). Vegetable oil spread may contain milk or soy depending on brand."
+  },
+  {
+    "name": "Creamy hotpot",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Creamy hotpot",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/creamy-hotpot/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "First Steps Nutrition Trust",
+        "title": "Eating well: the first year: Creamy chicken and leek hotpot",
+        "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+        "page": "PDF page 96 (printed page 97)",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Chicken and leek hotpot",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/chicken-and-leek-hotpot/",
+        "sourceStageLabel": "10 to 12 months"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Dinner"
+    ],
+    "texture": "mashed",
+    "servings": "4",
+    "prepMin": 15,
+    "cookMin": 25,
+    "ingredients": [
+      {
+        "item": "medium leek",
+        "amountSourceText": "½ medium leek",
+        "amountUs": "½ medium leek",
+        "amountMetric": "½ medium leek"
+      },
+      {
+        "item": "medium carrot, peeled",
+        "amountSourceText": "½ medium carrot, peeled",
+        "amountUs": "½ medium carrot",
+        "amountMetric": "½ medium carrot"
+      },
+      {
+        "item": "small potato, peeled",
+        "amountSourceText": "1 small potato, peeled",
+        "amountUs": "1 small potato",
+        "amountMetric": "1 small potato"
+      },
+      {
+        "item": "green beans",
+        "amountSourceText": "1 tbsp green beans",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "small chicken breast fillet",
+        "amountSourceText": "1 small chicken breast fillet",
+        "amountUs": "1 small chicken breast fillet",
+        "amountMetric": "1 small chicken breast fillet"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "½ tbsp vegetable oil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "150ml water",
+        "amountUs": "2/3 cup (5.1 fl oz)",
+        "amountMetric": "150 ml"
+      },
+      {
+        "item": "small spear broccoli",
+        "amountSourceText": "1 small spear broccoli",
+        "amountUs": "1 small spear broccoli",
+        "amountMetric": "1 small spear broccoli"
+      },
+      {
+        "item": "full-fat cream cheese",
+        "amountSourceText": "1 tbsp full-fat cream cheese",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Chop the leek, carrot and potato; trim and chop the beans; dice the chicken.",
+      "Heat the oil in a large pan and fry the chicken for 2 to 3 minutes.",
+      "Add the leek, carrot, potato, beans and water, bring to the boil, cover and simmer for about 20 minutes until the chicken and vegetables are cooked (add a little more water for extra sauce).",
+      "Meanwhile boil the broccoli for 3 to 4 minutes until soft (or microwave).",
+      "Take the hotpot off the heat and stir in the cream cheese.",
+      "Blend or mash until smooth with soft lumps and serve a quarter with the broccoli as a finger food."
+    ],
+    "sourceTips": [
+      "Swap the chicken for haddock to try a fish version."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": "Stage variant: chicken and leek hotpot (10 to 12 months)."
+  },
+  {
+    "name": "Crustless mini quiche",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Crustless mini quiche",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/crustless-mini-quiche/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "snack",
+      "lunch",
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "finger-food",
+    "servings": "10",
+    "prepMin": 10,
+    "cookMin": 15,
+    "ingredients": [
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1-2 tbsp vegetable oil",
+        "amountUs": "1 to 2 tbsp",
+        "amountMetric": "15 to 30 ml"
+      },
+      {
+        "item": "spring onions",
+        "amountSourceText": "5 spring onions (optional)",
+        "amountUs": "5 spring onions",
+        "amountMetric": "5 spring onions"
+      },
+      {
+        "item": "medium pepper , deseeded",
+        "amountSourceText": "Half medium pepper (any colour), deseeded",
+        "amountUs": "½ medium pepper",
+        "amountMetric": "½ medium pepper"
+      },
+      {
+        "item": "small tomato",
+        "amountSourceText": "1 small tomato",
+        "amountUs": "1 small tomato",
+        "amountMetric": "1 small tomato"
+      },
+      {
+        "item": "medium eggs",
+        "amountSourceText": "5 medium eggs",
+        "amountUs": "5 medium eggs",
+        "amountMetric": "5 medium eggs"
+      },
+      {
+        "item": "full-fat milk",
+        "amountSourceText": "2 tbsp full-fat milk",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      },
+      {
+        "item": "dried mixed herbs",
+        "amountSourceText": "1 tsp dried mixed herbs (optional)",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 200°C (400°F, gas mark 6) and lightly grease a muffin tray.",
+      "Finely dice the spring onions (if using), peppers and tomatoes and divide among the muffin holes.",
+      "Beat the eggs with the milk and herbs and pour over the vegetables.",
+      "Bake for 10 to 15 minutes until puffed, lightly browned and the egg is set. Cool for a few minutes before serving."
+    ],
+    "sourceTips": [],
+    "allergens": [
+      "milk",
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Delicious dhal",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Delicious dhal",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/delicious-dhal/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "mashed",
+    "servings": "8",
+    "prepMin": 5,
+    "cookMin": 30,
+    "ingredients": [
+      {
+        "item": "medium onion, peeled",
+        "amountSourceText": "Half medium onion, peeled",
+        "amountUs": "½ medium onion",
+        "amountMetric": "½ medium onion"
+      },
+      {
+        "item": "sprigs  fresh coriander",
+        "amountSourceText": "2 to 3 sprigs (5g) fresh coriander",
+        "amountUs": "0.2 oz",
+        "amountMetric": "5 g"
+      },
+      {
+        "item": "yellow split peas",
+        "amountSourceText": "65g yellow split peas",
+        "amountUs": "2.3 oz",
+        "amountMetric": "65 g"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tbsp vegetable oil",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "garlic puree",
+        "amountSourceText": "Half tsp garlic puree",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "chilli powder",
+        "amountSourceText": "Half tsp chilli powder",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "ground turmeric",
+        "amountSourceText": "Half tsp ground turmeric",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "2 tbsp water",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      }
+    ],
+    "steps": [
+      "Chop the onion and coriander.",
+      "Boil the split peas for about 20 to 30 minutes until tender, then drain.",
+      "Heat the oil and cook the onion, garlic purée, chilli powder and turmeric for 3 to 4 minutes until the onion begins to soften.",
+      "Add the cooked split peas and the water and simmer for 5 minutes, adding a little more water if needed.",
+      "Sprinkle with coriander, then blend or mash until smooth with soft lumps. Serve one portion in a bowl with a spoon."
+    ],
+    "sourceTips": [
+      "Serve with rice to introduce a new texture."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Egg and mushroom cups",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Egg and mushroom cups",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/egg-and-mushroom-cups/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Breakfast cups",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/breakfast-cups/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Egg cups on toast",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/egg-cups-and-toast/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Breakfast",
+      "Lunch"
+    ],
+    "texture": "finger-food",
+    "servings": "8",
+    "prepMin": 10,
+    "cookMin": 15,
+    "ingredients": [
+      {
+        "item": "medium eggs",
+        "amountSourceText": "5 medium eggs",
+        "amountUs": "5 medium eggs",
+        "amountMetric": "5 medium eggs"
+      },
+      {
+        "item": "or 5 mushrooms",
+        "amountSourceText": "4 or 5 mushrooms",
+        "amountUs": "4 or 5 mushrooms",
+        "amountMetric": "4 or 5 mushrooms"
+      },
+      {
+        "item": "fresh parsley",
+        "amountSourceText": "5g fresh parsley (1 tbsp, chopped)",
+        "amountUs": "0.2 oz",
+        "amountMetric": "5 g"
+      },
+      {
+        "item": "cherry tomatoes",
+        "amountSourceText": "3 cherry tomatoes (1 portion)",
+        "amountUs": "3 cherry tomatoes",
+        "amountMetric": "3 cherry tomatoes"
+      },
+      {
+        "item": "small slice wholemeal bread",
+        "amountSourceText": "1 small slice wholemeal bread (1 portion)",
+        "amountUs": "1 small slice wholemeal bread",
+        "amountMetric": "1 small slice wholemeal bread"
+      },
+      {
+        "item": "vegetable oil spread",
+        "amountSourceText": "1 tsp vegetable oil spread (1 portion)",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 180°C (360°F, gas mark 4).",
+      "Beat the eggs; roughly chop the mushrooms and parsley.",
+      "Stir the mushrooms into the egg and divide among 8 non-stick or lightly oiled muffin holes, then sprinkle with parsley.",
+      "Bake for 10 to 15 minutes until golden and the egg is cooked through, not runny.",
+      "Meanwhile warm the quartered cherry tomatoes with 2 tbsp water for 2 to 3 minutes, stirring, until soft (add a little water if they stick).",
+      "Turn the cups out onto a rack to cool a little. Toast the bread, spread it and cut into fingers.",
+      "Serve one cup with the toast fingers, the mashed tomatoes and a spoon."
+    ],
+    "sourceTips": [
+      "Let your baby touch and explore new foods."
+    ],
+    "allergens": [
+      "egg",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Stage variants: breakfast cups (10 to 12 months) and egg cups on toast (12 months+). Vegetable oil spread may contain milk or soy depending on brand."
+  },
+  {
+    "name": "Falafel",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Falafel",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/falafel/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months and older",
+    "mealType": [
+      "lunch",
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "finger-food",
+    "servings": "10 (approx)",
+    "prepMin": 10,
+    "cookMin": 15,
+    "ingredients": [
+      {
+        "item": "tin  chickpeas , drained",
+        "amountSourceText": "1 tin (400g) chickpeas (no added sugar or salt), drained",
+        "amountUs": "14 oz",
+        "amountMetric": "400 g"
+      },
+      {
+        "item": "lemon juice",
+        "amountSourceText": "1 tbsp lemon juice",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "tahini",
+        "amountSourceText": "2 tbsp (40g) tahini",
+        "amountUs": "2 tbsp",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "garlic puree",
+        "amountSourceText": "1 tsp garlic puree (or 1 clove garlic roughly chopped)",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "paprika",
+        "amountSourceText": "half tsp paprika",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tbsp vegetable oil",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Blend the chickpeas, lemon juice, tahini, garlic purée and paprika until smooth, adding a little more lemon juice if too thick.",
+      "Shape into small balls and flatten them slightly.",
+      "Heat the oil and cook the falafel over a medium heat for 2 to 3 minutes each side until golden.",
+      "Cool, then serve one falafel for your baby to explore."
+    ],
+    "sourceTips": [
+      "Store the rest in an airtight container in the fridge or freezer."
+    ],
+    "allergens": [
+      "sesame"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Fish ratatouille",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Fish ratatouille",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/fish-ratatouille/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Pasta rataouille",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/pasta-ratatouille/",
+        "sourceStageLabel": "10 to 12 months"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Dinner",
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "4",
+    "prepMin": 15,
+    "cookMin": 25,
+    "ingredients": [
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "½ small onion, peeled (approx 30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "small clove garlic, peeled",
+        "amountSourceText": "½ small clove garlic, peeled (2g)",
+        "amountUs": "0.1 oz",
+        "amountMetric": "2 g"
+      },
+      {
+        "item": "medium mushroom",
+        "amountSourceText": "1 medium mushroom (approx 15g)",
+        "amountUs": "0.5 oz",
+        "amountMetric": "15 g"
+      },
+      {
+        "item": "small courgette chunk, size of palm",
+        "amountSourceText": "1 small courgette chunk, size of palm (approx 50g)",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "canned chopped tomatoes",
+        "amountSourceText": "120g canned chopped tomatoes",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "dried herbs",
+        "amountSourceText": "¼ tsp dried herbs",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "50ml water",
+        "amountUs": "3 1/3 tbsp",
+        "amountMetric": "50 ml"
+      },
+      {
+        "item": "haddock fillet",
+        "amountSourceText": "1 haddock fillet",
+        "amountUs": "1 haddock fillet",
+        "amountMetric": "1 haddock fillet"
+      },
+      {
+        "item": "pasta",
+        "amountSourceText": "15g pasta (1 portion)",
+        "amountUs": "0.5 oz",
+        "amountMetric": "15 g"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 180°C (350°F). Chop the onion, garlic, mushroom and courgette.",
+      "Put the vegetables in a large pan with the tomatoes, herbs and water; bring to the boil, cover and simmer gently for about 15 to 20 minutes until cooked, adding water if needed.",
+      "Meanwhile bake (or steam) the haddock in an ovenproof dish for 20 minutes until fully cooked.",
+      "Cover the pasta with cold water, bring to the boil and cook for 10 to 12 minutes until soft.",
+      "Blend or mash the fish and vegetables until smooth with soft lumps.",
+      "Serve a quarter in a bowl with the pasta as a finger food or mashed in."
+    ],
+    "sourceTips": [
+      "Smaller pasta shapes may be easier to eat."
+    ],
+    "allergens": [
+      "wheat",
+      "fish"
+    ],
+    "nutrition": {},
+    "notes": "Check the fish carefully for bones. Stage variant: pasta ratatouille (10 to 12 months)."
+  },
+  {
+    "name": "Fish risotto with peas",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Fish risotto with peas",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/fish-risotto-with-peas/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Fish risotto with red pepper sticks",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/fish-risotto-with-red-pepper-sticks/",
+        "sourceStageLabel": "12 months or older"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Tasty salmon risotto",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/tasty-salmon-risotto/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Dinner",
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "1 (approx)",
+    "prepMin": 10,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "onion, peeled",
+        "amountSourceText": "1/4 onion, peeled",
+        "amountUs": "1/4 onion",
+        "amountMetric": "1/4 onion"
+      },
+      {
+        "item": "garlic clove, peeled",
+        "amountSourceText": "1/2 garlic clove, peeled",
+        "amountUs": "1/2 garlic clove",
+        "amountMetric": "1/2 garlic clove"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "150ml water",
+        "amountUs": "2/3 cup (5.1 fl oz)",
+        "amountMetric": "150 ml"
+      },
+      {
+        "item": "small salmon fillet",
+        "amountSourceText": "1 small salmon fillet (1/2 to serve)",
+        "amountUs": "1 small salmon fillet",
+        "amountMetric": "1 small salmon fillet"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "frozen peas",
+        "amountSourceText": "1 1/2 tbsp frozen peas",
+        "amountUs": "1 1/2 tbsp",
+        "amountMetric": "22.5 ml"
+      },
+      {
+        "item": "white rice",
+        "amountSourceText": "25g white rice",
+        "amountUs": "0.9 oz",
+        "amountMetric": "25 g"
+      },
+      {
+        "item": "finger slices red pepper",
+        "amountSourceText": "3 finger slices red pepper",
+        "amountUs": "3 finger slices red pepper",
+        "amountMetric": "3 finger slices red pepper"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 180°C (350°F). Dice the onion and garlic.",
+      "Bake the salmon in an ovenproof dish for 15 to 20 minutes until cooked through.",
+      "Meanwhile heat the oil and cook the onion and garlic for 1 minute, then stir in the peas and rice.",
+      "Add water to cover, stir, cover and simmer gently for about 10 minutes until most of the water is absorbed and the rice is cooked, adding more water if needed.",
+      "Flake in half the salmon and mix well.",
+      "Blend or mash until smooth with soft lumps and serve with the cooked red pepper sticks as a finger food."
+    ],
+    "sourceTips": [
+      "Drained tinned salmon can be flaked in instead of baking fresh or frozen."
+    ],
+    "allergens": [
+      "fish"
+    ],
+    "nutrition": {},
+    "notes": "Check the fish for bones. Stage variants: fish risotto with red pepper sticks and tasty salmon risotto (12 months+)."
+  },
+  {
+    "name": "Stewed apple (fruity stew)",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Fruity stew",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/fruity-stew/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "breakfast",
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "First tastes"
+    ],
+    "texture": "puree",
+    "servings": "6",
+    "prepMin": 5,
+    "cookMin": 10,
+    "ingredients": [
+      {
+        "item": "large apple, peeled, cored and chopped",
+        "amountSourceText": "1 large apple, peeled, cored and chopped",
+        "amountUs": "1 large apple",
+        "amountMetric": "1 large apple"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "75ml water",
+        "amountUs": "1/4 cup (2.5 fl oz)",
+        "amountMetric": "75 ml"
+      }
+    ],
+    "steps": [
+      "Put the chopped apple in a saucepan with the 75 ml water.",
+      "Cook over a medium heat for about 10 minutes, stirring occasionally, until completely soft, adding a little water if it sticks.",
+      "Tip into a bowl, stir and press out any lumps for a smooth texture. Cool before serving."
+    ],
+    "sourceTips": [
+      "Freeze leftovers in small pots or ice cube trays.",
+      "Stir leftover fruit into cereal or porridge."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Fruity sticks (banana)",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Fruity sticks",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/fruity-sticks/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "snack",
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Finger foods",
+      "First tastes"
+    ],
+    "texture": "finger-food",
+    "servings": "1",
+    "prepMin": 2,
+    "cookMin": 0,
+    "ingredients": [
+      {
+        "item": "medium banana",
+        "amountSourceText": "¼ medium banana",
+        "amountUs": "¼ medium banana",
+        "amountMetric": "¼ medium banana"
+      },
+      {
+        "item": "full-fat yoghurt  – put this in a bowl for your baby to use as a dip",
+        "amountSourceText": "1 tbsp full-fat yoghurt (optional) – put this in a bowl for your baby to use as a dip",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Peel the banana and slice it lengthways into four sticks, long enough for your baby to hold with the top poking out.",
+      "Put the sticks on a plate so your baby can feed themselves, with the yoghurt (optional) in a small bowl for dipping."
+    ],
+    "sourceTips": [
+      "Cover and refrigerate leftovers.",
+      "Try orange segments, strawberries, soft ripe pear, plums, nectarines or drained tinned fruit."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Green mash",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Green mash",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/green-mash/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "First tastes"
+    ],
+    "texture": "puree",
+    "servings": "8 (approx)",
+    "prepMin": 5,
+    "cookMin": 8,
+    "ingredients": [
+      {
+        "item": "medium courgette , washed and chopped",
+        "amountSourceText": "1 medium courgette (approx 200g), washed and chopped",
+        "amountUs": "7.1 oz",
+        "amountMetric": "200 g"
+      },
+      {
+        "item": "frozen peas",
+        "amountSourceText": "100g frozen peas",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      }
+    ],
+    "steps": [
+      "Boil the courgette and peas for about 8 minutes until tender.",
+      "Drain, cool a little and blend or mash with a fork until smooth, loosening with a little full-fat milk or your baby's usual milk if needed."
+    ],
+    "sourceTips": [
+      "A little cheese gives a stronger flavour.",
+      "Freeze leftovers in small pots or ice cube trays."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Ham flatbread",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Ham flatbread",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/ham-flatbread/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 12,
+    "ageToMonths": 24,
+    "sourceStageLabel": "12 months and older",
+    "mealType": [
+      "snack",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Snacks"
+    ],
+    "texture": "finger-food",
+    "servings": "10",
+    "prepMin": 20,
+    "cookMin": 10,
+    "ingredients": [
+      {
+        "item": "self-raising flour",
+        "amountSourceText": "50g self-raising flour (plus a little extra for kneading)",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "wholemeal self-raising flour",
+        "amountSourceText": "50g wholemeal self-raising flour (if you don’t have wholemeal use self-raising )",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "plain full-fat yoghurt",
+        "amountSourceText": "100g plain full-fat yoghurt",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "ham slices",
+        "amountSourceText": "1 to 2 ham slices",
+        "amountUs": "1 to 2 ham slices",
+        "amountMetric": "1 to 2 ham slices"
+      },
+      {
+        "item": "mushrooms",
+        "amountSourceText": "4 to 5 mushrooms",
+        "amountUs": "4 to 5 mushrooms",
+        "amountMetric": "4 to 5 mushrooms"
+      },
+      {
+        "item": "mozzarella",
+        "amountSourceText": "40g mozzarella (or swap for hard cheese if preferred)",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "full-fat hard cheese",
+        "amountSourceText": "40g full-fat hard cheese",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "can chopped tomatoes",
+        "amountSourceText": "100g can chopped tomatoes (quarter of a can)",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      }
+    ],
+    "steps": [
+      "Sift the flours into a bowl, add the yoghurt and stir until combined.",
+      "Turn onto a floured surface and knead gently until smooth, then roll out one large base or a few small ones and rest for 5 minutes.",
+      "Heat the grill to medium-high. Slice the ham and mushrooms and grate the cheese.",
+      "Cook the base in a frying pan over a low to medium heat for about 5 minutes each side until crisp and golden, then move it to a baking sheet.",
+      "Spread with the tomatoes and top with the ham, mushrooms and cheese.",
+      "Grill for 5 to 10 minutes until the cheese bubbles and the vegetables are soft.",
+      "Cut into portions and slice one portion into strips, trimming any hard edges; check it is not too hot before serving."
+    ],
+    "sourceTips": [
+      "Freeze the remaining strips; defrost and reheat thoroughly before serving."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Hummus with veggie fingers",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Hummus with veggie fingers",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/hummus-with-veggie-fingers/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 12,
+    "ageToMonths": 24,
+    "sourceStageLabel": "12 months or older",
+    "mealType": [
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Snacks"
+    ],
+    "texture": "puree",
+    "servings": "4 (approx)",
+    "prepMin": 10,
+    "cookMin": 0,
+    "ingredients": [
+      {
+        "item": "chickpeas",
+        "amountSourceText": "120g chickpeas (½ canned in water, drained)",
+        "amountUs": "4.2 oz",
+        "amountMetric": "120 g"
+      },
+      {
+        "item": "lemon juice",
+        "amountSourceText": "1 tbsp lemon juice",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "garlic clove, peeled",
+        "amountSourceText": "½ to 1 garlic clove, peeled",
+        "amountUs": "½ to 1 garlic clove",
+        "amountMetric": "½ to 1 garlic clove"
+      },
+      {
+        "item": "ground cumin",
+        "amountSourceText": "½ tsp ground cumin",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "1½ tbsp water",
+        "amountUs": "1 1/2 tbsp",
+        "amountMetric": "22.5 ml"
+      },
+      {
+        "item": "olive oil",
+        "amountSourceText": "2 tsp olive oil",
+        "amountUs": "2 tsp",
+        "amountMetric": "10 ml"
+      },
+      {
+        "item": "sugar snap peas, washed",
+        "amountSourceText": "Approx 24 sugar snap peas, washed",
+        "amountUs": "24 sugar snap peas",
+        "amountMetric": "24 sugar snap peas"
+      }
+    ],
+    "steps": [
+      "Blend all the ingredients except the sugar snap peas into a smooth paste.",
+      "Serve with the sugar snap peas or other dipping vegetables."
+    ],
+    "sourceTips": [
+      "Wholemeal pitta or toast fingers also work for dipping.",
+      "Cover leftovers and keep in the fridge for 2 to 3 days."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Jamaican fish curry",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Jamaican fish curry",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/jamaican-fish-curry/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Jamaican fish",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/jamaican-fish/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Fish curry",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/fish-curry/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Dinner"
+    ],
+    "texture": "mashed",
+    "servings": "4 (approx)",
+    "prepMin": 10,
+    "cookMin": 25,
+    "ingredients": [
+      {
+        "item": "small potato, peeled",
+        "amountSourceText": "¼ small potato, peeled (25g)",
+        "amountUs": "0.9 oz",
+        "amountMetric": "25 g"
+      },
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "⅓ small onion, peeled (20g)",
+        "amountUs": "0.7 oz",
+        "amountMetric": "20 g"
+      },
+      {
+        "item": "small red pepper, deseeded",
+        "amountSourceText": "½ small red pepper, deseeded (30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "garlic clove, peeled",
+        "amountSourceText": "½ garlic clove, peeled",
+        "amountUs": "½ garlic clove",
+        "amountMetric": "½ garlic clove"
+      },
+      {
+        "item": "plantain, peeled",
+        "amountSourceText": "1 heaped tbsp plantain, peeled (20g)",
+        "amountUs": "1 heaped tbsp",
+        "amountMetric": "20 g"
+      },
+      {
+        "item": "large cod",
+        "amountSourceText": "½ large cod (90g)",
+        "amountUs": "3.2 oz",
+        "amountMetric": "90 g"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "75ml water",
+        "amountUs": "1/4 cup (2.5 fl oz)",
+        "amountMetric": "75 ml"
+      },
+      {
+        "item": "curry powder",
+        "amountSourceText": "½ tsp curry powder",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "tinned chopped tomatoes",
+        "amountSourceText": "70g tinned chopped tomatoes",
+        "amountUs": "2.5 oz",
+        "amountMetric": "70 g"
+      },
+      {
+        "item": "frozen peas",
+        "amountSourceText": "1 tbsp frozen peas (20g)",
+        "amountUs": "1 tbsp",
+        "amountMetric": "20 g"
+      },
+      {
+        "item": "white rice",
+        "amountSourceText": "15g white rice (1 portion)",
+        "amountUs": "0.5 oz",
+        "amountMetric": "15 g"
+      }
+    ],
+    "steps": [
+      "Dice the potato and boil in unsalted water for 10 to 15 minutes until cooked, then drain.",
+      "Meanwhile chop the onion, pepper, garlic and plantain, and cut the fish into chunks, removing any bones.",
+      "Heat the oil and soften the onion and pepper for 5 minutes.",
+      "Stir in the garlic, water, curry powder, tomatoes and plantain; bring to the boil, then simmer for 5 minutes until slightly thickened.",
+      "Add the peas, fish and potato and cook gently for 5 to 10 minutes more until the fish is cooked.",
+      "Meanwhile boil the rice for 15 to 20 minutes, then drain.",
+      "Mash or blend the curry with the rice until smooth with soft lumps, checking carefully for bones. Serve a quarter in a bowl."
+    ],
+    "sourceTips": [
+      "Brown rice can be used sometimes instead of white."
+    ],
+    "allergens": [
+      "fish"
+    ],
+    "nutrition": {},
+    "notes": "Stage variants: Jamaican fish (10 to 12 months) and fish curry (12 months+)."
+  },
+  {
+    "name": "Lamb curry",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Lamb curry",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/lamb-curry/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "4 (infant-sized)",
+    "prepMin": 15,
+    "cookMin": 25,
+    "ingredients": [
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "½ small onion, peeled (30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "clove garlic, peeled",
+        "amountSourceText": "½ clove garlic, peeled",
+        "amountUs": "½ clove garlic",
+        "amountMetric": "½ clove garlic"
+      },
+      {
+        "item": "medium tomatoes",
+        "amountSourceText": "2 medium tomatoes (170g)",
+        "amountUs": "6.0 oz",
+        "amountMetric": "170 g"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "½ tsp vegetable oil",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "lamb, lean, diced",
+        "amountSourceText": "150g lamb, lean, diced",
+        "amountUs": "5.3 oz",
+        "amountMetric": "150 g"
+      },
+      {
+        "item": "ground coriander",
+        "amountSourceText": "¼ tsp ground coriander",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "ground cumin",
+        "amountSourceText": "¼ tsp ground cumin",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "1 tbsp water",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "small cinnamon stick",
+        "amountSourceText": "1 small cinnamon stick (optional)",
+        "amountUs": "1 small cinnamon stick",
+        "amountMetric": "1 small cinnamon stick"
+      },
+      {
+        "item": "lemon juice",
+        "amountSourceText": "1 tsp lemon juice",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "white rice",
+        "amountSourceText": "15g white rice (1 portion)",
+        "amountUs": "0.5 oz",
+        "amountMetric": "15 g"
+      },
+      {
+        "item": "small spear broccoli",
+        "amountSourceText": "1 small spear broccoli (30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      }
+    ],
+    "steps": [
+      "Chop the onion, garlic and tomato into small pieces.",
+      "Heat the oil and brown the lamb over a low heat for about 5 minutes (small dice cooks faster).",
+      "Add the onion and tomato and stir for 2 minutes.",
+      "Add the coriander, cumin, garlic and 1 tbsp water and cook for 2 to 3 minutes.",
+      "Add the cinnamon stick and lemon juice, cover and simmer for 5 to 10 minutes, stirring a few times and adding a little water if it sticks.",
+      "Meanwhile boil the rice for about 10 minutes, then drain, and boil the broccoli for 5 to 6 minutes until soft.",
+      "Take the curry off the heat, remove the cinnamon stick, and mash or blend a quarter of it with rice until smooth with soft lumps. Serve with the broccoli as a finger food."
+    ],
+    "sourceTips": [
+      "A spoonful of full-fat yoghurt goes well with it."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Leek and potato",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Leek and potato",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/leek-and-potato/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "First tastes"
+    ],
+    "texture": "puree",
+    "servings": "10 (approx)",
+    "prepMin": 10,
+    "cookMin": 15,
+    "ingredients": [
+      {
+        "item": "medium potato, peeled and chopped",
+        "amountSourceText": "1 medium potato, peeled and chopped",
+        "amountUs": "1 medium potato",
+        "amountMetric": "1 medium potato"
+      },
+      {
+        "item": "leek, washed and finely diced",
+        "amountSourceText": "1 leek, washed and finely diced",
+        "amountUs": "1 leek",
+        "amountMetric": "1 leek"
+      },
+      {
+        "item": "full-fat milk or baby's usual milk",
+        "amountSourceText": "2 tbsp full-fat milk or baby's usual milk",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      }
+    ],
+    "steps": [
+      "Boil the potato for 10 minutes.",
+      "Dice the leek, add it to the pan and cook for 5 minutes more.",
+      "When soft, drain, add the milk and mash until smooth."
+    ],
+    "sourceTips": [
+      "A teaspoon of unsalted butter makes it creamier; add more full-fat or usual milk if too thick.",
+      "Cool before serving. Babies need no salt or sugar in food or cooking water."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Lemony chicken strips",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Lemony chicken strips",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/lemony-chicken-strips/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months and older",
+    "mealType": [
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "finger-food",
+    "servings": "3 (approx)",
+    "prepMin": 5,
+    "cookMin": 25,
+    "ingredients": [
+      {
+        "item": "medium chicken breast, skinless",
+        "amountSourceText": "1 medium chicken breast, skinless",
+        "amountUs": "1 medium chicken breast",
+        "amountMetric": "1 medium chicken breast"
+      },
+      {
+        "item": "lemon, juice only",
+        "amountSourceText": "½ lemon, juice only",
+        "amountUs": "½ lemon",
+        "amountMetric": "½ lemon"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 200°C (400°F).",
+      "Slice the chicken into finger-sized pieces big enough for your baby to grip with half sticking out of their hand.",
+      "Lay the chicken on a baking tray and squeeze over the lemon juice.",
+      "Bake for 15 to 20 minutes until fully cooked through and tender. Cool before serving."
+    ],
+    "sourceTips": [
+      "Add some herbs before cooking for new flavours."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Mexican chicken",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Mexican chicken",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/mexican-chicken/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Mex chicken with pitta bread",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/mexican-chicken-with-pitta/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Chicken fajitas",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/chicken-fajitas/",
+        "sourceStageLabel": "12 months or older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Dinner"
+    ],
+    "texture": "mashed",
+    "servings": "4",
+    "prepMin": 15,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "red pepper, deseeded",
+        "amountSourceText": "1¼ red pepper, deseeded",
+        "amountUs": "1¼ red pepper",
+        "amountMetric": "1¼ red pepper"
+      },
+      {
+        "item": "medium onion, peeled",
+        "amountSourceText": "½ medium onion, peeled",
+        "amountUs": "½ medium onion",
+        "amountMetric": "½ medium onion"
+      },
+      {
+        "item": "paprika",
+        "amountSourceText": "¼tsp paprika",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "Pinch mild chilli powder",
+        "amountSourceText": "Pinch mild chilli powder",
+        "amountUs": "Pinch",
+        "amountMetric": "Pinch"
+      },
+      {
+        "item": "clove garlic, crushed",
+        "amountSourceText": "½ clove garlic, crushed",
+        "amountUs": "½ clove garlic",
+        "amountMetric": "½ clove garlic"
+      },
+      {
+        "item": "ground cumin",
+        "amountSourceText": "¼ tsp ground cumin",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "large chicken breast fillet",
+        "amountSourceText": "1 large chicken breast fillet",
+        "amountUs": "1 large chicken breast fillet",
+        "amountMetric": "1 large chicken breast fillet"
+      },
+      {
+        "item": "large pitta bread",
+        "amountSourceText": "¼ large pitta bread",
+        "amountUs": "¼ large pitta bread",
+        "amountMetric": "¼ large pitta bread"
+      },
+      {
+        "item": "plain full fat yoghurt",
+        "amountSourceText": "1 tsp plain full fat yoghurt",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      }
+    ],
+    "steps": [
+      "Deseed and slice the pepper, peel and slice the onion, and cut the chicken into finger strips.",
+      "Mix the spices with the oil and toss the vegetables, garlic and chicken in it. Cover and marinate in the fridge for 5 minutes.",
+      "Cook the mixture in a frying pan over a medium heat for 10 to 15 minutes until the chicken is cooked through and the vegetables are soft.",
+      "Slice the pitta into fingers.",
+      "Blend or mash the chicken mixture until smooth with soft lumps, or slice it as a finger food, keeping some pepper strips whole.",
+      "Serve a quarter with the pepper strips, pitta fingers and a small spoonful of full-fat yoghurt."
+    ],
+    "sourceTips": [
+      "Freeze the other 3 portions for other days."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Stage variants: Mex chicken with pitta bread (10 to 12 months) and chicken fajitas (12 months+, in a tortilla wrap)."
+  },
+  {
+    "name": "Mixed bean hot potato",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Mixed bean hot potato",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/mixed-bean-hot-potato/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Jacket potato and chilli veg",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/jacket-potato-and-chilli-veg/",
+        "sourceStageLabel": "10 to 12 months"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Dinner",
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "4 (approx)",
+    "prepMin": 10,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "1/4 small onion, peeled",
+        "amountUs": "1/4 small onion",
+        "amountMetric": "1/4 small onion"
+      },
+      {
+        "item": "clove garlic, peeled",
+        "amountSourceText": "1 clove garlic, peeled",
+        "amountUs": "1 clove garlic",
+        "amountMetric": "1 clove garlic"
+      },
+      {
+        "item": "small wedge aubergine",
+        "amountSourceText": "1 small wedge aubergine",
+        "amountUs": "1 small wedge aubergine",
+        "amountMetric": "1 small wedge aubergine"
+      },
+      {
+        "item": "small wedge courgette",
+        "amountSourceText": "1 small wedge courgette",
+        "amountUs": "1 small wedge courgette",
+        "amountMetric": "1 small wedge courgette"
+      },
+      {
+        "item": "small wedge red pepper, deseeded",
+        "amountSourceText": "1 small wedge red pepper, deseeded",
+        "amountUs": "1 small wedge red pepper",
+        "amountMetric": "1 small wedge red pepper"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "mild chilli powder",
+        "amountSourceText": "1/4 tsp (or pinch) mild chilli powder",
+        "amountUs": "1/4 tsp",
+        "amountMetric": "1.2 ml"
+      },
+      {
+        "item": "plain flour",
+        "amountSourceText": "1/2 tbsp plain flour",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "tomato purée",
+        "amountSourceText": "1/2 tsp tomato purée",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "canned chopped tomatoes",
+        "amountSourceText": "50g canned chopped tomatoes",
+        "amountUs": "1.8 oz",
+        "amountMetric": "50 g"
+      },
+      {
+        "item": "mixed beans, no added sugar or salt, drained",
+        "amountSourceText": "100g (approx 6 tbsp) mixed beans, no added sugar or salt, drained",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "Pinch dried mixed herbs",
+        "amountSourceText": "Pinch dried mixed herbs",
+        "amountUs": "Pinch",
+        "amountMetric": "Pinch"
+      },
+      {
+        "item": "frozen sweetcorn",
+        "amountSourceText": "25g frozen sweetcorn",
+        "amountUs": "0.9 oz",
+        "amountMetric": "25 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "100ml water",
+        "amountUs": "0.4 cup (3.4 fl oz)",
+        "amountMetric": "100 ml"
+      },
+      {
+        "item": "small baking potato",
+        "amountSourceText": "1 small baking potato (1/3 to serve)",
+        "amountUs": "1 small baking potato",
+        "amountMetric": "1 small baking potato"
+      }
+    ],
+    "steps": [
+      "Chop the onion, garlic, aubergine, courgette and pepper.",
+      "Heat the oil and soften the onion and garlic for 1 minute, then add the other vegetables and cook for 4 to 5 minutes.",
+      "Stir in the chilli powder and flour and cook for 1 minute.",
+      "Add the tomato purée, chopped tomatoes, beans, herbs and sweetcorn; cover and cook on a low heat for 10 to 15 minutes until thick and the vegetables are cooked, adding water if it sticks.",
+      "Prick the potato with a fork and microwave on high for 5 minutes, turn and microwave for 5 minutes more until soft; cool slightly and cut open.",
+      "Blend or mash a quarter of the chilli with a third of the potato until smooth with soft lumps and serve in a bowl with a spoon."
+    ],
+    "sourceTips": [
+      "Freeze the remaining 3 portions of chilli; use the leftover potato in your own meal or as a snack next day."
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Stage variant: jacket potato and chilli veg (10 to 12 months)."
+  },
+  {
+    "name": "Omelette fingers",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Omelette fingers",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/omelette-fingers/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months and older",
+    "mealType": [
+      "breakfast",
+      "lunch",
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "finger-food",
+    "servings": "8 (approx)",
+    "prepMin": 5,
+    "cookMin": 10,
+    "ingredients": [
+      {
+        "item": "small onion, peeled and chopped",
+        "amountSourceText": "1 small onion, peeled and chopped",
+        "amountUs": "1 small onion",
+        "amountMetric": "1 small onion"
+      },
+      {
+        "item": "medium pepper , chopped",
+        "amountSourceText": "1/2 medium pepper (any colour), chopped",
+        "amountUs": "1/2 medium pepper",
+        "amountMetric": "1/2 medium pepper"
+      },
+      {
+        "item": "medium egg",
+        "amountSourceText": "1 medium egg",
+        "amountUs": "1 medium egg",
+        "amountMetric": "1 medium egg"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tbsp vegetable oil",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Crack the egg into a bowl and beat.",
+      "Heat the oil in a frying pan and cook the onion and pepper for 3 to 4 minutes until soft.",
+      "Pour in the egg and cook for 2 to 3 minutes until set and golden underneath.",
+      "Cool a little, then cut into finger-sized slices."
+    ],
+    "sourceTips": [
+      "Leftovers make a light snack for older children too."
+    ],
+    "allergens": [
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Omelette popovers",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Omelette popovers",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/omelette-popovers/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Omelette muffins",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/omelette-muffins/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Omelette pots",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/omelette-pots/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Lunch"
+    ],
+    "texture": "finger-food",
+    "servings": "2",
+    "prepMin": 10,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "½ tsp vegetable oil",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "½ small onion, peeled (approx 30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "full fat hard cheese",
+        "amountSourceText": "20g full fat hard cheese",
+        "amountUs": "0.7 oz",
+        "amountMetric": "20 g"
+      },
+      {
+        "item": "frozen peas",
+        "amountSourceText": "30g frozen peas",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "pinch of mixed herbs",
+        "amountSourceText": "pinch of mixed herbs",
+        "amountUs": "pinch of",
+        "amountMetric": "pinch of"
+      },
+      {
+        "item": "large egg",
+        "amountSourceText": "1 large egg (approx 60g)",
+        "amountUs": "2.1 oz",
+        "amountMetric": "60 g"
+      },
+      {
+        "item": "sprinkle of black pepper",
+        "amountSourceText": "sprinkle of black pepper (optional)",
+        "amountUs": "sprinkle of",
+        "amountMetric": "sprinkle of"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "1 tsp water",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "new potato",
+        "amountSourceText": "1 new potato (approx 40g)",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "trimmed green beans",
+        "amountSourceText": "25g trimmed green beans (approx 8)",
+        "amountUs": "0.9 oz",
+        "amountMetric": "25 g"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 180°C (160°C fan, 350°F, gas mark 4) and very lightly oil 2 muffin holes.",
+      "Finely chop the onion, divide it between the 2 holes and bake for 5 minutes.",
+      "Put the peas in a bowl with the grated cheese and herbs, add the egg, black pepper and water and mix with a fork.",
+      "Take out the tin, divide the egg mixture between the holes, stir gently and bake for 15 minutes until golden on top.",
+      "Meanwhile boil the new potato for 5 minutes, add the green beans and cook 5 minutes more until both are soft.",
+      "Cool the popovers for 5 minutes before turning out. Mash one until smooth with soft lumps, or slice it as a finger food, and serve with sliced potato and green beans."
+    ],
+    "sourceTips": [
+      "Without a muffin tin, cook the onion and peas in a frying pan, add the egg mixture and make one omelette, then slice into fingers.",
+      "Wrap and refrigerate the second popover for the next day."
+    ],
+    "allergens": [
+      "milk",
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": "Stage variants: omelette muffins (10 to 12 months) and omelette pots (12 months+)."
+  },
+  {
+    "name": "Pasta bolognese",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Pasta bolognese",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/pasta-bolognese/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "First Steps Nutrition Trust",
+        "title": "Eating well: the first year: Spaghetti Bolognese",
+        "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+        "page": "PDF page 79 (printed page 80)",
+        "sourceStageLabel": "7 to 9 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Beef bolognese",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/beef-bolognese/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Spag bol",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/spag-bol/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Dinner"
+    ],
+    "texture": "mashed",
+    "servings": "4 (approx)",
+    "prepMin": 10,
+    "cookMin": 35,
+    "ingredients": [
+      {
+        "item": "onion, peeled",
+        "amountSourceText": "½ onion, peeled (30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "small pepper",
+        "amountSourceText": "½ small pepper (30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "minced beef, lean",
+        "amountSourceText": "90g minced beef, lean",
+        "amountUs": "3.2 oz",
+        "amountMetric": "90 g"
+      },
+      {
+        "item": "mushrooms",
+        "amountSourceText": "2 mushrooms (30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "chopped canned tomatoes",
+        "amountSourceText": "150g chopped canned tomatoes",
+        "amountUs": "5.3 oz",
+        "amountMetric": "150 g"
+      },
+      {
+        "item": "basil leaves, chopped",
+        "amountSourceText": "5 basil leaves, chopped (optional)",
+        "amountUs": "5 basil leaves",
+        "amountMetric": "5 basil leaves"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "40ml water",
+        "amountUs": "2 2/3 tbsp",
+        "amountMetric": "40 ml"
+      },
+      {
+        "item": "spaghetti",
+        "amountSourceText": "15g spaghetti (1 portion)",
+        "amountUs": "0.5 oz",
+        "amountMetric": "15 g"
+      }
+    ],
+    "steps": [
+      "Finely dice the onion and pepper.",
+      "Heat the oil and soften the onion for 1 to 2 minutes, then add the mince and cook for 3 to 5 minutes until starting to brown.",
+      "Dice the mushrooms and add them with the tomatoes, basil (if using) and water. Cook for 20 to 30 minutes until the meat and vegetables are cooked and the sauce has thickened.",
+      "Meanwhile boil the spaghetti for 10 to 12 minutes until soft, then drain.",
+      "Serve the pasta in a bowl topped with a quarter of the sauce, with a fork; blend or mash if preferred."
+    ],
+    "sourceTips": [
+      "Lentils or soya mince can replace the beef for a vegetarian version."
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Stage variants: beef bolognese (10 to 12 months) and spag bol (12 months+)."
+  },
+  {
+    "name": "Pea and ham bake",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Pea and ham bake",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/pea-and-ham-bake/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Vegetable and ham bake",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/vegetable-and-ham-bake/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Ham pasta bake",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/ham-pasta-bake/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Dinner",
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "4 (approx)",
+    "prepMin": 10,
+    "cookMin": 30,
+    "ingredients": [
+      {
+        "item": "white pasta",
+        "amountSourceText": "100g white pasta",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "mushrooms",
+        "amountSourceText": "2 mushrooms (35g)",
+        "amountUs": "1.2 oz",
+        "amountMetric": "35 g"
+      },
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "1/2 small onion, peeled (35g)",
+        "amountUs": "1.2 oz",
+        "amountMetric": "35 g"
+      },
+      {
+        "item": "garlic clove, peeled and crushed",
+        "amountSourceText": "1 garlic clove, peeled and crushed",
+        "amountUs": "1 garlic clove",
+        "amountMetric": "1 garlic clove"
+      },
+      {
+        "item": "fresh basil",
+        "amountSourceText": "1/2 tbsp fresh basil",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "ham",
+        "amountSourceText": "40g ham",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "tinned chopped tomatoes",
+        "amountSourceText": "100g tinned chopped tomatoes (1/4 can)",
+        "amountUs": "3.5 oz",
+        "amountMetric": "100 g"
+      },
+      {
+        "item": "tomato puree",
+        "amountSourceText": "1 tsp tomato puree",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "frozen peas",
+        "amountSourceText": "40g frozen peas",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "50ml water",
+        "amountUs": "3 1/3 tbsp",
+        "amountMetric": "50 ml"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 180°C (350°F, gas mark 4).",
+      "Boil the pasta for 10 to 12 minutes until soft, drain and put in an ovenproof dish (no more than half full).",
+      "Chop the mushrooms, onion, garlic, basil and ham.",
+      "Heat the oil and soften the onion, garlic and mushrooms for 2 to 3 minutes.",
+      "Add the tomatoes, tomato purée, water and peas, stir, cover and simmer for 5 to 10 minutes until slightly thickened, then add the basil and ham.",
+      "Pour the sauce over the pasta, mix and bake for 10 minutes.",
+      "Cool, then blend or mash until smooth with soft lumps and serve a quarter with a fork or spoon."
+    ],
+    "sourceTips": [
+      "Swap the ham for soya pieces to make it vegetarian."
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Contains ham (a salty processed meat): the integrator may prefer the vegetarian swap for under 12 months. Stage variants: vegetable and ham bake (10 to 12 months) and ham pasta bake (12 months+)."
+  },
+  {
+    "name": "Peachy cereal",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Peachy cereal",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/peachy-cereal/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "1",
+    "prepMin": 5,
+    "cookMin": 0,
+    "ingredients": [
+      {
+        "item": "wheat bisk",
+        "amountSourceText": "1 wheat bisk",
+        "amountUs": "1 wheat bisk",
+        "amountMetric": "1 wheat bisk"
+      },
+      {
+        "item": "whole milk",
+        "amountSourceText": "100ml whole milk",
+        "amountUs": "0.4 cup (3.4 fl oz)",
+        "amountMetric": "100 ml"
+      },
+      {
+        "item": "canned peach slices",
+        "amountSourceText": "25g canned peach slices (in juice, drained)",
+        "amountUs": "0.9 oz",
+        "amountMetric": "25 g"
+      }
+    ],
+    "steps": [
+      "Crumble the wheat biscuits into a bowl, pour over the whole milk and leave to soak.",
+      "Cut the peach slices into long fingers big enough to hold with the top half poking out.",
+      "Serve the cereal with the peach fingers on the side to encourage self-feeding."
+    ],
+    "sourceTips": [
+      "Banana, pear, mango or mandarin strips work too."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Cow's milk is used on cereal here (fine from 6 months; not as a main drink before 12 months)."
+  },
+  {
+    "name": "Pineapple slices with plain yoghurt",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Pineapple slices with plain yoghurt",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/pineapple-slices-with-plain-yoghurt/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "snack",
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "finger-food",
+    "servings": "1",
+    "prepMin": 2,
+    "cookMin": 0,
+    "ingredients": [
+      {
+        "item": "small tin pineapple slices",
+        "amountSourceText": "1 small tin pineapple slices (in juice)",
+        "amountUs": "1 small tin pineapple slices",
+        "amountMetric": "1 small tin pineapple slices"
+      },
+      {
+        "item": "plain full fat yoghurt",
+        "amountSourceText": "1 tbsp plain full fat yoghurt (optional)",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Drain a tin of pineapple and put one ring in a bowl.",
+      "Cut the ring in half so it is easier to pick up.",
+      "Add the yoghurt to the bowl and serve."
+    ],
+    "sourceTips": [
+      "Fresh or tinned pineapple both work; choose fruit tinned in juice, not syrup."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Root vegetable mash",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Root vegetable mash",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/root-vegetable-mash/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "First tastes"
+    ],
+    "texture": "puree",
+    "servings": "8 (approx)",
+    "prepMin": 5,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "medium sweet potato, peeled and chopped",
+        "amountSourceText": "1 medium sweet potato, peeled and chopped",
+        "amountUs": "1 medium sweet potato",
+        "amountMetric": "1 medium sweet potato"
+      },
+      {
+        "item": "medium carrot, peeled and chopped",
+        "amountSourceText": "1 medium carrot, peeled and chopped",
+        "amountUs": "1 medium carrot",
+        "amountMetric": "1 medium carrot"
+      }
+    ],
+    "steps": [
+      "Boil the carrot for about 5 minutes (a lid speeds it up).",
+      "Add the sweet potato and cook for 10 to 15 minutes more until tender, then drain.",
+      "Blend or mash to a soft, smooth texture, loosening with a little full-fat or usual milk if too thick. Cool before serving."
+    ],
+    "sourceTips": [
+      "Parsnip, butternut squash, cassava, celeriac or swede can be used too.",
+      "Freeze leftovers in small pots or ice cube trays."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Scrambled egg",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Scrambled egg",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/scrambled-egg/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months and older",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "mashed",
+    "servings": "1 to 2",
+    "prepMin": 5,
+    "cookMin": 3,
+    "ingredients": [
+      {
+        "item": "small egg",
+        "amountSourceText": "1 small egg",
+        "amountUs": "1 small egg",
+        "amountMetric": "1 small egg"
+      },
+      {
+        "item": "whole milk",
+        "amountSourceText": "1 tbsp whole milk",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "vegetable oil spread",
+        "amountSourceText": "1 tsp vegetable oil spread",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      }
+    ],
+    "steps": [
+      "Whisk the egg in a small bowl and mix in the whole milk.",
+      "Melt the spread in a non-stick pan, add the egg and cook over a low heat, stirring continuously, until scrambled.",
+      "Take off the heat when cooked through but not rubbery, and cool before serving."
+    ],
+    "sourceTips": [
+      "Eat with your baby when you can; add a couple more eggs for your own lunch on toast."
+    ],
+    "allergens": [
+      "milk",
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": "Egg must be fully cooked (no runny parts) for babies in US guidance. Vegetable oil spread may contain milk or soy depending on brand."
+  },
+  {
+    "name": "Scrambly eggs on muffins",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Scrambly eggs on muffins",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/scrambly-egg-on-muffins/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Breakfast"
+    ],
+    "texture": "finger-food",
+    "servings": "1",
+    "prepMin": 5,
+    "cookMin": 10,
+    "ingredients": [
+      {
+        "item": "egg",
+        "amountSourceText": "1 egg",
+        "amountUs": "1 egg",
+        "amountMetric": "1 egg"
+      },
+      {
+        "item": "full-fat milk",
+        "amountSourceText": "1 tbsp full-fat milk",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "cherry tomatoes, quartered",
+        "amountSourceText": "2 cherry tomatoes, quartered",
+        "amountUs": "2 cherry tomatoes",
+        "amountMetric": "2 cherry tomatoes"
+      },
+      {
+        "item": "mushrooms, sliced",
+        "amountSourceText": "2 mushrooms, sliced",
+        "amountUs": "2 mushrooms",
+        "amountMetric": "2 mushrooms"
+      },
+      {
+        "item": "vegetable oil spread",
+        "amountSourceText": "1 tsp vegetable oil spread",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "plain full fat yoghurt",
+        "amountSourceText": "1/2 tbsp plain full fat yoghurt",
+        "amountUs": "1/2 tbsp",
+        "amountMetric": "7.5 ml"
+      },
+      {
+        "item": "English  muffin",
+        "amountSourceText": "1/3 English (white) muffin",
+        "amountUs": "1/3 English",
+        "amountMetric": "1/3 English"
+      }
+    ],
+    "steps": [
+      "Whisk the egg and milk with a fork.",
+      "Warm the quartered tomatoes and sliced mushrooms in a pan with 2 tbsp water for 2 to 3 minutes, stirring, until soft; set aside.",
+      "Melt half the spread in a non-stick pan and scramble the egg over a low-medium heat for 1 to 2 minutes until cooked through.",
+      "Off the heat, stir in the yoghurt for a smooth mixture.",
+      "Lightly toast the muffin under the grill, spread with the rest of the spread and cut into fingers.",
+      "Serve the muffin strips with the mushrooms and tomatoes and the egg on the side."
+    ],
+    "sourceTips": [
+      "Let your baby pick up the muffin strips and mushrooms to practise self-feeding."
+    ],
+    "allergens": [
+      "milk",
+      "egg",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Vegetable oil spread may contain milk or soy depending on brand."
+  },
+  {
+    "name": "Simple baked salmon",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Simple baked fish",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/simple-baked-fish/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "dinner",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Dinner"
+    ],
+    "texture": "mashed",
+    "servings": "4 (approx)",
+    "prepMin": 5,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "salmon fillet",
+        "amountSourceText": "1 salmon fillet",
+        "amountUs": "1 salmon fillet",
+        "amountMetric": "1 salmon fillet"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 180°C fan (350°F).",
+      "Put the salmon in an ovenproof dish, cover and bake for about 20 minutes until cooked through and it flakes easily.",
+      "Cool and check for bones, then flake a quarter into a bowl and serve."
+    ],
+    "sourceTips": [
+      "Aim for 2 portions of fish a week, including 1 oily fish such as salmon."
+    ],
+    "allergens": [
+      "fish"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Smashed avocado and banana",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Smashed avocado and banana",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/smashed-avocado-and-banana/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "breakfast",
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "First tastes"
+    ],
+    "texture": "puree",
+    "servings": "8",
+    "prepMin": 10,
+    "cookMin": 0,
+    "ingredients": [
+      {
+        "item": "medium ripe banana, chopped",
+        "amountSourceText": "1 medium ripe banana, chopped",
+        "amountUs": "1 medium ripe banana",
+        "amountMetric": "1 medium ripe banana"
+      },
+      {
+        "item": "ripe avocado",
+        "amountSourceText": "1 ripe avocado",
+        "amountUs": "1 ripe avocado",
+        "amountMetric": "1 ripe avocado"
+      }
+    ],
+    "steps": [
+      "Put the chopped banana and avocado in a bowl.",
+      "Blend or mash with a fork until smooth."
+    ],
+    "sourceTips": [
+      "Cover leftovers and refrigerate; eat the same day as it browns quickly.",
+      "Stir in full-fat yoghurt for a creamier version."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Steamed apple and pear",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Steamed apple and pear",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/steamed-apple-and-pear/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "snack",
+      "breakfast"
+    ],
+    "sourceMealCategory": [
+      "Finger foods",
+      "First tastes"
+    ],
+    "texture": "finger-food",
+    "servings": "4 (approx)",
+    "prepMin": 5,
+    "cookMin": 10,
+    "ingredients": [
+      {
+        "item": "medium apple, peeled and cored",
+        "amountSourceText": "1/2 medium apple, peeled and cored",
+        "amountUs": "1/2 medium apple",
+        "amountMetric": "1/2 medium apple"
+      },
+      {
+        "item": "small pear, peeled",
+        "amountSourceText": "1/2 small pear, peeled",
+        "amountUs": "1/2 small pear",
+        "amountMetric": "1/2 small pear"
+      }
+    ],
+    "steps": [
+      "Cut the apple and pear into finger-sized wedges big enough to grip with half sticking out of the hand.",
+      "Steam the pear over boiling water for 8 minutes, then add the apple and steam for 2 minutes more until softened but not collapsing.",
+      "Cool before serving."
+    ],
+    "sourceTips": [
+      "Serve with full-fat yoghurt and a sprinkle of cinnamon."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Sweet potato fingers",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Sweet potato fingers",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/sweet-potato-fingers/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "snack",
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Finger foods",
+      "First tastes"
+    ],
+    "texture": "finger-food",
+    "servings": "3 (approx)",
+    "prepMin": 5,
+    "cookMin": 25,
+    "ingredients": [
+      {
+        "item": "small sweet potato, peeled",
+        "amountSourceText": "1 small sweet potato, peeled",
+        "amountUs": "1 small sweet potato",
+        "amountMetric": "1 small sweet potato"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tbsp vegetable oil",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 200°C (400°F).",
+      "Cut the sweet potato into finger-sized wedges big enough to hold with the top half poking out.",
+      "Rub with the oil and lay on a baking tray.",
+      "Bake for 20 to 30 minutes until soft and starting to brown.",
+      "Cool and blot off excess oil with kitchen paper before serving."
+    ],
+    "sourceTips": [
+      "Serve with full-fat plain yoghurt for dipping."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Sweet potato patties",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Sweet potato patties",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/sweet-potato-patties/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "snack",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "finger-food",
+    "servings": "15 (approx)",
+    "prepMin": 10,
+    "cookMin": 25,
+    "ingredients": [
+      {
+        "item": "medium sweet potato , peeled",
+        "amountSourceText": "1 medium sweet potato (230g), peeled",
+        "amountUs": "8.1 oz",
+        "amountMetric": "230 g"
+      },
+      {
+        "item": "small onion , peeled",
+        "amountSourceText": "1 small onion (150g), peeled",
+        "amountUs": "5.3 oz",
+        "amountMetric": "150 g"
+      },
+      {
+        "item": "small tin chickpeas , no added sugar or salt, drained",
+        "amountSourceText": "1 small tin chickpeas (200g), no added sugar or salt, drained",
+        "amountUs": "7.1 oz",
+        "amountMetric": "200 g"
+      },
+      {
+        "item": "garam masala",
+        "amountSourceText": "2 tsp garam masala",
+        "amountUs": "2 tsp",
+        "amountMetric": "10 ml"
+      },
+      {
+        "item": "large eggs",
+        "amountSourceText": "1 large eggs",
+        "amountUs": "1 large eggs",
+        "amountMetric": "1 large eggs"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "2 tbsp vegetable oil",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 ml"
+      }
+    ],
+    "steps": [
+      "Roughly chop the sweet potatoes and dice the onion.",
+      "Boil the sweet potatoes for about 15 minutes until soft, then drain; meanwhile fry the onion until soft.",
+      "Mash the sweet potato with the chickpeas until smooth, then mix in the onion, garam masala and eggs.",
+      "Roll tablespoons of the mixture into balls and flatten into patties.",
+      "Heat half the oil over a moderate heat and cook half the patties for 2 minutes each side until golden and cooked through; repeat with the rest of the oil and patties.",
+      "Drain on kitchen paper, cool and serve as a finger food."
+    ],
+    "sourceTips": [],
+    "allergens": [
+      "egg"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Sweetcorn chowder",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Sweetcorn chowder",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/sweetcorn-chowder/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 12,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "First tastes"
+    ],
+    "texture": "puree",
+    "servings": "8",
+    "prepMin": 5,
+    "cookMin": 15,
+    "ingredients": [
+      {
+        "item": "tin of sweetcorn",
+        "amountSourceText": "1 tin of sweetcorn (160g)",
+        "amountUs": "5.6 oz",
+        "amountMetric": "160 g"
+      },
+      {
+        "item": "small garlic clove, crushed",
+        "amountSourceText": "1 small garlic clove, crushed",
+        "amountUs": "1 small garlic clove",
+        "amountMetric": "1 small garlic clove"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "quarter small onion, diced",
+        "amountSourceText": "1 quarter small onion, diced",
+        "amountUs": "1 quarter small onion",
+        "amountMetric": "1 quarter small onion"
+      },
+      {
+        "item": "whole milk",
+        "amountSourceText": "200ml whole milk",
+        "amountUs": "0.8 cup (6.8 fl oz)",
+        "amountMetric": "200 ml"
+      },
+      {
+        "item": "quarter tsp mixed herbs",
+        "amountSourceText": "1 quarter tsp mixed herbs (option)",
+        "amountUs": "1 quarter tsp mixed herbs",
+        "amountMetric": "1 quarter tsp mixed herbs"
+      }
+    ],
+    "steps": [
+      "Heat the oil and soften the onion and garlic for 1 to 2 minutes.",
+      "Add the sweetcorn and milk, bring to the boil, then simmer for about 15 minutes.",
+      "Cool, then purée or mash until smooth and serve one portion (about 40 g) with a spoon."
+    ],
+    "sourceTips": [
+      "Keep leftovers in an airtight container in the fridge for the next day, or freeze."
+    ],
+    "allergens": [
+      "milk"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Tender lamb strips",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Tender lamb strips",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/tender-lamb-strips/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months or older",
+    "mealType": [
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Finger foods"
+    ],
+    "texture": "finger-food",
+    "servings": "4 (approx)",
+    "prepMin": 2,
+    "cookMin": 15,
+    "ingredients": [
+      {
+        "item": "lamb steak",
+        "amountSourceText": "1 lamb steak",
+        "amountUs": "1 lamb steak",
+        "amountMetric": "1 lamb steak"
+      }
+    ],
+    "steps": [
+      "Heat the grill to high.",
+      "Grill the lamb for about 6 minutes each side until cooked through (no pink) and tender.",
+      "Cool, trim off any fat and cut into finger-length strips. Serve a quarter of the strips."
+    ],
+    "sourceTips": [
+      "Refrigerate leftovers or use them in another meal; freeze any spare steaks.",
+      "Chicken, pork or beef strips work the same way."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Tuna dip",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Tuna dip",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/tuna-dip/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 12,
+    "ageToMonths": 24,
+    "sourceStageLabel": "12 months and older",
+    "mealType": [
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Snacks"
+    ],
+    "texture": "mashed",
+    "servings": "4 (approx)",
+    "prepMin": 15,
+    "cookMin": 0,
+    "ingredients": [
+      {
+        "item": "tinned tuna in spring water, drained",
+        "amountSourceText": "160g tinned tuna in spring water, drained",
+        "amountUs": "5.6 oz",
+        "amountMetric": "160 g"
+      },
+      {
+        "item": "mayonnaise",
+        "amountSourceText": "1 tbsp mayonnaise",
+        "amountUs": "1 tbsp",
+        "amountMetric": "15 ml"
+      },
+      {
+        "item": "plain full-fat yoghurt",
+        "amountSourceText": "2 tsp plain full-fat yoghurt",
+        "amountUs": "2 tsp",
+        "amountMetric": "10 ml"
+      },
+      {
+        "item": "wholemeal pitta bread, cut into thin slices",
+        "amountSourceText": "35g wholemeal pitta bread, cut into thin slices",
+        "amountUs": "1.2 oz",
+        "amountMetric": "35 g"
+      }
+    ],
+    "steps": [
+      "Mash the tuna with the mayonnaise and yoghurt into a paste.",
+      "Serve with the pitta fingers."
+    ],
+    "sourceTips": [
+      "Cucumber or carrot sticks can replace the pitta.",
+      "Cover leftovers and refrigerate."
+    ],
+    "allergens": [
+      "milk",
+      "egg",
+      "wheat",
+      "fish"
+    ],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Tuna mayo jackets",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Tuna mayo jackets",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/tuna-mayo-jackets/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Tuna mayo hot potato",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/tuna-mayo-hot-potato/",
+        "sourceStageLabel": "10 to 12 months"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 12,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "5",
+    "prepMin": 10,
+    "cookMin": 10,
+    "ingredients": [
+      {
+        "item": "small baking potato",
+        "amountSourceText": "1 small baking potato (1/3 to serve, 30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "small tinned tuna in spring water, drained",
+        "amountSourceText": "1 small tinned tuna in spring water, drained (130g)",
+        "amountUs": "4.6 oz",
+        "amountMetric": "130 g"
+      },
+      {
+        "item": "mayonnaise",
+        "amountSourceText": "1 heaped tsp mayonnaise (15g)",
+        "amountUs": "1 heaped tsp",
+        "amountMetric": "15 g"
+      },
+      {
+        "item": "plain whole milk yoghurt",
+        "amountSourceText": "1 tsp plain whole milk yoghurt",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "carrot, peeled",
+        "amountSourceText": "15g carrot, peeled (1 portion)",
+        "amountUs": "0.5 oz",
+        "amountMetric": "15 g"
+      },
+      {
+        "item": "cucumber",
+        "amountSourceText": "15g cucumber (1 portion)",
+        "amountUs": "0.5 oz",
+        "amountMetric": "15 g"
+      }
+    ],
+    "steps": [
+      "Prick the potato with a fork and microwave on high for 5 minutes, turn and microwave 5 minutes more until soft; cool a little and cut open.",
+      "Flake the tuna into a bowl and mix with the mayonnaise and yoghurt.",
+      "Cut the carrot and cucumber into finger sticks.",
+      "Top the potato with 30 g of the tuna mixture and serve with the vegetable sticks, mashing it all together if preferred."
+    ],
+    "sourceTips": [
+      "Tinned sweetcorn can be stirred into the tuna mix."
+    ],
+    "allergens": [
+      "milk",
+      "egg",
+      "fish"
+    ],
+    "nutrition": {},
+    "notes": "Uses tuna tinned in spring water; mayonnaise must be a commercial (pasteurised-egg) product. Stage variant: tuna mayo hot potato (10 to 12 months)."
+  },
+  {
+    "name": "Vegetable biryani",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Vegetable biryani",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/vegetable-biryani/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "First Steps Nutrition Trust",
+        "title": "Eating well: the first year: Vegetable biryani",
+        "url": "https://www.justonenorfolk.nhs.uk/media/hrqn5dfl/eating-well-the-first-year-enlivened-for-web-14-dec-compressed.pdf",
+        "page": "PDF page 110 (printed page 111)",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Veggie biryani",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/veggie-biryani/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Chickpea biryani",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/chickpea-biryani/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "dinner",
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Dinner",
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "4 (approx)",
+    "prepMin": 10,
+    "cookMin": 25,
+    "ingredients": [
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "1/3 small onion, peeled (20g)",
+        "amountUs": "0.7 oz",
+        "amountMetric": "20 g"
+      },
+      {
+        "item": "medium carrot, peeled",
+        "amountSourceText": "1/3 medium carrot, peeled (40g)",
+        "amountUs": "1.4 oz",
+        "amountMetric": "40 g"
+      },
+      {
+        "item": "cauliflower florets",
+        "amountSourceText": "2 cauliflower florets (35g)",
+        "amountUs": "1.2 oz",
+        "amountMetric": "35 g"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1 tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "curry powder",
+        "amountSourceText": "1/2 tsp curry powder",
+        "amountUs": "1/2 tsp",
+        "amountMetric": "2.5 ml"
+      },
+      {
+        "item": "frozen peas",
+        "amountSourceText": "1 tbsp frozen peas (25g)",
+        "amountUs": "1 tbsp",
+        "amountMetric": "25 g"
+      },
+      {
+        "item": "canned chickpeas, no added sugar or salt, drained",
+        "amountSourceText": "2 tbsp canned chickpeas, no added sugar or salt, drained (80g)",
+        "amountUs": "2 tbsp",
+        "amountMetric": "80 g"
+      },
+      {
+        "item": "basmati rice",
+        "amountSourceText": "65g basmati rice",
+        "amountUs": "2.3 oz",
+        "amountMetric": "65 g"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "175ml water",
+        "amountUs": "3/4 cup (5.9 fl oz)",
+        "amountMetric": "175 ml"
+      }
+    ],
+    "steps": [
+      "Chop the onion and carrot and break the cauliflower into florets.",
+      "Heat the oil and cook the curry powder and onion for a few minutes until the onion softens.",
+      "Add the carrot, peas, cauliflower, chickpeas and rice and stir for 1 minute.",
+      "Pour in the water, cover and simmer gently for 15 to 20 minutes until the rice is tender and the vegetables are cooked.",
+      "Cool, then blend or mash until smooth with soft lumps and serve a quarter in a bowl."
+    ],
+    "sourceTips": [
+      "Serve cooked cauliflower florets alongside as a finger food."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": "Stage variants: veggie biryani (10 to 12 months) and chickpea biryani (12 months+)."
+  },
+  {
+    "name": "Lentil and broccoli pasta",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Vegetable pasta",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/vegetable-pasta/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Lentil pasta with broccoli",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/lentil-pasta-with-broccoli/",
+        "sourceStageLabel": "10 to 12 months"
+      },
+      {
+        "publisher": "NHS Best Start in Life",
+        "title": "Creamy lentil and broccoli pasta",
+        "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/creamy-lentil-and-broccoli-pasta/",
+        "sourceStageLabel": "12 months and older"
+      }
+    ],
+    "ageFromMonths": 7,
+    "ageToMonths": 24,
+    "sourceStageLabel": "7 to 9 months",
+    "mealType": [
+      "lunch",
+      "dinner"
+    ],
+    "sourceMealCategory": [
+      "Lunch"
+    ],
+    "texture": "mashed",
+    "servings": "4",
+    "prepMin": 20,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "small onion, peeled",
+        "amountSourceText": "½ small onion, peeled (30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "small garlic clove, peeled",
+        "amountSourceText": "1 small garlic clove, peeled",
+        "amountUs": "1 small garlic clove",
+        "amountMetric": "1 small garlic clove"
+      },
+      {
+        "item": "broccoli spear",
+        "amountSourceText": "1 broccoli spear (38g)",
+        "amountUs": "1.3 oz",
+        "amountMetric": "38 g"
+      },
+      {
+        "item": "vegetable oil",
+        "amountSourceText": "1tsp vegetable oil",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "canned chopped tomatoes",
+        "amountSourceText": "150g canned chopped tomatoes",
+        "amountUs": "5.3 oz",
+        "amountMetric": "150 g"
+      },
+      {
+        "item": "Pinch dried mixed herbs",
+        "amountSourceText": "Pinch dried mixed herbs",
+        "amountUs": "Pinch",
+        "amountMetric": "Pinch"
+      },
+      {
+        "item": "water",
+        "amountSourceText": "200ml water",
+        "amountUs": "0.8 cup (6.8 fl oz)",
+        "amountMetric": "200 ml"
+      },
+      {
+        "item": "dried red lentils",
+        "amountSourceText": "2tbsp dried red lentils (30g)",
+        "amountUs": "2 tbsp",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "full fat cream cheese",
+        "amountSourceText": "1tsp full fat cream cheese (1 portion)",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      },
+      {
+        "item": "white pasta",
+        "amountSourceText": "15g white pasta (1 portion)",
+        "amountUs": "0.5 oz",
+        "amountMetric": "15 g"
+      },
+      {
+        "item": "piece baby corn",
+        "amountSourceText": "1 piece baby corn (1 portion 25g)",
+        "amountUs": "0.9 oz",
+        "amountMetric": "25 g"
+      }
+    ],
+    "steps": [
+      "Chop the garlic, onion and broccoli.",
+      "Heat the oil and soften the onion and garlic for 3 to 4 minutes.",
+      "Add the broccoli, tomatoes, herbs, water and lentils and cook uncovered for 10 to 12 minutes, adding water if needed.",
+      "Meanwhile cover the pasta with cold water, bring to the boil and cook for 10 to 12 minutes until soft; boil the baby corn for about 5 minutes until soft.",
+      "Take a quarter of the sauce and stir in the cream cheese, then mix with the cooked pasta.",
+      "Blend or mash until smooth with soft lumps and serve with the baby corn as a finger food."
+    ],
+    "sourceTips": [
+      "Any soft cooked vegetables can be the finger food: courgette, carrot, broccoli, peas or mixed veg."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": "Stage variants: lentil pasta with broccoli (10 to 12 months) and creamy lentil and broccoli pasta (12 months+)."
+  },
+  {
+    "name": "Soft broccoli finger food",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Veggie finger foods",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/veggie-finger-foods/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 6,
+    "ageToMonths": 24,
+    "sourceStageLabel": "6 months and older",
+    "mealType": [
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "sourceMealCategory": [
+      "Finger foods",
+      "First tastes"
+    ],
+    "texture": "finger-food",
+    "servings": "7 (approx)",
+    "prepMin": 5,
+    "cookMin": 8,
+    "ingredients": [
+      {
+        "item": "medium broccoli",
+        "amountSourceText": "1 medium broccoli (stalks removed, washed and chopped into small chunks)",
+        "amountUs": "1 medium broccoli",
+        "amountMetric": "1 medium broccoli"
+      }
+    ],
+    "steps": [
+      "Boil the broccoli florets for about 8 minutes until tender.",
+      "Cool before serving as soft finger foods."
+    ],
+    "sourceTips": [
+      "Microwave in a covered bowl with a little water for 3 to 5 minutes to save time.",
+      "Frozen mixed vegetables such as carrot and cauliflower can be cooked the same way (do not refreeze)."
+    ],
+    "allergens": [],
+    "nutrition": {},
+    "notes": ""
+  },
+  {
+    "name": "Zesty chicken wrap",
+    "source": {
+      "publisher": "NHS Best Start in Life (formerly Start for Life)",
+      "title": "Zesty chicken wrap",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/recipes-and-meal-ideas/zesty-chicken-wrap/",
+      "accessed": "2026-11-29",
+      "page": null
+    },
+    "alsoIn": [],
+    "ageFromMonths": 12,
+    "ageToMonths": 24,
+    "sourceStageLabel": "12 months or older",
+    "mealType": [
+      "lunch"
+    ],
+    "sourceMealCategory": [
+      "Lunch"
+    ],
+    "texture": "family",
+    "servings": "1",
+    "prepMin": 10,
+    "cookMin": 20,
+    "ingredients": [
+      {
+        "item": "medium chicken breast, skinless",
+        "amountSourceText": "1 medium chicken breast, skinless",
+        "amountUs": "1 medium chicken breast",
+        "amountMetric": "1 medium chicken breast"
+      },
+      {
+        "item": "lemon, juice only",
+        "amountSourceText": "½ lemon, juice only",
+        "amountUs": "½ lemon",
+        "amountMetric": "½ lemon"
+      },
+      {
+        "item": "slices cucumber, washed",
+        "amountSourceText": "4 slices cucumber, washed (30g)",
+        "amountUs": "1.1 oz",
+        "amountMetric": "30 g"
+      },
+      {
+        "item": "Small handful lettuce",
+        "amountSourceText": "Small handful lettuce (10g)",
+        "amountUs": "0.4 oz",
+        "amountMetric": "10 g"
+      },
+      {
+        "item": "small tortilla wrap",
+        "amountSourceText": "1 small tortilla wrap",
+        "amountUs": "1 small tortilla wrap",
+        "amountMetric": "1 small tortilla wrap"
+      },
+      {
+        "item": "full fat cream cheese",
+        "amountSourceText": "1 tsp full fat cream cheese",
+        "amountUs": "1 tsp",
+        "amountMetric": "5 ml"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 200°C (400°F, gas mark 6).",
+      "Slice the chicken into strips, pour over the lemon juice and roast on a baking tray for 15 to 20 minutes until thoroughly cooked.",
+      "Meanwhile shred the lettuce and halve the cucumber slices.",
+      "Spread the tortilla with the cream cheese and add the lettuce and cucumber.",
+      "Top with a quarter of the chicken, roll up, cut in half and serve."
+    ],
+    "sourceTips": [
+      "Children can help assemble the wrap.",
+      "Freeze the remaining 3 portions of chicken."
+    ],
+    "allergens": [
+      "milk",
+      "wheat"
+    ],
+    "nutrition": {},
+    "notes": ""
+  }
+]

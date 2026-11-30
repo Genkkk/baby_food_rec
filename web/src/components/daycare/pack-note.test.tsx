@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PackNote, isPackableRecipe } from "./pack-note";
 import { AppStateProvider } from "@/lib/app-state";
 import { RECIPES } from "@/data/recipes";
-import { FREE_ENTITLEMENT } from "@/lib/domain/billing";
 import { localIsoDate } from "@/lib/domain/tracking";
 
 const KEY = "tinytable.state.v2";
@@ -39,7 +38,6 @@ function seed(daycare: { days: number[]; nutFree: boolean; lunch: "packed" | "da
       exposures: [],
       savedRecipeIds: [],
       pantryFoodIds: [],
-      entitlement: FREE_ENTITLEMENT,
       usage: null,
       trialStartedAt: null,
       rejected: null,
@@ -83,7 +81,7 @@ describe("PackNote", () => {
       </AppStateProvider>,
     );
     expect(
-      await screen.findByText("This one is best fresh — swap for a packable lunch?"),
+      await screen.findByText("This one is best fresh. Swap for a packable lunch?"),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Swap" }));
     expect(onSwap).toHaveBeenCalledTimes(1);
@@ -93,7 +91,7 @@ describe("PackNote", () => {
     seed({ days: [weekday], nutFree: true, lunch: "daycare" });
     renderNote(PACKABLE);
     expect(
-      await screen.findByText("Daycare provides lunch on " + dayName + " — log what they say she ate."),
+      await screen.findByText("Daycare provides lunch on " + dayName + ". Log what they report back."),
     ).toBeInTheDocument();
   });
 

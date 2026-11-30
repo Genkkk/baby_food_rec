@@ -1,20 +1,27 @@
 "use client";
 
+import { CheckIcon, HeartIcon, MinusIcon, WarningIcon } from "@phosphor-icons/react";
 import { SLOT_ORDER, type MealLog, type MealSlot } from "@/lib/domain/types";
 import type { DayCell } from "@/lib/domain/tracking";
 import { LOG_FACE_LABELS, formatDateShort, slotLabel } from "@/lib/format";
-import { LogFace } from "./art";
+import { cn } from "@/components/ds";
 
 /**
- * The Journal's week strip: Monday–Sunday of the current week, four slot
- * cells per day with stamped faces, today ringed. A logged cell opens that
- * entry for editing; an empty cell (or the day heading) opens the day.
+ * The week strip: Monday to Sunday as seven columns. Each column is the
+ * day (tap to open it) over four meal marks, breakfast at the top. A logged
+ * mark shows how it went; a dashed ring is a meal not logged; future days
+ * are quiet and locked. Tapping a logged mark edits that entry.
  */
-const FACE_TONE: Record<MealLog["amount"], string> = {
-  loved: "border-berry bg-berry-soft",
-  some: "border-butter bg-butter-soft",
-  none: "border-sky bg-sky-soft",
+
+/** Logged meals are sage (done); how it went is the small glyph inside. */
+const MARK: Record<MealLog["amount"], { cls: string; Icon: typeof HeartIcon; weight: "fill" | "bold" }> = {
+  loved: { cls: "bg-ok text-fg-inverse", Icon: HeartIcon, weight: "fill" },
+  some: { cls: "bg-ok text-fg-inverse", Icon: CheckIcon, weight: "bold" },
+  none: { cls: "bg-ok-soft text-ok-fg", Icon: MinusIcon, weight: "bold" },
 };
+
+/** An unlogged meal: a small empty dish, seen from above. */
+const DISH_DOT = "block rounded-full bg-surface shadow-[inset_0_0_0_1px_rgba(60,40,20,0.08),inset_0_-2px_4px_rgba(60,40,20,0.06)]";
 
 export function WeekStrip({
   days,
@@ -23,57 +30,56 @@ export function WeekStrip({
 }: {
   days: DayCell[];
   selectedDate: string | null;
-  /** Open a day; `logId` is set when a logged cell was tapped (edit that entry). */
+  /** Open a day; `logId` is set when a logged mark was tapped (edit that entry). */
   onSelect: (date: string, logId?: string) => void;
 }) {
   const todayIndex = days.findIndex((d) => d.isToday);
 
   return (
-    <div role="grid" aria-label="This week" className="grid grid-cols-7 gap-1.5">
-      {days.map((day, index) => {
-        const future = todayIndex >= 0 && index > todayIndex;
-        const logged = SLOT_ORDER.filter((s) => day.logs[s]).length;
-        const total = logged + (day.logs.extra ? 1 : 0);
-        const countText = future
-          ? "upcoming"
-          : total === 0
-            ? "nothing logged"
-            : `${total} meal${total === 1 ? "" : "s"} logged`;
-        const [, mm, dd] = day.date.split("-");
+    <div>
+      <div role="group" aria-label="This week" className="grid grid-cols-7 gap-0.5">
+        {days.map((day, index) => {
+          const future = todayIndex >= 0 && index > todayIndex;
+          const logged = SLOT_ORDER.filter((s) => day.logs[s]).length;
+          const total = logged + (day.logs.extra ? 1 : 0);
+          const countText = future ? "upcoming" : total === 0 ? "nothing logged" : `${total} meal${total === 1 ? "" : "s"} logged`;
+          const dd = Number(day.date.split("-")[2]);
+          const selected = selectedDate === day.date;
 
-        return (
-          <div
-            key={day.date}
-            role="column"
-            aria-label={formatDateShort(day.date)}
-            data-today={day.isToday || undefined}
-            className={
-              "flex flex-col items-center gap-1.5 rounded-card p-1.5 transition-colors " +
-              (day.isToday
-                ? "bg-butter-soft ring-[3px] ring-peach"
-                : selectedDate === day.date
-                  ? "bg-paper ring-[3px] ring-peach/50"
-                  : future
-                    ? "opacity-70"
-                    : "")
-            }
-          >
-            <button
-              type="button"
-              onClick={() => onSelect(day.date)}
-              disabled={future}
-              aria-disabled={future}
-              aria-label={`${formatDateShort(day.date)} — ${countText}`}
-              className="flex min-h-11 w-full flex-col items-center justify-center rounded-2xl px-1 py-1 hover:bg-paper/70 disabled:hover:bg-transparent"
+          return (
+            <div
+              key={day.date}
+              role="group"
+              aria-label={formatDateShort(day.date)}
+              data-today={day.isToday || undefined}
+              data-day={day.date}
+              className={cn(
+                "flex min-w-0 flex-col items-stretch rounded-control pb-1 transition-colors duration-200",
+                day.isToday ? "bg-brand-soft" : selected ? "bg-sunken" : "",
+              )}
             >
-              <span className="text-[12px] font-bold leading-none text-cocoa-soft">{day.weekdayShort}</span>
-              <span className="nums mt-0.5 font-display text-[18px] font-extrabold leading-none text-cocoa">{Number(dd)}</span>
-              <span className="sr-only">{mm}</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => onSelect(day.date)}
+                disabled={future}
+                aria-label={`${formatDateShort(day.date)}: ${countText}`}
+                className="flex min-h-12 w-full flex-col items-center justify-center rounded-control transition-colors hover:bg-fg/[0.04] disabled:hover:bg-transparent"
+              >
+                <span className={cn("t-caption leading-none", day.isToday ? "font-semibold text-brand-fg" : "text-fg-muted")}>
+                  {day.weekdayShort.slice(0, 2)}
+                </span>
+                <span
+                  className={cn(
+                    "tabular mt-1 flex h-7 min-w-7 items-center justify-center rounded-full px-1 font-heading text-[16px] font-semibold leading-none",
+                    day.isToday ? "bg-brand text-fg-inverse" : future ? "text-fg-muted" : "text-fg",
+                  )}
+                >
+                  {dd}
+                </span>
+              </button>
 
-            <div className="flex w-full flex-col gap-1">
               {SLOT_ORDER.map((slot) => (
-                <SlotCell
+                <SlotMark
                   key={slot}
                   slot={slot}
                   log={day.logs[slot]}
@@ -81,57 +87,53 @@ export function WeekStrip({
                   onClick={() => onSelect(day.date, day.logs[slot]?.id)}
                 />
               ))}
-            </div>
 
-            <div className="flex h-4 items-center">
-              {future ? null : total === 0 ? (
-                <span className="text-[10px] font-bold leading-none text-cocoa-faint">—</span>
-              ) : day.logs.extra ? (
-                <span className="rounded-full bg-lilac-soft px-1.5 text-[10px] font-extrabold leading-4 text-lilac-deep">+extra</span>
-              ) : null}
+              <span className="flex h-5 items-center justify-center">
+                {!future && day.logs.extra ? (
+                  <span className="t-caption rounded-full bg-surface px-1.5 font-semibold leading-4 text-brand-fg shadow-raised">+extra</span>
+                ) : null}
+              </span>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+
+      <p className="t-footnote mt-2 text-center text-fg-muted">Tap a meal to log it.</p>
     </div>
   );
 }
 
-function SlotCell({ slot, log, future, onClick }: { slot: MealSlot; log: MealLog | undefined; future: boolean; onClick: () => void }) {
+function SlotMark({ slot, log, future, onClick }: { slot: MealSlot; log: MealLog | undefined; future: boolean; onClick: () => void }) {
   const label = log
-    ? `${slotLabel(slot)}: ${LOG_FACE_LABELS[log.amount]}${log.reaction ? ", reaction" : ""} — edit`
+    ? `${slotLabel(slot)}: ${LOG_FACE_LABELS[log.amount]}${log.reaction ? ", reaction" : ""}, edit`
     : `${slotLabel(slot)}: not logged`;
+  const mark = log ? (log.reaction ? { cls: "bg-warn-soft text-warn", Icon: WarningIcon, weight: "fill" as const } : MARK[log.amount]) : null;
+
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={future}
-      aria-disabled={future}
       aria-label={label}
       title={label}
-      className={
-        // 7 columns can't be 44px wide on a 390px screen (~34px cells), so the
-        // tap target is widened with an invisible ::before overhang; the 4px
-        // column gap and 6px cell gutters keep neighbours from overlapping.
-        "relative flex min-h-11 w-full items-center justify-center rounded-lg border-2 transition-colors " +
-        "before:absolute before:inset-y-0 before:-inset-x-[5px] before:content-[''] " +
-        (log
-          ? FACE_TONE[log.amount] + " animate-stamp hover:brightness-95"
-          : "border-dashed border-line-strong hover:border-peach") +
-        (future ? " cursor-default" : "")
-      }
+      // The full column-wide 44px row is the target; the mark is drawn inside it.
+      className="group flex min-h-11 w-full items-center justify-center rounded-full disabled:cursor-default"
     >
-      {log ? (
-        <>
-          <LogFace amount={log.amount} size={22} />
-          {log.reaction ? (
-            <span
-              aria-hidden
-              className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-berry"
-            />
-          ) : null}
-        </>
-      ) : null}
+      {mark ? (
+        <span
+          className={cn(
+            "flex h-7 w-7 items-center justify-center rounded-full transition-transform duration-150 ease-out group-hover:scale-105 group-active:scale-95",
+            mark.cls,
+          )}
+        >
+          <mark.Icon size={14} weight={mark.weight} aria-hidden />
+        </span>
+      ) : (
+        <span
+          aria-hidden
+          className={cn(DISH_DOT, "h-6 w-6 transition-transform duration-150", future ? "opacity-50" : "group-hover:scale-110 group-active:scale-95")}
+        />
+      )}
     </button>
   );
 }

@@ -1,56 +1,51 @@
 "use client";
 
 /**
- * usePlanner — the client's single door to /api/plan. Handles generation,
- * single-slot swaps, quota (429) and network failures. The server runs the
- * deterministic, guardrailed agent; the client only applies results.
+ * usePlanner: plans on the device. Generation and single-slot swaps call the
+ * rules + random planner (domain/agent.ts) directly; nothing goes to a server
+ * and there is no quota. The planner is guardrailed by the safety engine.
  */
 
 import { useCallback, useState } from "react";
 import { useApp } from "@/lib/app-state";
 import { localIsoDate } from "@/lib/domain/tracking";
-import { generatePlan } from "@/lib/domain/agent";
-import type { AllergenExposure, BabyProfile, DayPlan, MealSlot, PlanHistoryEntry, PlanPick } from "@/lib/domain/types";
+import { ageInMonths } from "@/lib/domain/stages";
+import { generatePlan, type AgentInput, type AgentOutput } from "@/lib/domain/agent";
+import type { DayPlan, MealSlot, PlanPick } from "@/lib/domain/types";
 
-interface PlanApiResponse {
-  plan?: DayPlan;
-  guardrailNotes?: string[];
-  error?: string;
-  message?: string;
-  resetAt?: string;
-  remainingToday?: number | null;
-}
+/** No meal plans before 4 months (WHO/AAP): readiness guidance instead. */
+export const MIN_PLANNING_AGE_MONTHS = 4;
+export const TOO_YOUNG_MESSAGE =
+  "Solids start around 6 months (WHO/AAP). No meal plans before 4 months, so here is readiness guidance instead.";
 
 export interface Planner {
   /** Generate a plan; pass `date` to set tomorrow's table the evening before. */
   generate: (opts?: { date?: string }) => Promise<DayPlan | null>;
+  /** Swap one slot for a random other safe recipe. Null when nothing else fits. */
   swap: (slot: MealSlot, excludeCurrent?: boolean, date?: string) => Promise<PlanPick | null>;
   regenerate: () => Promise<DayPlan | null>;
   loading: boolean;
   swappingSlot: MealSlot | null;
   error: string | null;
-  quotaHit: boolean;
-  quotaResetAt: string | null;
-  /** True when the last plan was produced on-device because the server was unreachable (TT-08). */
-  offline: boolean;
   clearErrors: () => void;
 }
 
 export function usePlanner(): Planner {
   const app = useApp();
-  const { state, hydrated, isPro } = app;
+  const { state, hydrated } = app;
   const [loading, setLoading] = useState(false);
   const [swappingSlot, setSwappingSlot] = useState<MealSlot | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [quotaHit, setQuotaHit] = useState(false);
-  const [quotaResetAt, setQuotaResetAt] = useState<string | null>(null);
-  const [offline, setOffline] = useState(false);
 
-  const call = useCallback(
-    async (slotFocus?: MealSlot, excludeRecipeIds?: string[], date = localIsoDate()): Promise<PlanApiResponse | null> => {
+  const run = useCallback(
+    (date: string, slotFocus?: MealSlot, excludeRecipeIds?: string[]): AgentOutput | null => {
       const profile = state.profile;
       if (!profile) return null;
-      const input = {
+      if (ageInMonths(profile.birthDate) < MIN_PLANNING_AGE_MONTHS) {
+        setError(TOO_YOUNG_MESSAGE);
+        return null;
+      }
+      const input: AgentInput = {
         profile,
         date,
         history: state.history.slice(0, 200),
@@ -61,35 +56,16 @@ export function usePlanner(): Planner {
         timeBudgetMin: profile.timeBudget,
         textureStep: profile.textureStep,
         mode: state.mode?.kind,
+        daycare: state.daycare ? { days: state.daycare.days, nutFree: state.daycare.nutFree } : null,
       };
       try {
-        const res = await fetch("/api/plan", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-device-id": state.deviceId },
-          body: JSON.stringify({ ...input, pro: isPro }),
-        });
-        if (res.status === 429 || res.status === 402) {
-          const data = (await res.json().catch(() => null)) as PlanApiResponse | null;
-          setQuotaHit(true);
-          setQuotaResetAt(data?.resetAt ?? null);
-          return data;
-        }
-        if (res.status === 403 && !isPro) {
-          // Free tier: 2 swaps per plan (PRD FR-03 AC3) — surfaced like a quota wall.
-          setQuotaHit(true);
-          return null;
-        }
-        if (!res.ok) throw new Error("plan_failed");
-        return (await res.json()) as PlanApiResponse;
+        return generatePlan(input);
       } catch {
-        // Offline (TT-08): the planner is pure TypeScript — run it on the
-        // device with the same inputs so the first plan never needs a network.
-        const local = generatePlan(input as Parameters<typeof generatePlan>[0]);
-        setOffline(true);
-        return { plan: local.plan, guardrailNotes: local.guardrailNotes };
+        setError("Couldn't plan that right now. Try again.");
+        return null;
       }
     },
-    [state.profile, state.history, state.exposures, state.pantryFoodIds, state.deviceId, state.mode, isPro],
+    [state.profile, state.history, state.exposures, state.pantryFoodIds, state.mode, state.daycare],
   );
 
   const generate = useCallback(
@@ -97,27 +73,17 @@ export function usePlanner(): Planner {
       const date = opts?.date ?? localIsoDate();
       setLoading(true);
       setError(null);
-      setQuotaHit(false);
-      setOffline(false);
       try {
-        const data = await call(undefined, undefined, date);
-        if (data?.plan) {
-          if (data.plan.date === localIsoDate()) {
-            app.setPlan(data.plan);
-            app.incrementUsage(data.plan.date);
-          } else {
-            // Tomorrow's table: stored until the day arrives.
-            app.setTomorrowPlan(data.plan);
-            app.incrementUsage(data.plan.date);
-          }
-          return data.plan;
-        }
-        return null;
+        const out = run(date);
+        if (!out) return null;
+        if (out.plan.date === localIsoDate()) app.setPlan(out.plan);
+        else app.setTomorrowPlan(out.plan); // stored until the day arrives
+        return out.plan;
       } finally {
         setLoading(false);
       }
     },
-    [app, call],
+    [app, run],
   );
 
   const swap = useCallback(
@@ -127,40 +93,26 @@ export function usePlanner(): Planner {
       setSwappingSlot(slot);
       setError(null);
       try {
-        const data = await call(slot, excludeCurrent && old ? [old.recipeId] : undefined, date);
-        if (!data) return null;
-        const pick = data.plan?.meals[slot] ?? null;
-        if (pick) {
-          if (date) app.swapTomorrowMeal(slot, pick);
-          else app.swapMealInPlan(slot, pick);
-          return pick;
-        }
-        // Honest empty swap — keep the original pick; caller surfaces a note.
-        return null;
+        const out = run(date ?? target?.date ?? localIsoDate(), slot, excludeCurrent && old ? [old.recipeId] : undefined);
+        const pick = out?.plan.meals[slot] ?? null;
+        if (!pick) return null; // honest empty swap: keep the original pick
+        if (date) app.swapTomorrowMeal(slot, pick);
+        else app.swapMealInPlan(slot, pick);
+        return pick;
       } finally {
         setSwappingSlot(null);
       }
     },
-    [app, call, state.plan, state.tomorrowPlan],
+    [app, run, state.plan, state.tomorrowPlan],
   );
-
-  const regenerate = generate;
 
   return {
     generate,
     swap,
-    regenerate,
+    regenerate: generate,
     loading: loading || !hydrated,
     swappingSlot,
     error,
-    quotaHit,
-    quotaResetAt,
-    offline,
-    clearErrors: () => {
-      setError(null);
-      setQuotaHit(false);
-      setQuotaResetAt(null);
-      setOffline(false);
-    },
+    clearErrors: () => setError(null),
   };
 }

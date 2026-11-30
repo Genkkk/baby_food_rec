@@ -1,9 +1,15 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppStateProvider, useApp } from "@/lib/app-state";
 import { TomorrowCard } from "./tomorrow-card";
+import { track } from "@/lib/track";
+
+vi.mock("@/lib/track", () => ({ track: vi.fn(), setTrackDeviceId: vi.fn(), flush: vi.fn() }));
 import { localIsoDate } from "@/lib/domain/tracking";
-import { nextDay } from "@/lib/domain/tomorrow";
+import { nextDay, prepHints } from "@/lib/domain/tomorrow";
+import { buildShoppingRows } from "@/components/week/shopping";
+import { ToastProvider } from "@/components/ds";
+import { RECIPES } from "@/data/recipes";
 import type { DayPlan } from "@/lib/domain/types";
 
 const KEY = "tinytable.state.v2";
@@ -13,18 +19,27 @@ const today = localIsoDate(new Date());
 const tomorrow = nextDay(today);
 const NOW = new Date(today + "T20:30:00");
 
+// Data-agnostic: the first library recipe for each slot, and the longest cook at dinner.
+const pickFor = (slot: "breakfast" | "lunch" | "snack" | "dinner") =>
+  slot === "dinner"
+    ? [...RECIPES].sort((a, b) => b.prepMin + b.cookMin - (a.prepMin + a.cookMin))[0].id
+    : (RECIPES.find((r) => r.mealSlots.includes(slot)) ?? RECIPES[0]).id;
 const plan: DayPlan = {
   date: today,
   meals: {
-    breakfast: { recipeId: "peanut-oatmeal", reason: "", safetyNotes: [], introducesAllergen: null },
-    lunch: { recipeId: "cod-pea-leek-puree", reason: "", safetyNotes: [], introducesAllergen: null },
-    snack: { recipeId: "blueberry-yogurt-bowl", reason: "", safetyNotes: [], introducesAllergen: null },
-    dinner: { recipeId: "sweet-potato-puree", reason: "", safetyNotes: [], introducesAllergen: null },
+    breakfast: { recipeId: pickFor("breakfast"), reason: "", safetyNotes: [], introducesAllergen: null },
+    lunch: { recipeId: pickFor("lunch"), reason: "", safetyNotes: [], introducesAllergen: null },
+    snack: { recipeId: pickFor("snack"), reason: "", safetyNotes: [], introducesAllergen: null },
+    dinner: { recipeId: pickFor("dinner"), reason: "", safetyNotes: [], introducesAllergen: null },
   },
   summary: "",
   stageId: 2,
 };
 const tomorrowPlan: DayPlan = { ...plan, date: tomorrow };
+// One food is "already in the pantry"; the rest of what tomorrow needs goes on the list.
+const allRows = buildShoppingRows([tomorrowPlan], [], "us");
+const PANTRY = allRows[0].foodId;
+const rows = buildShoppingRows([tomorrowPlan], [PANTRY], "us");
 
 function seed(over: Record<string, unknown> = {}) {
   const logs = (["breakfast", "lunch", "snack", "dinner"] as const).map((s) => ({
@@ -34,8 +49,8 @@ function seed(over: Record<string, unknown> = {}) {
     version: 2, deviceId: "t",
     profile: { name: "Milo", birthDate: "2026-02-24", feedingApproach: "mixed", dietStyle: "none", allergenAvoid: [], dislikedFoodIds: [], likedFoodIds: [], units: "us" },
     onboardedAt: today, consentAcceptedAt: today, plan, history: [], logs, exposures: [],
-    savedRecipeIds: [], pantryFoodIds: ["sweet-potato"], entitlement: { tier: "pro", since: today, plan: "yearly", expiresAt: nextDay(nextDay(nextDay(nextDay(nextDay(nextDay(nextDay(nextDay(today)))))))) },
-    usage: null, trialStartedAt: null, rejected: null, praise: { dismissedOn: today, earned: [1] },
+    savedRecipeIds: [], pantryFoodIds: [PANTRY],
+    rejected: null, praise: { dismissedOn: today, earned: [1] },
     tomorrowPlan, shopping: { date: tomorrow, checked: [] },
     ...over,
   }));
@@ -47,32 +62,32 @@ function Probe() {
 }
 
 describe("TomorrowCard", () => {
-  afterEach(() => window.localStorage.clear());
-
-  it("shows tomorrow's meals and a shopping list of what the pantry lacks", async () => {
-    seed();
-    render(<AppStateProvider><TomorrowCard now={NOW} /><Probe /></AppStateProvider>);
-    expect(await screen.findByText("Tomorrow's table")).toBeInTheDocument();
-    const boxes = screen.getAllByRole("checkbox");
-    const names = boxes.map((b) => b.textContent ?? "");
-    expect(names.some((n) => /cod/i.test(n))).toBe(true); // shopping item
-    expect(names.some((n) => /sweet potato/i.test(n))).toBe(false); // already in the pantry
-    // a long cook becomes a do-tonight hint
-    expect(screen.getByText(/Cook the roasted sweet potato purée tonight/)).toBeInTheDocument();
+  afterEach(() => {
+    window.localStorage.clear();
+    vi.mocked(track).mockClear();
   });
 
-  it("checks items and 'I've got them all' moves the list into the pantry", async () => {
+  it("keeps the card short: tomorrow's meals, tonight's prep and ONE shopping summary row", async () => {
     seed();
-    render(<AppStateProvider><TomorrowCard now={NOW} /><Probe /></AppStateProvider>);
-    const cod = await screen.findByRole("checkbox", { name: /Cod/ });
-    fireEvent.click(cod);
-    await waitFor(() => expect(screen.getByTestId("probe").textContent).toContain('"checked":["cod"]'));
-    fireEvent.click(screen.getByRole("button", { name: /got them all/i }));
-    await waitFor(() => {
-      const probe = screen.getByTestId("probe").textContent || "";
-      expect(probe).toContain('"pantry":["sweet-potato"');
-      expect(probe).toContain("cod");
-    });
+    render(<AppStateProvider><ToastProvider><TomorrowCard now={NOW} /><Probe /></ToastProvider></AppStateProvider>);
+    expect(await screen.findByText("Tomorrow's table")).toBeInTheDocument();
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+    for (const h of prepHints(tomorrowPlan)) expect(screen.getAllByText(h.text, { exact: false }).length).toBeGreaterThan(0);
+    const row = screen.getByRole("button", { name: /Shopping for tomorrow/ });
+    expect(row).toHaveTextContent(`${rows.length} item`);
+  });
+
+  it("opens the shared shopping sheet: what the pantry lacks, tick to put in the cart", async () => {
+    seed();
+    render(<AppStateProvider><ToastProvider><TomorrowCard now={NOW} /><Probe /></ToastProvider></AppStateProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: /Shopping for tomorrow/ }));
+    const sheet = await screen.findByRole("dialog", { name: "Shopping for tomorrow" });
+    const boxes = within(sheet).getAllByRole("checkbox");
+    expect(boxes).toHaveLength(rows.length);
+    expect(within(sheet).queryByRole("checkbox", { name: allRows[0].name })).not.toBeInTheDocument(); // in the pantry
+    fireEvent.click(within(sheet).getByRole("checkbox", { name: rows[0].name }));
+    await waitFor(() => expect(screen.getByTestId("probe").textContent).toContain(`"checked":["${rows[0].key}"]`));
+    expect(within(sheet).getByRole("button", { name: /Copy list/ })).toBeInTheDocument();
   });
 
   it("is quiet before the evening even when the day is complete", () => {
@@ -81,17 +96,19 @@ describe("TomorrowCard", () => {
     expect(screen.queryByTestId("tomorrow-card")).toBeNull();
   });
 
-  it("plans tomorrow by itself once the day is complete in the evening", async () => {
+  it("plans tomorrow by itself on the device once the day is complete in the evening, and tracks it", async () => {
     seed({ tomorrowPlan: null, shopping: null });
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ plan: tomorrowPlan }), { status: 200 }));
+    const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     render(<AppStateProvider><TomorrowCard now={NOW} /><Probe /></AppStateProvider>);
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body) as { date: string };
-    expect(body.date).toBe(tomorrow);
-    await waitFor(() => expect(screen.getByTestId("probe").textContent).toContain("sweet-potato"));
+    expect(await screen.findByText("Tomorrow's table")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Tomorrow's meals" }).children.length).toBeGreaterThan(0);
+    expect(track).toHaveBeenCalledWith("plan_generated", expect.objectContaining({ kind: "tomorrow" }));
+    expect(fetchMock).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
+
+
 });
 
 void localIsoDate;

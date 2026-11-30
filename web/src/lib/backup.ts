@@ -84,7 +84,7 @@ async function deriveKey(passphrase: string, salt: Uint8Array, iterations: numbe
  */
 export async function encryptBackup(stateJson: string, passphrase: string): Promise<Uint8Array> {
   if (passphrase.length < 4) {
-    throw new Error("Pick a passphrase of at least 4 characters — backups are only as safe as it.");
+    throw new Error("Pick a passphrase of at least 4 characters. Backups are only as safe as it.");
   }
   const salt = randomBytes(SALT_BYTES);
   const iv = randomBytes(IV_BYTES);
@@ -122,7 +122,7 @@ export async function decryptBackup(file: BackupInput, passphrase: string): Prom
   try {
     text = toText(file).trim();
   } catch {
-    throw new Error("This file can't be read — is it a TinyTable backup?");
+    throw new Error("This file can't be read. Is it a TinyTable backup?");
   }
 
   let envelope: Partial<BackupEnvelope>;
@@ -144,7 +144,7 @@ export async function decryptBackup(file: BackupInput, passphrase: string): Prom
     iv = fromBase64(envelope.iv);
     data = fromBase64(envelope.data);
   } catch {
-    throw new Error("This backup file is damaged — try saving a new one.");
+    throw new Error("This backup file is damaged. Try saving a new one.");
   }
 
   let plain: ArrayBuffer;
@@ -188,20 +188,20 @@ export function parseBackupState(stateJson: string): import("@/lib/app-state").T
     throw new Error("The backup opened, but its contents aren't valid TinyTable data.");
   }
   if (parsed.version !== 2) {
-    throw new Error("This backup is from a different version of TinyTable — it can't be restored here.");
+    throw new Error("This backup is from a different version of TinyTable. It can't be restored here.");
   }
   const profile = parsed.profile;
   if (isRecord(profile)) {
     if (typeof profile.name !== "string" || typeof profile.birthDate !== "string" || !ISO_DATE.test(profile.birthDate)) {
-      throw new Error("The backup's baby profile looks damaged — restore stopped to keep your current data safe.");
+      throw new Error("The backup's baby profile looks damaged. Restore stopped to keep your current data safe.");
     }
     for (const key of ["likedFoodIds", "dislikedFoodIds", "allergenAvoid"] as const) {
       if (!Array.isArray(profile[key])) {
-        throw new Error("The backup's baby profile looks damaged — restore stopped to keep your current data safe.");
+        throw new Error("The backup's baby profile looks damaged. Restore stopped to keep your current data safe.");
       }
     }
   } else if (profile !== null && profile !== undefined) {
-    throw new Error("The backup's baby profile looks damaged — restore stopped to keep your current data safe.");
+    throw new Error("The backup's baby profile looks damaged. Restore stopped to keep your current data safe.");
   }
   return parsed as unknown as import("@/lib/app-state").TinyTableState;
 }

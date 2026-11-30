@@ -1,137 +1,185 @@
 "use client";
 
+import { CookingPotIcon, HeartIcon, MagnifyingGlassIcon, PlusIcon, ShareNetworkIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { Button, IconButton, Card, CardTitle, Chip, Sticker, Segmented, Toggle, ProgressBar, SectionTitle, EmptyState, Stack, Row } from "@/components/ui";
-import { SourceBadge, SourceLine } from "@/components/source-badge";
-import { SafetyChip } from "@/components/safety/safety-chip";
+import {
+  Badge,
+  Button,
+  Callout,
+  Chip,
+  Dish,
+  EmptyState,
+  IconButton,
+  List,
+  ListItem,
+  PageHeader,
+  Panel,
+  Ring,
+  SearchField,
+  Section,
+  SectionHeader,
+  Segmented,
+  SelectField,
+  Sheet,
+  Skeleton,
+  Stat,
+  Switch,
+  TextField,
+  useToast,
+} from "@/components/ds";
 
-const VERDICTS = [
-  { name: "safe", verdict: { blocked: false, codes: [], messages: [], warnings: [] } },
-  { name: "warning", verdict: { blocked: false, codes: [], messages: [], warnings: ["Rice-based: vary grains across the day to keep arsenic intake low (FDA advice)."] } },
-  { name: "blocked", verdict: { blocked: true, codes: ["honey_under_12m"], messages: ["Honey is off the table before 12 months (infant botulism risk)."], warnings: [] } },
-];
-
+/** v5 "Daylight" living styleguide (docs/product/09-design-v5-daylight.md). */
 export default function StyleguidePage() {
-  const [units, setUnits] = useState<"us" | "metric">("us");
-  const [nudges, setNudges] = useState(true);
-  return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="font-display text-[30px] font-extrabold tracking-tight">Tiny Table styleguide</h1>
-        <p className="text-[13px] text-cocoa-soft">Design tokens and primitives on one page. Dev-only, noindex.</p>
-      </header>
+  const [seg, setSeg] = useState<"day" | "week">("day");
+  const [on, setOn] = useState(true);
+  const [chip, setChip] = useState("veg");
+  const [sheet, setSheet] = useState(false);
+  const toast = useToast();
 
-      <section>
-        <SectionTitle>Palette</SectionTitle>
-        <Card className="p-4">
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {[
-              ["cream", "bg-cream"], ["cream-deep", "bg-cream-deep"], ["paper", "bg-paper"],
-              ["peach", "bg-peach"], ["peach-soft", "bg-peach-soft"], ["butter", "bg-butter"],
-              ["butter-soft", "bg-butter-soft"], ["mint", "bg-mint"], ["mint-soft", "bg-mint-soft"],
-              ["sky", "bg-sky"], ["sky-soft", "bg-sky-soft"], ["berry", "bg-berry"],
-              ["berry-soft", "bg-berry-soft"], ["lilac", "bg-lilac"], ["lilac-soft", "bg-lilac-soft"],
-              ["cocoa", "bg-cocoa"], ["cocoa-soft", "bg-cocoa-soft"], ["line", "bg-line"],
-            ].map(([name, cls]) => (
-              <div key={name} className="space-y-1">
-                <div className={"h-12 rounded-xl border-2 border-line " + cls} />
-                <div className="nums text-center text-[11px] text-cocoa-soft">{name}</div>
-              </div>
+  return (
+    <div>
+      <PageHeader overline="Design system v5" title="Daylight" subtitle="Tokens and primitives every screen is built from." />
+
+      <Section>
+        <SectionHeader title="Type" />
+        <div className="space-y-2">
+          <p className="t-display">Sweet potato mash</p>
+          <p className="t-title">Good morning, Mia</p>
+          <p className="t-headline">Also on the table</p>
+          <p className="t-body-strong">Body strong 16</p>
+          <p className="t-body text-fg-muted">Body 16, muted. Soft, sweet and iron-friendly when paired with lentils.</p>
+          <p className="t-callout text-fg-muted">Callout 15</p>
+          <p className="t-footnote text-fg-subtle">Footnote 13 · 10 min prep</p>
+        </div>
+      </Section>
+
+      <Section>
+        <SectionHeader title="Buttons" />
+        <div className="flex flex-wrap gap-2">
+          <Button icon={<CookingPotIcon weight="bold" />}>How to make it</Button>
+          <Button variant="secondary">Swap</Button>
+          <Button variant="tonal">Mark served</Button>
+          <Button variant="plain">Not now</Button>
+          <Button variant="danger">Log a reaction</Button>
+          <Button loading>Saving</Button>
+          <Button size="sm" variant="secondary" icon={<PlusIcon weight="bold" />}>
+            Add
+          </Button>
+          <IconButton label="Share" variant="secondary">
+            <ShareNetworkIcon />
+          </IconButton>
+          <IconButton label="Save" variant="tonal">
+            <HeartIcon weight="fill" />
+          </IconButton>
+        </div>
+      </Section>
+
+      <Section>
+        <SectionHeader title="Controls" />
+        <div className="space-y-4">
+          <Segmented
+            label="Range"
+            value={seg}
+            onChange={setSeg}
+            options={[
+              { value: "day", label: "Day" },
+              { value: "week", label: "Week" },
+            ]}
+          />
+          <div className="flex flex-wrap gap-2">
+            {["veg", "fruit", "protein", "grains"].map((c) => (
+              <Chip key={c} selected={chip === c} onClick={() => setChip(c)}>
+                {c[0].toUpperCase() + c.slice(1)}
+              </Chip>
             ))}
           </div>
-        </Card>
-      </section>
+          <div className="flex flex-wrap gap-2">
+            <Badge>Neutral</Badge>
+            <Badge tone="ok">Cleared</Badge>
+            <Badge tone="warn">Observing</Badge>
+            <Badge tone="danger">Reaction</Badge>
+            <Badge tone="breakfast">Breakfast</Badge>
+            <Badge tone="lunch">Lunch</Badge>
+            <Badge tone="snack">Snack</Badge>
+            <Badge tone="dinner">Dinner</Badge>
+          </div>
+          <SearchField label="Search foods" icon={<MagnifyingGlassIcon />} placeholder="Can my baby eat…" />
+          <TextField label="Baby's name" hint="Only stored on this device." placeholder="Mia" />
+          <TextField label="Birth date" type="date" error="Pick a date in the past." />
+          <SelectField label="Units" defaultValue="us">
+            <option value="us">US (cups, oz)</option>
+            <option value="metric">Metric (g, ml)</option>
+          </SelectField>
+        </div>
+      </Section>
 
-      <section>
-        <SectionTitle>Buttons</SectionTitle>
-        <Card className="space-y-3 p-4">
-          <Row>
-            <Button>Primary</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="mint">Mint</Button>
-            <Button variant="berry">Berry</Button>
-            <Button variant="lilac">Lilac</Button>
-          </Row>
-          <Row>
-            <Button size="sm">Small</Button>
-            <Button size="md">Medium</Button>
-            <Button size="lg">Large</Button>
-            <IconButton label="Example"><span aria-hidden>♥</span></IconButton>
-          </Row>
-        </Card>
-      </section>
+      <Section>
+        <SectionHeader title="Lists" action={{ label: "See all", href: "/explore" }} />
+        <List>
+          <ListItem leading={<Dish recipeId="sweet-potato-puree" size={48} tone="breakfast" />} title="Sweet potato mash" subtitle="Breakfast · 10 min" href="/recipes/sweet-potato-puree" />
+          <ListItem title="Reminders" subtitle="Before each meal" trailing={<Switch label="Reminders" checked={on} onChange={setOn} />} />
+          <ListItem title="Sign out of this device" destructive onClick={() => toast.show({ message: "Just a demo" })} />
+        </List>
+      </Section>
 
-      <section>
-        <SectionTitle>Chips, stickers, badges</SectionTitle>
-        <Card className="space-y-3 p-4">
-          <Row>
-            <Chip tone="paper">Neutral</Chip>
-            <Chip tone="peach">Iron-rich</Chip>
-            <Chip tone="butter">Heads-up</Chip>
-            <Chip tone="mint">Safe</Chip>
-            <Chip tone="sky">15 min</Chip>
-            <Chip tone="berry">Avoid</Chip>
-            <Chip tone="lilac">First taste</Chip>
-          </Row>
-          <Row>
-            <Sticker tone="butter" rotate={-3}>Stage 2</Sticker>
-            <Sticker tone="lilac" rotate={2}>First peanut taste</Sticker>
-            <Sticker tone="mint" rotate={-2}>Cleared</Sticker>
-          </Row>
-          <Row>
-            <SourceBadge source="AAP" />
-            <SourceBadge source="NHS" />
-            <SourceBadge source="FDA" />
-            <SourceBadge source="WHO" />
-            <SourceBadge source="LEAP" />
-            <SourceBadge source="USDA" />
-          </Row>
-          <SourceLine sources={["WHO", "AAP"]}>Solids start around 6 months.</SourceLine>
-        </Card>
-      </section>
+      <Section>
+        <SectionHeader title="Panels and callouts" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Panel>
+            <div className="flex items-center gap-4">
+              <Ring value={4 / 9} label="4 of 9 allergens cleared" size={64}>
+                <span className="tabular text-[15px] font-semibold">4/9</span>
+              </Ring>
+              <Stat value="23" label="foods tried" />
+            </div>
+          </Panel>
+          <Panel tone="lunch">
+            <div className="flex items-center gap-4">
+              <Dish recipeId="sweet-potato-puree" size={72} halo={false} />
+              <p className="t-body-strong">Slot tint field</p>
+            </div>
+          </Panel>
+        </div>
+        <div className="mt-3 space-y-3">
+          <Callout tone="safe" title="Screened for Mia">No honey, no added salt, shapes for 9 months.</Callout>
+          <Callout tone="warn" title="Choking hazard">Cut grapes lengthwise into quarters.</Callout>
+          <Callout tone="danger" title="Call 911 if you see trouble breathing">Swelling of the lips or face, or repeated vomiting.</Callout>
+        </div>
+      </Section>
 
-      <section>
-        <SectionTitle>Safety chips (engine verdicts, verbatim)</SectionTitle>
-        <Card className="p-4">
-          <Row>
-            {VERDICTS.map((v) => (
-              <SafetyChip key={v.name} verdict={{ ...v.verdict }} />
-            ))}
-          </Row>
-        </Card>
-      </section>
+      <Section>
+        <SectionHeader title="Feedback" />
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setSheet(true)}>
+            Open sheet
+          </Button>
+          <Button variant="secondary" onClick={() => toast.show({ message: "Lunch logged", action: { label: "Undo", onClick: () => {} } })}>
+            Show toast
+          </Button>
+        </div>
+        <div className="mt-4 flex items-center gap-4">
+          <Skeleton className="h-16 w-16 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-4 w-1/3" />
+          </div>
+        </div>
+        <EmptyState art={<Dish size={88} />} title="Nothing logged yet" body="Log a meal from Today and it shows up here." action={<Button variant="secondary">Go to Today</Button>} />
+      </Section>
 
-      <section>
-        <SectionTitle>Controls</SectionTitle>
-        <Card className="space-y-4 p-4">
-          <Segmented
-            ariaLabel="Units"
-            options={[{ value: "us", label: "US cups" }, { value: "metric", label: "Metric" }]}
-            value={units}
-            onChange={(v) => setUnits(v as "us" | "metric")}
-          />
-          <Toggle checked={nudges} onChange={setNudges} label="Mealtime nudges" hint="A gentle note when a meal window opens" />
-          <ProgressBar value={0.6} label="Steps" />
-        </Card>
-      </section>
-
-      <section>
-        <SectionTitle>Empty state</SectionTitle>
-        <EmptyState title="Nothing logged" body="Days without logs show what to do next, never a blank page." />
-      </section>
-
-      <section>
-        <SectionTitle>Typography</SectionTitle>
-        <Card className="space-y-2 p-4">
-          <p className="font-display text-[38px] font-extrabold leading-tight tracking-tight">38 Baloo display</p>
-          <p className="font-display text-[24px] font-bold">24 Baloo bold</p>
-          <p className="text-[17px] font-bold">17 Nunito bold</p>
-          <p className="text-[15px] leading-relaxed">15 Nunito body — the reading size for paragraphs and steps.</p>
-          <p className="text-[13px] text-cocoa-soft">13 Nunito secondary</p>
-          <p className="text-[12px] text-cocoa-faint">12 Nunito caption</p>
-        </Card>
-      </section>
+      <Sheet
+        open={sheet}
+        onClose={() => setSheet(false)}
+        title="How did lunch go?"
+        description="Sweet potato mash"
+        footer={
+          <Button block size="lg" onClick={() => setSheet(false)}>
+            Save
+          </Button>
+        }
+      >
+        <TextField label="Note" optional placeholder="Loved the texture" />
+      </Sheet>
     </div>
   );
 }

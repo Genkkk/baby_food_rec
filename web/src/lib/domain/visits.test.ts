@@ -70,16 +70,16 @@ describe("visitPrep + buildOnePagerText", () => {
     ...over,
   });
   const logs: MealLog[] = [
-    L("2026-11-15", "breakfast", { recipeId: "peanut-oatmeal", amount: "loved" }),
-    L("2026-11-15", "lunch", { recipeId: "broccoli-beef-puree", amount: "loved" }),
-    L("2026-11-16", "breakfast", { recipeId: "peanut-oatmeal", amount: "loved" }),
+    L("2026-11-15", "breakfast", { recipeId: "omelette-fingers", amount: "loved" }),
+    L("2026-11-15", "lunch", { recipeId: "chicken-and-apple-puree", amount: "loved" }),
+    L("2026-11-16", "breakfast", { recipeId: "omelette-fingers", amount: "loved" }),
     L("2026-11-16", "lunch", { recipeId: "sweet-potato-puree", amount: "some" }),
     L("2026-11-14", "dinner", { recipeId: "sweet-potato-puree", amount: "none" }),
     L("2026-11-17", "snack", { foodIds: ["banana"], amount: "loved" }),
     L("2026-11-17", "dinner", { recipeId: "sweet-potato-puree", amount: "none" }),
     L("2026-11-12", "lunch", { foodIds: ["tofu"], amount: "none", reaction: true, reactionNote: "hives on cheeks" }),
-    L("2026-11-10", "breakfast", { recipeId: "peanut-oatmeal", amount: "loved" }), // 7 days ago: outside the 7-day window
-    L("2026-11-05", "breakfast", { recipeId: "peanut-oatmeal", amount: "loved" }), // inside 14 days
+    L("2026-11-10", "breakfast", { recipeId: "omelette-fingers", amount: "loved" }), // 7 days ago: outside the 7-day window
+    L("2026-11-05", "breakfast", { recipeId: "omelette-fingers", amount: "loved" }), // inside 14 days
   ];
 
   it("sums up meals a day, iron days, the allergen board, reactions and tastes", () => {
@@ -99,7 +99,7 @@ describe("visitPrep + buildOnePagerText", () => {
     expect(by.tree_nut).toEqual({ group: "tree_nut", status: "untried" });
 
     expect(p.reactions.map((r) => r.date)).toEqual(["2026-11-12"]);
-    expect(p.lovedFoods).toEqual(["Iron-fortified infant oatmeal", "Peanut butter"]);
+    expect(p.lovedFoods).toEqual(["Bell pepper", "Egg"]); // never "Onion" or "Vegetable oil"
     expect(p.refusedFoods).toEqual(["Sweet potato"]); // never "Olive oil"
     expect(p.questions).toHaveLength(5); // six apply; the generic weight question is the one trimmed
     expect(p.questions[0]).toBe("Is Milo getting enough iron? 3 iron-rich days this week.");
@@ -116,19 +116,19 @@ describe("visitPrep + buildOnePagerText", () => {
   it("renders the one-pager as plain text a pediatrician can read", () => {
     const p = visitPrep(profile, exposures, logs, [], TODAY);
     const text = buildOnePagerText(p, upcomingVisit(profile.birthDate, TODAY), TODAY);
-    expect(text.split("\n")[0]).toBe("Milo's 12-month checkup — feeding summary");
+    expect(text.split("\n")[0]).toBe("Milo's 12-month checkup: feeding summary");
     expect(text).toContain("11 months · Exploring Textures");
     expect(text).toContain("Meals: about 1.6 a day (logged 5 of the last 7 days) · 3 iron-rich days");
     expect(text).toContain("- Egg: cleared 11/10, last served 11/16");
     expect(text).toContain("- Peanut: watching, first taste 11/15");
-    expect(text).toContain("- Soy: reacted 11/12 — hives");
+    expect(text).toContain("- Soy: reacted 11/12 (hives)");
     expect(text).toContain("- Milk: on the avoid list");
     expect(text).toContain("- Tree nuts: not tried yet");
     expect(text).toContain("Reactions logged:\n- 11/12: hives on cheeks");
-    expect(text).toContain("Loves: Iron-fortified infant oatmeal, Peanut butter");
+    expect(text).toContain("Loves: Bell pepper, Egg");
     expect(text).toContain("Refuses: Sweet potato");
     expect(text).toContain("Questions for the doctor:\n- Is Milo getting enough iron?");
-    expect(text.endsWith("Educational information — not medical advice. Always check with your pediatrician.")).toBe(true);
+    expect(text.endsWith("Educational information, not medical advice. Always check with your pediatrician.")).toBe(true);
     expect(text).not.toContain("Olive oil");
   });
 
@@ -137,7 +137,7 @@ describe("visitPrep + buildOnePagerText", () => {
     expect(p).toMatchObject({ mealsPerDay: 0, loggedDays7: 0, ironDays7: 0, lovedFoods: [], refusedFoods: [], reactions: [] });
     expect(p.questions.at(-1)).toMatch(/Weight and length/);
     const text = buildOnePagerText(p, null, TODAY);
-    expect(text.split("\n")[0]).toBe("Milo — feeding summary");
+    expect(text.split("\n")[0]).toBe("Milo: feeding summary");
     expect(text).toContain("Meals: about 0 a day (logged 0 of the last 7 days) · 0 iron-rich days");
   });
 });

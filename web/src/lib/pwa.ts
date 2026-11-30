@@ -162,7 +162,7 @@ export interface ReminderText {
   body: string;
 }
 
-/** Pip's notification: "Lunchtime" / "Sweet potato & cod purée is on the table." */
+/** Meal reminder notification: "Lunchtime" / "Sweet potato & cod purée is on the table." */
 export function reminderText(slot: ReminderSlot, mealName?: string | null): ReminderText {
   const meal = mealName?.trim() || "";
   if (!meal) return { title: REMINDER_TITLES[slot], body: "Today's table is ready in TinyTable." };
@@ -249,7 +249,7 @@ function listenForInstallPrompt(): void {
   if (listening || typeof window === "undefined") return;
   listening = true;
   window.addEventListener("beforeinstallprompt", (e: Event) => {
-    // We show our own card instead of Chrome's mini-infobar (one prompt, Pip's voice).
+    // We show our own card instead of Chrome's mini-infobar (one prompt, our copy).
     e.preventDefault();
     deferredPrompt = e as BeforeInstallPromptEvent;
     announce();

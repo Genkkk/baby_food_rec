@@ -5,6 +5,8 @@ import path from "node:path";
 import type { ReactNode } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/share/[token]/route";
+import { RECIPES } from "@/data/recipes";
+import { isIronRichRecipe } from "@/components/today/meal-facts";
 import { POST } from "@/app/api/share/route";
 import { localIsoDate } from "@/lib/domain/tracking";
 import { nextDay } from "@/lib/domain/tomorrow";
@@ -37,6 +39,12 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/lib/track", () => ({ track: vi.fn() }));
 
+// Real recipes from the sourced library, so the test follows the data.
+const RB = RECIPES.find((r) => r.mealSlots.includes("breakfast") && r.source?.publisher)!;
+const RL = RECIPES.find((r) => r.mealSlots.includes("lunch") && r.id !== RB.id)!;
+const RD = RECIPES.find((r) => r.mealSlots.includes("dinner") && r.id !== RB.id && r.id !== RL.id)!;
+const R12 = RECIPES.find((r) => r.minAgeMonths >= 12 && r.mealSlots.includes("dinner"))!;
+
 // Dates are relative to the real clock so nothing breaks at midnight.
 const today = localIsoDate(new Date());
 const tomorrow = nextDay(today);
@@ -49,14 +57,14 @@ const day = (date: string): DayPlan => ({
   summary: "Four meals for Milo.",
   meals: {
     breakfast: {
-      recipeId: "peanut-oatmeal",
+      recipeId: RB.id,
       reason: "An iron-rich first taste of peanut.",
       safetyNotes: [NOTE],
       introducesAllergen: "peanut",
     },
-    lunch: { recipeId: "cod-pea-leek-puree", reason: "", safetyNotes: [], introducesAllergen: null },
+    lunch: { recipeId: RL.id, reason: "", safetyNotes: [], introducesAllergen: null },
     snack: null,
-    dinner: { recipeId: "sweet-potato-puree", reason: "", safetyNotes: [], introducesAllergen: null },
+    dinner: { recipeId: RD.id, reason: "", safetyNotes: [], introducesAllergen: null },
   },
   slotNotes: { snack: SNACK_NOTE },
 });
@@ -238,6 +246,15 @@ describe("ShareButton", () => {
 
     const shown = await screen.findByRole("link", { name: ABSOLUTE });
     expect(shown).toHaveAttribute("href", ABSOLUTE);
+    // the bubble can be dismissed, and the button is still there to retry
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByRole("link", { name: ABSOLUTE })).toBeNull();
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
+  });
+
+  it("accepts the older variant names from existing call sites", () => {
+    render(<ShareButton title="Tonight's table" days={[day(today)]} date={today} variant="ghost" label="Share today's table" />);
+    expect(screen.getByRole("button", { name: "Share today's table" })).toBeEnabled();
   });
 
   it("returns to 'Share' two seconds after copying", async () => {
@@ -270,8 +287,8 @@ describe("cleanShareUrl / defaultShareText", () => {
   });
 
   it("writes Pip's one-line share text", () => {
-    expect(defaultShareText("Tonight's table", "Milo")).toBe("Tonight's table for Milo — planned with TinyTable.");
-    expect(defaultShareText("Tonight's table")).toBe("Tonight's table for the baby — planned with TinyTable.");
+    expect(defaultShareText("Tonight's table", "Milo")).toBe("Tonight's table for Milo, planned with TinyTable.");
+    expect(defaultShareText("Tonight's table")).toBe("Tonight's table for the baby, planned with TinyTable.");
   });
 });
 
@@ -447,31 +464,40 @@ describe("SharedTable", () => {
     expect(screen.getByText("3 meals · read-only", { exact: false })).toBeInTheDocument();
 
     // breakfast: name, window, reason, sticker, safety note verbatim
-    const name = "Peanut butter oatmeal (first peanut taste)";
-    expect(screen.getByRole("link", { name })).toHaveAttribute("href", "/cook/peanut-oatmeal?slot=breakfast&date=" + today);
+    const name = RB.name;
+    expect(screen.getByRole("link", { name })).toHaveAttribute("href", "/cook/" + RB.id + "?slot=breakfast&date=" + today);
     expect(screen.getByText("Breakfast")).toBeInTheDocument();
     expect(screen.getByText("7am–10am")).toBeInTheDocument();
     expect(screen.getByText("An iron-rich first taste of peanut.")).toBeInTheDocument();
     expect(screen.getByText("First peanut taste")).toBeInTheDocument();
     expect(screen.getByText(NOTE)).toBeInTheDocument();
-    expect(screen.getByText("Iron-rich")).toBeInTheDocument();
+    if (isIronRichRecipe(RB)) expect(screen.getAllByText("Iron-rich").length).toBeGreaterThan(0);
+    // each recipe names its source, linked
+    expect(screen.getAllByRole("link", { name: RB.source.publisher })[0]).toHaveAttribute("href", RB.source.url);
     const how = screen.getAllByRole("link", { name: "How to make" });
     expect(how).toHaveLength(3); // breakfast, lunch, dinner — the empty snack has none
-    expect(how[0]).toHaveAttribute("href", "/cook/peanut-oatmeal?slot=breakfast&date=" + today);
-    expect(how[1]).toHaveAttribute("href", "/cook/cod-pea-leek-puree?slot=lunch&date=" + today);
+    expect(how[0]).toHaveAttribute("href", "/cook/" + RB.id + "?slot=breakfast&date=" + today);
+    expect(how[1]).toHaveAttribute("href", "/cook/" + encodeURIComponent(RL.id) + "?slot=lunch&date=" + today);
     // the art link is labelled for screen readers; the peach button reads "How to make" (as on MealCard)
     expect(screen.getAllByRole("link", { name: "How to make " + name })).toHaveLength(1);
 
     // lunch + dinner present, snack explicitly empty with Pip's reason verbatim
-    expect(screen.getByRole("link", { name: "Cod, pea & leek purée" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: RL.name })).toBeInTheDocument();
     expect(screen.getByText(SNACK_NOTE)).toBeInTheDocument();
 
     // the caregiver card: honey redline with its badges, the emergency copy
     expect(screen.getByText(HONEY_LINE)).toBeInTheDocument();
-    expect(screen.getByText("FDA")).toBeInTheDocument();
-    expect(screen.getByText("AAP")).toBeInTheDocument();
+    // source acronyms collapse to one plain, linked line for the page
+    expect(screen.getByText(/Checked against/)).toHaveTextContent("Checked against AAP and FDA guidance.");
+    expect(screen.getByRole("link", { name: "FDA" })).toHaveAttribute("href", expect.stringContaining("fda.gov"));
     expect(screen.getByText(EMERGENCY_COPY)).toBeInTheDocument();
-    expect(screen.getByText(/First peanut taste at breakfast — serve early in the day/)).toBeInTheDocument();
+    expect(screen.getByText(/First peanut taste at breakfast\. Serve it early in the day/)).toBeInTheDocument();
+
+    // public frame: light logo header, read-only, printable, no app chrome
+    expect(screen.getByRole("link", { name: "TinyTable home" })).toHaveAttribute("href", "/");
+    expect(screen.getByText("Read-only")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).toBeNull();
 
     // footer
     expect(screen.getByText(/Shared from TinyTable · read-only · expires/)).toBeInTheDocument();
@@ -481,12 +507,12 @@ describe("SharedTable", () => {
     expect(track).toHaveBeenCalledWith("share_viewed", { days: 1, host: false });
   });
 
-  it("labels today and tomorrow, skips the honey line past one year, and flags the host's preview", () => {
+  it("labels today and tomorrow, skips the honey line past two years, and flags the host's preview", () => {
     const older: DayPlan = {
       date: tomorrow,
-      stageId: 3,
+      stageId: 4,
       summary: "",
-      meals: { dinner: { recipeId: "banana-pancakes-toddler", reason: "", safetyNotes: [], introducesAllergen: null } },
+      meals: { dinner: { recipeId: R12.id, reason: "", safetyNotes: [], introducesAllergen: null } },
     };
     render(
       <SharedTable
@@ -501,9 +527,9 @@ describe("SharedTable", () => {
     expect(screen.getByRole("heading", { name: "Today · " + formatDateShort(today) })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Tomorrow · " + formatDateShort(tomorrow) })).toBeInTheDocument();
     expect(screen.getByText("· 4 meals · read-only", { exact: false })).toBeInTheDocument();
-    expect(screen.getByText(/Preview — this is what your partner will see/)).toBeInTheDocument();
-    expect(screen.getByText(/I planned this table/)).toBeInTheDocument();
-    expect(screen.getByText("Banana pancakes", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(/This is what your partner will see/)).toBeInTheDocument();
+    expect(screen.getByText(/Every meal here was screened for age/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: R12.name })).toBeInTheDocument();
     expect(screen.getAllByText("Dinner")).toHaveLength(2); // today's and tomorrow's
     expect(screen.queryByText("Breakfast")).toBeInTheDocument(); // still on today
     expect(screen.queryByText(HONEY_LINE)).toBeNull();
@@ -514,6 +540,8 @@ describe("SharedTable", () => {
     render(<ShareExpired />);
     expect(screen.getByText("This table link has closed")).toBeInTheDocument();
     expect(screen.getByText(/Ask the parent to share again/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "TinyTable home" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "What is TinyTable?" })).toHaveAttribute("href", "/");
   });
 
   it("forms possessives", () => {

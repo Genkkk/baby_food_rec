@@ -3,11 +3,10 @@
 /**
  * TinyTable client state — one versioned localStorage document
  * ("tinytable.state.v2"). Everything about the baby stays on the parent's
- * device (privacy-first); the server only ever sees what a plan or agent
- * request needs.
+ * device (privacy-first); planning runs on the device.
  *
  * v2 adds: MealLog[] (the journal), learned likes/dislikes, and a small
- * undo stack for agent actions.
+ * undo stack for learned preferences.
  */
 
 import {
@@ -19,7 +18,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { FREE_ENTITLEMENT, isProActive, type Entitlement } from "@/lib/domain/billing";
 import { learnedFromLogs, localIsoDate } from "@/lib/domain/tracking";
 import { setTrackDeviceId } from "@/lib/track";
 import { RECIPES } from "@/data/recipes";
@@ -51,9 +49,6 @@ export interface TinyTableState {
   exposures: AllergenExposure[];
   savedRecipeIds: string[];
   pantryFoodIds: string[];
-  entitlement: Entitlement;
-  usage: { date: string; count: number } | null;
-  trialStartedAt: string | null;
   /** Per-slot rejection for the current plan: { date, slots }. */
   rejected: { date: string; slots: MealSlot[] } | null;
   /** Praise rewards: the date the day's praise was dismissed, and streak tiers (in days) earned. */
@@ -62,7 +57,7 @@ export interface TinyTableState {
   tomorrowPlan: DayPlan | null;
   /** Shopping-list checks for tomorrow's plan: { plan date, checked food ids }. */
   shopping: { date: string; checked: string[] } | null;
-  /** Transient life mode that changes what Pip plans (TT-21 sick, TT-24 travel). */
+  /** Transient life mode that changes what gets planned (TT-21 sick, TT-24 travel). */
   mode: { kind: AppMode; since: string } | null;
   /** Daycare weeks (TT-10): weekday indexes 0=Sun…6=Sat, nut-free classroom, who handles lunch. */
   daycare: { days: number[]; nutFree: boolean; lunch: "packed" | "daycare" } | null;
@@ -72,7 +67,7 @@ export interface TinyTableState {
   lapse: { askedAt: string; reason?: string; pausedUntil?: string } | null;
   /** This child's stable id (siblings are kept per child, see CHILDREN_KEY). */
   childId: string;
-  /** What Pip learned from logs (TT-03): each entry is undoable. */
+  /** What was learned from logs (TT-03): each entry is undoable. */
   learned: { id: string; foodId: string; kind: "like" | "dislike"; date: string }[];
   /** Food ids the parent removed from learned preferences (never re-learned automatically). */
   unlearned: string[];
@@ -81,6 +76,8 @@ export interface TinyTableState {
 }
 
 const LAST_SEEN_KEY = "tinytable.lastSeen";
+/** Stable per-browser analytics id (siblings each carry their own deviceId field). */
+const DEVICE_KEY = "tinytable.device";
 
 function makeId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -100,9 +97,6 @@ export function initialState(): TinyTableState {
     exposures: [],
     savedRecipeIds: [],
     pantryFoodIds: [],
-    entitlement: FREE_ENTITLEMENT,
-    usage: null,
-    trialStartedAt: null,
     rejected: null,
     praise: { dismissedOn: null, earned: [], lastStreak: 0 },
     tomorrowPlan: null,
@@ -118,6 +112,46 @@ export function initialState(): TinyTableState {
   };
 }
 
+/**
+ * Keys from older documents (the retired paid tier: entitlement, usage,
+ * trialStartedAt) are dropped on load so they never ride along.
+ */
+const RETIRED_KEYS = ["entitlement", "usage", "trialStartedAt"] as const;
+
+function withoutRetiredKeys<T extends object>(doc: T): T {
+  if (!doc || typeof doc !== "object") return doc;
+  const out = { ...doc } as Record<string, unknown>;
+  for (const k of RETIRED_KEYS) delete out[k];
+  return out as T;
+}
+
+/**
+ * Turn any saved document (v1, v2, or one from the retired paid tier) into a
+ * valid current state. Unknown and retired keys are dropped.
+ */
+export function normalizeState(raw: unknown, today: string = localIsoDate()): TinyTableState {
+  if (!raw || typeof raw !== "object") return initialState();
+  const parsed = withoutRetiredKeys(raw as Partial<TinyTableState>);
+  const base = initialState();
+  const merged: TinyTableState = {
+    ...base,
+    ...parsed,
+    logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+    praise: { dismissedOn: parsed.praise?.dismissedOn ?? null, earned: Array.isArray(parsed.praise?.earned) ? parsed.praise.earned : [], lastStreak: typeof parsed.praise?.lastStreak === "number" ? parsed.praise.lastStreak : 0 },
+    tomorrowPlan: parsed.tomorrowPlan ?? null,
+    shopping: parsed.shopping && Array.isArray(parsed.shopping.checked) ? parsed.shopping : null,
+    mode: parsed.mode && (parsed.mode.kind === "sick" || parsed.mode.kind === "travel") ? parsed.mode : null,
+    daycare: parsed.daycare && Array.isArray(parsed.daycare.days) ? parsed.daycare : null,
+    allergenOrder: Array.isArray(parsed.allergenOrder) ? parsed.allergenOrder : null,
+    lapse: parsed.lapse ?? null,
+    childId: typeof parsed.childId === "string" ? parsed.childId : base.childId,
+    learned: Array.isArray(parsed.learned) ? parsed.learned : [],
+    unlearned: Array.isArray(parsed.unlearned) ? parsed.unlearned : [],
+    version: 2,
+  };
+  return promoteIfDue(merged, today);
+}
+
 function loadState(): TinyTableState {
   if (typeof window === "undefined") return initialState();
   try {
@@ -125,26 +159,7 @@ function loadState(): TinyTableState {
     const v1 = window.localStorage.getItem("tinytable.state.v1");
     const raw = window.localStorage.getItem(STORAGE_KEY) ?? (v1 ? v1 : null);
     if (!raw) return initialState();
-    const parsed = JSON.parse(raw) as Partial<TinyTableState>;
-    const base = initialState();
-    const merged: TinyTableState = {
-      ...base,
-      ...parsed,
-      logs: Array.isArray(parsed.logs) ? parsed.logs : [],
-      praise: { dismissedOn: parsed.praise?.dismissedOn ?? null, earned: Array.isArray(parsed.praise?.earned) ? parsed.praise.earned : [], lastStreak: typeof parsed.praise?.lastStreak === "number" ? parsed.praise.lastStreak : 0 },
-      tomorrowPlan: parsed.tomorrowPlan ?? null,
-      shopping: parsed.shopping && Array.isArray(parsed.shopping.checked) ? parsed.shopping : null,
-      mode: parsed.mode && (parsed.mode.kind === "sick" || parsed.mode.kind === "travel") ? parsed.mode : null,
-      daycare: parsed.daycare && Array.isArray(parsed.daycare.days) ? parsed.daycare : null,
-      allergenOrder: Array.isArray(parsed.allergenOrder) ? parsed.allergenOrder : null,
-      lapse: parsed.lapse ?? null,
-      childId: typeof parsed.childId === "string" ? parsed.childId : base.childId,
-      learned: Array.isArray(parsed.learned) ? parsed.learned : [],
-      unlearned: Array.isArray(parsed.unlearned) ? parsed.unlearned : [],
-      entitlement: { ...FREE_ENTITLEMENT, ...parsed.entitlement },
-      version: 2,
-    };
-    return promoteIfDue(merged, localIsoDate());
+    return normalizeState(JSON.parse(raw), localIsoDate());
   } catch {
     return initialState();
   }
@@ -205,8 +220,6 @@ interface AppStateCtx {
   shoppingChecked: string[];
   toggleShoppingCheck: (foodId: string) => void;
   shoppingAddToPantry: (foodIds: string[]) => void;
-  /** Free plans left for a given plan date (1/day). */
-  usageLeftFor: (date: string) => number;
   /** Hide today's praise card (it comes back tomorrow). */
   dismissPraise: () => void;
   /** Life modes (sick / travel) that change planning (TT-21, TT-24). */
@@ -221,7 +234,7 @@ interface AppStateCtx {
   /** Lapse capture (TT-25). */
   lapse: TinyTableState["lapse"];
   setLapse: (l: TinyTableState["lapse"]) => void;
-  /** What Pip learned (TT-03). */
+  /** What was learned from meal logs (TT-03). */
   learned: TinyTableState["learned"];
   undoLearned: (id: string) => void;
   /** Previous app open (TT-25). */
@@ -243,12 +256,6 @@ interface AppStateCtx {
   toggleSavedRecipe: (id: string) => void;
   togglePantryFood: (id: string) => void;
   setPantry: (ids: string[]) => void;
-  grantEntitlement: (e: Entitlement, trial?: boolean) => void;
-  downgrade: () => void;
-  trialDaysLeft: number | null;
-  incrementUsage: (date?: string) => void;
-  usageLeftToday: number;
-  isPro: boolean;
   reset: () => void;
 }
 
@@ -290,7 +297,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const loaded = loadState();
-    setTrackDeviceId(loaded.deviceId);
+    // One analytics id per browser, shared by every sibling profile.
+    let deviceId = loaded.deviceId;
+    try {
+      deviceId = window.localStorage.getItem(DEVICE_KEY) || loaded.deviceId;
+      window.localStorage.setItem(DEVICE_KEY, deviceId);
+    } catch {
+      /* storage unavailable */
+    }
+    setTrackDeviceId(deviceId);
     try {
       const prev = window.localStorage.getItem(LAST_SEEN_KEY);
       setLastSeenAt(prev && /^\d{4}-\d{2}-\d{2}$/.test(prev) ? prev : null);
@@ -344,10 +359,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [hydrated, today, patch, state.tomorrowPlan]);
 
   const api = useMemo<AppStateCtx>(() => {
-    const usageCountFor = (date: string) => (state.usage?.date === date ? state.usage.count : 0);
-    const usageCount = usageCountFor(today);
-    const pro = isProActive(state.entitlement, today);
-
     const planHistoryEntries = (plan: DayPlan, action: PlanHistoryEntry["action"] = "served"): PlanHistoryEntry[] =>
       (Object.keys(plan.meals) as MealSlot[])
         .filter((slot) => plan.meals[slot] != null)
@@ -411,7 +422,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
               }
             : null;
           // Maintenance (TT-12): remember when each allergen group in this
-          // meal was last served, so Pip can nudge "egg in 9 days?".
+          // meal was last served, so a tip can nudge "egg in 9 days?".
           const recipe = input.recipeId ? RECIPES.find((r) => r.id === input.recipeId) : null;
           const servedGroups = new Set<AllergenGroup>();
           for (const id of [...(recipe?.ingredients.map((i) => i.foodId) ?? []), ...input.foodIds]) {
@@ -495,9 +506,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       resolveAllergen: (group, status, note) =>
         patch((s) => ({
           ...s,
-          exposures: s.exposures.map((e) =>
-            e.group === group ? { ...e, status, resolvedAt: today, ...(note !== undefined ? { note } : {}) } : e,
-          ),
+          // Upsert: a reaction can be logged for a group never formally started.
+          exposures: s.exposures.some((e) => e.group === group)
+            ? s.exposures.map((e) =>
+                e.group === group ? { ...e, status, resolvedAt: today, ...(note !== undefined ? { note } : {}) } : e,
+              )
+            : [...s.exposures, { group, firstTriedDate: today, status, resolvedAt: today, ...(note !== undefined ? { note } : {}) }],
         })),
       toggleSavedRecipe: (id) =>
         patch((s) => ({
@@ -514,15 +528,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             : [...s.pantryFoodIds, id],
         })),
       setPantry: (ids) => patch((s) => ({ ...s, pantryFoodIds: ids })),
-      grantEntitlement: (e, trial = false) =>
-        patch((s) => ({ ...s, entitlement: e, trialStartedAt: trial ? today : s.trialStartedAt })),
-      downgrade: () => patch((s) => ({ ...s, entitlement: FREE_ENTITLEMENT, trialStartedAt: null })),
-      incrementUsage: (date = today) =>
-        patch((s) => ({
-          ...s,
-          usage: { date, count: (s.usage?.date === date ? s.usage.count : 0) + 1 },
-        })),
-      usageLeftFor: (date) => (pro ? Infinity : Math.max(0, 1 - usageCountFor(date))),
       tomorrowPlan: state.tomorrowPlan,
       setTomorrowPlan: (plan) => patch((s) => ({ ...s, tomorrowPlan: plan, shopping: { date: plan.date, checked: [] } })),
       swapTomorrowMeal: (slot, pick) =>
@@ -546,12 +551,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             : s,
         ),
       shoppingAddToPantry: (foodIds) => patch((s) => ({ ...s, pantryFoodIds: [...new Set([...s.pantryFoodIds, ...foodIds])] })),
-      usageLeftToday: pro ? Infinity : Math.max(0, 1 - usageCount),
-      trialDaysLeft: (() => {
-        if (!pro || !state.trialStartedAt) return null;
-        const elapsed = Math.floor((Date.parse(today) - Date.parse(state.trialStartedAt)) / 86400000);
-        return Math.max(0, 7 - elapsed);
-      })(),
       rejectedToday: state.rejected?.date === today ? state.rejected.slots : [],
       isRejected: (slot) => state.rejected?.date === today && state.rejected.slots.includes(slot),
       dismissPraise: () => patch((s) => ({ ...s, praise: { ...s.praise, dismissedOn: today } })),
@@ -572,7 +571,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           };
         }),
       lastSeenAt,
-      replaceState: (next) => setState({ ...initialState(), ...next, version: 2 }),
+      replaceState: (next) => setState({ ...initialState(), ...withoutRetiredKeys(next), version: 2 }),
       mode: state.mode?.kind ?? null,
       setMode: (kind) => patch((s) => ({ ...s, mode: kind ? { kind, since: today } : null })),
       daycare: state.daycare,
@@ -594,7 +593,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         kids.activeId = id;
         saveChildren(kids);
         setChildrenDocs(kids);
-        setState(next);
+        setState(withoutRetiredKeys(next));
       },
       startNewChild: () => {
         const kids = loadChildren();
@@ -609,17 +608,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         if (kids.activeId === id) kids.activeId = Object.keys(kids.docs)[0] ?? "";
         saveChildren(kids);
         setChildrenDocs(kids);
-        if (id === state.childId) setState(kids.activeId ? kids.docs[kids.activeId] : initialState());
+        if (id === state.childId) setState(kids.activeId ? withoutRetiredKeys(kids.docs[kids.activeId]) : initialState());
       },
       earnPraise: (tiers) =>
         patch((s) => ({
           ...s,
           praise: { ...s.praise, earned: [...new Set([...s.praise.earned, ...tiers])].sort((a, b) => a - b) },
         })),
-      isPro: pro,
       reset: () => setState(initialState()),
     };
-  }, [state, hydrated, patch, today]);
+  }, [state, hydrated, patch, today, childrenDocs, lastSeenAt]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

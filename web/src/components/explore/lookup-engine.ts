@@ -8,9 +8,11 @@
  * gates as closely as practical client-side.
  */
 
+import { monthsLabel } from "@/lib/format";
 import { FOODS, foodIndex } from "@/data/foods";
 import { RECIPES } from "@/data/recipes";
 import type { SourceKey } from "@/components/source-badge";
+import { timeStated } from "@/components/recipes/recipe-source";
 import { checkRecipe, type SafetyContext } from "@/lib/domain/safety";
 import type {
   BabyProfile,
@@ -26,7 +28,7 @@ export const FOOD_INDEX: Map<string, Food> = foodIndex();
 
 /** The engine's blocking redline codes (see safety.ts) — shown in berry. */
 const REDLINE_CODES = new Set([
-  "honey_under_12m",
+  "honey_under_24m",
   "added_salt_under_12m",
   "added_sugar_under_24m",
   "caffeine",
@@ -36,7 +38,7 @@ const REDLINE_CODES = new Set([
 
 /** Minimum age each redline lifts at (null = never for babies). */
 const REDLINE_MIN_AGE: Record<string, number | null> = {
-  honey_under_12m: 12,
+  honey_under_24m: 24,
   added_salt_under_12m: 12,
   juice_under_12m: 12,
   added_sugar_under_24m: 24,
@@ -46,7 +48,7 @@ const REDLINE_MIN_AGE: Record<string, number | null> = {
 
 /** Source badges per engine code — one set per redline (brief §8). */
 const CODE_SOURCES: Record<string, SourceKey[]> = {
-  honey_under_12m: ["FDA", "AAP"],
+  honey_under_24m: ["FDA", "AAP"],
   added_salt_under_12m: ["NHS"],
   added_sugar_under_24m: ["AAP"],
   caffeine: ["AAP"],
@@ -109,6 +111,8 @@ export function lookupRecipe(food: Food): Recipe {
     ingredients: [{ foodId: food.id, amountUs: "", amountMetric: "" }],
     nutritionPerServing: {},
     tags: [],
+    // Synthetic: not a published recipe, so it points at its own food guide.
+    source: { publisher: "TinyTable", title: food.name, url: "/foods/" + food.id, accessed: "" },
   };
 }
 
@@ -116,7 +120,7 @@ export type LookupKind = "yes" | "not_yet" | "avoided" | "redline";
 
 export interface LookupAnswer {
   kind: LookupKind;
-  /** The chip line, e.g. "Yes — from 6 months". */
+  /** The chip line, e.g. "Yes, from 6 months". */
   headline: string;
   verdict: SafetyVerdict;
 }
@@ -125,7 +129,7 @@ export interface LookupAnswer {
 export function answerFor(food: Food, ctx: SafetyContext): LookupAnswer {
   const verdict = checkRecipe(lookupRecipe(food), FOOD_INDEX, ctx);
   if (!verdict.blocked) {
-    return { kind: "yes", headline: "Yes — from " + food.minAgeMonths + " months", verdict };
+    return { kind: "yes", headline: "Yes, from " + food.minAgeMonths + " months", verdict };
   }
   if (verdict.codes.includes("allergen_match")) {
     return { kind: "avoided", headline: "On your avoid list", verdict };
@@ -135,11 +139,11 @@ export function answerFor(food: Food, ctx: SafetyContext): LookupAnswer {
     const minAge = REDLINE_MIN_AGE[redline];
     return {
       kind: "redline",
-      headline: minAge === null ? "Not for babies" : "Not before " + minAge + " months",
+      headline: minAge === null ? "Not for babies" : "Not before " + monthsLabel(minAge),
       verdict,
     };
   }
-  return { kind: "not_yet", headline: "Not yet — starts at " + food.minAgeMonths + " months", verdict };
+  return { kind: "not_yet", headline: "Not yet: starts at " + food.minAgeMonths + " months", verdict };
 }
 
 /** Search FOODS by name substring, top 6, data order. */
@@ -246,7 +250,8 @@ export function filterRecipes(
     if (profile && violatesDietStyle(r, foods, profile.dietStyle)) return false;
     if (filters.stage !== "all" && r.stage !== filters.stage) return false;
     if (filters.slot !== "any" && !r.mealSlots.includes(filters.slot)) return false;
-    if (filters.quick && r.prepMin + r.cookMin > 15) return false;
+    // "15 min or less" needs a stated time: unknown (0) is not quick.
+    if (filters.quick && (!timeStated(r) || r.prepMin + r.cookMin > 15)) return false;
     if (filters.iron && !isIronRichRecipe(r)) return false;
     if (filters.freezer && !r.tags.includes("freezer-friendly")) return false;
     if (filters.vegetarian && violatesDietStyle(r, foods, "vegetarian")) return false;

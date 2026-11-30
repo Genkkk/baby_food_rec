@@ -1,86 +1,80 @@
-import { Lock } from "lucide-react";
-import { buildScheduler, nextToIntroduce } from "@/lib/domain/allergens";
+"use client";
+
+import { buildScheduler, nextToIntroduce, type SchedulerDay } from "@/lib/domain/allergens";
 import type { AllergenExposure, AllergenGroup } from "@/lib/domain/types";
 import { localIsoDate } from "@/lib/domain/tracking";
-import { formatDateShort } from "@/lib/format";
-import { Button, Card, Chip, SectionTitle, Sticker } from "@/components/ui";
-import { shortAllergenLabel } from "./allergen-grid";
+import { weekdayShort } from "@/lib/format";
+import { Badge, SectionHeader, cn } from "@/components/ds";
+import { shortAllergenLabel as label } from "./allergen-grid";
 
-const label = shortAllergenLabel;
+const monthName = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "long" });
 
 /**
- * Pro: a 14-day introduction timeline (US-26) — one new group per available
- * day in priority order plus maintenance servings for cleared groups. Free
- * users see the first days, a blurred preview and the way to Pro.
+ * A 14-day introduction timeline (US-26): one new group per available day
+ * in priority order (the pediatrician's order when set) plus maintenance
+ * servings for cleared groups. Free for everyone.
  */
 export function SchedulerTimeline({
   exposures,
   avoid,
-  isPro,
   order = null,
-  onUnlock,
 }: {
   exposures: AllergenExposure[];
   avoid: AllergenGroup[];
-  isPro: boolean;
   /** The stored pediatrician order (TT-15), so the timeline introduces that group first. */
   order?: readonly AllergenGroup[] | null;
-  onUnlock: () => void;
 }) {
   const today = localIsoDate();
   const days = buildScheduler(exposures, avoid, today, 14, order);
   const hasPending = nextToIntroduce(exposures, avoid) !== null;
-  const visible = isPro ? days : days.slice(0, 3);
 
-  const row = (d: (typeof days)[number]) => (
-    <li key={d.date} className="flex flex-wrap items-center gap-2 rounded-2xl bg-cream px-3 py-2">
-      <span className="nums w-[76px] shrink-0 text-[12px] font-bold text-cocoa-soft">{formatDateShort(d.date)}</span>
-      {d.introduce ? (
-        <Sticker tone="lilac" rotate={-1}>
-          New: {label(d.introduce)}
-        </Sticker>
-      ) : (
-        <span className="text-[12px] font-bold text-cocoa-faint">{hasPending ? "watch day" : "—"}</span>
-      )}
-      <span className="flex flex-wrap gap-1">
-        {d.maintenance.map((g, i) => (
-          <Chip key={g + i} tone="mint">
-            keep: {label(g).toLowerCase()}
-          </Chip>
-        ))}
-      </span>
-    </li>
-  );
+  const row = (d: SchedulerDay) => {
+    const dd = Number(d.date.split("-")[2]);
+    const isToday = d.date === today;
+    return (
+      <li key={d.date} className="flex min-h-14 items-center gap-3 px-4 py-2">
+        <span className="flex w-10 shrink-0 flex-col items-center">
+          <span className={cn("t-caption leading-none", isToday ? "font-semibold text-brand" : "text-fg-muted")}>
+            {isToday ? "Today" : weekdayShort(d.date)}
+          </span>
+          <span className="tabular mt-1 font-heading text-[18px] font-semibold leading-none text-fg">{dd}</span>
+          <span className="sr-only">{monthName(d.date)}</span>
+        </span>
+        <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", d.introduce ? "bg-brand" : "bg-fg/15")} />
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          {d.introduce ? (
+            <span className="t-body-strong text-fg">New: {label(d.introduce)}</span>
+          ) : (
+            <span className="t-callout text-fg-muted">{hasPending ? "Keep watching" : "No new group"}</span>
+          )}
+          {d.maintenance.map((g, i) => (
+            <Badge key={g + i} tone="ok">
+              Keep: {label(g).toLowerCase()}
+            </Badge>
+          ))}
+        </span>
+      </li>
+    );
+  };
 
   return (
     <section aria-labelledby="scheduler-heading">
-      <SectionTitle action={!isPro ? <Sticker tone="butter" rotate={3}>Pro</Sticker> : undefined}>
-        <span id="scheduler-heading">14-day introduction plan</span>
-      </SectionTitle>
-      <Card className="p-3" data-testid="scheduler">
-        <ul className="flex flex-col gap-1.5">{visible.map(row)}</ul>
-        {!isPro ? (
-          <>
-            <div className="relative mt-1.5">
-              <ul className="flex flex-col gap-1.5 blur-[3px] select-none" aria-hidden>
-                {days.slice(3, 6).map(row)}
-              </ul>
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream/70">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-paper shadow-sticker">
-                  <Lock className="h-4 w-4 text-cocoa-soft" />
-                </span>
-                <Button variant="primary" onClick={onUnlock}>
-                  Unlock with Pro
-                </Button>
-              </div>
-            </div>
-            <p className="mt-2 text-[12px] text-cocoa-faint">
-              One new group every other day, with cleared groups kept in rotation. Tracking stays free.
-            </p>
-          </>
-        ) : null}
-      </Card>
+      <SectionHeader id="scheduler-heading" title="14-day introduction plan" description="Two weeks ahead, one new group at a time" />
+      <div className="overflow-hidden rounded-panel bg-surface shadow-raised" data-testid="scheduler">
+        <ul className="divide-y divide-hairline">
+          {days.flatMap((d, i) => {
+            const month = d.date.slice(0, 7);
+            // A month marker above the first day and wherever the plan crosses into a new month.
+            const marker =
+              i === 0 || month !== days[i - 1].date.slice(0, 7) ? (
+                <li key={"m-" + month} aria-hidden className="t-footnote bg-sunken/60 px-4 py-1.5 font-semibold text-fg-muted">
+                  {monthName(d.date)}
+                </li>
+              ) : null;
+            return marker ? [marker, row(d)] : [row(d)];
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
-

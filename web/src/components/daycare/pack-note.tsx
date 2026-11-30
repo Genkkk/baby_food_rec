@@ -1,19 +1,20 @@
 /**
- * PackNote (TT-10) — the lunch-card note for daycare days. Mounted by the
- * lead inside MealCard: packable recipes get a lilac "travels well" chip,
- * fragile ones offer a swap, and daycare-provided lunches say to just log
- * what they report. Two lines max.
+ * PackNote (TT-10): the lunch note for daycare days, mounted under a lunch
+ * meal. Packable recipes get a quiet "travels well" tag, fragile ones offer
+ * a swap, and daycare-provided lunches say to log what they report. Two
+ * lines max, never louder than the meal itself.
  */
 
 "use client";
 
-import { Button, Chip } from "@/components/ui";
+import { BackpackIcon, InfoIcon } from "@phosphor-icons/react";
+import { Badge, Button } from "@/components/ds";
 import { useApp } from "@/lib/app-state";
 import type { MealSlot, Recipe } from "@/lib/domain/types";
 
 /**
  * A lunch that survives a lunchbox: freezer-friendly or no-cook, or a shape
- * little fingers hold. (servingsPerBatch intentionally not counted — every
+ * little fingers hold. (servingsPerBatch intentionally not counted: every
  * recipe in the data has one, which would make the "best fresh" note
  * unreachable.)
  */
@@ -29,7 +30,7 @@ export function isPackableRecipe(recipe: Recipe): boolean {
 export interface PackNoteProps {
   slot: MealSlot;
   recipe: Recipe;
-  /** ISO date of the meal — its weekday decides whether it is a daycare day. */
+  /** ISO date of the meal: its weekday decides whether it is a daycare day. */
   date: string;
   onSwap: () => void;
 }
@@ -48,8 +49,9 @@ export function PackNote({ slot, recipe, date, onSwap }: PackNoteProps) {
 
   if (daycare.lunch === "daycare") {
     return (
-      <p className="mt-2 rounded-input border-2 border-sky bg-sky-soft/60 px-3 py-2 text-[13px] font-bold leading-snug text-sky-deep">
-        Daycare provides lunch on {dayName} — log what they say she ate.
+      <p className="t-footnote mt-2 flex items-start gap-2 rounded-control bg-info-soft px-3 py-2 text-fg">
+        <InfoIcon size={16} weight="fill" aria-hidden className="mt-px shrink-0 text-info" />
+        <span>Daycare provides lunch on {dayName}. Log what they report back.</span>
       </p>
     );
   }
@@ -57,19 +59,18 @@ export function PackNote({ slot, recipe, date, onSwap }: PackNoteProps) {
   if (isPackableRecipe(recipe)) {
     return (
       <div className="mt-2">
-        <Chip tone="lilac" className="max-w-full text-[12px] leading-snug">
+        <Badge tone="ok" icon={<BackpackIcon size={13} weight="bold" aria-hidden />} className="h-auto min-h-6 max-w-full whitespace-normal py-0.5 leading-snug">
           Pack for daycare: {recipe.name} travels well
-        </Chip>
+        </Badge>
       </div>
     );
   }
 
   return (
-    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-input border-2 border-butter bg-butter-soft/70 px-3 py-2">
-      <p className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-butter-deep">
-        This one is best fresh — swap for a packable lunch?
-      </p>
-      <Button size="sm" variant="secondary" onClick={onSwap}>
+    <div className="mt-2 flex items-center gap-2 rounded-control bg-warn-soft py-1 pl-3 pr-1">
+      <BackpackIcon size={16} weight="bold" aria-hidden className="shrink-0 text-warn" />
+      <p className="t-footnote min-w-0 flex-1 text-fg">This one is best fresh. Swap for a packable lunch?</p>
+      <Button variant="plain" size="sm" onClick={onSwap} className="text-warn">
         Swap
       </Button>
     </div>
