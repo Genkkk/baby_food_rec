@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 import { FOODS } from "@/data/foods";
 import { RECIPES } from "@/data/recipes";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
 
 /** Public surface for search engines: landing, food guides, recipes. App pages need a profile and stay out. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tinytable.app";
+  const base = SITE_URL;
   const now = new Date();
   return [
     { url: base + "/", changeFrequency: "weekly", priority: 1 },

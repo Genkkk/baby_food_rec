@@ -5,6 +5,7 @@ import { PwaRegister } from "@/components/pwa/pwa-register";
 import { Analytics } from "@vercel/analytics/next";
 import { AppOpenBeacon } from "@/components/analytics/app-open-beacon";
 import { DsProviders } from "@/components/ds/providers";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // v5 "Daylight" type: Geist for reading and numbers, Outfit for headings.
@@ -12,6 +13,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "sw
 const outfit = Outfit({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-outfit", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "TinyTable: what's on your baby's table today?",
     template: "%s · TinyTable",

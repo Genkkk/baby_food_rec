@@ -143,7 +143,7 @@ export function PrivacyPolicy({ updatedAt = "November 29, 2026" }: { updatedAt?:
         <li><strong>Delete on-device data:</strong> Settings → Clear all my data.</li>
         <li>
           <strong>Delete server records:</strong> email{" "}
-          <a href="mailto:privacy@tinytable.app" className="font-semibold text-brand-fg underline underline-offset-2">privacy@tinytable.app</a>{" "}
+          <a href="mailto:hello@tinytable.site" className="font-semibold text-brand-fg underline underline-offset-2">hello@tinytable.site</a>{" "}
           with the device id shown at the bottom of Settings (Privacy) or a share link you created; we delete
           usage events and share snapshots within 30 days.
         </li>
@@ -159,7 +159,7 @@ export function PrivacyPolicy({ updatedAt = "November 29, 2026" }: { updatedAt?:
       <H id="changes">10. Changes and contact</H>
       <p>
         If we change what leaves your phone, we will say so in the app before the change takes effect. Questions:{" "}
-        <a href="mailto:privacy@tinytable.app" className="font-semibold text-brand-fg underline underline-offset-2">privacy@tinytable.app</a>.
+        <a href="mailto:hello@tinytable.site" className="font-semibold text-brand-fg underline underline-offset-2">hello@tinytable.site</a>.
         Source links (AAP, NHS, FDA, CDC, WHO) open third-party sites with their own policies.
       </p>
 
